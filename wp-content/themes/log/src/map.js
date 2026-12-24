@@ -63,7 +63,7 @@ export async function mount(el, { theme = 'dark', mini = false, hero = false, fo
     style: styleUrl(),
     center: ISRAEL.center,
     zoom: ISRAEL.zoom,
-    minZoom: mini ? 11 : 5.5,
+    minZoom: 5.5,
     maxZoom: 17,
     maxBounds: [[31, 27], [39, 35.5]],
     attributionControl: { compact: true },
@@ -94,9 +94,10 @@ export async function mount(el, { theme = 'dark', mini = false, hero = false, fo
     restyle(map, T);
 
     map.addSource('plans', { type: 'geojson', data: polygons(current) });
-    map.addLayer({ id: 'plans-glow', type: 'line', source: 'plans', minzoom: 9, paint: { 'line-color': T.glow, 'line-width': 10, 'line-blur': 8 } });
-    map.addLayer({ id: 'plans-fill', type: 'fill', source: 'plans', minzoom: 9, paint: { 'fill-color': T.planFill, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, T.planOpacity[0], 14, T.planOpacity[1]] } });
-    map.addLayer({ id: 'plans-line', type: 'line', source: 'plans', minzoom: 9, paint: { 'line-color': ORANGE, 'line-width': 1.5 } });
+    const plansFrom = mini ? 0 : 9; // a project's own map is as far out as its plan needs, up to a whole district
+    map.addLayer({ id: 'plans-glow', type: 'line', source: 'plans', minzoom: plansFrom, paint: { 'line-color': T.glow, 'line-width': 10, 'line-blur': 8 } });
+    map.addLayer({ id: 'plans-fill', type: 'fill', source: 'plans', minzoom: plansFrom, paint: { 'fill-color': T.planFill, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, T.planOpacity[0], 14, T.planOpacity[1]] } });
+    map.addLayer({ id: 'plans-line', type: 'line', source: 'plans', minzoom: plansFrom, paint: { 'line-color': ORANGE, 'line-width': 1.5 } });
 
     if (hero) {
       // Existing city as low uniform masses from zoom 13 (see docs/hero-spike.md), LOG's plans as orange volumes.
@@ -157,6 +158,11 @@ export async function mount(el, { theme = 'dark', mini = false, hero = false, fo
     if (mini && focusId) {
       const f = current.features.find((x) => x.geometry);
       if (f) map.jumpTo({ center: f.geometry.coordinates, zoom: 13 });
+      const plan = f?.properties.boundary && new maplibregl.LngLatBounds();
+      if (plan) { // the whole plan, with its edge; a small one keeps the streets around it
+        f.properties.boundary.coordinates.flat(f.properties.boundary.type === 'MultiPolygon' ? 2 : 1).forEach((c) => plan.extend(c));
+        map.fitBounds(plan, { padding: 40, maxZoom: 13, duration: 0 });
+      }
     } else {
       fit(current);
     }
