@@ -170,6 +170,7 @@ if (chapters.length) {
   ];
   const at = places.map((p) => pages.indexOf(p.el));
   const R = 6, X = 22, PAD = 44;
+  const GAP = 34, CLEAR = 26; // between two stops, a whole name; between a stop and the folio's line, half a name and air
   const wide = matchMedia(WIDE); // under it the line isn't shown
   let length = 0, done = null, dot = null, stops = [], current = -1, flash = 0, tops = [], marks = [], queued = false, was = 0;
 
@@ -201,7 +202,21 @@ if (chapters.length) {
   const build = () => {
     const h = innerHeight - route.getBoundingClientRect().top; // the line starts under WordPress's bar when there is one
     tops = pages.map(top);
-    const y = (i) => PAD + (tops[at[i]] / tops[tops.length - 1]) * (h - 2 * PAD);
+    // A stop stands where its sheet is in the book, but never on the folio's line, and never so close to the next that
+    // their names meet. The stop itself moves, so its roundabout, its name and the dot always agree (itay, 24.12.2026).
+    const folio = document.querySelector('.bk-folio');
+    const sheet = folio?.closest('section');
+    const line = folio ? folio.getBoundingClientRect().top + scrollY - top(sheet) + parseFloat(getComputedStyle(sheet).marginTop) : Infinity;
+    const foot = h - PAD >= line + CLEAR ? h - PAD : Math.min(h - PAD, line - CLEAR); // under the line where there is room, or else over it
+    const gap = Math.min(GAP, (Math.min(foot, line - CLEAR) - PAD) / (places.length - 1));
+    const ys = places.map((_, i) => PAD + (tops[at[i]] / tops[tops.length - 1]) * (h - 2 * PAD));
+    ys[ys.length - 1] = foot;
+    for (let i = 1; i < ys.length - 1; i++) ys[i] = Math.max(ys[i], ys[i - 1] + gap);
+    for (let i = ys.length - 2; i > 0; i--) {
+      ys[i] = Math.min(ys[i], ys[i + 1] - gap);
+      if (Math.abs(ys[i] - line) < CLEAR) ys[i] = line - CLEAR;
+    }
+    const y = (i) => ys[i];
     let d = `M${X} 0`;
     places.forEach((_, i) => { d += ` V${(y(i) - R).toFixed(1)} A${R} ${R} 0 0 ${i % 2} ${X} ${(y(i) + R).toFixed(1)}`; });
     d += ` V${h}`;
@@ -212,14 +227,6 @@ if (chapters.length) {
     done = route.querySelector('.bk-route__done');
     dot = route.querySelector('.bk-route__dot');
     stops = [...route.querySelectorAll('a')];
-    // A name never sits on the folio's line: where the two would meet it stands on its own side of it, half way to an
-    // opener's line above or clear of the line below, and two names never share a place (--lift).
-    const folio = document.querySelector('.bk-folio');
-    const line = folio ? folio.getBoundingClientRect().top + scrollY - top(folio.closest('section')) + parseFloat(getComputedStyle(folio.closest('section')).marginTop) : Infinity;
-    const names = places.map((_, i) => (Math.abs(y(i) - line) < 38 ? (y(i) < line ? line - 38 : Math.min(line + 38, h - 20)) : y(i)));
-    for (let i = names.length - 2; i >= 0; i--) if (names[i] < line) names[i] = Math.min(names[i], names[i + 1] - 26);
-    for (let i = 1; i < names.length; i++) if (names[i] > line) names[i] = Math.max(names[i], names[i - 1] + 26);
-    stops.forEach((stop, i) => stop.style.setProperty('--lift', `${(names[i] - y(i)).toFixed(1)}px`));
     // How far along the line the middle of each roundabout is: straight down to it, plus what the half circles add.
     marks = places.map((_, i) => y(i) + (i + 0.5) * (Math.PI - 2) * R);
     length = done.getTotalLength();
