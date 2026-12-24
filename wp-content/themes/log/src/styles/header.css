@@ -40,7 +40,8 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
 /*
  * In the header the split is one drawing between the two names: a thin line that forks, a branch to each world.
  * The names hug it from both sides, so the pair reads as one sign. The branch of the world you are in, or point
- * at, is driven in orange from the stem up (the book's switch: the road you take). Phones and the menu use the lane arrows.
+ * at, is driven in orange from the stem up (the book's switch: the road you take). Phones and the menu have no room for
+ * the fork: there each world has the logo's thin circle, which makes one turn when you point at it or arrive in its world.
  */
 .twin-nav { display: flex; align-items: center; gap: .35rem; }
 .twin-nav__item {
@@ -49,8 +50,13 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
 }
 .twin-nav__text { display: grid; }
 .twin-nav__item--projects .twin-nav__text { justify-items: end; text-align: end; } /* towards the fork */
-.twin-nav__item .arrow { display: none; width: 1.05rem; height: .75rem; transition: translate var(--t-touch) var(--ease-out); }
-.twin-nav__item--control .arrow { rotate: 135deg; order: -1; }
+.twin-nav__item .ring-glyph { display: none; flex: none; width: 22px; height: 22px; }
+.twin-nav__item--control .ring-glyph { order: -1; }
+.twin-nav__item .circ :is(.circ__on, .circ__off) { --ln-c: var(--legend-muted); }
+.twin-nav__item.is-active .circ__on { --ln-c: var(--works); }
+.twin-nav__item .circ svg { transition: rotate var(--t-scene) var(--ease-in-out); }
+.twin-nav__item:is(:hover, :focus-visible, :active) .circ svg { rotate: -360deg; }
+@media (prefers-reduced-motion: no-preference) { .twin-nav__item.is-active .circ svg { animation: ring-turn var(--t-scene) var(--ease-in-out) var(--t-land); } }
 .twin-nav__name { font: var(--fw-medium) var(--fs-base)/1.2 var(--font-display); color: var(--legend); }
 .twin-nav__line { font-size: var(--fs-micro); line-height: 1.3; white-space: nowrap; }
 .twin-nav__fork { flex: none; width: 1.75rem; height: 2.25rem; overflow: visible; }
@@ -67,11 +73,9 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
   min-width: 15rem; padding: .95rem 1.25rem 1rem; gap: .9rem; border-radius: var(--r-control); color: var(--legend-muted);
   box-shadow: inset 0 0 0 var(--line-w) var(--hair);
 }
-.twin-nav--sign .twin-nav__item .arrow { display: inline-block; width: 1.5rem; height: 1.05rem; margin-inline-start: auto; color: var(--works); }
+.twin-nav--sign .twin-nav__item .ring-glyph { display: block; width: 32px; height: 32px; margin-inline-start: auto; }
 .twin-nav--sign .twin-nav__item--projects .twin-nav__text { justify-items: start; text-align: start; }
-.twin-nav--sign .twin-nav__item:hover .arrow { translate: -2px -2px; }
-.twin-nav--sign .twin-nav__item--control:hover .arrow { translate: 2px -2px; }
-.twin-nav--sign .twin-nav__item--control .arrow { margin-inline: 0 auto; }
+.twin-nav--sign .twin-nav__item--control .ring-glyph { order: 0; }
 .twin-nav--sign .twin-nav__name { font: var(--type-title); letter-spacing: var(--track-heading); }
 .twin-nav--sign .twin-nav__line { display: block; font-size: var(--fs-micro); white-space: normal; }
 .twin-nav--sign .twin-nav__item:hover { background: none; box-shadow: inset 0 0 0 var(--line-w) var(--hair-strong); }
@@ -86,7 +90,7 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
   .site-header__talk { display: none; }
   .menu-toggle { min-height: 2.75rem; padding-inline: 1.05rem .95rem; gap: .8rem; }
   .twin-nav__fork { display: none; }
-  .twin-nav:not(.twin-nav--sign) .twin-nav__item .arrow { display: inline-block; }
+  .twin-nav:not(.twin-nav--sign) .twin-nav__item .ring-glyph { display: block; }
   .twin-nav:not(.twin-nav--sign) .twin-nav__item--projects .twin-nav__text { justify-items: start; text-align: start; }
   .twin-nav:not(.twin-nav--sign) {
     position: fixed; z-index: 55; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
@@ -96,7 +100,6 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
   .twin-nav:not(.twin-nav--sign) .twin-nav__item { justify-content: center; padding: .95rem .5rem; border-radius: 0; }
   .twin-nav:not(.twin-nav--sign) .twin-nav__item + .twin-nav__item { box-shadow: inset calc(-1 * var(--rule-w)) 0 0 var(--plate-line); }
   .twin-nav:not(.twin-nav--sign) .twin-nav__item.is-active { box-shadow: inset 0 var(--line-w) 0 var(--works); }
-  .twin-nav:not(.twin-nav--sign) .twin-nav__item.is-active .arrow { color: var(--works); }
   .twin-nav:not(.twin-nav--sign) .twin-nav__item + .twin-nav__item.is-active { box-shadow: inset 0 var(--line-w) 0 var(--works), inset calc(-1 * var(--rule-w)) 0 0 var(--plate-line); }
   body.at-map .twin-nav:not(.twin-nav--sign), body.sheet-open .twin-nav:not(.twin-nav--sign) { translate: 0 110%; }
 }
@@ -205,9 +208,9 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
   .twin-nav--sign .twin-nav__item { gap: .4rem; padding: .8rem .7rem; }
   .twin-nav--sign .twin-nav__name { font-size: var(--fs-base); white-space: nowrap; }
   .twin-nav--sign .twin-nav__line { display: none; }
-  .twin-nav--sign .twin-nav__item .arrow { width: 1.4rem; height: 1rem; }
+  .twin-nav--sign .twin-nav__item .ring-glyph { width: 22px; height: 22px; }
 }
-@media (max-width: 350px) { .twin-nav--sign { grid-template-columns: 1fr; } } /* the smallest phones: two names and two arrows don't fit one line */
+@media (max-width: 350px) { .twin-nav--sign { grid-template-columns: 1fr; } } /* the smallest phones: two names and two circles don't fit one line */
 body.menu-open { overflow: hidden; }
 
 /* A phone on its side: a third of the screen went to bars. The two lanes stand in the menu there. */

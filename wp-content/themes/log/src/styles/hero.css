@@ -32,8 +32,8 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero__loading .ring-glyph .circ svg { animation: ring-turn 2.4s var(--ease-in-out) infinite; }
 .hero.is-ready .hero__loading, .hero.no-webgl .hero__loading { opacity: 0; scale: .8; }
 /*
- * The ring glyph: the logo's O as the line system's split circle, drawn in the line's one weight. It has one job, to
- * say the map is loading, and turns only while it does.
+ * The ring glyph: the logo's O as the line system's split circle, drawn in the line's one weight. It says "this
+ * turns": the map is loading, the square is ahead, the way to one of LOG's two worlds. It never stands as decoration.
  */
 .ring-glyph .circ { display: block; width: 100%; }
 .ring-glyph .circ path { vector-effect: non-scaling-stroke; stroke-width: var(--line-w); }

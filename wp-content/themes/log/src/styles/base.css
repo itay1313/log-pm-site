@@ -116,8 +116,7 @@ dd, .num, [data-count], .tnum { font-variant-numeric: tabular-nums; }
   -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat;
   transition: translate var(--t-touch) var(--ease-out);
 }
-.arrow--lane { rotate: 45deg; } /* lane arrows: forward and to the start side */
-a:hover > .arrow:not(.arrow--lane), a:focus-visible > .arrow:not(.arrow--lane), button:hover > .arrow { translate: -6px 0; }
+a:hover > .arrow, a:focus-visible > .arrow, button:hover > .arrow { translate: -6px 0; }
 
 .icon { display: inline-block; width: 12px; height: 12px; background: currentColor; vertical-align: middle; }
 .icon--close { -webkit-mask: var(--icon-close) center / contain no-repeat; mask: var(--icon-close) center / contain no-repeat; }
