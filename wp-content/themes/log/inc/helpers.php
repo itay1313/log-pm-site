@@ -193,6 +193,23 @@ function log_public_projects(): array {
 }
 
 /**
+ * Where the public projects stand, [lng, lat] to about a kilometre: the menu lights them on its drawing of the country.
+ *
+ * @return array<int, array{0:float, 1:float}>
+ */
+function log_project_points(): array {
+	$out = [];
+	foreach ( log_public_projects() as $p ) {
+		$lat = (float) log_field( 'lat', $p->ID );
+		$lng = (float) log_field( 'lng', $p->ID );
+		if ( $lat && $lng ) {
+			$out[ round( $lng, 2 ) . ',' . round( $lat, 2 ) ] = [ round( $lng, 2 ), round( $lat, 2 ) ];
+		}
+	}
+	return array_values( $out );
+}
+
+/**
  * The three filters with their options and counts over the given projects: plan type, planning status, client
  * (LOG, 24.12.2026: a visitor looks for a kind of plan and for whom it was done, not for a practice area or an authority).
  *
@@ -254,19 +271,19 @@ function log_offices(): array {
 
 /**
  * Header and footer links (spec v6 §6), in the spec's order. Fixed in code so the order can't drift.
- * Each: [label, url, is_current].
+ * Each: [label, url, is_current, the menu's drawing for it (src/menu.js)].
  *
- * @return array<int, array{0:string, 1:string, 2:bool}>
+ * @return array<int, array{0:string, 1:string, 2:bool, 3:string}>
  */
 function log_nav_items(): array {
 	$page  = static fn( string $slug ) => ( $p = get_page_by_path( $slug ) ) ? get_permalink( $p ) : home_url( "/$slug/" );
 	$items = [
-		[ 'פרויקטים', get_post_type_archive_link( 'log_project' ), is_post_type_archive( 'log_project' ) || is_singular( 'log_project' ) ],
-		[ 'חברת הבקרה', $page( 'control' ), is_page( 'control' ) ],
-		[ 'אודות', $page( 'about' ), is_page( 'about' ) ],
-		[ 'מרכז ידע', get_post_type_archive_link( 'log_knowledge' ), is_post_type_archive( 'log_knowledge' ) || is_singular( 'log_knowledge' ) ],
-		[ 'קריירה', get_post_type_archive_link( 'log_job' ), is_post_type_archive( 'log_job' ) || is_singular( 'log_job' ) ],
-		[ 'צור קשר', $page( 'contact' ), is_page( 'contact' ) ],
+		[ 'פרויקטים', get_post_type_archive_link( 'log_project' ), is_post_type_archive( 'log_project' ) || is_singular( 'log_project' ), 'projects' ],
+		[ 'חברת הבקרה', $page( 'control' ), is_page( 'control' ), 'control' ],
+		[ 'אודות', $page( 'about' ), is_page( 'about' ), 'about' ],
+		[ 'מרכז ידע', get_post_type_archive_link( 'log_knowledge' ), is_post_type_archive( 'log_knowledge' ) || is_singular( 'log_knowledge' ), 'knowledge' ],
+		[ 'קריירה', get_post_type_archive_link( 'log_job' ), is_post_type_archive( 'log_job' ) || is_singular( 'log_job' ), 'careers' ],
+		[ 'צור קשר', $page( 'contact' ), is_page( 'contact' ), 'contact' ],
 	];
 	return log_nav_open( $items );
 }

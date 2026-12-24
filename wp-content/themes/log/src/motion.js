@@ -184,29 +184,22 @@ function footer() {
 
 /* ---------------------------------------------------------------- menu */
 
+/** The sheet comes down over the page; the names rise in their order and the foot settles. The line and the dot are menu.js's. */
 export function menuIn(menu) {
   const plate = menu.querySelector('.gantry__plate');
   const names = menu.querySelectorAll('.dest__name > span');
-  const rest = menu.querySelectorAll('.gantry__top > *, .dest__n, .dest__dist, .dest__row .arrow, .gantry__side > :not(.gantry__place)');
-  const place = menu.querySelector('.gantry__place');
-  gsap.killTweensOf([plate, names, rest, place]);
-  // The sheet opens, then draws itself the way the book's lines do: the line from the start side, the crossing
-  // line down through it, the dot last with a small overshoot. The place behind the side column settles from closer.
-  const tl = gsap.timeline()
-    .fromTo(plate, { clipPath: 'inset(0% 0% 100% 0% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: T.enter, ease: EASE.line, clearProps: 'clipPath' }, 0)
-    .fromTo(plate, { '--mh': 0 }, { '--mh': 1, duration: T.enter, ease: EASE.line }, 0.3)
-    .fromTo(names, { yPercent: 110 }, { yPercent: 0, duration: T.enter, stagger: step(names.length), ease: EASE.out }, 0.4)
-    .fromTo(rest, { opacity: 0, y: RISE / 2 }, { opacity: 1, y: 0, duration: T.enter, stagger: step(rest.length) / 2, ease: EASE.out, clearProps: 'transform' }, 0.5)
-    .fromTo(plate, { '--mv': 0 }, { '--mv': 1, duration: T.land, ease: EASE.line }, 0.7)
-    .fromTo(plate, { '--md': 0 }, { '--md': 1, duration: T.land, ease: EASE.land }, 1.2);
-  if (place) tl.fromTo(place, { scale: 1.06 }, { scale: 1, duration: 2 * T.scene, ease: EASE.out, clearProps: 'transform' }, 0.2);
-  return tl;
+  const rest = menu.querySelectorAll('.gantry__foot > *');
+  gsap.killTweensOf([plate, names, rest]);
+  return gsap.timeline()
+    .fromTo(plate, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: T.enter, ease: EASE.line, clearProps: 'clipPath' }, 0)
+    .fromTo(names, { yPercent: 115 }, { yPercent: 0, duration: T.enter, stagger: step(names.length), ease: EASE.out }, 0.4)
+    .fromTo(rest, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: T.enter, stagger: step(rest.length), ease: EASE.out, clearProps: 'transform' }, 0.7);
 }
 
 export function menuOut(menu) {
   const plate = menu.querySelector('.gantry__plate');
   gsap.killTweensOf(plate);
-  return gsap.fromTo(plate, { clipPath: 'inset(0% 0% 0% 0% round 20px)' }, { clipPath: 'inset(100% 0% 0% 0% round 20px)', duration: T.land, ease: EASE.line })
+  return gsap.fromTo(plate, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: T.land, ease: EASE.line })
     .then(() => gsap.set(plate, { clearProps: 'clipPath' }));
 }
 
@@ -283,6 +276,7 @@ function pageCover() {
     leaving = true;
     say.textContent = name;
     try { sessionStorage.setItem('log-cover', name); } catch { /* storage blocked */ }
+    (document.querySelector('dialog[open]') || document.body).append(cover); // an open menu lies over everything on the page
     gsap.set(cover, { visibility: 'visible' });
     gsap.timeline({ onComplete: () => location.assign(href) })
       .fromTo(cover, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: T.land, ease: EASE.line }, 0)
