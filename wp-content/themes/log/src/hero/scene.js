@@ -120,8 +120,6 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   };
   // Seen as a country, the roads beyond Israel's border step back, so its shape reads without a word (LOG, 24.12.2026).
   const landUniforms = { ...countryMask(), uOut: { value: 1 } };
-  // A plan is drawn once it is large enough to be seen; until then its sign stands for it (sign.js). One plan at a time lights under the pointer.
-  const planUniforms = { uFocal: { value: 1000 }, uHot: { value: -1 }, uHotK: { value: 0 } };
   const mat = {
     national: lineMaterial(C.roadNational, 0.42, { ...fogUniforms, ...landUniforms }, revealUniforms),
     regional: lineMaterial(C.roadRegional, 0.0, { ...fogUniforms, ...landUniforms }),
@@ -132,15 +130,19 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     building: siteBuildings(new THREE.MeshLambertMaterial({ color: C.buildingFace, emissive: color.nightDeep, side: THREE.FrontSide }), C.buildingLine, reduced ? 1 : 0),
     planFill: new THREE.MeshBasicMaterial({ color: C.plan, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }),
     planFillLarge: new THREE.MeshBasicMaterial({ color: C.plan, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }),
-    planEdge: lineMaterial(C.plan, 1.0, { ...fogUniforms, ...planUniforms }),
-    planEdgeLarge: lineMaterial(C.plan, 1.0, { ...fogUniforms, ...planUniforms }),
+    planEdge: lineMaterial(C.plan, 1.0, fogUniforms),
+    planEdgeLarge: lineMaterial(C.plan, 1.0, fogUniforms),
   };
+
+  // A plan is drawn once it is large enough to be seen; until then its sign stands for it (sign.js). One plan at a time lights under the pointer.
+  const planUniforms = { uFocal: { value: 1000 }, uHot: { value: -1 }, uHotK: { value: 0 } };
+  for (const line of [mat.planEdge, mat.planEdgeLarge]) { line.defines.PLAN = 1; Object.assign(line.uniforms, planUniforms); }
+  for (const fill of [mat.planFill, mat.planFillLarge]) opensInto(fill, planUniforms);
 
   // Where there is water the stencil says so: a plan's ground is drawn on land only, and its line runs on over the sea, faint.
   Object.assign(mat.sea, { stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp });
 
   // The plans' fills lie on the land, which is the night sky's fog colour.
-  opensInto(mat.planFill, planUniforms); opensInto(mat.planFillLarge, planUniforms);
   const setPlanFill = glassFill(mat.planFill, C.fog), setPlanFillLarge = glassFill(mat.planFillLarge, C.fog);
 
   const groups = { national: new THREE.Group(), regional: new THREE.Group(), mid: new THREE.Group(), detail: new THREE.Group(), plans: new THREE.Group() };
@@ -1431,7 +1433,7 @@ function lineMaterial(color, opacity, fog, reveal = null) {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    defines: { ...(fog.uLand ? { LAND: 1 } : {}), ...(fog.uHot ? { PLAN: 1 } : {}) },
+    defines: fog.uLand ? { LAND: 1 } : {},
     uniforms: {
       uColor: { value: new THREE.Color(color) },
       uOpacity: { value: opacity },
