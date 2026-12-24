@@ -209,6 +209,8 @@ if (hero) import('./hero.js').then((m) => m.initHero(hero)).catch((err) => { con
 const street = document.getElementById('street');
 if (street && !matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches) {
   import('./home/street.js').then((m) => m.initStreet(street)).catch((err) => console.error(err));
+} else if (street) {
+  import('./control/scan.js').then((m) => m.initScan(street.querySelector('.square'))?.to(1)).catch(() => {}); // the same drawing, standing lit
 }
 
 // The control company: one drawing beside the words, and the method's four small ones.

@@ -12,7 +12,7 @@
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { country } from './country.js';
+import { country, lamp } from './country.js';
 import { color, alpha } from '../tokens/tokens.js';
 import { EASE, SCRUB, T } from '../motion-values.js';
 
@@ -189,7 +189,7 @@ export function initControl(root) {
 
     const top = land.y - s, south = land.y + (ROWS + 1) * s;
     const scanY = S.scan > 0 ? lerp(g.rest, south, S.scan) : lerp(top, g.rest, S.intro);
-    const passing = S.scan < 1 && S.intro > 0 ? 1 : 0;
+    const passing = S.scan < 1 && S.intro > 0;
 
     // The lanes: a hair each, laid from the start side, and one of them broken.
     const laid = smooth(0.25, 1, S.lanes) * (1 - smooth(0, 0.35, S.ring));
@@ -219,9 +219,8 @@ export function initControl(root) {
     for (let i = 0; i < N; i++) {
       const d = dots[i];
       const cx = land.x + d.c * s, cy = land.y + d.r * s;
-      const lit = smooth(-0.6 * s, 0.9 * s, scanY - cy);
-      const wave = passing * Math.exp(-(((scanY - cy) / (1.6 * s)) ** 2));
-      let x = cx, y = cy, a = 0.17 + 0.75 * lit, size = r * (1 + 0.28 * wave);
+      const seen = lamp(scanY, cy, s, passing);
+      let x = cx, y = cy, a = seen.a, size = r * seen.k;
       let hollow = d.stuck ? S.state : 0;
 
       if (S.lanes > 0) {

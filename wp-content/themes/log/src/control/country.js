@@ -21,6 +21,12 @@ const inside = (x, y) => {
   return hit;
 };
 
+/** A dot as the scan goes over it: how bright it stands (`a`) and how much it swells while the line is on it (`k`). */
+export function lamp(scanY, y, step, passing) {
+  const d = (scanY - y) / step, t = Math.min(1, Math.max(0, (d + 0.6) / 1.5));
+  return { a: 0.17 + 0.75 * t * t * (3 - 2 * t), k: passing ? 1 + 0.28 * Math.exp(-((d / 1.6) ** 2)) : 1 };
+}
+
 /** The dots row by row from the north, in units of one grid step, and the size of the grid. */
 export function country(rows) {
   const xs = LAND.map((p) => p[0]), ys = LAND.map((p) => p[1]);

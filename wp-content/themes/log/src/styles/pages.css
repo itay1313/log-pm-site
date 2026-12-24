@@ -172,19 +172,15 @@ body.is-control {
 }
 
 /*
- * The control company on the home page: its own world, a night band over a place. LOG's aerial roundabout lies
- * under one even night layer (a place that carries text is greyed, the book says, and takes a single layer).
- * On it: the legend, one sentence and the way in, then the three roles on the book's timeline, one thin line
+ * The control company on the home page: its own world, a night band with the company's own drawing on it. The country
+ * stands in dots on the end side, clear of the words, and the scan goes down over it (src/control/scan.js, which finds
+ * the room). Then the legend, one sentence and the way in, and the three roles on the book's timeline: one thin line
  * that leaves each number's circle for the next and ends at the last.
  */
 .section--control { overflow: hidden; }
 .square-sign { display: none; } /* only the street (drive.css) puts it up */
-.square-world__place { position: absolute; inset: 0; z-index: 0; margin: 0; overflow: hidden; background: var(--plate); }
-/* The picture is a little wider than its frame and hangs from the start edge, so the roundabout stands on the end
-   half of the screen, clear of the legend. */
-.square-world__place img { width: 118%; max-width: none; height: 100%; object-fit: cover; object-position: 50% 42%; }
-.square-world__place--colour img { filter: grayscale(.85); }
-.square-world__place::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--night) 68%, transparent); }
+.square-world { position: relative; }
+.square-world__land { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .section--control .square-world__body { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
 .section--control .section__title { font-size: var(--fs-h1); margin: 0 0 .4em; }
 .square-world__say { display: grid; justify-items: start; max-width: 33rem; margin-bottom: clamp(2.5rem, 7vh, 4.75rem); }
@@ -212,6 +208,7 @@ body.is-control {
   .square-roles h3 { margin: 0; font-size: var(--fs-title); }
   .square-roles p { grid-column: 2; margin-top: .25rem; font-size: var(--fs-small); }
 }
+@media (max-width: 760px) { .square-world.has-land .square-world__body { padding-top: clamp(13rem, 58vw, 20rem); } } /* no room beside the words: the drawing stands over them */
 
 /* ------------------------------------------------------------------ project tiles */
 
