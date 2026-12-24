@@ -35,10 +35,6 @@ echo log_roundabout( 'home' ); // phpcs:ignore WordPress.Security.EscapeOutput -
 ?>
 <div class="drive" id="drive">
 <section class="hero" id="hero" data-section="map" aria-labelledby="hero-title">
-	<div class="hero-stage" role="region" aria-label="מפת הפרויקטים של לוג בתלת-ממד, צפון למעלה. גרירה מזיזה, גלילה מקרבת ומרחיקה. כל סימן הוא כפתור עם שם הפרויקט; Enter מתקרב אליו ו-Esc חוזר."></div>
-	<div class="hero-labels" aria-hidden="true"></div>
-	<p class="hero__loading" role="status"><?php echo log_ring_glyph(); ?><span>טוענים את המפה…</span></p>
-
 	<?php
 	// The opening screen is the map and nothing else (LOG, 23.12.2026). The page's headline stays for search engines and
 	// screen readers, and comes on screen only where there is no map to show (hero.css, .no-webgl).
@@ -48,25 +44,13 @@ echo log_roundabout( 'home' ); // phpcs:ignore WordPress.Security.EscapeOutput -
 		<p class="hero__lede"><?php echo esc_html( log_text( 'hero_lede', 'תכנון עירוני בכל קנה מידה: מתכניות מפורטות ועד תכניות מתאר, כוללניות ואסטרטגיות.' ) ); ?></p>
 	</div>
 
-	<?php // Three groups on the map's own side. A press leaves only that group on the map; a second press brings all of them back. ?>
-	<div class="hero-areas" role="group" aria-label="מה מוצג על המפה">
-		<?php foreach ( log_map_areas() as $key => $label ) : ?>
-			<button type="button" class="hero-area" data-area="<?php echo esc_attr( $key ); ?>" aria-pressed="false"><?php echo esc_html( $label ); ?></button>
-		<?php endforeach; ?>
-	</div>
-	<p class="screen-reader-text hero-said" role="status"></p>
-
-	<div class="hero-bar">
-		<button type="button" class="hero-compass" aria-label="צפון למעלה: חזרה לתצוגת הפתיחה"><svg viewBox="0 0 28 36" aria-hidden="true"><text x="14" y="11" text-anchor="middle">צ</text><path d="M14 16 L20 34 L14 30.5 L8 34 Z"/></svg></button>
-		<div class="hero-zoom" role="group" aria-label="זום">
-			<button type="button" class="hero-zoom__in" aria-label="התקרבות"><i class="icon icon--plus" aria-hidden="true"></i></button>
-			<button type="button" class="hero-zoom__out" aria-label="התרחקות"><i class="icon icon--minus" aria-hidden="true"></i></button>
-		</div>
-	</div>
-	<a class="hero-next" href="#who"><span>על לוג</span><i aria-hidden="true"></i></a>
-	<div class="hero-pins"></div>
-	<?php // What the camera came down to: the project's name and its facts, on the start side, set like "how we work" (hero/map3d.js). ?>
-	<div class="hero-focus" role="region" aria-label="הפרויקט במפה" hidden></div>
+	<?php
+	// Three groups on the map's own side. A press leaves only that group on the map; a second press brings all of them back.
+	get_template_part( 'template-parts/map', null, [
+		'areas' => log_map_areas(),
+		'next'  => '<a class="hero-next" href="#who"><span>על לוג</span><i aria-hidden="true"></i></a>',
+	] );
+	?>
 	<div class="hero-drawer" id="hero-drawer" data-projects="<?php echo esc_url( $projects_url ); ?>" hidden></div>
 </section>
 
@@ -133,22 +117,24 @@ $drive_project = (int) log_field( 'drive_project' );
 </div>
 
 <?php
-// The road (src/home/road.js): the practice areas pass overhead as gantry signs, each one held at reading distance,
-// with an index of all of them in the corner (built by road.js from this list); then an exit sign opens into
-// the control company: its place, its legend and its three roles. Without motion both are ordinary sections;
-// the scene is decoration only.
+// The street (src/home/street.js): a walk along a real city street, filmed (assets/video/SOURCES.md), with a practice area's
+// sign at every corner and an index of all of them in the corner of the window (built by street.js from this list); then the
+// last sign opens into the control company: its place, its legend and its three roles. Without motion both are ordinary
+// sections; the film is decoration only and is fetched when the street comes near.
+$film = static fn( string $file ): string => esc_url( LOG_THEME_URI . "/assets/video/street-walk-$file?v=" . filemtime( LOG_THEME_DIR . "/assets/video/street-walk-$file" ) );
 ?>
-<div class="road" id="road">
-<div class="road__scene" aria-hidden="true"><div class="road__plane"></div></div>
+<div class="street" id="street">
+<div class="street__scene" aria-hidden="true"><video muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" data-wide="<?php echo $film( '1920.mp4' ); ?>" data-wide-poster="<?php echo $film( '1920.jpg' ); ?>" data-tall="<?php echo $film( '810.mp4' ); ?>" data-tall-poster="<?php echo $film( '810.jpg' ); ?>"></video><picture><source media="(max-aspect-ratio: 4/5)" srcset="<?php echo $film( '810.jpg' ); ?>" width="810" height="1440"><img src="<?php echo $film( '1920.jpg' ); ?>" width="1920" height="1080" alt="" loading="lazy" decoding="async"></picture></div>
+<button type="button" class="vbg__toggle street__toggle" aria-pressed="false" hidden><span class="screen-reader-text">עצירת התנועה ברחוב</span></button>
 <?php
 if ( $domains ) : ?>
-	<section class="section section--domains gantries" data-section="domains" aria-labelledby="domains-title">
-		<div class="container gantries__inner">
+	<section class="section section--domains street__areas" data-section="domains" aria-labelledby="domains-title">
+		<div class="container street__inner">
 			<?php echo $chapter( 3 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<h2 class="section__title" id="domains-title"><?php echo log_title( log_text( 'domains_title', 'תחומי פעילות' ), true ); ?></h2>
 			<ul class="domains">
 				<?php foreach ( $domains as $d ) : ?>
-					<li class="domain" data-count="<?php echo (int) $domain_counts[ $d->slug ]; ?>">
+					<li class="domain" data-area="<?php echo esc_attr( $d->slug ); ?>" data-count="<?php echo (int) $domain_counts[ $d->slug ]; ?>">
 						<a class="domain__link" href="<?php echo esc_url( add_query_arg( 'domain', $d->slug, $projects_url ) ); ?>">
 							<h3 class="domain__name"><?php echo esc_html( $d->name ); ?></h3>
 							<?php if ( $line = log_field( 'sentence', 'term_' . $d->term_id ) ) : ?><p class="domain__line"><?php echo esc_html( $line ); ?></p><?php endif; ?>
@@ -162,7 +148,7 @@ if ( $domains ) : ?>
 <?php endif; ?>
 
 <?php
-// The exit opens onto a place: LOG's own aerial photograph of a roundabout at night, greyed under one even night
+// The square opens onto a place: LOG's own aerial photograph of a roundabout at night, greyed under one even night
 // layer (the book: a place that carries text). The grey copy is used when it was uploaded; without the photograph
 // the world is plain night. Over it: the legend, and the control company's three roles on one thin line.
 $grey  = log_bk_photo_url( 'aerial-night-g.jpg' );
@@ -170,24 +156,24 @@ $place = $grey ?: log_bk_photo_url( 'aerial-night.jpg' );
 $small = log_bk_photo_url( $grey ? 'aerial-night-s-g.jpg' : 'aerial-night-s.jpg' );
 $roles = log_control_roles();
 ?>
-<section class="section section--control exit" data-section="control" aria-labelledby="control-title">
-	<div class="container exit__inner">
-		<p class="exit-sign" aria-hidden="true"><span class="exit-sign__tag">יציאה</span><span class="exit-sign__name"><?php echo esc_html( log_text( 'control_title', 'חברת הבקרה' ) ); ?></span><i class="exit-sign__arrow"></i></p>
-		<div class="exit-world">
+<section class="section section--control square" data-section="control" aria-labelledby="control-title">
+	<div class="container square__inner">
+		<p class="square-sign" aria-hidden="true"><span class="square-sign__name"><?php echo esc_html( log_text( 'control_title', 'חברת הבקרה' ) ); ?></span><?php echo log_ring_glyph(); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+		<div class="square-world">
 			<?php if ( $place ) : ?>
-				<figure class="exit-world__place<?php echo $grey ? '' : ' exit-world__place--colour'; ?>" aria-hidden="true"><img src="<?php echo esc_url( $place ); ?>"<?php echo $small ? sprintf( ' srcset="%s 900w, %s 2200w" sizes="100vw"', esc_url( $small ), esc_url( $place ) ) : ''; ?> alt="" width="2200" height="1238" loading="lazy" decoding="async"></figure>
+				<figure class="square-world__place<?php echo $grey ? '' : ' square-world__place--colour'; ?>" aria-hidden="true"><img src="<?php echo esc_url( $place ); ?>"<?php echo $small ? sprintf( ' srcset="%s 900w, %s 2200w" sizes="100vw"', esc_url( $small ), esc_url( $place ) ) : ''; ?> alt="" width="2200" height="1238" loading="lazy" decoding="async"></figure>
 			<?php endif; ?>
-			<div class="exit-world__body">
-				<div class="exit-world__lead">
+			<div class="square-world__body">
+				<div class="square-world__lead">
 				<?php echo $chapter( $chapters ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				<h2 class="section__title" id="control-title"><?php echo log_title( log_text( 'control_title', 'חברת הבקרה' ), true ); ?></h2>
-				<div class="exit-world__say">
+				<div class="square-world__say">
 					<p class="section__lede"><?php echo esc_html( log_text( 'control_text', 'לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית: מעקב וניתוח ארצי, התרת חסמים, וחיבור בין השטח לממשל.' ) ); ?></p>
 					<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/control/' ) ); ?>">לעמוד חברת הבקרה<i class="arrow" aria-hidden="true"></i></a>
 				</div>
 				</div>
 				<?php if ( $roles ) : ?>
-					<ol class="exit-roles">
+					<ol class="square-roles">
 						<?php foreach ( $roles as $i => $r ) : ?>
 							<li style="--i: <?php echo (int) $i; ?>"><?php echo log_stage_ring( $i + 1 ); ?><h3><?php echo esc_html( $r['name'] ?? '' ); ?></h3><?php if ( ! empty( $r['text'] ) ) : ?><p><?php echo esc_html( $r['text'] ); ?></p><?php endif; ?></li>
 						<?php endforeach; ?>
@@ -200,10 +186,10 @@ $roles = log_control_roles();
 </div>
 
 <?php if ( log_has_clients() || log_show_empty() ) : ?>
-<section class="section section--clients" data-section="clients">
+<section class="section section--clients section--night" data-section="clients" aria-labelledby="clients-title">
 	<div class="container">
-		<h2 class="section__title"><?php echo log_title( log_text( 'clients_title', 'לקוחות ושותפים' ), true ); ?></h2>
-		<?php get_template_part( 'template-parts/clients' ); ?>
+		<h2 class="section__title" id="clients-title"><?php echo esc_html( log_text( 'clients_title', 'לקוחות ושותפים' ) ); ?></h2>
+		<?php get_template_part( 'template-parts/clients', null, [ 'night' => true ] ); ?>
 	</div>
 </section>
 <?php endif; ?>

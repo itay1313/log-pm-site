@@ -19,19 +19,20 @@ import { createScene, HIGHEST, STACKED } from './scene.js';
 import { leaveTo } from '../motion.js';
 import { T, EASE, RISE, step } from '../motion-values.js';
 import { toLocal } from './geo.js';
+import { REST as PLAN, extent, layOut, show as lay } from './plan.js';
 
 const fmt = new Intl.NumberFormat('he-IL');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /** A project's name; a dash stays with the word before it, never first on a line (log_name() in PHP). */
 const name = (s) => esc(s).replace(/(\S+ [–-])(?= )/g, '<span class="tied">$1</span>');
 const slugOf = (p) => decodeURIComponent(p.slug || '');
+const COARSE = matchMedia('(pointer: coarse)');
 const CLUSTER_PX = 16;  // dots nearer than this would touch: they become one
 const OVERLAP_M = 60;   // closer than this, projects can't be told apart by zooming
-const RISE_TOP = 320, FLOOR = 6; // scene metres, as in home/drive.js: the buildings rise a floor at a time
 const NEAR_IN = 1.7, NEAR_OUT = 2; // times a project's own distance: closer than the first it opens, farther than the second it closes
 const GESTURE = 180;    // ms without a wheel event that end one gesture
 
-export async function mount3D(hero, features, { pred, onFocus }) {
+export async function mount3D(hero, features, { pred, onFocus, home = 'city', covered = null }) {
   const stage = hero.querySelector('.hero-stage');
   const pinsEl = hero.querySelector('.hero-pins');
   const labelsEl = hero.querySelector('.hero-labels');
@@ -40,7 +41,7 @@ export async function mount3D(hero, features, { pred, onFocus }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const under = matchMedia(`(max-width: ${STACKED}px)`); // the words stand under the picture and not beside it
 
-  const scene = await createScene(stage, { reduced });
+  const scene = await createScene(stage, { reduced, home });
 
   // Projects with a place on the map. A plan's own middle and size say where the camera stands to see it whole.
   const all = features
@@ -55,7 +56,7 @@ export async function mount3D(hero, features, { pred, onFocus }) {
 
   // Where the three buttons stand, for a narrow window, where they would lie on the country: the group is framed beside
   // them and no city's name runs under them. Read once per size, never in the frame.
-  const areas = hero.querySelector('.hero-areas');
+  const areas = hero.querySelector('.hero-areas') || hero.querySelector('.hero-bar');
   let toolsAt = null;
   function tools() {
     if (toolsAt) return toolsAt;
@@ -64,15 +65,24 @@ export async function mount3D(hero, features, { pred, onFocus }) {
   }
   addEventListener('resize', () => { toolsAt = null; });
 
-  /** How far back the camera stands from a project, so its plan fills the picture's free part. */
-  function distance(it) {
-    const { w, h } = scene.size();
-    const room = under.matches ? { x: 0.86, y: 0.5 } : { x: 0.38, y: 0.72 }; // the share of the window the words leave free
-    const k = 2 * Math.tan((scene.camera.fov * Math.PI) / 360);
-    const fit = (lean) => Math.max(it.w / (k * (w / h) * room.x), (it.d * lean) / (k * room.y));
-    // A strategic plan can be half the Negev. The higher the camera, the straighter down it looks and the deeper a plan stands.
-    return Math.min(HIGHEST, Math.max(1250, fit(0.8 + 0.35 * (0.92 - scene.tilt(fit(0.8))) / 0.62)));
+  // /projects opens on everything it has, whole, under the header and the bar that floats there.
+  const topOf = () => (covered ? { top: covered() / scene.size().h } : {});
+  if (home === 'country' && all.length) scene.rest(all.flatMap(corners), topOf());
+
+  // Where the camera stands to show a project: worked out once for each, and again when the window changes.
+  let views = new Map();
+  addEventListener('resize', () => { views = new Map(); });
+  function viewOf(it) {
+    if (!views.has(it)) views.set(it, scene.planView(it.ring, under.matches ? { halfW: 0.42, halfH: 0.2 } : { halfW: stand().half, halfH: 0.33 }));
+    return views.get(it);
   }
+  /** Between the tools on the end side and the words on the start side: half its width, and how far its middle is off the window's (shares of the width). */
+  function stand() {
+    const { w } = scene.size(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const from = tools().right + 1.5 * rem, to = w - parseFloat(getComputedStyle(panel).paddingInlineStart || 0) - 32 * rem;
+    return { half: Math.max(0.16, (to - from) / 2 / w), off: Math.max(0.04, 0.5 - (from + to) / 2 / w) };
+  }
+  const distance = (it) => viewOf(it).radius;
   /** Zooming by hand opens a project only if it is a place in the view the visitor started from, not the ground under all of it. */
   const opensByZoom = (it) => distance(it) * NEAR_IN < scene.restRadius();
 
@@ -83,16 +93,12 @@ export async function mount3D(hero, features, { pred, onFocus }) {
   let parked = null;  // the project the page's scroll took the camera from
   let cameFrom = null; // what had the keyboard's focus
   // What the site shows, tweened as one: the same states the build chapter goes through.
-  const REST = { draw: 0, fill: 0, rise: RISE_TOP, dim: 0, tint: 0, plans: 1, shift: 0, lift: 0 };
+  const REST = { ...PLAN, shift: 0, lift: 0 };
   const now = { ...REST, on: false };
   let show = null;
   function paint() {
     if (scene.isHeld()) return;
-    scene.site({
-      on: now.on, draw: now.draw, fill: 0.16 * now.fill, dim: now.dim, tint: now.tint,
-      rise: now.rise >= RISE_TOP ? 1e5 : Math.floor(now.rise / FLOOR) * FLOOR,
-    });
-    scene.fadePlans(now.plans);
+    lay(scene, now);
     scene.setShift(now.shift, now.lift);
   }
 
@@ -100,34 +106,31 @@ export async function mount3D(hero, features, { pred, onFocus }) {
   function openProject(it, { fly = true, push = false, by = null } = {}) {
     if (focus === it) return;
     const r = distance(it), at = scene.view();
-    if (!focus) before = push || at.radius > r * NEAR_OUT ? at : { ...at, tx: it.cx, tz: it.cz, radius: r * 3, phi: scene.tilt(r * 3) };
+    if (!focus) before = push || at.radius > r * NEAR_OUT ? at : { tx: it.cx, tz: it.cz, radius: Math.min(HIGHEST, r * 3), phi: 0.7 };
     focus = it;
     regroup?.progress(1).kill();
     parked = null;
     cameFrom = by;
     hero.classList.add('is-focused');
     if (it.p.boundary && scene.siteOf() !== it.p.boundary) scene.setSite(it.p.boundary);
-    Object.assign(now, { on: !!it.p.boundary, draw: 0, fill: 0, tint: 0, rise: RISE_TOP });
+    Object.assign(now, { on: !!it.p.boundary, draw: 0, fill: 0, tint: 0, rise: PLAN.rise, tall: 1 });
+    const houses = !!it.p.boundary && scene.coverSite(it.box, r);
+    // The line is drawn round the plan while the camera is still coming down to it.
     const slow = fly ? 1 : 0.7;
-    const wait = fly ? 0.9 : 0;
+    const wait = fly ? 0.7 : 0;
     show?.kill();
     show = gsap.timeline({ onUpdate: paint })
       .to(now, { ...slide(), duration: 1.6 * slow, ease: 'power3.inOut' }, 0)
-      .to(now, { plans: 0, dim: 1, duration: 1.2 * slow, ease: 'power1.inOut' }, wait * 0.5)
-      .to(now, { rise: 0, duration: 0.6 * slow, ease: 'power2.in' }, wait)
-      .to(now, { draw: 1, duration: 1.5 * slow, ease: 'power2.inOut' }, wait + 0.3)
-      .to(now, { fill: 1, duration: 0.9 * slow, ease: 'none' }, wait + 0.9)
-      .set(now, { tint: 1 }, wait + 0.62)
-      .to(now, { rise: RISE_TOP, duration: 1.7 * slow, ease: 'power2.inOut' }, wait + 0.9);
+      .add(layOut(now, { wait, slow, tall: houses ? scene.tall(r) : 1 }), 0);
     if (reduced) show.progress(1);
-    if (fly) scene.flyTo(it.cx, it.cz, { radius: r, duration: 2.4 });
+    if (fly) scene.goTo(viewOf(it), { duration: 2.6 }); else scene.stay();
     tell(project(it), fly ? 0.75 : 0.1);
     onFocus(slugOf(it.p), { push });
   }
   /** The picture slides to the middle of what the words and the tools on the other side leave free. */
   function slide() {
     if (under.matches) return { shift: 0, lift: 0.17 };
-    return { shift: 0.1, lift: 0 };
+    return { shift: stand().off, lift: 0 };
   }
 
   /** Back to the whole map: to the view it was opened from, or only let go of the project and stay. */
@@ -136,11 +139,12 @@ export async function mount3D(hero, features, { pred, onFocus }) {
     const it = focus;
     focus = null;
     hero.classList.remove('is-focused');
+    scene.letGo();
     show?.kill();
-    show = gsap.timeline({ onUpdate: paint, onComplete: () => { now.on = false; paint(); } })
+    show = gsap.timeline({ onUpdate: paint, onComplete: () => { Object.assign(now, { on: false, tall: 1 }); paint(); } })
       .to(now, { draw: 0, fill: 0, duration: 0.7, ease: 'power2.inOut' }, 0)
-      .to(now, { tint: 0, dim: 0, plans: 1, duration: 0.9, ease: 'power1.inOut' }, 0.1)
-      .to(now, { rise: RISE_TOP, duration: 0.4 }, 0)
+      .to(now, { tint: 0, dim: 0, tall: 1, plans: 1, duration: T.enter, ease: 'power1.inOut' }, 0.1)
+      .to(now, { rise: PLAN.rise, duration: 0.4 }, 0)
       .to(now, { shift: 0, lift: 0, duration: 1.4, ease: 'power3.inOut' }, 0);
     if (reduced) show.progress(1);
     const hadFocus = panel.contains(document.activeElement);
@@ -151,7 +155,8 @@ export async function mount3D(hero, features, { pred, onFocus }) {
   }
   function go(it) {
     hero.dispatchEvent(new CustomEvent('log:map-go'));
-    scene.flyTo(it.cx, it.cz, { radius: distance(it) * 0.5, phi: scene.tilt(distance(it)) + 0.13, duration: 1.8 }); // the camera goes on down under the rising sheet
+    const v = scene.view();
+    scene.goTo({ ...v, tx: it.cx, tz: it.cz, radius: distance(it) * 0.5, phi: v.phi + 0.12 }, { duration: 1.8 }); // the camera goes on down under the rising sheet
     leaveTo(it.p.url, it.p.title);
   }
 
@@ -324,16 +329,26 @@ export async function mount3D(hero, features, { pred, onFocus }) {
       b.innerHTML = '<span class="hero-pin__dot" aria-hidden="true"></span><span class="hero-pin__label" aria-hidden="true"><span class="glass glass--dark hero-pin__say"></span><i></i></span>';
       pinsEl.appendChild(b);
       b.addEventListener('click', (e) => {
-        const key = e.detail === 0;
-        if (b._cluster) return clusterClick(b._cluster, key);
-        if (!b._item) return;
-        if (b._item === focus) { if (focus.p.page) go(focus); return; }
-        openProject(b._item, { push: true });
+        const key = e.detail === 0, hit = !key && COARSE.matches ? nearest(e) || b : b;
+        if (hit._cluster) return clusterClick(hit._cluster, key);
+        if (!hit._item) return;
+        if (hit._item === focus) { if (focus.p.page) go(focus); return; }
+        openProject(hit._item, { push: true });
         if (key) intoPanel(); // Escape or "חזרה למפה" brings the focus back to the dot
       });
       pool[i] = b;
     }
     return pool[i];
+  }
+  // A finger's 44px round one dot reaches over its neighbours, so the dot nearest the finger is the one it meant.
+  function nearest({ clientX, clientY }) {
+    let best = null, d = Infinity;
+    for (const b of pool) {
+      if (b.hidden) continue;
+      const r = b.getBoundingClientRect(), at = Math.hypot(r.left + r.width / 2 - clientX, r.top + r.height / 2 - clientY);
+      if (at < d) { d = at; best = b; }
+    }
+    return best;
   }
   function clusterClick(items, key) {
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -491,11 +506,21 @@ export async function mount3D(hero, features, { pred, onFocus }) {
     },
     /** Straight to a view, with no opening: back from a project's page, or a link to one. */
     arrive(view) { scene.arrive(view); land(); },
+    /** A map that opens on a press (/projects): it is there at once, comes a little nearer, and its dots land. */
+    async settle() {
+      const at = scene.homeView();
+      scene.arrive(reduced ? at : { ...at, radius: at.radius * 1.4, phi: 0.12 });
+      land();
+      if (reduced) return;
+      pinsEl.style.opacity = '0';
+      gsap.delayedCall(T.land, landDots);
+      await scene.home();
+    },
     /**
      * One group of projects, or all of them. The camera frames the group; the plans in it that have no place on the
-     * map (the whole country's) are named on the start side.
+     * map (the whole country's) are named on the start side, if the group has a name (`title`). `all`: no group is chosen.
      */
-    refilter({ fit = false, title = '' } = {}) {
+    refilter({ fit = false, title = '', all: every = !title } = {}) {
       if (focus && !pred(focus.p)) closeProject({ fly: false });
       else if (!focus) closePanel();
       scene.setPlans(features.filter((f) => pred(f.properties)));
@@ -511,16 +536,17 @@ export async function mount3D(hero, features, { pred, onFocus }) {
       }
       const pts = shown();
       const rest = title ? features.filter((f) => pred(f.properties) && (f.properties.national || !f.geometry)).map((f) => ({ id: f.id, p: f.properties })) : [];
-      if (!title) scene.home(); else if (pts.length) scene.fit(pts.flatMap(corners), { clear: tools().share }); else scene.country();
+      if (every) scene.home(); else if (pts.length) scene.fit(pts.flatMap(corners), { clear: tools().share, ...topOf() }); else if (home === 'country') scene.home(); else scene.country();
       if (title && !pts.length) tell(rest.length ? list(title, rest) : `${back}<h2 class="hero-focus__title">${esc(title)}</h2><p class="hero-focus__meta">עדיין אין במפה פרויקטים בקבוצה הזו.</p>`, 0.6);
     },
     focusSlug(slug, opts = {}) {
       const it = all.find((x) => slugOf(x.p) === slug);
       if (!it) return false;
-      if (opts.fly === false) scene.arrive({ tx: it.cx, tz: it.cz, radius: distance(it), phi: scene.tilt(distance(it)) });
+      if (opts.fly === false) scene.arrive(viewOf(it));
       openProject(it, opts);
       return true;
     },
+    idOf: (slug) => all.find((x) => slugOf(x.p) === slug)?.id,
     close: closeProject,
     hasPanel: () => !panel.hidden,
     focused: () => (focus ? slugOf(focus.p) : null),
@@ -535,7 +561,12 @@ export async function mount3D(hero, features, { pred, onFocus }) {
       scene.fadePlans(1);
       parked = it;
     },
-    unpark() { if (parked) openProject(parked, { fly: false }); else { Object.assign(now, REST, { on: false }); paint(); } },
+    unpark(cut) {
+      if (parked) return openProject(parked, { fly: !!cut });
+      Object.assign(now, REST, { on: false });
+      paint();
+      if (cut) scene.finish(cut);
+    },
     scene,
     /** Every project on the map as local x/z, for the drive's beacons. */
     points: all.map((it) => [it.x, it.z]),
@@ -544,16 +575,3 @@ export async function mount3D(hero, features, { pred, onFocus }) {
 
 /** What a group's view has to hold of one project: its dot, and the whole of a plan too big to be a dot. */
 const corners = (it) => (it.span < 8000 ? [[it.x, it.z]] : [[it.x, it.z], [it.cx - it.w / 2, it.cz - it.d / 2], [it.cx + it.w / 2, it.cz + it.d / 2]]);
-
-/** A plan's middle, the width and depth of its box and the longer of them, in local metres; without a boundary, the point itself. */
-function extent(boundary, x, z) {
-  const polys = boundary?.type === 'Polygon' ? [boundary.coordinates] : boundary?.type === 'MultiPolygon' ? boundary.coordinates : [];
-  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-  for (const poly of polys) for (const [lng, lat] of poly[0]) {
-    const [a, b] = toLocal(lng, lat);
-    x0 = Math.min(x0, a); x1 = Math.max(x1, a); z0 = Math.min(z0, b); z1 = Math.max(z1, b);
-  }
-  if (!Number.isFinite(x0)) return { cx: x, cz: z, w: 500, d: 500, span: 500 };
-  const w = x1 - x0, d = z1 - z0;
-  return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, w, d, span: Math.max(w, d) };
-}

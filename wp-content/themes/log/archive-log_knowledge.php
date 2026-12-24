@@ -29,7 +29,7 @@ $types = array_values( array_filter(
 $years = array_values( array_unique( array_map( static fn( $p ) => get_the_date( 'Y', $p ), $all->posts ) ) );
 rsort( $years );
 ?>
-<div class="container">
+<div class="container list-end">
 	<?php if ( $all->have_posts() ) : ?>
 		<form class="filters filters--knowledge" role="search" aria-label="סינון וחיפוש במרכז הידע" action="<?php echo esc_url( get_post_type_archive_link( 'log_knowledge' ) ); ?>">
 			<div class="type-tabs" role="group" aria-label="סוג תוכן">

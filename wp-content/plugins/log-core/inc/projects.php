@@ -57,6 +57,26 @@ function log_project_link( int $post_id ): string {
 }
 
 /**
+ * What kind of plan it is ("סוג תכנית": מפורטת, מתארית, מדיניות, אחר), as the editor or the ArcGIS layer set it. Read
+ * from the record itself and not through ACF, whose default would call every project that nobody has sorted "מפורטת".
+ * Where nothing is set, the practice area says it when it is the name of a plan type. Empty otherwise.
+ */
+function log_project_plan_type( int $post_id ): string {
+	$type = trim( (string) get_post_meta( $post_id, 'plan_type', true ) );
+	if ( $type !== '' ) {
+		return $type;
+	}
+	return [ 'detailed-plans' => 'מפורטת', 'master-plans' => 'מתארית' ][ (string) log_first_term_slug( $post_id, 'log_domain' ) ] ?? '';
+}
+
+/** The client's post, if one is chosen and still published. */
+function log_project_client( int $post_id ): ?WP_Post {
+	$id     = (int) log_field( 'client', $post_id, 0 );
+	$client = $id ? get_post( $id ) : null;
+	return $client && $client->post_status === 'publish' ? $client : null;
+}
+
+/**
  * Years in process, from the start year. Null when there's no start year or the project is completed.
  */
 function log_project_years( int $post_id ): ?int {

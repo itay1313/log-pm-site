@@ -27,10 +27,6 @@
     { "key": "field_ls_tab_measure", "label": "מדידה", "name": "", "type": "tab" },
     { "key": "field_ls_ga_id", "label": "Google Analytics 4 · Measurement ID", "name": "ga_id", "type": "text", "placeholder": "G-XXXXXXXXXX", "instructions": "נטען רק אחרי שהמבקר אישר עוגיות. ריק: אין מדידה." },
 
-    { "key": "field_ls_tab_map", "label": "מפה", "name": "", "type": "tab" },
-    { "key": "field_ls_mapbox_token", "label": "Mapbox public token", "name": "mapbox_token", "type": "text", "instructions": "pk.… מחשבון Mapbox של לוג. מוגבל לדומיין log-pm.co.il." },
-    { "key": "field_ls_mapbox_style", "label": "Mapbox style URL", "name": "mapbox_style", "type": "text", "placeholder": "mapbox://styles/log-pm/…" },
-
     { "key": "field_ls_tab_arcgis", "label": "ArcGIS", "name": "", "type": "tab" },
     { "key": "field_ls_arcgis_note", "label": "", "name": "", "type": "message", "message": "סנכרון הפרויקטים מהשכבה blue_lines_main. רץ בשרת כל לילה; \"סנכרון עכשיו\", הסטטוס וההיסטוריה בכלים → ייבוא מ-ArcGIS. הסיסמה ומפתח ה-API נשמרים בשרת בלבד ולא מוצגים כאן אחרי השמירה.", "esc_html": 0 },
     { "key": "field_ls_arcgis_layer_url", "label": "כתובת השכבה", "name": "arcgis_layer_url", "type": "url", "placeholder": "https://services-eu1.arcgis.com/lDcqcwePoeu47saG/ArcGIS/rest/services/שכבת_תוכניות___ראשי_gdb/FeatureServer/0", "instructions": "השכבה blue_lines_main היא שכבה 0 בשירות שכבת_תוכניות___ראשי_gdb (…/FeatureServer/0). ריק: הסנכרון לא רץ, כדי שלא יישלחו התראות לפני שהחיבור מוכן." },

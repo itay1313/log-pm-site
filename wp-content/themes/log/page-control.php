@@ -10,7 +10,7 @@
 get_header();
 the_post();
 
-$roles = log_control_roles(); // shared with the home page's exit (inc/helpers.php)
+$roles = log_control_roles(); // shared with the home page's chapter (inc/helpers.php)
 $method = log_rows( 'method', [
 	[ 'name' => 'איסוף', 'text' => 'נתונים מהרשויות, מהמינהלות ומהמערכות הממשלתיות.' ],
 	[ 'name' => 'טיוב ובקרה', 'text' => 'אימות, השלמה ואחידות של כל רשומה.' ],

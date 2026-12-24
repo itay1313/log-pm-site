@@ -1,12 +1,15 @@
 <?php
 /**
- * /projects (spec v6 §9). Blocks: opening, featured projects, search and filters, gallery ↔ map, all projects.
- * State lives in the query string (projects.js): ?q=&domain=&stage=&authority=&view=map&p={slug}.
- * One value per filter, or all. Featured projects first, then newest; 24 cards, then "טעינת עוד".
- * National plans have no pin: they're listed under the map.
+ * /projects (spec v6 §9), in night from end to end like the home page (LOG, 24.12.2026). Two views of the same projects:
+ * the gallery (opening, featured projects, all projects) and the map, which is the home page's own map and fills the
+ * window. One bar of glass floats over both: free search, plan type, planning status, client (src/projects.js).
+ * State lives in the query string: ?q=&type=&stage=&client=&view=map&p={slug}. A link may also carry ?domain= (the home
+ * page's street signs do) or ?authority=: they stand in the bar as tags that can be taken off.
+ * Featured projects first, then newest; 24 cards, then "טעינת עוד". National plans have no pin: they're listed under the map.
  */
 get_header();
 ?>
+<div class="projects" id="projects">
 <?php
 get_template_part( 'template-parts/opener', null, [
 	'title' => log_title( log_text( 'projects_title', 'הפרויקטים שלנו', 'option' ), true ),
@@ -33,20 +36,49 @@ if ( count( $featured ) >= 1 ) : ?>
 		</div>
 	</section>
 <?php endif; ?>
-<div class="container">
-	<form class="filters" role="search" aria-label="חיפוש וסינון פרויקטים" action="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>">
-		<label class="filters__search"><span class="screen-reader-text">חיפוש פרויקט, עיר או רשות</span>
-			<input type="search" name="q" placeholder="שם פרויקט, עיר או רשות" autocomplete="off">
-		</label>
-		<?php get_template_part( 'template-parts/filter-selects', null, [ 'projects' => $public ] ); ?>
-		<div class="filters__view" role="group" aria-label="תצוגה">
-			<button type="button" class="is-active" data-view="grid" aria-pressed="true">גלריה</button>
-			<button type="button" data-view="map" aria-pressed="false">מפה</button>
-		</div>
-		<p class="filters__count" aria-live="polite"></p>
-		<button type="button" class="filters__clear" hidden>ניקוי סינון</button>
-	</form>
+<?php if ( $public ) : ?>
+	<div class="finder-dock">
+		<form class="finder" id="projects-finder" role="search" aria-label="חיפוש וסינון פרויקטים" action="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>">
+			<label class="finder__search">
+				<i class="icon icon--search" aria-hidden="true"></i>
+				<span class="screen-reader-text">חיפוש חופשי: פרויקט, עיר, רשות או לקוח</span>
+				<input type="search" name="q" placeholder="חיפוש חופשי" autocomplete="off" enterkeyhint="search">
+			</label>
+			<p class="finder__count" aria-live="polite"></p>
+			<button type="button" class="finder__clear" aria-label="ניקוי החיפוש והסינון" hidden><i class="icon icon--close" aria-hidden="true"></i></button>
+			<button type="button" class="finder__open" aria-expanded="false" aria-controls="finder-picks">סינון</button>
+			<div class="finder__picks" id="finder-picks">
+				<?php
+				// What a link brought with it and the bar has no list for: a tag that comes off with a press.
+				$names = [ 'domain' => 'log_domain', 'authority' => 'log_authority' ];
+				foreach ( $names as $param => $tax ) :
+					$terms = get_terms( [ 'taxonomy' => $tax, 'hide_empty' => true ] );
+					$terms = is_array( $terms ) ? $terms : [];
+					?>
+					<button type="button" class="finder__tag" data-param="<?php echo esc_attr( $param ); ?>" data-names="<?php echo esc_attr( wp_json_encode( array_combine( array_map( static fn( $t ) => rawurldecode( $t->slug ), $terms ), array_map( static fn( $t ) => html_entity_decode( $t->name, ENT_QUOTES, 'UTF-8' ), $terms ) ), JSON_UNESCAPED_UNICODE ) ); ?>" hidden><span></span><i class="icon icon--close" aria-hidden="true"></i></button>
+				<?php endforeach; ?>
+				<?php foreach ( log_project_filters( $public ) as $param => $f ) : // the filter's name is its first choice: "everything" ?>
+					<select name="<?php echo esc_attr( $param ); ?>" aria-label="<?php echo esc_attr( $f['label'] ); ?>">
+						<option value="" data-all="<?php echo esc_attr( $f['all'] ); ?>"><?php echo esc_html( $f['label'] ); ?></option>
+						<?php foreach ( $f['options'] as $o ) : ?>
+							<option value="<?php echo esc_attr( $o['value'] ); ?>" data-count="<?php echo (int) $o['count']; ?>"><?php echo esc_html( $o['name'] ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				<?php endforeach; ?>
+			</div>
+			<div class="finder__view" role="group" aria-label="תצוגה">
+				<button type="button" data-view="grid" aria-pressed="true">גלריה</button>
+				<button type="button" data-view="map" aria-pressed="false">מפה</button>
+			</div>
+		</form>
+	</div>
 
+	<section class="hero hero--projects" id="projects-map" aria-label="מפת הפרויקטים" hidden>
+		<?php get_template_part( 'template-parts/map' ); ?>
+	</section>
+<?php endif; ?>
+
+<div class="container projects-list">
 	<?php if ( $public ) : ?>
 		<div class="grid grid--projects" id="projects-grid">
 			<?php foreach ( $public as $post ) : setup_postdata( $post ); // template scope is global scope
@@ -54,17 +86,15 @@ if ( count( $featured ) >= 1 ) : ?>
 			endforeach; wp_reset_postdata(); ?>
 		</div>
 
-		<div class="projects-map" id="projects-map" hidden tabindex="0" role="region" aria-label="מפת הפרויקטים. לחיצה על סיכה פותחת חלונית, Esc סוגר."></div>
-
 		<?php if ( $national ) : ?>
 			<section class="national" id="projects-national" hidden>
 				<h2 class="national__title"><?php echo log_title( 'פריסה ארצית' ); ?></h2>
 				<p class="national__lede">בלי מיקום אחד על המפה.</p>
 				<ul class="national__list">
 					<?php foreach ( $national as $p ) : ?>
-						<li data-domain="<?php echo esc_attr( log_first_term_slug( $p->ID, 'log_domain' ) ?? '' ); ?>" data-stage="<?php echo esc_attr( log_project_stage( $p->ID )['slug'] ); ?>" data-authority="<?php echo esc_attr( rawurldecode( log_first_term_slug( $p->ID, 'log_authority' ) ?? '' ) ); ?>" data-search="<?php echo esc_attr( log_project_search_text( $p->ID ) ); ?>">
+						<li <?php echo log_project_data( $p->ID ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_project_data() ?>>
 							<?php if ( log_project_has_page( $p->ID ) ) : ?><a href="<?php echo esc_url( get_permalink( $p ) ); ?>"><?php echo esc_html( get_the_title( $p ) ); ?></a><?php else : echo esc_html( get_the_title( $p ) ); endif; ?>
-							<span class="meta"><?php echo esc_html( implode( ' · ', array_filter( [ ( $c = log_field( 'client', $p->ID ) ) ? get_the_title( $c ) : '', log_project_stage( $p->ID )['label'] ] ) ) ); ?></span>
+							<span class="meta"><?php echo esc_html( implode( ' · ', array_filter( [ ( $c = log_project_client( $p->ID ) ) ? get_the_title( $c ) : '', log_project_stage( $p->ID )['label'] ] ) ) ); ?></span>
 						</li>
 					<?php endforeach; ?>
 				</ul>
@@ -73,9 +103,10 @@ if ( count( $featured ) >= 1 ) : ?>
 
 		<p class="projects-more"><button type="button" class="btn" id="projects-more" hidden>טעינת עוד</button></p>
 
-		<p class="placeholder" id="projects-empty" hidden>לא נמצאו פרויקטים. <button type="button" class="filters__clear">ניקוי סינון</button></p>
+		<p class="placeholder" id="projects-empty" hidden>לא נמצאו פרויקטים. <button type="button" class="finder__reset">ניקוי הסינון</button></p>
 	<?php else : ?>
 		<p class="placeholder">עדיין אין פרויקטים מאושרים לפרסום.</p>
 	<?php endif; ?>
+</div>
 </div>
 <?php get_footer();

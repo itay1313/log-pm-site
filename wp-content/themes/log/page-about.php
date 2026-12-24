@@ -150,9 +150,9 @@ if ( ! $galleries ) { // stock, until the page gets LOG's own pictures; one real
 <?php endif; ?>
 
 <?php if ( log_has_clients() || log_show_empty() ) : ?>
-<section class="section section--clients section--wide" data-section="clients">
+<section class="section section--clients section--wide" data-section="clients" aria-labelledby="clients-title">
 	<div class="container">
-		<h2 class="section__title"><?php echo log_title( log_text( 'clients_title', 'לקוחות ושותפים' ) ); ?></h2>
+		<h2 class="section__title" id="clients-title"><?php echo esc_html( log_text( 'clients_title', 'לקוחות ושותפים' ) ); ?></h2>
 		<?php get_template_part( 'template-parts/clients' ); ?>
 	</div>
 </section>

@@ -124,7 +124,7 @@ function stageLine(root, tl = gsap.timeline(), at = 0) {
   return tl;
 }
 
-const PICTURES = '.card__media, .news__media, .opener-hang__media, .offices__item, .minimap, .gallery__grid figure';
+const PICTURES = '.card__media, .news__media, .opener-hang__media, .offices__item, .gallery__grid figure';
 const ROWS = '.domain, .jobs__item, .expertise li, .values__item, .roles__item, .process li, .results li, .knowledge-list li, .national__list li, .facts > div, .numbers > div, .project__numbers > div, .timeline li, .office, .partners li';
 const WORDS = '.site-main .section__lede, .site-main .link-more, .site-main .section__prose, .story-block, .link-row, .section > .container > .btn, .card__body, .site-footer__board li';
 
@@ -142,7 +142,7 @@ function sections() {
   const covered = !!document.documentElement.dataset.covered;
   const seen = (el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight * 0.88 && r.bottom > 0; };
   const pieces = gsap.utils.toArray(`${PICTURES}, ${ROWS}, ${WORDS}`)
-    .filter((el) => !el.closest('.hero, .gantry, .drive-country, .drive-build, .road') && !el.parentElement.closest(`${PICTURES}, ${ROWS}`) && (covered || !seen(el)));
+    .filter((el) => !el.closest('.hero, .gantry, .drive-country, .drive-build, .street') && !el.parentElement.closest(`${PICTURES}, ${ROWS}`) && (covered || !seen(el)));
   if (!pieces.length) return;
   gsap.set(pieces.filter((el) => !el.matches(PICTURES)), { opacity: 0, y: RISE });
   gsap.set(pieces.filter((el) => el.matches(PICTURES)), { clipPath: 'inset(0% 0% 100% 0%)' });
