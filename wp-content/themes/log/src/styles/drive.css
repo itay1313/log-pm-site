@@ -369,9 +369,10 @@ html.street-on .square-frame { position: absolute; z-index: 2; top: 0; left: 0; 
 /* The control company opens like a chapter in the book, over its place. */
 html.street-on .square-world__lead { position: relative; overflow: hidden; padding-bottom: clamp(2.5rem, 7vh, 4.75rem); margin-inline-end: calc(-1 * max(var(--gutter), (100vw - var(--container)) / 2)); padding-inline-end: max(var(--gutter), (100vw - var(--container)) / 2); }
 html.street-on .square-world__lead .square-world__say { margin-bottom: 0; }
-/* The world behind the window: the place fills it, and settles from a little closer as the window opens (street.js). */
+/* The world behind the window: plain night, and the country in dots under the header (control/scan.js). */
 html.street-on .square-world { position: absolute; z-index: 1; inset: 0 calc(50% - 50vw); display: grid; clip-path: inset(50% 50% 50% 50%); background: var(--plate); }
-html.street-on .square-world__place img { will-change: transform; }
+html.street-on .square-world__land { --from: calc(var(--header-h) + clamp(.75rem, 2.6vh, 2rem)); top: var(--from); height: calc(100% - var(--from)); }
+html.street-on .square-world.has-land .square-world__body { padding-top: 0; }
 html.street-on .square-world__body { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; align-self: end; padding-bottom: var(--screen-foot); }
 /* The roles arrive once the world is open: each line is laid from its circle, then the name and its sentence rise. */
 html.street-on .square-roles li::before { transform: scaleX(0); transition: transform var(--t-scene) var(--ease-out) calc(var(--i, 0) * .14s); }

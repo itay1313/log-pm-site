@@ -8,8 +8,9 @@
  * once and can skip to the one they came for.
  *
  * Chapter 4: the last sign, on the start side, is the control company's. Its face fades, and the window it leaves opens
- * until the control company's world fills the screen. The world is a place, LOG's aerial roundabout at night, which
- * settles as the window opens; then the legend rises and the three roles are laid along one thin line.
+ * until the control company's world fills the screen. The world is the country in dots: as the
+ * window opens the legend rises, the scan goes down over the dots and lights them, the three roles are laid along one
+ * thin line, and the orange dot lands on the last of them.
  *
  * The signs are the page's own list, stood in the film's perspective: they come out of the point the street runs to, so
  * they are text, links and focus stops wherever the walk is. It runs where motion is allowed (main.js); without it the
@@ -18,6 +19,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { streetFilm } from './street-film.js';
+import { initScan } from '../control/scan.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,6 +33,7 @@ const DOWN = 1.05;   // and the way to it takes this many
 const END = [0.5, 0.49]; // where in the film the street runs to (tools/street-film.sh keeps it there)
 const CLOSE = 1.16;  // how much closer the lens is with a sign than between two
 const FAR = 1.34;    // and as the street comes up under the chapter above
+const SCAN = [0.5, 0.86]; // the scan of the country, in the control company's chapter: it starts while the window still opens
 const phone = matchMedia('(max-width: 760px)');
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -58,7 +61,7 @@ export function initStreet(street) {
   const lastSign = square.querySelector('.square-sign');
   const world = square.querySelector('.square-world');
   const body = square.querySelector('.square-world__body');
-  const place = square.querySelector('.square-world__place img');
+  const scan = initScan(square); // the country in dots, on the start of the control company's own drawing
   const roles = square.querySelector('.square-roles');
   // The window keeps the sign's keyline while it opens.
   const frame = document.createElement('span');
@@ -167,11 +170,11 @@ export function initStreet(street) {
         opacity: (1 - span([0.7, 0.78], r)).toFixed(3),
       });
     }
-    if (place) place.style.transform = `scale(${lerp(1.16, 1, ease(span([0.42, 0.82], r))).toFixed(4)})`;
+    scan?.to(span(SCAN, r));
     const legend = span([0.48, 0.62], r); // up while the window still opens, so it never opens on an empty frame
     body.style.opacity = legend.toFixed(3);
     body.style.transform = `translateY(${((1 - ease(legend)) * 40).toFixed(1)}px)`;
-    roles?.classList.toggle('is-in', r > 0.7); // CSS lays the lines and raises the rows, staggered (drive.css)
+    roles?.classList.toggle('is-in', r > SCAN[0] + (SCAN[1] - SCAN[0]) * 0.55); // CSS lays the lines and raises the rows, staggered (drive.css)
   }
 
   /* ---------------------------------------------------------------- the street's own life: it draws while it is on screen */

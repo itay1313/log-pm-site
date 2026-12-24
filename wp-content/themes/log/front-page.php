@@ -148,21 +148,15 @@ if ( $domains ) : ?>
 <?php endif; ?>
 
 <?php
-// The square opens onto a place: LOG's own aerial photograph of a roundabout at night, greyed under one even night
-// layer (the book: a place that carries text). The grey copy is used when it was uploaded; without the photograph
-// the world is plain night. Over it: the legend, and the control company's three roles on one thin line.
-$grey  = log_bk_photo_url( 'aerial-night-g.jpg' );
-$place = $grey ?: log_bk_photo_url( 'aerial-night.jpg' );
-$small = log_bk_photo_url( $grey ? 'aerial-night-s-g.jpg' : 'aerial-night-s.jpg' );
+// The square opens onto the control company's own drawing: the country in dots, and the orange line that goes down over
+// it and lights it (src/control/scan.js). Over plain night, with the legend and the company's three roles on one line.
 $roles = log_control_roles();
 ?>
 <section class="section section--control square" data-section="control" aria-labelledby="control-title">
 	<div class="container square__inner">
 		<p class="square-sign" aria-hidden="true"><span class="square-sign__name"><?php echo esc_html( log_text( 'control_title', 'חברת הבקרה' ) ); ?></span><?php echo log_ring_glyph(); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 		<div class="square-world">
-			<?php if ( $place ) : ?>
-				<figure class="square-world__place<?php echo $grey ? '' : ' square-world__place--colour'; ?>" aria-hidden="true"><img src="<?php echo esc_url( $place ); ?>"<?php echo $small ? sprintf( ' srcset="%s 900w, %s 2200w" sizes="100vw"', esc_url( $small ), esc_url( $place ) ) : ''; ?> alt="" width="2200" height="1238" loading="lazy" decoding="async"></figure>
-			<?php endif; ?>
+			<canvas class="square-world__land" aria-hidden="true"></canvas>
 			<div class="square-world__body">
 				<div class="square-world__lead">
 				<?php echo $chapter( $chapters ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
