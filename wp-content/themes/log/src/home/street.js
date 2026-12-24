@@ -112,12 +112,12 @@ export function initStreet(street) {
   let cur = -1, clear = 1; // the row that is marked; how much of the last sign's face is left
   const aim = () => (n ? (u < n - 1 + STAY ? u : lerp(n - 1 + STAY, n, span([0.05, 0.3], r))) : lerp(-DOWN, 0, span([0, 0.3], r)));
 
-  /** Hang a sign over the road: at its side street, at its distance. */
-  function hang(el, i, at, shown = 1) {
+  /** Hang a sign over the road: at its side street, at its distance. `low` is how far its chapter still has to come up. */
+  function hang(el, i, at, shown = 1, low = 0) {
     const { w, h, x, y } = plates[i], d = stand + STEP * (i - at);
     const k = d > 0.5 ? stand / d : 40;
     const o = shown * span([0.09, 0.15], k) * (1 - span([1.7, 2.6], k));
-    el.style.transform = `translate(${(end[0] + (x - end[0]) * k - (w * k) / 2).toFixed(1)}px, ${(end[1] + (y - end[1]) * k - (h * k) / 2).toFixed(1)}px) scale(${Math.min(k, 6).toFixed(4)})`;
+    el.style.transform = `translate(${(end[0] + (x - end[0]) * k - (w * k) / 2).toFixed(1)}px, ${(end[1] + (y - end[1]) * k - (h * k) / 2 - low).toFixed(1)}px) scale(${Math.min(k, 6).toFixed(4)})`;
     el.style.opacity = o.toFixed(3); // opacity only: a sign out of sight must still take keyboard focus
     return o;
   }
@@ -145,7 +145,8 @@ export function initStreet(street) {
 
     // The square: the last sign comes up, its face fades, and the window it leaves opens on the control company's world.
     clear = 1 - span([0.36, 0.44], r);
-    hang(lastSign, n, at, clear * span([0.02, 0.12], r));
+    // Its chapter is still scrolling up over the road while the sign comes near, and the sign keeps to its post all the same.
+    hang(lastSign, n, at, clear * span([0.02, 0.12], r), Math.max(0, innerHeight - r * (last4.end - last4.start)));
     lastSign.style.visibility = clear > 0.001 ? 'visible' : 'hidden';
     street.classList.toggle('is-covered', covered());
     if (r < 0.36) {
