@@ -208,7 +208,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 @supports (animation-timeline: scroll()) {
   /* The parts and not the row they stand in: a moved row would carry off the phone's lane bar, which is fixed to the
      window's foot. On a phone the two worlds are that bar, so they stay. */
-  html.motion body.home :is(.site-header__logo, .site-header__tools) { animation: header-settle linear both; animation-timeline: scroll(root); animation-range: 0 160px; }
+  html.motion body.home :is(.site-header__logo, .site-header__tools, .gantry__close) { animation: header-settle linear both; animation-timeline: scroll(root); animation-range: 0 160px; }
   @media (min-width: 901px) { html.motion body.home .site-header .twin-nav { animation: header-settle linear both; animation-timeline: scroll(root); animation-range: 0 160px; } }
 }
 @keyframes header-settle { from { translate: 0 calc(var(--frame) * .75); } }

@@ -57,17 +57,21 @@ if (header) {
   }
 }
 
-// The menu: a modal dialog (focus stays inside, Esc closes, the page behind is inert). The map pauses under it.
+// The menu: a modal dialog (focus stays inside, Esc closes, the page behind is inert). The map pauses under it. Its
+// drawing (menu.js) is fetched as the pointer or the focus comes near the button, and the names work without it.
 const menu = document.getElementById('site-menu');
 const menuBtn = document.querySelector('.menu-toggle');
 if (menu?.showModal && menuBtn) {
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let closing = false;
+  let closing = false, field = null;
+  const fetchField = () => (field ??= import('./menu.js').then((m) => m.initMenu(menu)).catch(() => null));
+  for (const e of ['pointerenter', 'focus', 'touchstart']) menuBtn.addEventListener(e, fetchField, { once: true, passive: true });
   const open = () => {
     menu.showModal();
     menuBtn.setAttribute('aria-expanded', 'true');
     document.body.classList.add('menu-open');
     window.LOGhero?.pause();
+    fetchField().then((f) => menu.open && f?.open());
     if (!still()) import('./motion.js').then((m) => m.menuIn(menu)).catch(() => {});
   };
   const close = async () => {
@@ -80,11 +84,11 @@ if (menu?.showModal && menuBtn) {
   menuBtn.addEventListener('click', open);
   menu.querySelector('.gantry__close')?.addEventListener('click', close);
   menu.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  menu.addEventListener('click', (e) => { if (e.target === menu) close(); });
   menu.addEventListener('close', () => {
     menuBtn.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('menu-open');
     window.LOGhero?.resume();
+    field?.then((f) => f?.close());
     menuBtn.focus();
   });
 }

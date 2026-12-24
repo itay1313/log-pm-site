@@ -27,7 +27,7 @@ export function lamp(scanY, y, step, passing) {
   return { a: 0.17 + 0.75 * t * t * (3 - 2 * t), k: passing ? 1 + 0.28 * Math.exp(-((d / 1.6) ** 2)) : 1 };
 }
 
-/** The dots row by row from the north, in units of one grid step, and the size of the grid. */
+/** The dots row by row from the north, in units of one grid step, and the size of the grid; `box` and `cell` place a point of the map in it. */
 export function country(rows) {
   const xs = LAND.map((p) => p[0]), ys = LAND.map((p) => p[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -39,5 +39,5 @@ export function country(rows) {
       if (inside(x0 + (c + 0.5) * s, y0 + (r + 0.5) * s)) dots.push({ c: c + 0.5, r: r + 0.5 });
     }
   }
-  return { dots, cols, rows };
+  return { dots, cols, rows, box: [x0, y0], cell: s };
 }
