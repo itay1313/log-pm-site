@@ -47,6 +47,9 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-area::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--legend-muted); transition: background-color var(--t-touch), box-shadow var(--t-touch); }
 .hero-area[aria-pressed=true]::before { background: var(--works); box-shadow: 0 0 0 4px color-mix(in srgb, var(--works) 28%, transparent); }
 .hero.is-filtered .hero-area[aria-pressed=false] { color: var(--legend-muted); }
+/* With one project up close there is nothing to choose between: they leave, and come back with the map (itay, 24.12.2026). */
+.hero-areas { transition: opacity var(--t-touch), visibility var(--t-touch); }
+.hero.is-focused .hero-areas { opacity: 0 !important; visibility: hidden; }
 
 /* The map's handles, under them: which way is north, and how near. */
 .hero-bar { position: absolute; z-index: 5; inset-inline-end: var(--edge-x); bottom: var(--edge); display: flex; flex-direction: column; gap: 8px; color: var(--legend); }
@@ -117,8 +120,9 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-pin[data-lean=end] .hero-pin__say { translate: calc(-50% + 18px) 0; }
 
 /*
- * A project up close, set like the build chapter ("איך אנחנו עובדים"): the name and its facts in the top start corner,
- * over a night that thins into the map. On a narrow window they stand under the picture.
+ * A project up close: its name and what it is, in the top start corner, over a night that thins into the map. One heavy
+ * thing, the name. Everything else is the project page's own list (.facts): a quiet label, a value, a hair under them,
+ * and the last hair is the stage's line. On a narrow window the words stand under the picture.
  */
 .hero-focus {
   --scrim: 0;
@@ -135,16 +139,16 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-focus :is(a, button, ul) { pointer-events: auto; }
 .hero-focus__back { min-height: 44px; margin: 0 0 1rem; padding: 0; border: 0; background: none; font: var(--type-legend); cursor: pointer; }
 .hero-focus__title { max-width: 14ch; margin: 0; font-size: var(--fs-h2); text-wrap: balance; }
-.hero-focus__meta { margin: .9rem 0 0; font-size: var(--fs-base); color: var(--legend-muted); }
-.hero-focus__facts { display: flex; gap: clamp(1.5rem, 3vw, 3rem); margin: clamp(1.5rem, 4vh, 2.5rem) 0 0; }
-.hero-focus__facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .4rem; }
-.hero-focus__facts dt { font: var(--type-label); color: var(--legend-muted); }
-.hero-focus__facts dd { margin: 0; font: var(--fw-light) var(--fs-headline)/.9 var(--font-figure); letter-spacing: var(--track-figure); }
-.hero-focus .stage-row { width: min(100%, 24rem); margin-top: clamp(1.5rem, 4vh, 2.5rem); --rule: color-mix(in srgb, var(--night-ink) 32%, transparent); }
-.hero-focus .stage-row__label { color: var(--legend-muted); }
+.hero-focus__meta { margin: 1rem 0 0; font-size: var(--fs-base); line-height: 1.4; color: var(--legend-muted); }
+.hero .hero-focus__facts { --row: .85rem; width: min(100%, 25rem); margin: clamp(1.75rem, 4.4vh, 2.75rem) 0 0; border-top: var(--rule-w) solid var(--hair-strong); }
+.hero .hero-focus__facts div { grid-template-columns: 7.5rem minmax(0, 1fr); align-items: baseline; padding: var(--row) 0; border-color: var(--hair); }
+.hero .hero-focus__facts dt { font: var(--type-meta); color: var(--legend-muted); }
+.hero .hero-focus__facts dd { line-height: 1.3; font-variant-numeric: tabular-nums; }
+/* The stage is the list's last row, and the line under it says how far the project has got. */
+.hero .hero-focus__facts .stage-row { position: relative; gap: 1rem; margin-bottom: 5px; border-bottom: 0; --rule: color-mix(in srgb, var(--night-ink) 32%, transparent); }
+.hero-focus__facts .stage-row__track { position: absolute; bottom: 0; inset-inline: 0; margin: 0; }
 .hero-focus .stage-row--done .stage-row__fill { --works: var(--legend); }
-.hero-focus .link-row { margin-top: clamp(1.25rem, 3.4vh, 2rem); }
-.hero-focus .link-row a { min-height: 44px; }
+.hero-focus__go { margin-top: clamp(1.75rem, 4.4vh, 2.75rem); }
 .hero-focus__list { width: min(100%, 26rem); max-height: 46vh; margin-top: 1.5rem; overflow: auto; border-top: var(--rule-w) solid var(--hair-strong); }
 .hero-focus__list li { border-bottom: var(--rule-w) solid var(--hair); }
 .hero-focus__list :is(a, button) { display: grid; gap: .15rem; width: 100%; padding: .8rem 0; border: 0; background: none; color: var(--legend); font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
@@ -178,9 +182,10 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
   .hero-focus__back { margin-bottom: .25rem; }
   .hero-focus__title { max-width: 20ch; }
   .hero-focus__meta { margin-top: .5rem; }
-  .hero-focus__facts, .hero-focus .stage-row, .hero-focus .link-row { margin-top: 1.1rem; }
+  .hero .hero-focus__facts { --row: .6rem; }
+  .hero .hero-focus__facts, .hero .hero-focus__go { margin-top: 1.1rem; }
   .hero-focus__list { max-height: 34vh; }
-  .hero-areas, .hero-bar { transition: opacity var(--t-touch), visibility var(--t-touch); }
+  .hero-bar { transition: opacity var(--t-touch), visibility var(--t-touch); }
   .hero.has-words :is(.hero-areas, .hero-bar) { opacity: 0 !important; visibility: hidden; }
 }
 
