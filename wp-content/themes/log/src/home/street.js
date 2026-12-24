@@ -89,12 +89,12 @@ export function initStreet(street) {
       const w = el.offsetWidth || 1, h = el.offsetHeight || 1, side = i === n ? 1 : -1;
       const x = small ? W / 2 : i === n ? W * 0.72 : Math.max(W * 0.3, w / 2 + 40);
       const y = Math.max(top + h / 2, end[1] - (CLEAR - EYE) * metre - h / 2);
-      const at = W / 2 + side * POST * metre - (x - w / 2); // the post, from the sign's own left edge
-      const arm = Math.max(0, -at, at - w), from = arm ? h / 2 : h; // and it starts under the plate, or at the arm's end
-      for (const [name, v] of [['--at', at], ['--arm', arm], ['--from', from], ['--post', end[1] + EYE * metre - y + h / 2 - from]]) el.style.setProperty(name, `${v.toFixed(0)}px`);
-      return { w, h, x, y };
+      return { w, h, x, y, side };
     });
-    road?.size(W, H, lens, end[1]);
+    if (!road) return;
+    // The steel that carries them is in the scene, so a car or a tree in front hides it and the wet road mirrors it.
+    road.posts(plates.map(({ w, h, x, y, side }) => ({ post: side * POST, from: (x - w / 2 - W / 2) / metre, to: (x + w / 2 - W / 2) / metre, foot: EYE + (end[1] - y - h / 2) / metre, tall: h / metre })));
+    road.size(W, H, lens, end[1]);
   }
 
   /** The drive at u: with sign i when u is i. It never quite stops: with a sign it still rolls closer. */

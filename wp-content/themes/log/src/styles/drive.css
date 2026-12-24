@@ -326,9 +326,8 @@ html.street-on .street__areas .section__title { margin-bottom: .45em; }
 
 /*
  * The signs. Each is the size it is read at, and street.js hangs it over the road: its place, its distance. A road sign
- * in the page's own colours: a dark plate, a thin white line set in from its edge, one name, on a post that stands on the
- * pavement (--at is where, from the plate's left edge; --from and --post, where it starts and how long it is) and, where the
- * plate hangs clear of it, two thin rails out to it (--arm).
+ * in the page's own colours: a dark plate, a thin white line set in from its edge, one name. The post it hangs from is part
+ * of the road (road-scene.js, posts()).
  */
 html.street-on .street__areas .domains { position: absolute; z-index: 1; inset: 0 calc(50% - 50vw); margin: 0; border: 0; overflow: hidden; }
 html.street-on .street__areas .domain { position: absolute; left: 0; top: 0; border: 0; opacity: 0; transform-origin: 0 0; will-change: transform, opacity; }
@@ -339,17 +338,7 @@ html.street-on :is(.street__areas .domain__link, .square-sign) {
   transition: outline-color var(--t-touch) var(--ease-out);
 }
 html.street-on .street__areas .domain__link { position: relative; }
-html.street-on :is(.street__areas .domain__link, .square-sign)::before,
-html.street-on :is(.street__areas .domain__link, .square-sign)::after {
-  content: ''; position: absolute; z-index: -1; display: block; inset: 50% auto auto 0; margin: 0; pointer-events: none; opacity: 1; transform: none; transition: none;
-}
-html.street-on :is(.street__areas .domain__link, .square-sign)::after {
-  top: var(--from); left: var(--at); width: 7px; height: var(--post); margin-left: -3.5px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--map-sky) 74%, var(--works)), var(--night-2) 55%, var(--night-deep)); /* round: lit from one side */
-}
-html.street-on :is(.street__areas .domain__link, .square-sign)::before {
-  left: min(var(--at), 100%); width: var(--arm); height: 34%; translate: 0 -50%; border: 0 solid color-mix(in srgb, var(--map-sky) 60%, var(--night-deep)); border-block-width: 4px; background: none;
-}
+html.street-on .street__areas .domain__link::before { display: none; } /* the list's own hover line */
 html.street-on .street__areas .domain__link { pointer-events: none; }
 html.street-on .street__areas .domain__link:hover, html.street-on .street__areas .domain__link:focus-visible {
   background: var(--plate); outline: var(--line-w) solid var(--works); outline-offset: calc(-7px - var(--line-w));

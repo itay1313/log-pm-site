@@ -499,11 +499,11 @@ export function roadScene(canvas, stops) {
   sky.frustumCulled = false; sky.renderOrder = -1;
 
   const uAt = { value: -2 };
-  const cars = traffic();
+  const cars = traffic(), partMat = shade(PART_V, PART_F);
   const glowMat = shade(GLOW_V, GLOW_F, {}, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
   street.add(
     many(box, shade(HOUSE_V, HOUSE_F, { ...glass, uWall: { value: rgb(color.night2) }, uWallLit: { value: mixed(color.mapBuildingFace, color.mapSky, 0.45) }, uIn: { value: mixed(color.worksLight, color.nightInk, 0.08) }, uInWhite: { value: cream }, uInCool: { value: mixed(color.mapRoadNational, color.nightInk, 0.3) } }), town.houses, [['aHouse', 4], ['aSize', 3]]),
-    many(box, shade(PART_V, PART_F), town.parts, [['aTint', 4]]),
+    many(box, partMat, town.parts, [['aTint', 4]]),
     many(card, shade(TREE_V, TREE_F, { uLeaves: { value: leaves() }, uTree: { value: mixed(color.mapTree, color.night, 0.35) }, uTreeLit: { value: rgb(color.mapTreeLit) } }), town.trees, [['aLeaf', 2]]),
     cars.bodies,
   );
@@ -562,6 +562,24 @@ export function roadScene(canvas, stops) {
     if (shown) draw(shown); // a canvas that changes size is empty until it is drawn: never leave it so for a frame
   }
 
+  /**
+   * What carries the signs, one entry a sign, in metres: where its post stands from the middle of the road (`post`), the
+   * plate's two edges (`from`, `to`), its lower edge over the road (`foot`) and its height (`tall`). The post stands on the
+   * pavement under the plate; where the plate hangs clear of it, two rails reach out to it.
+   */
+  let steel = null;
+  function posts(list) {
+    if (steel) { street.remove(steel); steel.geometry.dispose(); steel.dispose(); }
+    const c = mixed(color.nightDeep, color.mapSky, 0.55), bars = [];
+    const bar = (x, y, z, w, h) => bars.push([x, y, z, w, h, w > 1 ? 0.07 : 0.13, c.x, c.y, c.z, 0]);
+    list.forEach(({ post, from, to, foot, tall }, i) => {
+      const z = -i * STEP - 0.1, edge = post < from ? from : post > to ? to : null;
+      bar(post, 0, z, 0.13, edge === null ? foot + 0.1 : foot + tall * 0.7);
+      if (edge !== null) for (const at of [0.3, 0.68]) bar((post + edge) / 2, foot + tall * at, z, Math.abs(edge - post) + 0.1, 0.07);
+    });
+    street.add((steel = many(box, partMat, bars, [['aTint', 4]])));
+  }
+
   /** The window, how long the lens is (px) and how far down the window the horizon stands (px). */
   function size(w, h, lens, horizon) {
     W = Math.max(1, w); H = Math.max(1, h);
@@ -604,7 +622,7 @@ export function roadScene(canvas, stops) {
   }
 
   return {
-    size, draw, pace,
+    size, posts, draw, pace,
     warm: () => renderer.compileAsync(scene, camera).catch(() => {}),
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio }),
   };
