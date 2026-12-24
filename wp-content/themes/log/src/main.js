@@ -224,11 +224,10 @@ if (mapStage) {
 }
 if (hero) import('./hero.js').then((m) => m.initHero(hero)).catch((err) => { console.error(err); hero.classList.add('no-webgl'); });
 
-// The road below the map: the practice areas as gantries, then the exit into the control company.
-// CSS 3D only, so it needs motion allowed, not WebGL.
-const road = document.getElementById('road');
-if (road && !matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches) {
-  import('./home/road.js').then((m) => m.initRoad(road)).catch((err) => console.error(err));
+// The street below the map: a street sign for each practice area, then the square and the control company.
+const street = document.getElementById('street');
+if (street && !matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches) {
+  import('./home/street.js').then((m) => m.initStreet(street)).catch((err) => console.error(err));
 }
 
 // Background videos: a few navy-graded loops behind white-text bands (template-parts/video-bg.php).

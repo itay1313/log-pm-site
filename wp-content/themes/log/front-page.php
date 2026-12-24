@@ -117,22 +117,24 @@ $drive_project = (int) log_field( 'drive_project' );
 </div>
 
 <?php
-// The road (src/home/road.js): the practice areas pass overhead as gantry signs, each one held at reading distance,
-// with an index of all of them in the corner (built by road.js from this list); then an exit sign opens into
-// the control company: its place, its legend and its three roles. Without motion both are ordinary sections;
-// the scene is decoration only.
+// The street (src/home/street.js): a walk along a real city street, filmed (assets/video/SOURCES.md), with a practice area's
+// sign at every corner and an index of all of them in the corner of the window (built by street.js from this list); then the
+// last sign opens into the control company: its place, its legend and its three roles. Without motion both are ordinary
+// sections; the film is decoration only and is fetched when the street comes near.
+$film = static fn( string $file ): string => esc_url( LOG_THEME_URI . "/assets/video/street-walk-$file?v=" . filemtime( LOG_THEME_DIR . "/assets/video/street-walk-$file" ) );
 ?>
-<div class="road" id="road">
-<div class="road__scene" aria-hidden="true"><div class="road__plane"></div></div>
+<div class="street" id="street">
+<div class="street__scene" aria-hidden="true"><video muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" data-wide="<?php echo $film( '1920.mp4' ); ?>" data-wide-poster="<?php echo $film( '1920.jpg' ); ?>" data-tall="<?php echo $film( '810.mp4' ); ?>" data-tall-poster="<?php echo $film( '810.jpg' ); ?>"></video></div>
+<button type="button" class="vbg__toggle street__toggle" aria-pressed="false" hidden><span class="screen-reader-text">עצירת התנועה ברחוב</span></button>
 <?php
 if ( $domains ) : ?>
-	<section class="section section--domains gantries" data-section="domains" aria-labelledby="domains-title">
-		<div class="container gantries__inner">
+	<section class="section section--domains street__areas" data-section="domains" aria-labelledby="domains-title">
+		<div class="container street__inner">
 			<?php echo $chapter( 3 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<h2 class="section__title" id="domains-title"><?php echo log_title( log_text( 'domains_title', 'תחומי פעילות' ), true ); ?></h2>
 			<ul class="domains">
 				<?php foreach ( $domains as $d ) : ?>
-					<li class="domain" data-count="<?php echo (int) $domain_counts[ $d->slug ]; ?>">
+					<li class="domain" data-area="<?php echo esc_attr( $d->slug ); ?>" data-count="<?php echo (int) $domain_counts[ $d->slug ]; ?>">
 						<a class="domain__link" href="<?php echo esc_url( add_query_arg( 'domain', $d->slug, $projects_url ) ); ?>">
 							<h3 class="domain__name"><?php echo esc_html( $d->name ); ?></h3>
 							<?php if ( $line = log_field( 'sentence', 'term_' . $d->term_id ) ) : ?><p class="domain__line"><?php echo esc_html( $line ); ?></p><?php endif; ?>
@@ -146,7 +148,7 @@ if ( $domains ) : ?>
 <?php endif; ?>
 
 <?php
-// The exit opens onto a place: LOG's own aerial photograph of a roundabout at night, greyed under one even night
+// The square opens onto a place: LOG's own aerial photograph of a roundabout at night, greyed under one even night
 // layer (the book: a place that carries text). The grey copy is used when it was uploaded; without the photograph
 // the world is plain night. Over it: the legend, and the control company's three roles on one thin line.
 $grey  = log_bk_photo_url( 'aerial-night-g.jpg' );
@@ -154,24 +156,24 @@ $place = $grey ?: log_bk_photo_url( 'aerial-night.jpg' );
 $small = log_bk_photo_url( $grey ? 'aerial-night-s-g.jpg' : 'aerial-night-s.jpg' );
 $roles = log_control_roles();
 ?>
-<section class="section section--control exit" data-section="control" aria-labelledby="control-title">
-	<div class="container exit__inner">
-		<p class="exit-sign" aria-hidden="true"><span class="exit-sign__tag">יציאה</span><span class="exit-sign__name"><?php echo esc_html( log_text( 'control_title', 'חברת הבקרה' ) ); ?></span><i class="exit-sign__arrow"></i></p>
-		<div class="exit-world">
+<section class="section section--control square" data-section="control" aria-labelledby="control-title">
+	<div class="container square__inner">
+		<p class="square-sign" aria-hidden="true"><span class="square-sign__name"><?php echo esc_html( log_text( 'control_title', 'חברת הבקרה' ) ); ?></span><?php echo log_ring_glyph(); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+		<div class="square-world">
 			<?php if ( $place ) : ?>
-				<figure class="exit-world__place<?php echo $grey ? '' : ' exit-world__place--colour'; ?>" aria-hidden="true"><img src="<?php echo esc_url( $place ); ?>"<?php echo $small ? sprintf( ' srcset="%s 900w, %s 2200w" sizes="100vw"', esc_url( $small ), esc_url( $place ) ) : ''; ?> alt="" width="2200" height="1238" loading="lazy" decoding="async"></figure>
+				<figure class="square-world__place<?php echo $grey ? '' : ' square-world__place--colour'; ?>" aria-hidden="true"><img src="<?php echo esc_url( $place ); ?>"<?php echo $small ? sprintf( ' srcset="%s 900w, %s 2200w" sizes="100vw"', esc_url( $small ), esc_url( $place ) ) : ''; ?> alt="" width="2200" height="1238" loading="lazy" decoding="async"></figure>
 			<?php endif; ?>
-			<div class="exit-world__body">
-				<div class="exit-world__lead">
+			<div class="square-world__body">
+				<div class="square-world__lead">
 				<?php echo $chapter( $chapters ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				<h2 class="section__title" id="control-title"><?php echo log_title( log_text( 'control_title', 'חברת הבקרה' ), true ); ?></h2>
-				<div class="exit-world__say">
+				<div class="square-world__say">
 					<p class="section__lede"><?php echo esc_html( log_text( 'control_text', 'לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית: מעקב וניתוח ארצי, התרת חסמים, וחיבור בין השטח לממשל.' ) ); ?></p>
 					<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/control/' ) ); ?>">לעמוד חברת הבקרה<i class="arrow" aria-hidden="true"></i></a>
 				</div>
 				</div>
 				<?php if ( $roles ) : ?>
-					<ol class="exit-roles">
+					<ol class="square-roles">
 						<?php foreach ( $roles as $i => $r ) : ?>
 							<li style="--i: <?php echo (int) $i; ?>"><?php echo log_stage_ring( $i + 1 ); ?><h3><?php echo esc_html( $r['name'] ?? '' ); ?></h3><?php if ( ! empty( $r['text'] ) ) : ?><p><?php echo esc_html( $r['text'] ); ?></p><?php endif; ?></li>
 						<?php endforeach; ?>

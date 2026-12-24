@@ -142,7 +142,7 @@ function sections() {
   const covered = !!document.documentElement.dataset.covered;
   const seen = (el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight * 0.88 && r.bottom > 0; };
   const pieces = gsap.utils.toArray(`${PICTURES}, ${ROWS}, ${WORDS}`)
-    .filter((el) => !el.closest('.hero, .gantry, .drive-country, .drive-build, .road') && !el.parentElement.closest(`${PICTURES}, ${ROWS}`) && (covered || !seen(el)));
+    .filter((el) => !el.closest('.hero, .gantry, .drive-country, .drive-build, .street') && !el.parentElement.closest(`${PICTURES}, ${ROWS}`) && (covered || !seen(el)));
   if (!pieces.length) return;
   gsap.set(pieces.filter((el) => !el.matches(PICTURES)), { opacity: 0, y: RISE });
   gsap.set(pieces.filter((el) => el.matches(PICTURES)), { clipPath: 'inset(0% 0% 100% 0%)' });

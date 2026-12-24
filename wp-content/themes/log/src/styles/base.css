@@ -57,7 +57,7 @@ input, textarea { caret-color: var(--works); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 /* The focus ring: deep orange holds 3.5:1 on paper and on navy; navy grounds get the bright orange. */
 :root { --focus: var(--works-deep); }
-:is(.site-header, .gantry, .hero, .drive, .road, .opener, .section--night, .section--control, .site-footer) { --focus: var(--works); }
+:is(.site-header, .gantry, .hero, .drive, .street, .opener, .section--night, .section--control, .site-footer) { --focus: var(--works); }
 ::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: var(--paper); }
 ::-webkit-scrollbar-thumb { background: var(--slate); border: 3px solid var(--paper); border-radius: var(--r-control); }

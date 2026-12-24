@@ -345,7 +345,7 @@ function log_own_photo( string $file, string $alt, int $height ): string {
 
 /**
  * The control company's three roles: the rows the editor wrote on the control page, or this fallback copy.
- * The control page lists them in full and the home page's exit into the control company shows the same three,
+ * The control page lists them in full and the home page's way into the control company shows the same three,
  * so both read them from here. tools/sync-text-defaults.py copies this fallback into the page's ACF group.
  *
  * @return array<int, array{name?: string, text?: string}>
