@@ -515,7 +515,7 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
     // With one project up close, only its own sign is on the map.
     const small = [], opened = [], marks = [];
     const inside = (s, d) => s && s.x > d && s.x < W - d && s.y > d && s.y < H - d;
-    const under = headerEdge() + RING + 4; // an O that has another corner to stand at is never cut by the header
+    const under = headerEdge() + RING + 4; // an O with another free corner is not left to be cut by the header
     for (const it of focus ? [focus] : shown()) {
       const s = scene.toScreen(it.x, it.z);
       it.px = s ? it.size * s.k : 0;
@@ -535,11 +535,15 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
     // The O of an open plan stands at one of its corners, and stays there until that corner leaves the window or another
     // sign comes to it. With no corner free it stands on the plan's place, or wherever it has the most room.
     for (const [it, s] of opened) {
-      const at = it.corners.map((c, i) => { const q = scene.toScreen(...c); const o = inside(q, 14) ? way(s, beside(q, i), it.open) : null; return o && o.y > under ? o : null; });
+      const at = it.corners.map((c, i) => { const q = scene.toScreen(...c); return inside(q, 14) ? way(s, beside(q, i), it.open) : null; });
       if (!at.some(Boolean)) continue;
-      at.push(inside(s, 14) && s.y > under ? { x: s.x, y: s.y } : null);
+      at.push(inside(s, 14) ? { x: s.x, y: s.y } : null);
       const free = at.map((q) => (q ? room(q) : -Infinity));
-      if (!(free[it.corner] >= 0)) { const i = free.findIndex((d) => d >= 0); it.corner = i < 0 ? free.indexOf(Math.max(...free)) : i; }
+      const clear = (i) => free[i] >= 0 && at[i].y > under;
+      if (!clear(it.corner)) {
+        const i = free.findIndex((d, n) => clear(n));
+        if (i >= 0) it.corner = i; else if (!(free[it.corner] >= 0)) { const n = free.findIndex((d) => d >= 0); it.corner = n < 0 ? free.indexOf(Math.max(...free)) : n; }
+      }
       marks.push({ ...at[it.corner], r: RING, stage: it.stage, items: [{ it }] });
     }
     const still = !scene.moving() && !scene.zooming(), px = still ? Math.round : (v) => Math.round(v * 10) / 10; // sharp at rest, smooth on the move
