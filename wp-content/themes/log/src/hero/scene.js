@@ -127,8 +127,8 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     rail: lineMaterial(C.road, 0.0, fogUniforms),
     sea: seaMaterial(C.sea, reduced ? 1 : 0, revealUniforms),
     building: siteBuildings(new THREE.MeshLambertMaterial({ color: C.buildingFace, emissive: color.nightDeep, side: THREE.FrontSide }), C.buildingLine, reduced ? 1 : 0),
-    planFill: new THREE.MeshBasicMaterial({ color: C.plan, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }),
-    planFillLarge: new THREE.MeshBasicMaterial({ color: C.plan, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }),
+    planFill: new THREE.MeshBasicMaterial({ color: C.plan, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }),
+    planFillLarge: new THREE.MeshBasicMaterial({ color: C.plan, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }),
     planEdge: lineMaterial(C.plan, 1.0, fogUniforms),
     planEdgeLarge: lineMaterial(C.plan, 1.0, fogUniforms),
   };

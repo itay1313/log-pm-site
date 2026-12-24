@@ -12,6 +12,7 @@
  * Without WebGL, or if the map fails, the list of projects takes its place.
  */
 import { track } from './consent.js';
+import { breathe } from './breathe.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const placeOf = (p) => [...new Set([p.city, p.authorityName].filter(Boolean))].join(' · ');
@@ -29,6 +30,9 @@ export async function initHero(hero) {
   let open = query().get('p'); // the project the camera is with
   let map = null;
 
+  // The map's code and its projects set out together: neither waits for the other.
+  const code = webgl() ? import('./hero/map3d.js') : null;
+  code?.catch(() => {}); // answered below, where the list takes the map's place
   const features = (await fetch(`${window.LOG.rest}map`).then((r) => r.json())).features;
   const pred = (p) => !area || p.area === area;
 
@@ -95,12 +99,12 @@ export async function initHero(hero) {
     hero.classList.add('no-webgl');
     renderList();
   };
-  if (!webgl()) return fallback();
+  if (!code) return fallback();
 
   /* ---------------------------------------------------------------- the map */
 
   try {
-    const { mount3D } = await import('./hero/map3d.js');
+    const { mount3D } = await code;
     map = await mount3D(hero, features, {
       pred,
       onFocus(slug, { push = false } = {}) {
@@ -139,6 +143,7 @@ export async function initHero(hero) {
     if (saved?.at !== location.search) saved = saved && { view: null };
   }
 
+  await breathe(); // the scene was one long piece of work: let the visitor in before the next
   // The drive: the scroll takes the camera from here on down the page (reduced motion keeps the map still).
   // A phone on its side is too low for chapters of one screen each: there they follow one another as plain sections.
   if (!still && !matchMedia('(max-height: 480px)').matches) import('./home/drive.js').then((m) => m.initDrive(hero, map, features)).catch((err) => console.error(err));
