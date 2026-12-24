@@ -35,5 +35,10 @@ add_filter( 'body_class', function ( array $classes ): array {
 	if ( is_front_page() || is_singular( 'log_project' ) ) {
 		$classes[] = 'has-cover';
 	}
+	// The control company is a night world of its own. By the file in use, not by WordPress's own class: a page can get
+	// page-control.php by its address alone, and then it carries no "page-template-page-control".
+	if ( basename( (string) ( $GLOBALS['template'] ?? '' ) ) === 'page-control.php' ) {
+		$classes[] = 'is-control';
+	}
 	return $classes;
 } );

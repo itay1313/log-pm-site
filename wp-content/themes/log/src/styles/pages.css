@@ -27,7 +27,7 @@ body:not(.home) .opener-hang:has(.opener-hang__media > *) + .section { padding-t
 .opener + .container > .filters:first-child, .opener + .filters { padding-top: var(--gap-page); }
 body:not(.home) .section > .container { position: relative; padding-top: clamp(1.4rem, 2.4vw, 2.25rem); }
 body:not(.home) .section > .container::before { content: ''; position: absolute; top: 0; inset-inline: 0; height: var(--line-w); background: var(--ink); transform-origin: 100% 50%; }
-body.page-template-page-control .section > .container::before { background: var(--hair-strong); } /* the structural line on night */
+body.is-control .section > .container::before { background: var(--hair-strong); } /* the structural line on night */
 @media (prefers-reduced-motion: no-preference) {
   html.js-motion body:not(.home) .section > .container::before { transform: scaleX(0); transition: transform var(--t-scene) var(--ease-in-out); }
   html.js-motion body:not(.home) .section.is-in > .container::before { transform: none; }
@@ -65,7 +65,7 @@ body:not(.home) .section > .container > .section__title + * { margin-top: 0; }
 }
 
 /* The control company is its own world: the whole page in night, header and lanes included. */
-body.page-template-page-control {
+body.is-control {
   --paper: var(--plate); --paper-2: var(--plate-2); --ink: var(--legend); --slate: var(--legend-muted);
   --rule: var(--plate-line); --rule-soft: var(--night-rule-soft); --works-deep: var(--works);
   color-scheme: dark; background: var(--plate); color: var(--legend);
