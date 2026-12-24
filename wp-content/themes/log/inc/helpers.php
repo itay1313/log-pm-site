@@ -466,3 +466,19 @@ function log_standins( string $set ): array {
 	}
 	return $out;
 }
+
+/** The About page's two opening paragraphs until someone writes them in the page's editor. */
+function log_about_intro(): string {
+	return "<p>הצוות של לוג רב-תחומי: אדריכלות, תכנון עיר ואזור, מדיניות ציבורית, הנדסה, גיאוגרפיה וחברה.</p>\n"
+		. '<p>אנחנו עובדים משני משרדים, בירושלים ובתל אביב, ומלווים רשויות, משרדי ממשלה ויזמים בכל הארץ.</p>';
+}
+
+/** The editor opens with the paragraphs that are live, never empty: the same promise the text fields keep (log-core/inc/acf.php). */
+add_filter( 'the_editor_content', function ( $content ) {
+	$screen = is_admin() ? get_current_screen() : null;
+	$post   = get_post();
+	if ( ! $screen || $screen->base !== 'post' || ! $post || trim( (string) $content ) !== '' || $post->post_content !== '' ) {
+		return $content;
+	}
+	return $post->post_type === 'page' && log_page_template( $post->ID ) === 'page-about.php' ? log_about_intro() : $content;
+}, 5 );
