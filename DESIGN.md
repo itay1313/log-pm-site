@@ -358,10 +358,15 @@ No filled circle bigger than the dot, no thick circle, no gradient circle, no ri
 
 Two kinds (chapter 09).
 
-- **Places:** aerial and city pictures. A place that carries text is greyed and takes one even layer, from light paper to night (`grayscale(.85)` under the scrim: the project hero photo, the three city films). Small text on a place is white, never grey or orange, and the layer thickens to night behind it: 4.5:1 over a white roof, measured on the pixels (the book, 24.12.2026). In the book, glass on a photograph carries 66% night for the same reason (`--on-photo`). No layer without text on it.
+- **Places:** aerial and city pictures. A place that carries text is greyed and takes one even layer, from light paper to night (`grayscale(.85)` under the scrim: the opening of a page, the three city films; a project's opening is the exception, below). Small text on a place is white, never grey or orange, and the layer thickens to night behind it: 4.5:1 over a white roof, measured on the pixels (the book, 24.12.2026). In the book, glass on a photograph carries 66% night for the same reason (`--on-photo`). No layer without text on it.
 - **People:** natural colour, daylight, no layer and no grey. On a team page a person stands in the split circle. No line crosses a face.
 
-Real pictures only: LOG's people and LOG's projects. The drawing that stands in for a project without a photo keeps its orange.
+Real pictures only: LOG's people and LOG's projects. A project without a photograph shows a real Israeli city, never a drawing (itay, 24.12.2026), until LOG uploads its own in the project's "featured image": then the stand-in goes by itself.
+
+- The stand-ins are one series: `tools/project-photos.py` brings every frame to the same evening (one middle tone, black on the night, colour leaning to navy and amber). A new one goes through the tool and into `SOURCES.md`. No religious or national landmark, no place across the Green Line, and no developer's or contractor's sign in the frame.
+- A project gets a picture of its own city when there is one, and otherwise the one shown longest ago (`log_project_standin()`): neighbours never match, and the tile and the project's page show the same picture.
+- They are not LOG's projects, so one quiet line says so wherever they show: "התמונות להמחשה" (`log_standin_note()`). It leaves with the last stand-in.
+- A project's opening keeps the picture's colour. Its words stand at the foot, so the layer is night under them and under the header, and nearly clear between. Small words there are white, and everything holds 4.5:1 over all 26 pictures (measured 24.12.2026).
 
 ## Icons
 

@@ -222,12 +222,12 @@ body.page-template-page-control {
 .card__link { display: block; text-decoration: none; color: inherit; }
 .card__media { position: relative; margin: 0 0 1.1rem; aspect-ratio: 4 / 3; overflow: hidden; background: var(--plate); }
 .card__media img { width: 100%; height: 100%; object-fit: cover; }
-.card__media :is(img, .card__art) { transition: scale var(--t-scene) var(--ease-out); }
-.card__link:is(:hover, :focus-visible) .card__media :is(img, .card__art) { scale: 1.04; } /* one answer to a pointer: the place comes nearer */
-.card__placeholder, .card__placeholder.is-drawn { display: block; width: 100%; height: 100%; background: var(--plate); }
-/* The drawing is a few hundred vector shapes. On a layer of its own it is rastered once; without one it was drawn
-   again on every frame of its tile's reveal, and a slow machine scrolled the projects list at a third of the speed. */
-.card__art { display: block; width: 100%; height: 100%; will-change: transform; }
+.card__media img { transition: scale var(--t-scene) var(--ease-out); }
+.card__link:is(:hover, :focus-visible) .card__media img { scale: 1.04; } /* one answer to a pointer: the place comes nearer */
+/* One quiet line while other cities stand in for LOG's own pictures (log_standin_note()). */
+.standin-note { font: var(--type-label); color: var(--slate); margin: 0; }
+.standin-note--list { display: none; margin-bottom: 1.5rem; }
+.projects.is-filtered .standin-note--list { display: block; }
 .card__body { display: grid; gap: .35rem; }
 .card__meta { order: -1; font: var(--type-label); color: var(--slate); margin: 0; }
 .card__title { font: var(--type-h4); letter-spacing: var(--track-heading); margin: 0; }
@@ -271,7 +271,8 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .chip { font: var(--type-legend); padding: .6rem 1.25rem; border: 0; border-radius: var(--r-control); background: transparent; color: var(--slate); cursor: pointer; box-shadow: inset 0 0 0 var(--line-w) var(--rule); transition: color var(--t-touch), box-shadow var(--t-touch); }
 .chip.is-active { color: var(--ink); box-shadow: inset 0 0 0 var(--line-w) var(--ink); }
 .featured { padding-top: var(--gap-page); margin-bottom: var(--gap-section); }
-.featured__title { font-size: var(--fs-h2); margin-bottom: clamp(1.5rem, 2.6vw, 2.25rem); }
+.featured__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.75rem; margin-bottom: clamp(1.5rem, 2.6vw, 2.25rem); }
+.featured__title { font-size: var(--fs-h2); margin: 0; }
 /* The first leads on a row of its own; the rest share the next row evenly, however many there are. */
 .featured__grid { display: flex; flex-wrap: wrap; gap: 2.75rem 1.75rem; }
 .featured__grid .card--featured { flex: 1 1 210px; min-width: 0; }
@@ -303,14 +304,16 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 
 /* ------------------------------------------------------------------ project page */
 
-/* The hero is the opener at full window height, standing on the project's place (opener.css). The drawing that
-   stands in for a missing photo keeps its orange, so it takes a lighter layer than a photograph does. */
-.project__art-svg { display: block; width: 100%; height: 100%; }
-.project__hero .opener__place:has(> .project__art)::after { background: linear-gradient(0deg, var(--night) 0%, color-mix(in srgb, var(--night) 82%, transparent) 24%, color-mix(in srgb, var(--night-deep) 34%, transparent) 50%, transparent 78%); } /* it ends on the page's own night: no edge where the drawing stops */
-@media (max-width: 760px) { /* on a phone the way back stands on the buildings: night has to reach it */
-  .project__hero .opener__place:has(> .project__art)::after { background: linear-gradient(0deg, var(--night) 0%, color-mix(in srgb, var(--night) 84%, transparent) 42%, color-mix(in srgb, var(--night-deep) 40%, transparent) 54%, transparent 74%); }
-  .project__hero .back-link--light { color: var(--legend); }
+/* The hero is the opener at full window height, standing on the project's place (opener.css). The words keep to its
+   foot, so the picture keeps its colour above them: the layer is night under the words and under the header, clear
+   between, and ends on the page's own night with no edge where the picture stops. */
+.project__hero .opener__place > :is(img, video) { filter: saturate(.9); }
+.project__hero .opener__place::after { background: linear-gradient(0deg, var(--night) 0%, color-mix(in srgb, var(--night) 86%, transparent) 24%, color-mix(in srgb, var(--night) 56%, transparent) 44%, color-mix(in srgb, var(--night) 24%, transparent) 60%, color-mix(in srgb, var(--night) 24%, transparent) 70%, color-mix(in srgb, var(--night) 40%, transparent) 82%, color-mix(in srgb, var(--night) 74%, transparent) 100%); }
+@media (max-width: 760px) { /* the words take more of a phone's height */
+  .project__hero .opener__place::after { background: linear-gradient(0deg, var(--night) 0%, color-mix(in srgb, var(--night) 88%, transparent) 40%, color-mix(in srgb, var(--night) 60%, transparent) 54%, color-mix(in srgb, var(--night) 26%, transparent) 68%, color-mix(in srgb, var(--night) 28%, transparent) 76%, color-mix(in srgb, var(--night) 46%, transparent) 86%, color-mix(in srgb, var(--night) 74%, transparent) 100%); }
 }
+.project__hero :is(.back-link--light, .stage-row__label) { color: var(--legend); }
+.project__hero .standin-note { color: var(--legend-muted); }
 .project__hero .opener__text { max-width: 30rem; width: 100%; }
 .project__hero .opener__text > * { width: 100%; }
 .project__meta { font: var(--type-name); color: var(--legend); margin: 0; }

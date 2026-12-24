@@ -14,15 +14,21 @@ $sqm    = log_field( 'sqm_employment', $id );
 $domain = log_first_term( $id, 'log_domain' );
 $place  = log_project_place( $id );
 $tag    = $page ? 'a' : 'div';
+// How wide the picture stands: the lead of the featured ones, the others beside it, a tile in the list (a small square on a phone).
+$sizes  = [ 'sizes' => match ( $args['featured'] ?? '' ) {
+	'lead'  => '(max-width: 760px) 100vw, 56vw',
+	'row'   => '(max-width: 760px) 100vw, 360px',
+	default => '(max-width: 560px) 104px, 380px',
+} ];
 ?>
 <article class="card card--project<?php echo $page ? '' : ' card--nopage'; ?><?php echo empty( $args['featured'] ) ? '' : ' card--featured'; ?>"
 	<?php echo log_project_data( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_project_data() ?>>
 	<<?php echo $tag; ?> class="card__link"<?php echo $page ? ' href="' . esc_url( get_permalink() ) . '"' : ''; ?>>
 		<figure class="card__media">
 			<?php if ( has_post_thumbnail() ) : ?>
-				<?php the_post_thumbnail( 'log-card', [ 'loading' => 'lazy' ] ); ?>
-			<?php else : // one fallback image per domain, drawn by CSS ?>
-				<span class="card__placeholder" data-id="<?php echo (int) $id; ?>" data-domain="<?php echo esc_attr( $domain?->slug ?? '' ); ?>" data-stage="<?php echo (int) ( $stage['completed'] ? 4 : $stage['number'] ); ?>" aria-hidden="true"></span>
+				<?php the_post_thumbnail( 'log-card', [ 'loading' => 'lazy' ] + $sizes ); ?>
+			<?php else : // a real city stands in until LOG uploads this project's own picture ?>
+				<?php echo log_project_standin_img( $id, [ 'loading' => 'lazy' ] + $sizes ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_project_standin_img() ?>
 			<?php endif; ?>
 		</figure>
 		<div class="card__body">

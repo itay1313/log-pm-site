@@ -27,3 +27,34 @@ Squares are 640 px, the careers ones 1000 x 750. Page: `unsplash.com/photos/<id>
 The openings of the control company and About pages are not here: they use LOG's own photographs from
 `uploads/log-brand/` (`aerial.jpg`, `team.jpg`), through `log_own_photo()`. The careers page opens on the older
 stock picture `assets/img/about-team.jpg` (`log_team_standin()`), which also covers About where `team.jpg` is missing.
+
+## Projects (`projects/`)
+
+Real Israeli cities on the tile and the opening of a project that has no photograph yet. They are not LOG's projects, and
+the page says so ("התמונות להמחשה"). `log_project_standin()` in `inc/helpers.php` deals them out; a featured image on the
+project replaces its stand-in. Each frame is `<name>.webp` (800 x 600) and `<name>-wide.webp` (1440 x 1080), cut and
+graded from the original by `tools/project-photos.py`.
+
+All from Pexels under the Pexels License (free, commercial use, no credit required; not for resale as-is).
+Page: `pexels.com/photo/<id>`.
+
+| Frames | Place | Photographer | Pexels id |
+|---|---|---|---|
+| `quarter`, `courts` | Modi'in | Shay Safrai | 9737117 |
+| `houses` | Holon | Ofir Eliav | 4192246 |
+| `blocks` | Holon | Ofir Eliav | 4192245 |
+| `circle`, `slope` | Umm al-Fahm | Abdallah Agbaria | 17767300 |
+| `roofs`, `school` | Umm al-Fahm | Abdallah Agbaria | 27132500 |
+| `gold`, `old-north` | Tel Aviv | Kelly | 17291321 |
+| `tower`, `pair` | Tel Aviv | Kelly | 17291332 |
+| `terraces` | Tel Aviv | Kelly | 17291327 |
+| `site` | Tel Aviv | Kelly | 17291326 |
+| `ayalon`, `offices` | Tel Aviv and Ramat Gan | Ann Perkas | 14971894 |
+| `slabs`, `cranes` | Tel Aviv | Ann Perkas | 14971895 |
+| `balconies` | Tel Aviv | Olga Shenderova | 18844906 |
+| `facade` | Ramat Gan | Angela García | 1530355 |
+| `haifa-1` | Haifa | Kelly | 17291340 |
+| `haifa-2` | Haifa | Regan D'Souza | 34793422 |
+| `netanya` | Netanya | Andres Figueroa | 19400722 |
+| `ashdod-1`, `ashdod-2` | Ashdod | Lio Voo | 12719834, 12719775 |
+| `ashkelon` | Ashkelon | Lio Voo | 12915535 |

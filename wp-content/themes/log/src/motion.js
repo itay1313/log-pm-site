@@ -100,7 +100,7 @@ function openers() {
   const wait = document.documentElement.dataset.covered ? 0.4 : 0.1;
   for (const op of document.querySelectorAll('.opener')) {
     const q = (sel) => op.querySelector(sel);
-    const [h, v, dot, n, place] = ['.opener__h', '.opener__v', '.opener__dot', '.opener__n', '.opener__place > :is(img, video, .project__art)'].map(q);
+    const [h, v, dot, n, place] = ['.opener__h', '.opener__v', '.opener__dot', '.opener__n', '.opener__place > :is(img, video)'].map(q);
     const rest = op.querySelectorAll('.opener__kicker, .opener__text > *, .opener__side > *');
     gsap.set([q('.opener__cross'), n, ...rest], { opacity: 1 });
     const tl = gsap.timeline({ delay: wait });
