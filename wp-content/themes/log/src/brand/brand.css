@@ -325,8 +325,8 @@ img, svg { display: block; max-width: 100%; }
 .bk-glass-pin i::after { content: ''; position: absolute; bottom: calc(-4 * var(--u)); left: 50%; width: calc(9 * var(--u)); height: calc(9 * var(--u)); margin-left: calc(-4.5 * var(--u)); border-radius: 50%; background: var(--works); box-shadow: 0 0 0 calc(3 * var(--u)) color-mix(in srgb, var(--works) 30%, transparent); }
 .bk-glass-chip { display: inline-flex; align-items: baseline; gap: .3em; padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: 99px; font: var(--fw-medium) calc(14 * var(--u))/1 var(--font-display); white-space: nowrap; }
 .bk-glass-chip b { font: var(--fw-light) calc(22 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); }
-.bk-glass-card { position: absolute; inset-inline-end: calc(26 * var(--u)); top: calc(26 * var(--u)); display: grid; gap: calc(4 * var(--u)); padding: calc(14 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)); border-radius: calc(18 * var(--u)); font-size: calc(13 * var(--u)); }
-.bk-glass-card small { font: var(--fw-medium) calc(13 * var(--u))/1 var(--font-display); opacity: .8; }
+.bk-glass-card { --on-photo: 76%; position: absolute; inset-inline-end: calc(26 * var(--u)); top: calc(26 * var(--u)); display: grid; gap: calc(4 * var(--u)); padding: calc(14 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)); border-radius: calc(18 * var(--u)); font-size: calc(13 * var(--u)); }
+.bk-glass-card small { font: var(--fw-medium) calc(13 * var(--u))/1 var(--font-display); }
 .bk-glass-card b { font: var(--fw-light) calc(52 * var(--u))/.9 var(--font-figure); letter-spacing: var(--track-figure); }
 .bk-glass-tag { position: absolute; inset-inline: calc(18 * var(--u)); bottom: calc(18 * var(--u)); display: grid; gap: calc(3 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)); border-radius: calc(16 * var(--u)); font-size: calc(13 * var(--u)); }
 .bk-glass-tag b { font: var(--fw-bold) calc(16 * var(--u))/1.1 var(--font-display); }
