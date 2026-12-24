@@ -124,7 +124,7 @@ $drive_project = (int) log_field( 'drive_project' );
 $film = static fn( string $file ): string => esc_url( LOG_THEME_URI . "/assets/video/street-walk-$file?v=" . filemtime( LOG_THEME_DIR . "/assets/video/street-walk-$file" ) );
 ?>
 <div class="street" id="street">
-<div class="street__scene" aria-hidden="true"><video muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" data-wide="<?php echo $film( '1920.mp4' ); ?>" data-wide-poster="<?php echo $film( '1920.jpg' ); ?>" data-tall="<?php echo $film( '810.mp4' ); ?>" data-tall-poster="<?php echo $film( '810.jpg' ); ?>"></video></div>
+<div class="street__scene" aria-hidden="true"><video muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" data-wide="<?php echo $film( '1920.mp4' ); ?>" data-wide-poster="<?php echo $film( '1920.jpg' ); ?>" data-tall="<?php echo $film( '810.mp4' ); ?>" data-tall-poster="<?php echo $film( '810.jpg' ); ?>"></video><picture><source media="(max-aspect-ratio: 4/5)" srcset="<?php echo $film( '810.jpg' ); ?>" width="810" height="1440"><img src="<?php echo $film( '1920.jpg' ); ?>" width="1920" height="1080" alt="" loading="lazy" decoding="async"></picture></div>
 <button type="button" class="vbg__toggle street__toggle" aria-pressed="false" hidden><span class="screen-reader-text">עצירת התנועה ברחוב</span></button>
 <?php
 if ( $domains ) : ?>

@@ -220,10 +220,22 @@ html.drive-on .drive-build.is-live .process li .build-facts { grid-column: 1 / -
  * html.street-on (src/home/street.js: motion allowed) turns the practice areas and the control company into one walk
  * along a real city street in the evening. A sticky scene holds the film (street-film.js); the practice areas are the
  * street signs at its corners, the page's own list stood in the film's perspective; then the last sign opens into the
- * control company's world. Without it both are the usual sections.
+ * control company's world. Without it (reduced motion, a phone on its side, no script) the street is a still, and the
+ * areas are a plain list on the same night under it.
  */
 .street { position: relative; }
-.street__scene, .street__toggle { display: none; }
+.street__toggle { display: none; }
+html.street-on .street__scene picture, html:not(.street-on) .street__scene video { display: none; }
+html:not(.street-on) .street__scene { position: relative; height: clamp(16rem, 56vh, 34rem); overflow: hidden; background: var(--plate); }
+html:not(.street-on) .street__scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
+html:not(.street-on) .street__scene::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, var(--plate) 0, transparent 34%, transparent 46%, var(--plate) 100%), color-mix(in srgb, var(--night) 14%, transparent);
+}
+html:not(.street-on) .street__areas {
+  --ink: var(--legend); --slate: var(--legend-muted); --rule: var(--plate-line); --works-deep: var(--works);
+  padding-top: 0; margin-top: -3rem; background: linear-gradient(180deg, transparent 0, var(--plate) 3rem); color: var(--legend);
+}
 /*
  * After the build chapter the street doesn't start below it but under it: it stands 40vh up, behind that chapter's
  * night, so the street is at the chapter's bottom edge when the chapter lifts, and no empty screen goes by between
