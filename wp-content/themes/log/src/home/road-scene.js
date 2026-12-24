@@ -13,8 +13,9 @@
 import * as THREE from 'three';
 import { color } from '../tokens/tokens.js';
 import { EYE, STEP } from './road-plan.js';
+import { PEOPLE_V, peopleShader, WALKER, COAT, DOG, CYCLIST, STANDING, WINDOW, TABLE } from './road-people.js';
 
-const KERB = 6.3, WALL = 13.2; // half the road, and from the middle to the house fronts
+const KERB = 5, WALL = 13.2; // half the road, and from the middle to the house fronts: a lane each way, and room to walk
 const CROSS = [3, 13];        // the side street after a sign: from and to, past it
 const PLOT = [17, 39];        // the planned building's plot, past the sign, on the right
 const LAMPS = 29;             // between two lamps on one side; the other side's stand half way
@@ -40,12 +41,12 @@ const AIR = /* glsl */ `
   uniform float uTime;
   float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-  /** The evening sky in a direction: navy above, lighter over the roofs, and the city's own glow where the road ends. */
+  /** The sky just after the sun has gone: navy above, a warm band over the roofs, and the light it left where the road ends. */
   vec3 air(vec3 d) {
     float h = max(d.y, 0.0);
     vec3 c = mix(uLow, uZenith, 1.0 - exp(-h * 4.6));
-    float g = exp(-(d.x * d.x * 9.0 + h * h * 42.0));
-    return c + uGlow * g * 0.52;
+    float g = exp(-(d.x * d.x * 5.0 + h * h * 26.0)), low = exp(-h * h * 34.0);
+    return mix(c, uGlow, low * 0.15) + uGlow * g * 0.5;
   }
   vec3 haze(vec3 c, vec3 toP) {
     float d = length(toP);
@@ -56,7 +57,7 @@ const AIR = /* glsl */ `
   /** What the street lamps give a point: they stand every ${LAMPS} m on each side, the two sides half a step apart. */
   float lamp(vec3 p, float side) {
     float z = mod(p.z + side * ${(LAMPS / 4).toFixed(2)}, ${LAMPS.toFixed(1)}) - ${(LAMPS / 2).toFixed(2)};
-    vec3 d = vec3(p.x - side * 5.3, p.y - 8.2, z);
+    vec3 d = vec3(p.x - side * ${(KERB - 0.8).toFixed(1)}, p.y - 8.2, z);
     float under = smoothstep(8.6, 5.0, p.y);
     return under * 46.0 / (30.0 + dot(d, d) * dot(d, d) * 0.022 + d.x * d.x * 0.6);
   }
@@ -75,7 +76,7 @@ const PLACE = /* glsl */ `
 const HOUSE_V = /* glsl */ `
   attribute vec4 aHouse; // seed, bay width, how much of it is lit, 1 with shops on the ground
   attribute vec3 aSize;
-  varying vec3 vN, vL, vS; varying vec4 vH;
+  varying vec3 vN, vL; flat varying vec3 vS; flat varying vec4 vH; // flat: a house's own numbers, the same to the last bit on every pixel, or its windows break into stripes
   ${PLACE}
   void main() {
     vN = normal; vS = aSize; vH = aHouse;
@@ -84,15 +85,15 @@ const HOUSE_V = /* glsl */ `
   }
 `;
 const HOUSE_F = /* glsl */ `
-  uniform vec3 uWall, uWallLit, uGlass, uIn, uInWhite, uInCool;
-  varying vec3 vP, vN, vL, vS; varying vec4 vH;
+  uniform vec3 uWall, uWallLit, uGlass, uIn, uInWhite, uInCool, uGreen;
+  varying vec3 vP, vN, vL; flat varying vec3 vS; flat varying vec4 vH;
   ${AIR}
   void main() {
     vec3 to = vP - cameraPosition;
     bool side = abs(vN.x) > 0.5, roof = vN.y > 0.5;
     float u = side ? vL.z : vL.x, v = vL.y, wide = side ? vS.z : vS.x;
     float seed = vH.x;
-    vec3 wall = mix(uWall, uWallLit, 0.25 + 0.75 * fract(seed * 7.13));
+    vec3 wall = mix(uWall, uWallLit, 0.2 + 0.7 * fract(seed * 7.13)) * (vH.w < 0.5 ? 0.78 : 1.0); // the back rows are quieter: the planned house stands before them
     // The sky's last light from above, the lamps' from the street; a wall across the road's line gets less of both.
     float warm = lamps(vP), face = smoothstep(0.42, 0.7, abs(normalize(to).x * vN.x + normalize(to).z * vN.z)); // things inside show only where the wall faces the drive
     vec3 c = wall * (side ? 0.66 : 0.5) * (0.72 + 0.5 * clamp(v / 26.0, 0.0, 1.0)) * (0.94 + 0.12 * noise(vec2(u, v) * 1.7)) + uWarm * wall * (warm * (side ? 1.7 : 0.8) + 0.16 * exp(-v * 0.22));
@@ -128,11 +129,28 @@ const HOUSE_F = /* glsl */ `
         float w2 = fu * 0.5, y = v / ${SHOP.toFixed(1)}, wy = fwidth(y) + 1e-4;
         float glass = band(x, 0.05, 0.95, w2) * band(y, 0.08, 0.7, wy);
         float bars = 1.0 - band(fract(x * 4.0), 0.03, 0.97, w2 * 4.0) * band(y, 0.1, 0.68, wy);
-        float open = step(0.24, id);
-        vec3 room = mix(uIn, mix(uInWhite, uInCool, step(0.8, fract(id * 5.7))), 0.35 + 0.65 * fract(id * 9.1));
-        // Inside: a wall that takes the lamps under the ceiling, and a low counter across some of the windows.
-        float counter = step(0.45, fract(id * 13.0)) * band(y, 0.0, 0.27, wy) * face;
-        room *= (0.7 + 0.42 * smoothstep(0.1, 0.62, y)) * (1.0 - 0.26 * counter) * (0.7 + 0.3 * fract(id * 31.0));
+        float open = step(0.05, id), gx = u, lod = smoothstep(0.07, 0.02, fwidth(u)) * face, what = fract(id * 13.0);
+        vec3 room = mix(uIn, mix(uInWhite, uInCool, step(0.9, fract(id * 5.7))), 0.12 + 0.5 * fract(id * 9.1));
+        // Inside: the lamps under the ceiling light the wall behind, and in front of it stands what the shop sells.
+        room *= (0.62 + 0.44 * smoothstep(0.1, 0.62, y)) * (0.78 + 0.22 * fract(id * 31.0));
+        vec3 behind = room * vec3(0.44, 0.36, 0.31);
+        if (what < 0.42) {                                                             // shelves
+          float r = (v - 0.55) / 0.52, cell = floor(gx / 0.26), n1 = hash(vec2(cell, floor(r)) + seed), in_ = step(0.0, r) * step(r, 4.0);
+          float thing = step(0.22, n1) * band(fract(gx / 0.26), 0.08, 0.92, 0.08) * step(fract(r), 0.3 + 0.5 * fract(n1 * 7.0));
+          vec3 tint = mix(mix(uInWhite, uIn, fract(n1 * 5.0)), uGreen, step(0.8, fract(n1 * 13.0))) * (0.45 + 0.4 * fract(n1 * 17.0));
+          room = mix(room, mix(mix(room, behind, 0.55), tint, thing), in_ * lod);
+          room = mix(room, behind, in_ * lod * step(0.92, fract(r)));
+        } else if (what < 0.74) {                                                      // a cafe: people at a counter, under hanging lamps
+          float k = floor(gx / 0.95), n1 = hash(vec2(k, 3.0) + seed); vec2 q = vec2((fract(gx / 0.95) - 0.5) * 0.95 + (n1 - 0.5) * 0.2, v);
+          float who = min(length((q - vec2(0.0, 1.42 + 0.1 * n1)) / vec2(0.1, 0.13)) - 1.0, max(abs(q.x) - 0.2 * sqrt(max(0.0, 1.0 - pow(max(0.0, q.y - 1.08 - 0.1 * n1) / 0.2, 2.0))), 0.4 - q.y) * 8.0);
+          room = mix(room, behind * 0.9, lod * step(0.45, n1) * smoothstep(0.1, -0.1, who));
+          room = mix(room, behind, lod * step(v, 0.98) * 0.75);
+          vec2 l = vec2((fract(gx / 1.35) - 0.5) * 1.35, v - 2.45);
+          room += uIn * (0.9 * exp(-dot(l, l) * 60.0) + 0.24 * exp(-dot(l, l) * 5.0)) * face;
+        } else {                                                                       // plants in the window
+          float t = noise(vec2(gx * 2.1 + seed * 40.0, 1.0)), leaf = noise(vec2(gx, v) * 9.0);
+          room = mix(room, uGreen * (0.5 + 0.7 * leaf), lod * smoothstep(0.02, 0.1, 0.5 + 1.35 * t * t + 0.34 * leaf - v + 0.1) * step(0.3, leaf + 0.22));
+        }
         room += uIn * 0.4 * exp(-pow((y - 0.63) * 26.0, 2.0)) * (0.4 + 0.6 * exp(-pow((fract(u * 0.7) - 0.5) * 7.0, 2.0)));
         c = mix(c, mix(uGlass * 0.55 + uWarm * warm * 0.05, room, open), glass);
         c = mix(c, wall * 0.35, glass * bars * smoothstep(0.06, 0.012, w2 * 4.0) * 0.8);
@@ -157,6 +175,24 @@ const PART_F = /* glsl */ `
   void main() {
     float up = vN.y > 0.5 ? 1.0 : vN.y < -0.5 ? 0.5 : abs(vN.x) > 0.5 ? 0.72 : 0.5;
     vec3 c = vT.rgb * up * 0.8 + uWarm * vT.rgb * lamps(vP) * (1.7 - up * 0.5) + vT.rgb * uWarm * vT.a;
+    gl_FragColor = vec4(haze(c, vP - cameraPosition), 1.0);
+  }
+`;
+
+/* An awning over a shop: striped cloth on a slope with a short fall in front, lit through from under it. */
+const CLOTH_V = /* glsl */ `
+  attribute vec3 aTint, aSize; varying vec3 vT, vN; varying vec2 vAt;
+  ${PLACE}
+  void main() { vT = aTint; vN = normal; vAt = vec2(position.z * aSize.z, position.y); gl_Position = place(position); }
+`;
+const CLOTH_F = /* glsl */ `
+  uniform vec3 uCloth; varying vec3 vP, vT, vN; varying vec2 vAt;
+  ${AIR}
+  void main() {
+    float w = fwidth(vAt.x) / 0.5 + 1e-4, stripe = mix(band(fract(vAt.x / 0.5), 0.0, 0.5, w), 0.5, smoothstep(0.3, 1.0, w));
+    vec3 cloth = mix(vT, uCloth, stripe);
+    float fall = step(vAt.y, 0.26);
+    vec3 c = cloth * mix(0.42, 0.3, fall) + uWarm * cloth * (lamps(vP) * 1.5 + mix(0.16, 0.5, fall));
     gl_FragColor = vec4(haze(c, vP - cameraPosition), 1.0);
   }
 `;
@@ -188,7 +224,7 @@ const GROUND_F = /* glsl */ `
     float wet = noise(vP.xz * vec2(0.5, 0.16) + 9.0);
     float warm = lamps(vP);
 
-    vec3 c = uRoad * (0.9 + (grain - 0.5) * 0.34 * near) * (1.0 - 0.16 * band(mod(ax, 3.1), 0.7, 2.4, 0.7) * road);
+    vec3 c = uRoad * (0.9 + (grain - 0.5) * 0.34 * near) * (1.0 - 0.16 * band(ax, 1.4, 3.2, 0.7) * road);
     // Pavement: slabs, and a kerb that takes the light.
     vec2 slab = abs(fract(vP.xz / vec2(0.9, 0.9)) - 0.5);
     float joint = 1.0 - smoothstep(0.0, 0.03 + max(wx, wz), 0.5 - max(slab.x, slab.y));
@@ -198,18 +234,18 @@ const GROUND_F = /* glsl */ `
 
     // Paint: the dashes down the middle, the thin edges, and a crossing before every side street.
     float dash = band(mod(vP.z, 9.0), 0.0, 3.6, wz) * band(ax, -1.0, 0.085, wx);
-    float edge = band(ax, 5.62, 5.74, wx);
-    float zebra = band(along, -0.6, 2.6, wz) * band(ax, 0.0, 5.3, wx) * band(fract(vP.x / 1.1 + 0.25), 0.0, 0.5, wx / 1.1);
+    float edge = band(ax, ${(KERB - 0.66).toFixed(2)}, ${(KERB - 0.54).toFixed(2)}, wx);
+    float zebra = band(along, -0.6, 2.6, wz) * band(ax, 0.0, ${(KERB - 0.9).toFixed(1)}, wx) * band(fract(vP.x / 1.1 + 0.25), 0.0, 0.5, wx / 1.1);
     float paint = max(max(dash, edge * 0.55) * (1.0 - inCross) * (1.0 - step(along, 3.0)), zebra * 0.8);
     paint *= 0.82 + 0.3 * (grain - 0.4) * near;
     c = mix(c, uPaint * 0.62, paint * road);
 
     c += uWarm * (c * 1.5 + 0.045) * warm;                                             // the lamps' pools
     float shops = smoothstep(7.4, 0.0, ${WALL.toFixed(1)} - ax) * step(ax, ${WALL.toFixed(1)}) * (0.35 + 0.65 * noise(vec2(vP.z * 0.14, sign(vP.x) * 7.0))) * (1.0 - inCross);
-    c += uWarm * shops * (0.1 + pave * 0.7) * (1.0 - road);                            // the shops' light on the pavement
+    c += uWarm * shops * (0.16 + pave * 1.25) * (1.0 - road);                            // the shops' light on the pavement
 
     float graze = pow(1.0 - clamp(-to.y / d, 0.0, 1.0), 5.0);
-    float shine = (0.1 + 0.62 * graze) * mix(0.45, 1.0, wet) * mix(0.3, 1.0, road);
+    float shine = (0.06 + 0.5 * graze) * mix(0.3, 1.0, wet) * mix(0.3, 1.0, road); // damp, not flooded
     vec2 at = gl_FragCoord.xy / uWindow + vec2((grain - 0.5) * 0.006, 0.0);
     c = c * (1.0 - shine * 0.45) + mirror(at, 0.05 + 0.05 * wet) * shine * (1.0 - paint * 0.5);
     gl_FragColor = vec4(haze(c, to), 1.0);
@@ -265,7 +301,7 @@ const GLOW_F = /* glsl */ `
 
 const PLAN_F = /* glsl */ `
   uniform vec3 uWorks; uniform float uAt;
-  varying vec3 vP, vN, vL, vS; varying vec4 vH; // vH: its sign, bay width
+  varying vec3 vP, vN, vL; flat varying vec3 vS; flat varying vec4 vH; // vH: its sign, bay width
   ${AIR}
   void main() {
     // It goes up as the drive comes to its sign, a floor at a time.
@@ -390,6 +426,14 @@ function carShape() {
   return g;
 }
 
+/** The cloth of an awning, from the wall (x = 0) out over the pavement (x = -1), a unit long: a slope and its fall. */
+function clothShape() {
+  const g = new THREE.BufferGeometry(), a = [0, 1, -0.5], b = [0, 1, 0.5], c = [-1, 0.26, -0.5], d = [-1, 0.26, 0.5], e = [-1, 0, -0.5], f = [-1, 0, 0.5];
+  g.setAttribute('position', new THREE.Float32BufferAttribute([a, b, c, b, d, c, c, d, e, d, f, e].flat(), 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 /** Many of one shape: `list` holds [x, y, z, w, h, d, ...what the shape's own attribute takes]. */
 function many(geometry, material, list, attrs) {
   const g = geometry.clone(), m = new THREE.InstancedMesh(g, material, list.length), M = new THREE.Matrix4();
@@ -400,14 +444,27 @@ function many(geometry, material, list, attrs) {
   return m;
 }
 
-/** The whole street for so many signs: what stands where. */
+/** The whole street for so many signs: what stands where, and who. */
 function survey(stops) {
-  const d = dice(20261224), houses = [], parts = [], trees = [], glows = [], plans = [];
-  const plaster = [mixed(color.mapBuildingFace, color.nightInk, 0.3), mixed(color.mapBuildingFace, color.nightInk, 0.12), rgb(color.nightLine)];
+  const d = dice(20261224), houses = [], parts = [], trees = [], glows = [], plans = [], cloths = [], people = [];
+  const plaster = [mixed(color.mapBuildingFace, color.worksLight, 0.34), mixed(color.mapBuildingFace, color.nightInk, 0.24), mixed(color.nightLine, color.worksLight, 0.16)];
   const dark = mixed(color.nightDeep, color.mapBuildingFace, 0.45), steel = mixed(color.nightDeep, color.mapSky, 0.4), white = mixed(color.mapSky, color.nightInk, 0.5);
   const part = (x, y, z, w, h, l, c, self = 0) => parts.push([x, y, z, w, h, l, c.x, c.y, c.z, self]);
   const warm = mixed(color.works, color.worksLight, 0.75);
-  const near = LIGHT ? 0.7 : 1;
+  const cloth = [mixed(color.mapTree, color.night2, 0.2), mixed(color.mapSky, color.night2, 0.25), mixed(color.danger, color.mapBuildingFace, 0.62)], timber = mixed(color.worksDeep, color.mapBuildingFace, 0.76), pot = mixed(color.mapBuildingFace, color.nightInk, 0.2);
+  /** Something green: loose leaves on two cards, as wide and as high as they are. */
+  const green = (x, y, z, w, h) => { for (const k of [0, 1]) trees.push([x + d.of(-0.06, 0.06), y - h * 0.32, z + (k - 0.5) * 0.3, w * d.of(0.9, 1.15), h * d.of(1, 1.25), 1, d.one([0.5, 0.75]) + 0.01, d.of(0.95, 1.3)]); };
+
+  // Who is on the road: clothes in the scene's own colours, and nobody in orange, which is what LOG plans.
+  const wear = [mixed(color.mapSky, color.nightInk, 0.16), mixed(color.mapTreeLit, color.mapSky, 0.3), mixed(color.mapRoadNational, color.nightInk, 0.35), mixed(color.nightInk, color.mapSky, 0.18), mixed(color.danger, color.mapBuildingFace, 0.58), rgb(color.nightLine), mixed(color.mapSea, color.mapSky, 0.4)];
+  const trousers = [rgb(color.night2), rgb(color.nightLine), mixed(color.night2, color.worksDeep, 0.3), mixed(color.mapSky, color.night2, 0.4)];
+  const CARD = { [WALKER]: [0.9, 1.86], [COAT]: [0.9, 1.86], [DOG]: [1.5, 1.86], [CYCLIST]: [0.9, 1.86], [STANDING]: [0.9, 1.86], [WINDOW]: [0.8, 1.86], [TABLE]: [2.3, 1.56] };
+  /** `id` picks the hair, the bag and which way someone faces; `v` is how fast they go, away from the drive under zero. */
+  let last = null;
+  const person = (kind, x, z, { v = 0, tall = d.of(0.94, 1.05), id = d.of(0, 1), y = 0 } = {}) => {
+    const [w, h] = CARD[kind], t = (last = d.one(wear.filter((c) => c !== last))), l = d.one(trousers); // no two in a row in the same coat
+    people.push([x, y, z, w * tall, h * tall, 1, kind, id, v, tall, t.x, t.y, t.z, l.x, l.y, l.z]);
+  };
 
   /** A house on side s, its front between two points along the road, standing `back` behind the front line. */
   function house(s, from, to, { floors, back = 0, deep = d.of(12, 16), shops = d.chance(0.82), balconies = true }) {
@@ -422,9 +479,15 @@ function survey(stops) {
         part(x, y - 0.1, z, out, 0.18, w, c);
         part(s * (front - out), y + 0.08, z, 0.09, solid ? 0.92 : 0.85, w, solid ? c : dark);
         if (!solid) part(s * (front - out), y + 0.93, z, 0.1, 0.07, w, white);
+        if (back === 0 && d.chance(0.34)) for (let g = 0; g < 2; g++) green(s * (front - out + 0.22), y + 0.55, z + d.of(-0.4, 0.4) * w, d.of(0.7, 1.1), d.of(0.6, 1));
+        if (back === 0 && f < 4 && d.chance(0.07)) person(STANDING, s * (front - out + 0.45), z + d.of(-0.3, 0.3) * w, { y });
       }
     }
-    if (shops && back === 0) for (let z = from + 2.4; z < to - 2; z += d.of(5, 7)) if (d.chance(0.5)) part(s * (front - 0.75), 3.25, -z, 1.5, 0.12, d.of(3.2, 4.6), d.one([dark, mixed(color.night2, color.mapSky, 0.4), mixed(color.worksDeep, color.night2, 0.5)]), 0.35);
+    if (shops && back === 0) for (let z = from + 2.6; z < to - 2.2; z += d.of(4.4, 6)) {
+      if (d.chance(0.62)) { const t = d.one(cloth); cloths.push([s * front, 2.72, -z, s * 1.7, 0.92, d.of(3.2, 4.2), t.x, t.y, t.z]); }
+      if (d.chance(0.45)) { const at = -z - 2.4, x = s * (front - 0.42); part(x, 0, at, 0.5, 0.5, 0.95, pot); green(x, 0.44, at, 0.95, 0.9); }
+      if (d.chance(0.16)) person(WINDOW, s * (front - 1.15), -z + d.of(-0.8, 0.8));
+    }
     if (floors < 11) for (let k = 0; k < l / 5; k++) { // water tanks and their panels: the roofs of this country
       const z = -(from + d.of(1.5, l - 1.5)), x = s * (front + d.of(0.8, deep * 0.5));
       part(x, h, z, 0.62, 1.15, 0.62, white); part(x - s * 0.9, h, z, 0.9, 0.7, 1.5, dark);
@@ -458,20 +521,46 @@ function survey(stops) {
       for (let t = a + d.of(1, 3); t < b - 4; t += d.of(8.4, 11.5)) {
         const x = s * (KERB + d.of(2, 2.6)), h = d.of(6.6, 8.8), shade = d.of(0.8, 1.12), w = h * d.of(0.86, 1);
         trees.push([x, 0, -t, w, h, 1, d.one([0, 0.25]) + 0.01, shade]);
+        if (d.chance(0.3)) { // a bench by the tree
+          const bx = s * (KERB + 3.1); part(bx, 0.42, -t - 2.6, 0.46, 0.06, 1.7, timber, 0.1); part(bx - s * 0.24, 0.6, -t - 2.6, 0.05, 0.3, 1.7, timber, 0.1);
+          for (const k of [-0.65, 0.65]) part(bx, 0, -t - 2.6 + k, 0.4, 0.42, 0.06, dark);
+        }
         for (let c = 0; c < (LIGHT ? 2 : 4); c++) trees.push([x + d.of(-0.7, 0.7), h * d.of(0.3, 0.42), -t + (c - 1.5) * 0.9, w * d.of(0.7, 0.92), h * d.of(0.5, 0.62), 1, d.one([0.5, 0.75]) + 0.01, shade * d.of(0.84, 1.1)]);
       }
     }
   }
+
+  // A cafe on the corner before every sign, its tables out on the pavement under a string of small lamps.
+  for (let k = -1; k < stops + 3; k++) {
+    const s = -1, z0 = -(k * STEP) + 7.4;
+    for (let t = 0; t < 4; t++) {
+      const x = s * (t % 2 ? 10.3 : 12), z = z0 - t * 1.9;
+      if (t !== 2) person(TABLE, x, z, { tall: 1 }); else { part(x, 0.7, z, 0.66, 0.04, 0.66, timber, 0.2); part(x, 0, z, 0.05, 0.7, 0.05, dark); }
+    }
+    person(STANDING, s * 12.3, z0 - 7.4, { id: 0.61 });
+    for (const [z, x0, x1] of [[z0 + 0.9, 12.9, 7.6], [z0 - 6.2, 12.9, 7.6]]) for (let i = 0; i <= 10; i++) {
+      const t = i / 10; glows.push([s * (x0 + (x1 - x0) * t), 3.5 - 0.62 * Math.sin(Math.PI * t) + 0.3 * t, z, 0.5, 0.5, 1, warm.x, warm.y, warm.z, 1]);
+    }
+    for (const x of [8.3, 12.6]) { part(s * x, 0, z0 + 1.6, 0.5, 0.5, 0.5, pot); green(s * x, 0.44, z0 + 1.6, 0.9, 1.1); }
+  }
+  // The people on their way, both sides, and a bicycle by each kerb. They go round in the stretch the drive can see.
+  const N = LIGHT ? 5 : 8;
+  for (const s of [-1, 1]) for (let i = 0; i < N; i++) {
+    const v = (d.chance(0.5) ? -1 : 1) * d.of(0.95, 1.3), x = s * d.of(8.2, 9.1), z = -(i + d.of(0.15, 0.85)) * (132 / N), kind = d.one([WALKER, COAT, WALKER, COAT, DOG]);
+    person(kind, x, z, { v });
+    if (kind !== DOG && d.chance(0.42)) person(d.one([WALKER, COAT]), x + s * 0.6, z - 0.12, { v, tall: d.chance(0.35) ? 0.68 : d.of(0.94, 1.05) }); // with someone: a friend, or a child
+  }
+  person(CYCLIST, KERB - 0.75, -34, { v: -4.4, id: 0.3 }); person(CYCLIST, -(KERB - 0.75), -92, { v: 4.1, id: 0.72 });
 
   // Lamps: a thin post by the kerb, an arm over the road.
   for (let z = 4 * LAMPS; z > -(stops + 6) * STEP; z -= LAMPS) for (const s of [-1, 1]) {
     const at = z - s * (LAMPS / 4) + LAMPS / 2;
     part(s * (KERB + 0.7), 0, at, 0.13, 8.3, 0.13, steel);
     part(s * (KERB - 0.1), 8.24, at, 1.7, 0.09, 0.09, steel);
-    part(s * 5.5, 8.14, at, 0.9, 0.09, 0.24, warm, 2.6);
-    glows.push([s * 5.5, 8.1, at, 4.4, 4.4, 1, warm.x, warm.y, warm.z, 0.95]);
+    part(s * (KERB - 0.8), 8.14, at, 0.9, 0.09, 0.24, warm, 2.6);
+    glows.push([s * (KERB - 0.8), 8.1, at, 4.4, 4.4, 1, warm.x, warm.y, warm.z, 0.95]);
   }
-  return { houses, parts, trees, glows, plans };
+  return { houses, parts, trees, glows, plans, cloths, people };
 }
 
 /**
@@ -485,8 +574,8 @@ export function roadScene(canvas, stops) {
 
   const cream = mixed(color.worksLight, color.nightInk, 0.55);
   const air = {
-    uZenith: { value: mixed(color.mapSkyZenith, color.night, 0.45) }, uLow: { value: mixed(color.mapSky, color.mapSea, 0.45) },
-    uGlow: { value: mixed(color.logoOrangeDeep, color.worksLight, 0.5) }, uWarm: { value: mixed(color.works, color.worksLight, 0.62) }, uTime: { value: 0 },
+    uZenith: { value: mixed(color.night, color.mapSea, 0.22) }, uLow: { value: mixed(color.mapSky, color.logoOrangeDeep, 0.16) },
+    uGlow: { value: mixed(color.logoOrangeDeep, color.worksLight, 0.66) }, uWarm: { value: mixed(color.works, color.worksLight, 0.62) }, uTime: { value: 0 },
   };
   const shade = (vertexShader, fragmentShader, uniforms = {}, more = {}) => new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { ...air, ...uniforms }, ...more });
   const glass = { uGlass: { value: mixed(color.night, color.mapSky, 0.42) } };
@@ -500,12 +589,16 @@ export function roadScene(canvas, stops) {
 
   const uAt = { value: -2 };
   const cars = traffic(), partMat = shade(PART_V, PART_F);
+  const people = many(card, shade(PEOPLE_V, peopleShader(AIR), { uSkin: { value: mixed(color.worksLight, color.slate, 0.36) }, uHair: { value: mixed(color.nightDeep, color.worksDeep, 0.24) }, uShoe: { value: rgb(color.nightDeep) }, uLamp: { value: mixed(color.worksLight, color.nightInk, 0.4) }, uTail: { value: mixed(color.danger, color.logoOrangeDeep, 0.38) } }, { transparent: true, depthWrite: false }), town.people, [['aWho', 4], ['aTop', 3], ['aLow', 3], ['aSize', 3]]);
+  people.renderOrder = 1; // over the glass of the planned house, under nothing
   const glowMat = shade(GLOW_V, GLOW_F, {}, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
   street.add(
-    many(box, shade(HOUSE_V, HOUSE_F, { ...glass, uWall: { value: rgb(color.night2) }, uWallLit: { value: mixed(color.mapBuildingFace, color.mapSky, 0.45) }, uIn: { value: mixed(color.worksLight, color.nightInk, 0.08) }, uInWhite: { value: cream }, uInCool: { value: mixed(color.mapRoadNational, color.nightInk, 0.3) } }), town.houses, [['aHouse', 4], ['aSize', 3]]),
+    many(box, shade(HOUSE_V, HOUSE_F, { ...glass, uGreen: { value: mixed(color.mapTreeLit, color.worksLight, 0.2) }, uWall: { value: mixed(color.night2, color.worksDeep, 0.16) }, uWallLit: { value: mixed(color.mapSky, color.worksLight, 0.2) }, uIn: { value: mixed(color.worksLight, color.nightInk, 0.08) }, uInWhite: { value: cream }, uInCool: { value: mixed(color.mapRoadNational, color.nightInk, 0.3) } }), town.houses, [['aHouse', 4], ['aSize', 3]]),
     many(box, partMat, town.parts, [['aTint', 4]]),
+    many(clothShape(), shade(CLOTH_V, CLOTH_F, { uCloth: { value: mixed(color.nightInk, color.worksLight, 0.35) } }, { side: THREE.DoubleSide }), town.cloths, [['aTint', 3], ['aSize', 3]]),
     many(card, shade(TREE_V, TREE_F, { uLeaves: { value: leaves() }, uTree: { value: mixed(color.mapTree, color.night, 0.35) }, uTreeLit: { value: rgb(color.mapTreeLit) } }), town.trees, [['aLeaf', 2]]),
     cars.bodies,
+    people,
   );
   over.add(
     many(box, shade(HOUSE_V, PLAN_F, { uWorks: { value: rgb(color.works) }, uAt }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }), town.plans, [['aHouse', 4], ['aSize', 3]]),
@@ -514,19 +607,20 @@ export function roadScene(canvas, stops) {
   );
   const mirror = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true, generateMipmaps: false });
   const uWindow = { value: new THREE.Vector2(1, 1) };
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 1200, 1, 1).rotateX(-Math.PI / 2), shade(GROUND_V, GROUND_F, { uMirror: { value: mirror.texture }, uWindow, uRoad: { value: mixed(color.nightDeep, color.mapBuildingFace, 0.42) }, uPave: { value: mixed(color.mapBuildingFace, color.slate, 0.35) }, uPaint: { value: rgb(color.nightInk) } }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 1200, 1, 1).rotateX(-Math.PI / 2), shade(GROUND_V, GROUND_F, { uMirror: { value: mirror.texture }, uWindow, uRoad: { value: mixed(color.nightDeep, color.slate, 0.36) }, uPave: { value: mixed(color.slate, color.worksLight, 0.12) }, uPaint: { value: rgb(color.nightInk) } }));
   const world = new THREE.Group().add(street, over);
   scene.add(sky, world, ground, cars.under);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.4, 900);
 
-  /** Cars on four lanes, away on the right and coming on the left; each goes round in the stretch the drive can see. */
+  /** Cars on two lanes, away on the right and coming on the left; each goes round in the stretch the drive can see. */
   function traffic() {
-    const d = dice(5), N = LIGHT ? 7 : 12, SPAN = 330, list = [], bodies = [], lights = [];
+    const d = dice(5), N = LIGHT ? 6 : 8, SPAN = 330, list = [], bodies = [], lights = [];
     const tail = mixed(color.danger, color.logoOrangeDeep, 0.38), head = mixed(color.worksLight, color.nightInk, 0.55);
     for (let i = 0; i < N; i++) {
-      const away = i % 2 === 0, lane = d.chance(0.5) ? 2.5 : 4.7;
-      list.push({ away, x: away ? lane : -lane, from: (i / N) * SPAN + d.of(-9, 9), v: d.of(8, 11.5) * (lane > 3 ? 0.85 : 1.1) });
-      const c = d.one([mixed(color.nightDeep, color.mapBuildingFace, 0.8), rgb(color.nightLine), mixed(color.mapSky, color.nightInk, 0.55), mixed(color.nightDeep, color.night2, 0.6)]);
+      const away = i % 2 === 0;
+      list.push({ away, x: away ? 2.15 : -2.15, from: (i / N) * SPAN + d.of(-12, 12), v: away ? 6.4 : 7 }); // one lane, one speed: nobody drives through anybody
+      // The ones that pull out on the right cross the chapter's title, so those are the dark ones.
+      const c = d.one(away ? [mixed(color.nightDeep, color.mapBuildingFace, 0.8), rgb(color.nightLine), mixed(color.nightDeep, color.night2, 0.6)] : [mixed(color.mapSky, color.nightInk, 0.55), mixed(color.danger, color.night2, 0.55), rgb(color.nightLine), mixed(color.worksLight, color.nightInk, 0.5)]);
       bodies.push([0, 0, 0, 1, 1, 1, c.x, c.y, c.z, 1]);
       for (const s of [-1, 1]) { const l = away ? tail : head, k = away ? 1.5 : 3.2; lights.push([s, 0.76, 0, k, k, 1, l.x, l.y, l.z, away ? 0.6 : 1]); }
     }
