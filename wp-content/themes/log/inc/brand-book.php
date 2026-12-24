@@ -82,15 +82,19 @@ function log_bk_opener( string $n ): void {
 	$photo    = [ 'aerial-night.jpg', 'night-city.jpg', 'aerial.jpg' ][ $i % 3 ];
 	// Two chapters open on the place drawn instead of photographed: the one that sets the grounds, and the one with the map.
 	$drawn    = [ '09' => 5, '12' => 31 ][ $n ] ?? 0;
+	// The highest ink of the name stands level with the highest ink of its number (LOG, 24.12.2026): a lamed in the first
+	// line rises over the other letters, and the figures without a round one beside them start lower. In sheet units.
+	$drop = ( in_array( $n, [ '03', '05', '10', '14' ], true ) ? 15.5 : 0 ) + ( [ '11' => 12.5, '12' => 6.8, '14' => 12 ][ $n ] ?? 0 );
 	printf(
-		'<section class="bk-page bk-page--night bk-opener" id="ch-%1$s" data-chapter="%1$s" data-name="%2$s" aria-label="פרק %1$s: %2$s" style="--y: %5$d; --focus: %6$d%%">%3$s%4$s<p class="bk-opener__n" aria-hidden="true">%7$s</p><div class="bk-opener__body">',
+		'<section class="bk-page bk-page--night bk-opener" id="ch-%1$s" data-chapter="%1$s" data-name="%2$s" aria-label="פרק %1$s: %2$s" style="--y: %5$d; --focus: %6$d%%; --drop: %8$s">%3$s%4$s<p class="bk-opener__n" aria-hidden="true">%7$s</p><div class="bk-opener__body">',
 		esc_attr( $n ),
 		esc_attr( $chapters[ $n ] ?? '' ),
 		$drawn ? log_city( [ 'seed' => $drawn, 'cols' => 15, 'rows' => 9, 'scale' => 0.74, 'theta' => 30 + $drawn % 9, 'cx' => 0.36, 'cy' => 0.62, 'class' => 'bk-opener__city' ] ) : log_bk_photo( $photo, '', 'bk-photo--bleed', 'dark' ), // phpcs:ignore WordPress.Security.EscapeOutput
 		log_bk_cross(), // phpcs:ignore WordPress.Security.EscapeOutput
 		LOG_BK_CROSS[1],
 		[ 30, 62, 46, 78, 20 ][ $i % 5 ],
-		log_bk_figures( $n ) // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_bk_figures()
+		log_bk_figures( $n ), // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_bk_figures()
+		esc_attr( (string) $drop )
 	);
 	log_bk_title( $chapters[ $n ] ?? '', 'h2', 'bk-title--opener' );
 	echo '</div>';
