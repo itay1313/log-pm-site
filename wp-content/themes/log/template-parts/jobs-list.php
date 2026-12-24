@@ -8,7 +8,7 @@ $q = $args['query'];
 <ul class="jobs">
 	<?php while ( $q->have_posts() ) : $q->the_post();
 		$loc   = [ 'tel-aviv' => 'תל אביב', 'jerusalem' => 'ירושלים', 'hybrid' => 'היברידי' ][ log_field( 'location', get_the_ID(), 'tel-aviv' ) ] ?? '';
-		$scope = [ 'full' => 'משרה מלאה', 'part' => 'משרה חלקית', 'student' => 'סטודנט/ית' ][ log_field( 'scope', get_the_ID(), 'full' ) ] ?? ''; ?>
+		$scope = [ 'full' => 'משרה מלאה', 'part' => 'משרה חלקית', 'student' => 'סטודנט.ית' ][ log_field( 'scope', get_the_ID(), 'full' ) ] ?? ''; ?>
 		<li class="jobs__item">
 			<a href="<?php the_permalink(); ?>">
 				<span class="jobs__title"><?php the_title(); ?></span>

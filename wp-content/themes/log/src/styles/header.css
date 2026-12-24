@@ -161,7 +161,7 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
 .dest__item.is-current .dest__n { color: var(--works); }
 .dest__row:focus-visible { outline-offset: -2px; }
 /* "You are here" is the junction: the orange dot, then the words. No plate. */
-.dest__item.is-current .dest__dist::before { content: 'אתה כאן'; display: inline-block; margin-inline-end: 1.1rem; padding-inline-start: calc(var(--dot) + .5em); background: radial-gradient(circle closest-side, var(--works) 96%, transparent) right center / var(--dot) var(--dot) no-repeat; color: var(--legend); font-weight: var(--fw-medium); }
+.dest__item.is-current .dest__dist::before { content: 'אתם כאן'; display: inline-block; margin-inline-end: 1.1rem; padding-inline-start: calc(var(--dot) + .5em); background: radial-gradient(circle closest-side, var(--works) 96%, transparent) right center / var(--dot) var(--dot) no-repeat; color: var(--legend); font-weight: var(--fw-medium); }
 
 /* The side column stands on a place: the picture runs from the crossing lines out to the plate's edges. At a third
    of its strength over the night it is the book's one even layer; the words on it stay white. */
