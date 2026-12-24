@@ -2,7 +2,8 @@
 /**
  * Project page (spec v6 §10). One template; blocks without content don't render, headings included.
  * Who gets here is decided in log-core (projects.php): every public project. A project without a story yet
- * still reads as a page: the hero, its numbers, the details and the minimap.
+ * still reads as a page: the hero, its numbers, the plan lit on its city, and the details. The page is night, like the list it
+ * comes from (LOG, 24.12.2026).
  */
 get_header();
 while ( have_posts() ) : the_post();
@@ -71,8 +72,22 @@ while ( have_posts() ) : the_post();
 		<?php endif; ?>
 
 		<?php
+		// The plan on its city, lit the way the big map lights it (src/hero/project-map.js). Edge to edge, with no frame: the
+		// map comes up out of the page's own night.
+		if ( ! log_field( 'is_national', $pid ) && log_field( 'lat', $pid ) && log_field( 'lng', $pid ) ) :
+			$boundary = json_decode( (string) log_field( 'boundary', $pid, '' ), true );
+			?>
+			<a class="plan" href="<?php echo esc_url( log_project_map_url( $pid ) ); ?>" aria-label="לראות במפה הגדולה: מיקום הפרויקט">
+				<span class="plan__stage" aria-hidden="true"></span>
+				<span class="plan__dot hero-pin is-open" aria-hidden="true" hidden><span class="hero-pin__dot"></span></span>
+				<span class="plan__cta">לראות במפה הגדולה</span>
+				<script type="application/json"><?php echo wp_json_encode( [ 'lng' => (float) log_field( 'lng', $pid ), 'lat' => (float) log_field( 'lat', $pid ), 'boundary' => isset( $boundary['type'], $boundary['coordinates'] ) ? $boundary : null ], JSON_HEX_TAG ); ?></script>
+			</a>
+		<?php endif; ?>
+
+		<?php
 		// A short story (under ~120 words, no milestones or gallery) would leave a column of air beside the
-		// details: the sheet then sets the details as a wide legend under the story, with the minimap beside it.
+		// details: the sheet then sets the details as a wide legend under the story.
 		$story_words = str_word_count( wp_strip_all_tags( implode( ' ', array_filter( $story ) ) . ' ' . get_the_content() ), 0, 'אבגדהוזחטיכךלמםנןסעפףצץקרשת' );
 		$short       = $story_words < 120 && ! log_field( 'milestones', $pid ) && ! log_field( 'gallery', $pid ) && ! log_field( 'quote', $pid );
 		?>
@@ -142,11 +157,6 @@ while ( have_posts() ) : the_post();
 				<?php if ( $partners = log_field( 'partners', $pid ) ) : ?>
 					<h3>שותפים</h3>
 					<ul class="partners"><?php foreach ( $partners as $p ) : ?><li><?php echo esc_html( $p['name'] ); ?><?php if ( $p['role'] ) : ?> <span>· <?php echo esc_html( $p['role'] ); ?></span><?php endif; ?></li><?php endforeach; ?></ul>
-				<?php endif; ?>
-				<?php if ( log_field( 'is_national', $pid ) ) : ?>
-					<p class="minimap minimap--national">פריסה ארצית</p>
-				<?php elseif ( log_field( 'lat', $pid ) ) : ?>
-					<a class="minimap" data-project="<?php echo $pid; ?>" href="<?php echo esc_url( log_project_map_url( $pid ) ); ?>" aria-label="לראות במפה הגדולה: מיקום הפרויקט"><span class="minimap__cta">לראות במפה הגדולה</span></a>
 				<?php endif; ?>
 				<button type="button" class="btn btn--ghost" data-copy-link>העתקת קישור לפרויקט</button>
 			</aside>

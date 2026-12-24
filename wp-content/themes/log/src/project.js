@@ -1,17 +1,17 @@
 /**
- * Project page (spec v6 §10): mini-map (non-interactive, click → the project on the home map),
+ * Project page (spec v6 §10): the plan lit on its city (hero/project-map.js), a press on it → the project on the big map;
  * gallery lightbox (Esc closes, arrows move, alt text kept), hero video that plays only while on screen.
  */
 export function initProject() {
-  // Mini-map
-  const mini = document.querySelector('.minimap[data-project]');
-  if (mini && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // The plan on its city: loaded as the page nears it, drawn as it comes into view.
+  const plan = document.querySelector('.plan');
+  if (plan) {
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      import('./map.js').then((m) => m.mount(mini, { mini: true, focusId: Number(mini.dataset.project) })).then(() => mini.classList.add('is-ready')).catch(console.error);
-    }, { rootMargin: '200px' });
-    io.observe(mini);
+      import('./hero/project-map.js').then((m) => m.mountPlan(plan)).catch((err) => { console.error(err); plan.classList.add('no-webgl'); });
+    }, { rootMargin: '600px' });
+    io.observe(plan);
   }
 
   // Hero video: play while visible, pause otherwise (spec §17 performance)
