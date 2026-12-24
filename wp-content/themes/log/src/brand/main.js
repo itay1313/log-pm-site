@@ -615,7 +615,7 @@ function motion() {
       // A chapter's number rises into place and keeps drifting across, slower than the page. The words stay with the page.
       const numeral = page.querySelector('.bk-opener__n');
       if (numeral) {
-        gsap.from(numeral, { yPercent: 12, opacity: 0, duration: T.scene, ease: EASE.out, scrollTrigger: once(page) });
+        gsap.from(numeral.children, { yPercent: 12, opacity: 0, duration: T.scene, ease: EASE.out, scrollTrigger: once(page) });
         gsap.fromTo(numeral, { xPercent: -6 }, { xPercent: 6, ease: 'none', scrollTrigger: along(page, 'top bottom', 'bottom top', true) });
       }
 

@@ -16,7 +16,7 @@ $chapters = log_bk_chapters();
 	<div class="bk-cover__body">
 		<p class="bk-kicker bk-kicker--works">השפה העיצובית של לוג</p>
 		<?php log_bk_title( 'ספר המותג', 'h1', 'bk-title--cover' ); ?>
-		<p class="bk-lede">קו דק, כתום אחד ומקום לכל פרויקט.</p>
+		<p class="bk-lede">מאחורי כל קו יש אנשים.</p>
 	</div>
 	<p class="bk-cover__version">גרסה 4 · נובמבר 2026 · לאתר, לרשתות ולמצגות</p>
 </section>

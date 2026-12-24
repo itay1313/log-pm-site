@@ -248,6 +248,7 @@ img, svg { display: block; max-width: 100%; }
   inset-inline: calc(-1 * var(--gx)); transform-origin: var(--gx) 50%;
   background: linear-gradient(to right, var(--works) calc(var(--gx) + var(--x) * var(--q)), color-mix(in srgb, var(--night-ink) 34%, transparent) calc(var(--gx) + var(--x) * var(--q) + var(--switch-blend)));
 }
+.bk-page > .bk-cross > .bk-cross__h { top: round(var(--y) * var(--q), 1px); }
 .bk-cross__dot { position: absolute; left: calc(var(--x) * var(--q)); top: calc(var(--y) * var(--q)); width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2 + var(--line-w) / 2) calc(var(--dot) / -2 + var(--hair) / 2); border-radius: 50%; background: var(--works); }
 
 /* ------------------------------------------------------------------ shared pieces */
@@ -286,12 +287,14 @@ img, svg { display: block; max-width: 100%; }
    laid over the place, the way the grey layer is. Not an outline: an outlined heavy face was a third style of number. */
 .bk-opener__n {
   position: absolute; z-index: 0; left: calc(150 * var(--u)); direction: ltr;
-  bottom: calc((720 - var(--y)) * var(--u) - .0014em); /* its foot touches the line and doesn't cross it */
+  /* The box ends on the line's own pixel (.bk-page > .bk-cross) and cuts there; the figures reach a hair past it. So in any
+     window they touch the line, and never stop short of it or run over it. */
+  top: 0; height: round(var(--y) * var(--u), 1px); overflow: visible clip; display: flex; align-items: flex-end;
   font: var(--fw-light) calc(520 * var(--u))/.74 var(--font-figure); letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--night-ink) 17%, transparent); /* it is read: nothing stands on it */
   user-select: none;
 }
-.bk-opener__n span { display: inline-block; }
+.bk-opener__n span { display: block; margin-bottom: calc(-.0014em - 2px); }
 .bk-opener__n .is-round { translate: 0 -.0124em; }
 .bk-opener__body { position: absolute; z-index: 1; inset-inline: var(--m); bottom: calc((720 - var(--y)) * var(--u) + 26 * var(--u)); }
 /* The other way LOG asked to see (24.12.2026): /brand/?titles=top hangs every chapter's name from the head of its number,
@@ -1486,7 +1489,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   .bk-lock { padding-bottom: 40px; }
   .bk-lock .logo { top: 32px; --logo-w: 110px; }
   .bk-lock .bk-title--cover { font-size: 64px; }
-  .bk-opener__n { font-size: 78vw; left: -2vw; bottom: 12svh; }
+  .bk-opener__n { font-size: 78vw; left: -2vw; top: auto; bottom: 12svh; height: auto; overflow: visible; }
   .bk-opener__body { inset-inline: var(--m); bottom: 30svh; }
   .bk-title--opener { font-size: 64px; }
   .bk-opener .bk-cross { display: none; }
