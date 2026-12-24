@@ -91,7 +91,10 @@ body.page-template-page-control {
   background: linear-gradient(to left, var(--rule) 0 var(--line-w), transparent 0) right / 25% 100% repeat-x,
     linear-gradient(var(--rule), var(--rule)) left / var(--line-w) 100% no-repeat;
 }
-.stage-row__fill { position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 0; width: calc(var(--now, 0) * 25%); background: var(--works); }
+/* Where the orange meets the dashes it fades into them, over the same length as every line that changes colour (LOG, 24.12.2026). */
+.stage-row__fill { position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 0; width: min(100%, var(--now, 0) * 25% + var(--switch-blend) / 2); background: linear-gradient(to left, var(--works) calc(100% - var(--switch-blend)), transparent); }
+.stage-row__fill:dir(ltr) { background: linear-gradient(to right, var(--works) calc(100% - var(--switch-blend)), transparent); }
+.stage-row--done .stage-row__fill { background: var(--works); }
 .stage-row--done .stage-row__fill { --works: var(--ink); }
 .stage-row__label { font: var(--type-label); color: var(--slate); }
 .opener .stage-row__track { --rule: color-mix(in srgb, var(--night-ink) 32%, transparent); }
