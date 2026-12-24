@@ -450,7 +450,7 @@ function log_bk_mini( string $type, float $scale = 0.3, array $a = [] ): string 
 	$mark  = '<span class="m-mark">' . log_logo( [ 'variant' => 'color' ] ) . '</span>';
 	$foot  = static fn( int $n ) => log_bk_slide_foot( $n, 24, $a['deck'] ?? 'סיכום פעילות · יולי עד אוקטובר 2026' );
 	$name  = '<p class="m-name"><b>שם פרטי ומשפחה</b><span>תפקיד בלוג</span><i class="ln ln--dot" aria-hidden="true"><i class="ln__dot"></i></i></p>';
-	$three = '<ol class="m-three"><li><i>01</i><b>מחברים.</b></li><li><i>02</i><b>מובילים.</b></li><li><i>03</i><b>מתכננים.</b></li></ol>';
+	$three = '<ol class="m-three"><li><i>01</i><b>מתכננים.</b></li><li><i>02</i><b>מחברים.</b></li><li><i>03</i><b>מובילים.</b></li></ol>';
 
 	$format = 'slide';
 	$ground = 'day';
@@ -481,12 +481,12 @@ function log_bk_mini( string $type, float $scale = 0.3, array $a = [] ): string 
 			$body = '<div class="m-body">' . $title( 'על מה נדבר', 'm-title--s' ) . '</div><div class="m-agenda">' . '<div class="m-agenda__o">' . log_bk_quarters( 2 ) . log_bk_photo( $small( 'person-6.jpg' ), '', 'm-agenda__face' ) . '</div>' . '<ol class="m-agenda__list">' . $rows . '</ol></div>' . $foot( 2 );
 			break;
 		case 'person':
-			$body = log_bk_photo( $a['photo'] ?? $small( 'person-2.jpg' ), '', 'm-side m-side--cut' ) . '<div class="m-body m-body--side">' . $title( 'מחברים. מובילים. מתכננים', 'm-title--s' ) . $three . '</div>' . $foot( 6 );
+			$body = log_bk_photo( $a['photo'] ?? $small( 'person-2.jpg' ), '', 'm-side m-side--cut' ) . '<div class="m-body m-body--side">' . $title( 'מתכננים. מחברים. מובילים', 'm-title--s' ) . $three . '</div>' . $foot( 6 );
 			break;
 		case 'quote':
 			// The quote is the slide's star: the book's quote style, large, beside a big photograph cut by the O's quarter.
 			$body = log_bk_photo( $a['photo'] ?? $small( 'person-1.jpg' ), '', 'm-side m-side--end m-side--cut' ) . '<div class="m-body m-body--quote">'
-				. log_bk_quote( 'תוכנית טובה מתחילה בלהקשיב.', '', '', 'm-q' ) . $name . '</div>';
+				. log_bk_quote( 'תכנית טובה מתחילה בלהקשיב.', '', '', 'm-q' ) . $name . '</div>';
 			break;
 		case 'team':
 			$people = '';
@@ -530,13 +530,13 @@ function log_bk_mini( string $type, float $scale = 0.3, array $a = [] ): string 
 		case 'post-place':
 			$format = 'post';
 			$ground = 'night';
-			$body   = log_bk_photo( $small( 'aerial.jpg' ), '', 'bk-photo--bleed', 'mid' ) . $cross( 160, 1040 ) . '<div class="m-body m-body--post">' . $title( 'אנחנו הצומת' ) . '<p class="m-sub">מחברים. מובילים. מתכננים.</p></div>';
+			$body   = log_bk_photo( $small( 'aerial.jpg' ), '', 'bk-photo--bleed', 'mid' ) . $cross( 160, 1040 ) . '<div class="m-body m-body--post">' . $title( 'אנחנו הצומת' ) . '<p class="m-sub">מתכננים. מחברים. מובילים.</p></div>';
 			break;
 		case 'story':
 			// Text in the middle third: the top and the bottom of a story belong to the app.
 			$format = 'story';
 			$ground = 'night';
-			$body   = log_bk_photo( $small( 'night-city.jpg' ), '', 'bk-photo--bleed', 'dark' ) . $cross( 160, 1180 ) . '<div class="m-body m-body--story"><p class="m-kicker">מה בהמשך</p>' . $title( 'אנחנו הצומת' ) . '<p class="m-sub">מחברים. מובילים. מתכננים.</p></div>';
+			$body   = log_bk_photo( $small( 'night-city.jpg' ), '', 'bk-photo--bleed', 'dark' ) . $cross( 160, 1180 ) . '<div class="m-body m-body--story"><p class="m-kicker">מה בהמשך</p>' . $title( 'אנחנו הצומת' ) . '<p class="m-sub">מתכננים. מחברים. מובילים.</p></div>';
 			break;
 		case 'banner':
 			// The banner is drawn, not photographed: the city in lines from the end side, the words at the start, one line

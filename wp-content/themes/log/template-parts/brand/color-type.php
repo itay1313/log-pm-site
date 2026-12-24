@@ -150,7 +150,7 @@ $street = [
 			<p class="bk-also"><b>יחידות</b> אחרי המספר, בגופן הטקסט ובגודל קטן: 323 דונם, 710 מ'.</p>
 		</li>
 		<li>
-			<ol class="bk-numbers__spec bk-numbers__spec--list" aria-hidden="true"><li><i>01</i>מחברים</li><li><i>02</i>מובילים</li><li class="is-on"><i>03</i>מתכננים</li></ol>
+			<ol class="bk-numbers__spec bk-numbers__spec--list" aria-hidden="true"><li><i>01</i>מתכננים</li><li><i>02</i>מחברים</li><li class="is-on"><i>03</i>מובילים</li></ol>
 			<h3>מספור</h3><p>שתי ספרות, תמיד. באפור, כדי שהשם יוביל. הכתום רק על השורה שבה אנחנו.</p>
 			<p class="bk-also"><b>משקל</b> דק (Light) מ־20 פיקסלים ומעלה. מספר קטן יותר במשקל רגיל, כי קו דק נעלם בקטן.</p>
 		</li>
