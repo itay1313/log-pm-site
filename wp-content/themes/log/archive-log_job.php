@@ -44,8 +44,8 @@ $jobs = new WP_Query( [
 			?>
 			<p class="opener__lede"><?php echo esc_html( log_text( 'careers_lede', 'בלוג תעבדו לצד מיטב אנשי המקצוע, תקבלו אחריות אמיתית על תהליכים מהותיים ותהיו חלק מארגון שמאמין בצמיחה מקצועית ואישית.', 'option' ) ); ?></p>
 			<div class="cta-row">
-				<a class="btn btn--primary" href="#jobs">למשרות הפתוחות</a>
-				<a class="btn" href="#path">איך מתקבלים</a>
+				<a class="btn btn--primary" href="#jobs"><?php echo esc_html( log_text( 'careers_btn_jobs', 'למשרות הפתוחות', 'option' ) ); ?></a>
+				<a class="btn" href="#path"><?php echo esc_html( log_text( 'careers_btn_path', 'איך מתקבלים', 'option' ) ); ?></a>
 			</div>
 			<?php
 		},
@@ -94,7 +94,7 @@ $jobs = new WP_Query( [
 	<div class="container">
 		<h2 class="section__title"><?php echo log_title( log_text( 'careers_people_title', 'האנשים', 'option' ) ); ?></h2>
 		<p class="section__lede"><?php echo esc_html( log_text( 'careers_people_text', 'אדריכלים, מתכננים, כלכלנים ואנשי נתונים, באותו צוות ועל אותן תכניות.', 'option' ) ); ?></p>
-		<a class="link-more" href="<?php echo esc_url( home_url( '/about/#team' ) ); ?>">להכיר את הצוות</a>
+		<a class="link-more" href="<?php echo esc_url( home_url( '/about/#team' ) ); ?>"><?php echo esc_html( log_text( 'careers_people_link', 'להכיר את הצוות', 'option' ) ); ?></a>
 	</div>
 </section>
 
@@ -118,7 +118,7 @@ $jobs = new WP_Query( [
 					<li class="values__item"><h3><?php echo esc_html( $v['name'] ); ?></h3><?php if ( ! empty( $v['practice_1'] ) ) : ?><p><?php echo esc_html( $v['practice_1'] ); ?></p><?php endif; ?></li>
 				<?php endforeach; ?>
 			</ul>
-			<a class="link-more" href="<?php echo esc_url( home_url( '/about/#values' ) ); ?>">הערכים שלנו</a>
+			<a class="link-more" href="<?php echo esc_url( home_url( '/about/#values' ) ); ?>"><?php echo esc_html( log_text( 'careers_values_link', 'הערכים שלנו', 'option' ) ); ?></a>
 		</div>
 	</section>
 <?php endif; ?>

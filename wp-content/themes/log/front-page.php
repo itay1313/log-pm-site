@@ -48,7 +48,7 @@ echo log_roundabout( 'home' ); // phpcs:ignore WordPress.Security.EscapeOutput -
 	// Three groups on the map's own side. A press leaves only that group on the map; a second press brings all of them back.
 	get_template_part( 'template-parts/map', null, [
 		'areas' => log_map_areas(),
-		'next'  => '<a class="hero-next" href="#who"><span>על לוג</span><i aria-hidden="true"></i></a>',
+		'next'  => '<a class="hero-next" href="#who"><span>' . esc_html( log_text( 'hero_next', 'על לוג' ) ) . '</span><i aria-hidden="true"></i></a>',
 	] );
 	?>
 	<div class="hero-drawer" id="hero-drawer" data-projects="<?php echo esc_url( $projects_url ); ?>" hidden></div>
@@ -80,13 +80,13 @@ $chapter  = static fn( int $n ) => sprintf(
 					<?php echo wpautop( esc_html( log_text( 'who_text', "לוג מנהלת ומקדמת תהליכי תכנון עירוני בכל קנה מידה, מהמתחם ועד תכניות ארציות.\n\nאנחנו עובדים עם רשויות, משרדי ממשלה ויזמים, ומחברים בין התכנון, מוסדות התכנון והשטח.\n\nלצד ניהול הפרויקטים, לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית." ) ) ); ?>
 				</div>
 				<ul class="link-row">
-					<li><a href="<?php echo esc_url( home_url( '/about/#expertise' ) ); ?>">המומחיות שלנו</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/about/' ) ); ?>">אודות</a></li>
-					<li><a href="<?php echo esc_url( $projects_url ); ?>">הפרויקטים</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/about/#expertise' ) ); ?>"><?php echo esc_html( log_text( 'who_link_expertise', 'המומחיות שלנו' ) ); ?></a></li>
+					<li><a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"><?php echo esc_html( log_text( 'who_link_about', 'אודות' ) ); ?></a></li>
+					<li><a href="<?php echo esc_url( $projects_url ); ?>"><?php echo esc_html( log_text( 'who_link_projects', 'הפרויקטים' ) ); ?></a></li>
 				</ul>
 			</div>
 			<dl class="drive-figures">
-				<?php foreach ( [ 'projects' => 'פרויקטים', 'units' => 'יחידות דיור' ] as $key => $label ) : if ( empty( $stats[ $key ] ) ) { continue; } ?>
+				<?php foreach ( [ 'projects' => log_text( 'figure_projects', 'פרויקטים' ), 'units' => log_text( 'figure_units', 'יחידות דיור' ) ] as $key => $label ) : if ( empty( $stats[ $key ] ) ) { continue; } ?>
 					<div><dt><?php echo esc_html( $label ); ?></dt><dd data-count="<?php echo (int) $stats[ $key ]; ?>"><?php echo log_number( $stats[ $key ] ); ?></dd></div>
 				<?php endforeach; ?>
 			</dl>
@@ -169,7 +169,7 @@ $roles = log_control_roles();
 				<h2 class="section__title" id="control-title"><?php echo log_title( log_text( 'control_title', 'חברת הבקרה' ), true ); ?></h2>
 				<div class="square-world__say">
 					<p class="section__lede"><?php echo esc_html( log_text( 'control_text', 'לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית: מעקב וניתוח ארצי, התרת חסמים, וחיבור בין השטח לממשל.' ) ); ?></p>
-					<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/control/' ) ); ?>">לעמוד חברת הבקרה<i class="arrow" aria-hidden="true"></i></a>
+					<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/control/' ) ); ?>"><?php echo esc_html( log_text( 'control_cta', 'לעמוד חברת הבקרה' ) ); ?><i class="arrow" aria-hidden="true"></i></a>
 				</div>
 				</div>
 				<?php if ( $roles ) : ?>

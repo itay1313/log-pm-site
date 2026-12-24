@@ -1,0 +1,46 @@
+/* The logo board (inc/logos.php). Tiles stand on the site's own night, so a logo looks here the way it will there. */
+.log-logos { --night: #13212f; --night-2: #1b2c3d; --hair: #c3c4c7; position: relative; margin-top: 12px; }
+.log-logos [hidden] { display: none !important; }
+.log-logos__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.log-logos__bar .log-logos__pick { margin-inline-start: auto; }
+.log-logos__hint { margin: 10px 0 0; max-width: 78ch; color: #50575e; }
+.log-logos__said { min-height: 1.6em; margin: 8px 0 0; font-weight: 600; }
+.log-logos__said.is-bad { color: #b32d2e; }
+.log-logos__notes { margin: 4px 0 0; }
+.log-logos__notes li { margin: 2px 0; }
+
+.log-logos__group { margin-top: 18px; }
+.log-logos__group h3, .log-logos__off summary { margin: 0 0 8px; padding: 0; font-size: 14px; font-weight: 600; }
+.log-logos__group h3 span, .log-logos__off summary span { color: #646970; font-weight: 400; }
+.log-logos__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 10px; margin: 0; padding: 0; min-height: 56px; }
+.log-logos__tiles:empty { border: 1px dashed var(--hair); }
+.log-logos__tiles:empty::after { content: 'גוררים לכאן לוגו או קבצים'; grid-column: 1 / -1; place-self: center; color: #646970; }
+
+.log-logo { box-sizing: border-box; display: grid; grid-template-rows: 96px auto auto; margin: 0; border: 1px solid var(--hair); background: #fff; }
+.log-logo.is-picked { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+.log-logo.is-busy { opacity: .5; pointer-events: none; }
+.log-logo.is-over, .log-logos__group.is-over .log-logos__tiles { outline: 2px dashed #2271b1; outline-offset: 2px; }
+.log-logo__stage { position: relative; display: grid; place-items: center; overflow: hidden; background: var(--night); cursor: grab; }
+.log-logo__stage img { grid-area: 1 / 1; height: calc(40px * var(--size, 1)); width: auto; max-width: 84%; object-fit: contain; pointer-events: none; }
+.log-logo__stage img:first-of-type { filter: url(#logo-grey); opacity: .78; }
+.log-logo__stage img + img { filter: url(#logo-colour); opacity: 0; }
+.log-logo__stage:hover img:first-of-type { opacity: 0; }
+.log-logo__stage:hover img + img { opacity: 1; }
+.log-logo__none { color: #a3b3bf; }
+.log-logo__pick { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: grid; place-items: center; width: 32px; height: 32px; }
+.log-logo__pick input[type="checkbox"] { margin: 0; }
+.log-logo__move { position: absolute; inset-block-start: 0; inset-inline-end: 0; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: #a3b3bf; cursor: grab; }
+.log-logo__move:focus-visible, .log-logo__move:hover { color: #fff; }
+.log-logo__move:focus-visible { outline: 2px solid #72aee6; outline-offset: -4px; }
+.log-logo input.log-logo__name { width: auto; min-width: 0; margin: 6px 6px 0; border-color: transparent; font-weight: 600; background: none; }
+.log-logo input.log-logo__name:hover { border-color: var(--hair); }
+.log-logo input.log-logo__name:focus { border-color: #2271b1; background: #fff; }
+.log-logo__do { display: flex; justify-content: space-between; gap: 8px; padding: 4px 14px 10px; }
+.log-logo__gap { visibility: visible; border: 1px dashed #2271b1; background: #f0f6fc; }
+
+.log-logos__off { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--hair); }
+.log-logos__off summary { cursor: pointer; }
+.log-logos__off .log-logo__move { display: none; }
+.log-logos__off .log-logo__stage { cursor: default; }
+
+/* The dashboard's list (inc/edit-guide.php) sits in WordPress's own box and needs nothing. */
