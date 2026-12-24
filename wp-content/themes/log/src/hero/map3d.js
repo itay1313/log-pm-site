@@ -25,6 +25,11 @@ const fmt = new Intl.NumberFormat('he-IL');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /** A project's name; a dash stays with the word before it, never first on a line (log_name() in PHP). */
 const name = (s) => esc(s).replace(/(\S+ [–-])(?= )/g, '<span class="tied">$1</span>');
+/** The same name as a headline: a name of two parts stands on two lines, and the dash between them is only heard. */
+const nameLines = (s) => {
+  const [a, b, more] = String(s ?? '').split(/ [–-] /);
+  return b && more === undefined ? `${esc(a)}<span class="screen-reader-text"> – </span><br>${esc(b)}` : name(s);
+};
 const slugOf = (p) => decodeURIComponent(p.slug || '');
 const COARSE = matchMedia('(pointer: coarse)');
 const CLUSTER_PX = 16;  // dots nearer than this would touch: they become one
@@ -118,18 +123,21 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
     // The line is drawn round the plan while the camera is still coming down to it.
     const slow = fly ? 1 : 0.7;
     const wait = fly ? 0.7 : 0;
+    tell(project(it), fly ? 0.75 : 0.1);
     show?.kill();
     show = gsap.timeline({ onUpdate: paint })
       .to(now, { ...slide(), duration: 1.6 * slow, ease: 'power3.inOut' }, 0)
       .add(layOut(now, { wait, slow, tall: houses ? scene.tall(r) : 1 }), 0);
     if (reduced) show.progress(1);
     if (fly) scene.goTo(viewOf(it), { duration: 2.6 }); else scene.stay();
-    tell(project(it), fly ? 0.75 : 0.1);
     onFocus(slugOf(it.p), { push });
   }
   /** The picture slides to the middle of what the words and the tools on the other side leave free. */
   function slide() {
-    if (under.matches) return { shift: 0, lift: 0.17 };
+    if (under.matches) { // between what covers the top and the first of the words, however many lines the name takes
+      const h = hero.clientHeight || 1, top = covered ? covered() : 72, words = panel.offsetTop + (panel.querySelector('.hero-focus__back')?.offsetTop || 0);
+      return { shift: 0, lift: Math.min(hero.clientWidth > h ? 0.17 : 0.26, Math.max(0.12, 0.5 - (top + words) / 2 / h)) };
+    }
     return { shift: stand().off, lift: 0 };
   }
 
@@ -165,14 +173,18 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
   const back = '<button type="button" class="back-link hero-focus__back">חזרה למפה</button>';
   function project({ p }) {
     const st = p.completed ? 4 : Math.min(4, Math.max(1, Number(p.stageNumber) || 1));
-    const place = [...new Set([p.city, p.authorityName].filter(Boolean))].join(' · ');
-    const facts = [[p.units, 'יחידות דיור'], [p.dunam, 'דונם'], [p.sqm, 'מ"ר']].filter(([n]) => n).slice(0, 2);
+    const place = [...new Set([p.city, p.authorityName].filter(Boolean))].filter((s) => !p.title.includes(s)); // a name that says its city doesn't need it twice
+    const about = [p.domainName, ...place].filter(Boolean).join(' · ');
+    const facts = [[p.units, 'יחידות דיור', ''], [p.dunam, 'שטח', ' דונם'], [p.sqm, 'תעסוקה ומסחר', ' מ"ר']].filter(([n]) => n).slice(0, 2);
+    const label = String(p.stageLabel || ''), [count, stage] = label.includes(' · ') ? label.split(' · ') : ['שלב', label];
     return `${back}
-      <h2 class="hero-focus__title">${name(p.title)}</h2>
-      <p class="hero-focus__meta">${esc([p.domainName, place].filter(Boolean).join(' · '))}</p>
-      ${facts.length ? `<dl class="hero-focus__facts">${facts.map(([n, k]) => `<div><dt>${k}</dt><dd>${fmt.format(n)}</dd></div>`).join('')}</dl>` : ''}
-      <div class="stage-row${p.completed ? ' stage-row--done' : ''}"><span class="stage-row__track" aria-hidden="true" style="--now:${st}"><span class="stage-row__fill"></span></span><span class="stage-row__label">${esc(p.stageLabel)}</span></div>
-      ${p.page ? `<p class="link-row"><a class="hero-focus__go" href="${esc(p.url)}">לעמוד הפרויקט</a></p>` : ''}`;
+      <h2 class="hero-focus__title">${nameLines(p.title)}</h2>
+      ${about ? `<p class="hero-focus__meta">${esc(about)}</p>` : ''}
+      <dl class="facts hero-focus__facts">
+        ${facts.map(([n, k, unit]) => `<div><dt>${k}</dt><dd>${fmt.format(n)}${unit}</dd></div>`).join('')}
+        <div class="stage-row${p.completed ? ' stage-row--done' : ''}"><dt>${esc(count)}</dt><dd>${esc(stage)}<span class="stage-row__track" aria-hidden="true" style="--now:${st}"><span class="stage-row__fill"></span></span></dd></div>
+      </dl>
+      ${p.page ? `<a class="btn btn--go hero-focus__go" href="${esc(p.url)}">לעמוד הפרויקט<i class="arrow" aria-hidden="true"></i></a>` : ''}`;
   }
   /** Projects with no dot of their own to press: several on one spot, or plans of the whole country. */
   function list(title, items) {
@@ -189,7 +201,7 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
     panel.innerHTML = html;
     panel.hidden = false;
     hero.classList.add('has-words');
-    const parts = [...panel.children];
+    const parts = [...panel.children].flatMap((el) => (el.matches('dl') ? [...el.children] : el)); // the facts arrive row by row
     if (reduced) { gsap.set(panel, { '--scrim': 1 }); return; }
     // The night comes up first; then what is read first: the name rises, the facts follow, and the stage's line runs last,
     // as the camera lands.
@@ -201,6 +213,7 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
       .fromTo(lines, { yPercent: 112 }, { yPercent: 0, duration: T.scene, stagger: step(lines.length), ease: EASE.out }, 0.15)
       .fromTo(rest, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: T.enter, stagger: step(rest.length), ease: EASE.out, clearProps: 'transform' }, 0.3);
     if (fill) telling.fromTo(fill, { scaleX: 0 }, { scaleX: 1, transformOrigin: '100% 50%', duration: T.scene, ease: EASE.line }, 0.6);
+    if (COARSE.matches) telling.call(() => panel.querySelector('.hero-focus__go')?.classList.add('is-lit')); // a finger never points: the light goes round the button once, last of all
     gsap.set(rest, { opacity: 0 });
     gsap.set(lines, { yPercent: 112 });
   }

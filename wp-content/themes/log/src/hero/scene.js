@@ -329,7 +329,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   // Beacons: one point per project for the drive's national chapter, lit in turn as uLit runs 0 → 1.
   const beaconMat = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { uLit: { value: 0 }, uAlpha: { value: 1 }, uSize: { value: 11 }, uWorks: { value: new THREE.Color(C.plan) } },
+    uniforms: { uLit: { value: 0 }, uAlpha: { value: 1 }, uSize: { value: 11 }, uWorks: { value: new THREE.Color(C.plan) }, uDeep: { value: new THREE.Color(color.logoOrangeDeep) } },
     vertexShader: /* glsl */ `
       attribute float aOrder;
       uniform float uLit, uSize;
@@ -341,15 +341,16 @@ export async function createScene(container, { reduced = false, home = 'city' } 
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uWorks;
+      uniform vec3 uWorks, uDeep;
       uniform float uAlpha;
       varying float vOn;
       void main() {
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5 || vOn < 0.01) discard;
-        // The marker in miniature (hero.css, .hero-pin__dot): a small full core, and its colour fading out round it.
-        float core = 1.0 - smoothstep(0.17, 0.21, d), glow = 1.0 - smoothstep(0.1, 0.5, d);
-        gl_FragColor = vec4(uWorks, vOn * uAlpha * max(core, 0.6 * glow * glow));
+        // The marker in miniature (hero.css, .hero-pin__dot): a small full core, and its light falling off at once.
+        // Fainter than there: over the whole country a city's projects lie on each other and their light adds up.
+        float core = 1.0 - smoothstep(0.13, 0.19, d), far = clamp((d - 0.13) / 0.37, 0.0, 1.0);
+        gl_FragColor = vec4(mix(uWorks, uDeep, min(1.0, far * 2.0)), vOn * uAlpha * max(core, 0.45 * (1.0 - far) * (1.0 - far)));
         ${TO_SCREEN}
       }`,
   });
@@ -579,7 +580,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   // The canvas size, read once per resize. Reading clientWidth/Height inside a frame, after the markers have
   // moved, forces a layout every time; this was the biggest cost of the opening.
   const size = { w: container.clientWidth || 1, h: container.clientHeight || 1 };
-  const beaconSize = () => (size.w < 700 ? 12 : 16) * renderer.getPixelRatio();
+  const beaconSize = () => (size.w < 700 ? 10 : 13) * renderer.getPixelRatio();
   const easeZoom = gsap.parseEase('power2.inOut'), easeTilt = gsap.parseEase('sine.inOut');
   /** The opening's flight to a view: radius in log space, the pan tied to the zoom, the tilt held back. */
   function flight(to, duration) {

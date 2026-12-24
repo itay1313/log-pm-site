@@ -45,3 +45,24 @@
 .btn .arrow { width: 1.15em; height: .8em; }
 .btn--primary, .btn--works { --k-edge: var(--k-line); --k-edge-w: var(--line-w); }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/*
+ *   .btn--go                     the way from a picture into its page: the project panel on the map
+ *
+ * It keeps the family's rule: clear glass, and neither its fill nor its word changes colour. What answers the pointer is
+ * its line. At rest it is a hair; pointed at, a point of orange light runs along it from the arrow, once round the capsule,
+ * and leaves the thin line whole behind it, while the arrow's own line grows forward.
+ */
+@property --run { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+.btn--go { --run: 0deg; --k-edge: color-mix(in srgb, var(--k-line) 44%, transparent); padding-inline: 1.9em 1.35em; transition: scale var(--t-touch) var(--ease-out), --run var(--t-enter) var(--ease-in-out); }
+.btn--go::before {
+  content: ''; position: absolute; inset: 0; border: var(--line-w) solid transparent; border-radius: inherit; pointer-events: none;
+  background:
+    conic-gradient(from 270deg, transparent calc(var(--run) - 70deg), var(--works) var(--run), transparent 0) border-box,
+    conic-gradient(from 270deg, var(--k-line) var(--run), transparent 0) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box;
+}
+.btn--go .arrow { width: 2em; clip-path: inset(0 .55em 0 0); translate: .55em 0; transition: translate var(--t-land) var(--ease-out), clip-path var(--t-land) var(--ease-out); }
+/* .is-lit: the same, once, where there is no pointer to answer (map3d.js). */
+.btn--go:is(:hover, :focus-visible, .is-lit) { --run: 440deg; }
+.btn--go:is(:hover, :focus-visible, .is-lit) > .arrow { translate: 0 0; clip-path: inset(0); }
