@@ -108,7 +108,7 @@ dd, .num, [data-count], .tnum { font-variant-numeric: tabular-nums; }
   color: var(--works-deep);
 }
 /* Title bands, the menu and the home map are navy without being night worlds: they take the bright orange. */
-:is(.hero, .page-header, .about-hero, .careers-hero, .control-hero, .gantry) .shield { color: var(--works); }
+:is(.hero, .page-header, .about-hero, .careers-hero, .gantry) .shield { color: var(--works); }
 
 /* The arrow, for every link that goes somewhere: one thin line, as long as its box is wide. It travels on hover. */
 .arrow {
