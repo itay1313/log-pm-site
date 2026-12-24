@@ -207,6 +207,7 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
   .twin-nav--sign .twin-nav__line { display: none; }
   .twin-nav--sign .twin-nav__item .arrow { width: 1.4rem; height: 1rem; }
 }
+@media (max-width: 350px) { .twin-nav--sign { grid-template-columns: 1fr; } } /* the smallest phones: two names and two arrows don't fit one line */
 body.menu-open { overflow: hidden; }
 
 /* A phone on its side: a third of the screen went to bars. The two lanes stand in the menu there. */

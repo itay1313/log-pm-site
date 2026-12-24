@@ -249,6 +249,7 @@ body.page-template-page-control {
   .grid--projects .card__link { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1rem; align-items: start; }
   .grid--projects .card__media { margin: 0; aspect-ratio: 1; }
   .grid--projects .card__body { gap: .2rem; }
+  .grid--projects .card--project .card__meta { white-space: normal; } /* a list row has the height for a second line: nothing is cut */
   .grid--projects .card__title { font-size: var(--fs-title); }
   .grid--projects .card__stage .stage-row__track { margin: .5rem 0 .1rem; }
   .grid--projects .card__map { margin: .6rem 0 0; padding-inline-start: 7.5rem; }
@@ -286,6 +287,8 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
   .featured__grid .card--featured:nth-child(n + 3) { display: none; } /* two are enough before the search: all of them stand in the list under it */
 }
 .projects-more { text-align: center; margin: 3.5rem 0 0; }
+.projects-more:has(> [hidden]) { display: none; }
+.list-end { padding-bottom: var(--gap-section); } /* a list's page ends like every other: one section gap above the footer */
 @media (max-width: 700px) {
   .filters { gap: .9rem .75rem; padding-block: 1.5rem; margin-bottom: 1.75rem; }
   .filters:not(.filters--chips) label.filters__group { flex: 1 1 calc(33.3% - .75rem); min-width: 0; }
@@ -330,6 +333,10 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
    stands in for a missing photo keeps its orange, so it takes a lighter layer than a photograph does. */
 .project__art-svg { display: block; width: 100%; height: 100%; }
 .project__hero .opener__place:has(> .project__art)::after { background: linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 88%, transparent) 0%, color-mix(in srgb, var(--night-deep) 40%, transparent) 46%, transparent 78%); }
+@media (max-width: 760px) { /* on a phone the way back stands on the buildings: night has to reach it */
+  .project__hero .opener__place:has(> .project__art)::after { background: linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 92%, transparent) 0%, color-mix(in srgb, var(--night-deep) 78%, transparent) 42%, color-mix(in srgb, var(--night-deep) 40%, transparent) 54%, transparent 74%); }
+  .project__hero .back-link--light { color: var(--legend); }
+}
 .project__hero .opener__text { max-width: 30rem; width: 100%; }
 .project__hero .opener__text > * { width: 100%; }
 .project__meta { font: var(--type-name); color: var(--legend); margin: 0; }
@@ -724,8 +731,8 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 
 /* A finger needs 44px. On a touch screen the small links get it as room round the word; the word itself stays. */
 @media (pointer: coarse) {
-  :is(.link-more, .link-row a, .back-link, .office a, .check, .chip, .site-header__logo, .site-footer__list a, .site-footer .link-button) { min-height: 44px; }
-  :is(.office a, .site-footer__list a, .site-footer .link-button, .site-header__logo) { display: inline-flex; align-items: center; }
+  :is(.link-more, .link-row a, .back-link, .office a, .check, .chip, .results__title, .search-jump a, .site-header__logo, .site-footer__list a, .site-footer .link-button) { min-height: 44px; }
+  :is(.office a, .results__title, .site-footer__list a, .site-footer .link-button, .site-header__logo) { display: inline-flex; align-items: center; }
   .check { align-items: center; }
   .office { gap: 0; }
   .office__address { margin-bottom: .35rem; }

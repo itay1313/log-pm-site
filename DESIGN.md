@@ -227,6 +227,8 @@ The book's chapters, and where each lives on the site:
 - Whatever a finger presses has 44px to land on. A small link gets it as room round the word, never as a larger word (`@media (pointer: coarse)` in pages.css).
 - One finger always scrolls the page, over the map too. Two hold the map: the ground under them stays under them, wherever they land.
 - A picture beside words shrinks until it is whole; it is never cropped by the window's side.
+- Nothing is cut with three dots in a phone's list: a row has the height for a second line.
+- Small words over a drawing stand on night, not on its lines.
 - On its side a phone is too low for one screen per chapter: the chapters follow one another as plain sections, and the bar with the two worlds steps out.
 - A grid of one column is `minmax(0, 1fr)`, never `1fr`: in Safari one full-bleed line widens the whole column. A plane in 3D carries its own `perspective()`; taken from its parent, Safari didn't draw the road.
 

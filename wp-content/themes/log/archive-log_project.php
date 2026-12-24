@@ -33,7 +33,7 @@ if ( count( $featured ) >= 1 ) : ?>
 		</div>
 	</section>
 <?php endif; ?>
-<div class="container">
+<div class="container list-end">
 	<form class="filters" role="search" aria-label="חיפוש וסינון פרויקטים" action="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>">
 		<label class="filters__search"><span class="screen-reader-text">חיפוש פרויקט, עיר או רשות</span>
 			<input type="search" name="q" placeholder="שם פרויקט, עיר או רשות" autocomplete="off">
