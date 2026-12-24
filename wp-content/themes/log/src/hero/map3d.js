@@ -561,7 +561,12 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
       scene.fadePlans(1);
       parked = it;
     },
-    unpark() { if (parked) openProject(parked, { fly: false }); else { Object.assign(now, REST, { on: false }); paint(); } },
+    unpark(cut) {
+      if (parked) return openProject(parked, { fly: !!cut });
+      Object.assign(now, REST, { on: false });
+      paint();
+      if (cut) scene.finish(cut);
+    },
     scene,
     /** Every project on the map as local x/z, for the drive's beacons. */
     points: all.map((it) => [it.x, it.z]),

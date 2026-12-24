@@ -542,6 +542,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   let tween = null, sway = null, settle = null;
   // While the page's scroll drives the camera (home/drive.js), moves and the sway stand aside.
   let held = false, heldSwaying = false, introDone = false;
+  let bound = null, cut = null; // where the move in the air is going; and, while held, where the one that was cut short was going
   /** The resting camera breathes in place: a slow tilt, never a turn. With one plan it goes slowly round it, as "how we work" does. */
   function startSway() {
     if (reduced || held) return;
@@ -565,6 +566,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       d = Math.atan2(Math.sin(d), Math.cos(d));
       to = { ...to, theta: view.theta + d };
     }
+    bound = to;
     // A move cut short by another never settles (the opening must not carry on over a visitor's flight);
     // only hold() settles the one in flight.
     return new Promise((resolve) => {
@@ -651,6 +653,12 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     view.phi += (restTilt(view.radius) - view.phi) * (1 - Math.exp(-Math.abs(step) * 1.6));
     applyView();
     if (step === gap) zoom = null;
+  }
+
+  /** Where the zoom in the air would have ended. */
+  function zoomed() {
+    const k = zoom.goal / view.radius;
+    return { radius: zoom.goal, tx: zoom.x + (view.tx - zoom.x) * k, tz: zoom.z + (view.tz - zoom.z) * k, phi: restTilt(zoom.goal), theta: leaning ? view.theta : 0 };
   }
 
   let halfStep = false, lastInput = 0, warming = false, lastFrame = 0;
@@ -997,6 +1005,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       if (introGrow) { introGrow.kill(); introGrow = null; mat.building.userData.grow.value = 1e9; } // the drive gets the whole city
       readView();
       heldSwaying = !!sway?.isActive();
+      cut = !introDone ? null : tween?.isActive() ? { ...view, ...bound } : zoom ? zoomed() : null;
       zoom = null;
       tween?.kill();
       sway?.kill();
@@ -1008,14 +1017,19 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     },
     /** Set the view outright (the scroll calls this every frame it moves). */
     setView(v) { Object.assign(view, v); applyView(); },
-    /** Hand the camera back. An interrupted opening finishes its flight home; a resting camera sways again. */
+    /**
+     * Hand the camera back. An interrupted opening finishes its flight home; a resting camera sways again. A zoom or a
+     * flight the scroll cut short is returned, for the map to finish(): it is where the visitor was going.
+     */
     release() {
-      if (!held) return;
+      if (!held) return null;
       held = false;
       controls.enabled = true;
       controls.update();
       if (!introDone) { introDone = true; moveTo(HOME, { duration: 2.4 }).then(startSway); } else if (heldSwaying) startSway();
+      return cut;
     },
+    finish: (v) => moveTo(v, { duration: 1.2 }).then(startSway),
     setBeacons,
     /** 0 → 1 lights the beacons in turn; 0 hides them. */
     lightBeacons(v) {

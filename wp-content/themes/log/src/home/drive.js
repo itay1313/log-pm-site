@@ -167,8 +167,7 @@ export function initDrive(hero, map, features) {
     scene.setView(from);
     from = null;
     scene.setShift(slid.shift, slid.lift);
-    scene.release();
-    map.unpark();
+    map.unpark(scene.release());
     hero.classList.remove('is-driving');
     document.body.classList.add('at-map');
     tools.forEach((el) => (el.inert = false));
