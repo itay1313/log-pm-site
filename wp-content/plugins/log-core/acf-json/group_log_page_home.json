@@ -5,10 +5,16 @@
     { "key": "field_lh_tab_hero", "label": "מפה", "name": "", "type": "tab" },
     { "key": "field_lh_hero_title", "label": "כותרת ראשית", "name": "hero_title", "type": "text", "instructions": "לא מוצגת על המפה. גוגל וקוראי מסך קוראים אותה, והיא מופיעה בדפדפן שלא מציג את המפה.", "default_value": "מובילים את התכנון וההתחדשות העירונית בישראל" },
     { "key": "field_lh_hero_lede", "label": "משפט פתיחה", "name": "hero_lede", "type": "textarea", "rows": 2, "instructions": "כמו הכותרת: לא מוצג על המפה.", "default_value": "תכנון עירוני בכל קנה מידה: מתכניות מפורטות ועד תכניות מתאר, כוללניות ואסטרטגיות." },
+    { "key": "field_lh_hero_next", "label": "הקישור שיורד מהמפה", "name": "hero_next", "type": "text", "default_value": "על לוג" },
 
     { "key": "field_lh_tab_who", "label": "מי אנחנו", "name": "", "type": "tab" },
     { "key": "field_lh_who_title", "label": "כותרת", "name": "who_title", "type": "text", "default_value": "מתכננים. מחברים. מובילים." },
-    { "key": "field_lh_who_text", "label": "שלוש פסקאות", "name": "who_text", "type": "textarea", "rows": 8, "instructions": "שורה ריקה בין פסקה לפסקה. מתחת מופיעים שלושה קישורים קבועים: המומחיות שלנו, אודות, הפרויקטים.", "default_value": "לוג מנהלת ומקדמת תהליכי תכנון עירוני בכל קנה מידה, מהמתחם ועד תכניות ארציות.\n\nאנחנו עובדים עם רשויות, משרדי ממשלה ויזמים, ומחברים בין התכנון, מוסדות התכנון והשטח.\n\nלצד ניהול הפרויקטים, לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית." },
+    { "key": "field_lh_who_text", "label": "שלוש פסקאות", "name": "who_text", "type": "textarea", "rows": 8, "instructions": "שורה ריקה בין פסקה לפסקה.", "default_value": "לוג מנהלת ומקדמת תהליכי תכנון עירוני בכל קנה מידה, מהמתחם ועד תכניות ארציות.\n\nאנחנו עובדים עם רשויות, משרדי ממשלה ויזמים, ומחברים בין התכנון, מוסדות התכנון והשטח.\n\nלצד ניהול הפרויקטים, לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית." },
+    { "key": "field_lh_who_l1", "label": "קישור ראשון", "name": "who_link_expertise", "type": "text", "wrapper": { "width": "33" }, "instructions": "מוביל אל המומחיות, בעמוד אודות.", "default_value": "המומחיות שלנו" },
+    { "key": "field_lh_who_l2", "label": "קישור שני", "name": "who_link_about", "type": "text", "wrapper": { "width": "33" }, "instructions": "מוביל לעמוד אודות.", "default_value": "אודות" },
+    { "key": "field_lh_who_l3", "label": "קישור שלישי", "name": "who_link_projects", "type": "text", "wrapper": { "width": "34" }, "instructions": "מוביל אל הפרויקטים.", "default_value": "הפרויקטים" },
+    { "key": "field_lh_fig_projects", "label": "מתחת למספר הפרויקטים", "name": "figure_projects", "type": "text", "wrapper": { "width": "50" }, "instructions": "המספר נספר לבד מהפרויקטים המאושרים.", "default_value": "פרויקטים" },
+    { "key": "field_lh_fig_units", "label": "מתחת למספר יחידות הדיור", "name": "figure_units", "type": "text", "wrapper": { "width": "50" }, "instructions": "המספר מסתכם לבד מהפרויקטים המאושרים.", "default_value": "יחידות דיור" },
 
     { "key": "field_lh_tab_domains", "label": "תחומי פעילות", "name": "", "type": "tab" },
     { "key": "field_lh_domains_title", "label": "כותרת", "name": "domains_title", "type": "text", "instructions": "הכרטיסים עצמם מגיעים מ\"פרויקטים ← תחומי פעילות\": שם, משפט וסדר. תחום בלי פרויקטים מפורסמים לא מוצג.", "default_value": "תחומי פעילות" },
@@ -16,6 +22,7 @@
     { "key": "field_lh_tab_control", "label": "חברת הבקרה", "name": "", "type": "tab" },
     { "key": "field_lh_control_title", "label": "כותרת", "name": "control_title", "type": "text", "default_value": "חברת הבקרה" },
     { "key": "field_lh_control_text", "label": "משפט", "name": "control_text", "type": "textarea", "rows": 2, "instructions": "משפט על הפעילות. בלי נתונים: הם בעמוד חברת הבקרה.", "default_value": "לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית: מעקב וניתוח ארצי, התרת חסמים, וחיבור בין השטח לממשל." },
+    { "key": "field_lh_control_cta", "label": "כפתור", "name": "control_cta", "type": "text", "default_value": "לעמוד חברת הבקרה" },
 
     { "key": "field_lh_tab_process", "label": "איך אנחנו עובדים", "name": "", "type": "tab" },
     { "key": "field_lh_process_title", "label": "כותרת", "name": "process_title", "type": "text", "default_value": "איך אנחנו עובדים" },
@@ -27,7 +34,8 @@
     { "key": "field_lh_drive_project", "label": "הפרויקט שנבנה בגלילה", "name": "drive_project", "type": "post_object", "post_type": ["log_project"], "allow_null": 1, "return_format": "id", "instructions": "הפרויקט שהמצלמה צוללת אליו בעמוד הבית, ועליו קורים ארבעת השלבים. צריך גבול תכנית במפה. ריק: התכנית עם הכי הרבה יחידות דיור מבין אלה ששטחן עד 3 קמ\"ר." },
 
     { "key": "field_lh_tab_sections", "label": "לקוחות ושותפים", "name": "", "type": "tab" },
-    { "key": "field_lh_clients_title", "label": "לקוחות · כותרת", "name": "clients_title", "type": "text", "default_value": "לקוחות ושותפים" }
+    { "key": "field_lh_clients_title", "label": "לקוחות · כותרת", "name": "clients_title", "type": "text", "default_value": "לקוחות ושותפים" },
+    { "key": "field_lh_clients_note", "label": "", "name": "", "type": "message", "message": "הלוגואים עצמם: בתיבה \"לוגואים של לקוחות\", למטה בעמוד הזה. מעלים כמה יחד, גוררים לסדר ומחליפים במקום.", "esc_html": 0 }
   ],
   "location": [[{ "param": "page_type", "operator": "==", "value": "front_page" }]],
   "position": "acf_after_title",

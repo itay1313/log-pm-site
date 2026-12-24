@@ -28,7 +28,7 @@ PAGE_GROUPS = {
     'page-control.php': 'group_log_page_control',
     'page-contact.php': 'group_log_page_contact',
 }
-OPTION_GROUPS = ['group_log_texts', 'group_log_settings']
+OPTION_GROUPS = ['group_log_texts', 'group_log_settings', 'group_log_contact']
 # A list more than one template shows is read through a helper: helper file → the group that owns the field.
 SHARED_ROWS = {'inc/helpers.php': 'group_log_page_control'}
 

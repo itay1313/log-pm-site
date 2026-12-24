@@ -88,7 +88,7 @@ add_action( 'log_instagram_sync', 'log_instagram_sync' );
 function log_instagram_sync( int $limit = 12 ): string {
 	$token = trim( (string) log_option( 'instagram_token', '' ) );
 	if ( $token === '' ) {
-		return log_instagram_status( 'אין טוקן. הזינו טוקן בהגדרות לוג → רשתות.' );
+		return log_instagram_status( 'אין טוקן. הזינו טוקן בהגדרות לוג → סנכרון אינסטגרם.' );
 	}
 
 	log_instagram_maybe_refresh( $token );

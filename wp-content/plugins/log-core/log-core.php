@@ -30,6 +30,8 @@ require LOG_CORE_DIR . 'inc/forms.php';
 require LOG_CORE_DIR . 'inc/search.php';
 require LOG_CORE_DIR . 'inc/social.php';
 require LOG_CORE_DIR . 'inc/admin-list.php';
+require LOG_CORE_DIR . 'inc/logos.php';
+require LOG_CORE_DIR . 'inc/edit-guide.php';
 require LOG_CORE_DIR . 'inc/brand-book.php';
 require LOG_CORE_DIR . 'inc/site-gate.php';
 require LOG_CORE_DIR . 'inc/deploy.php';

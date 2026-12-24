@@ -10,6 +10,8 @@
     { "key": "field_lt_tab_careers", "label": "קריירה", "name": "", "type": "tab" },
     { "key": "field_lt_careers_title", "label": "כותרת", "name": "careers_title", "type": "text", "default_value": "בואו לעשות שינוי. בקריירה שלכם ובתכנון פני המדינה." },
     { "key": "field_lt_careers_lede", "label": "משפט פתיחה", "name": "careers_lede", "type": "textarea", "rows": 2, "instructions": "על מה שמחכה לעובדים בלוג. מתחת: \"למשרות הפתוחות\" ו\"איך מתקבלים\".", "default_value": "בלוג תעבדו לצד מיטב אנשי המקצוע, תקבלו אחריות אמיתית על תהליכים מהותיים ותהיו חלק מארגון שמאמין בצמיחה מקצועית ואישית." },
+    { "key": "field_lt_careers_btn_jobs", "label": "כפתור אל המשרות", "name": "careers_btn_jobs", "type": "text", "wrapper": { "width": "50" }, "default_value": "למשרות הפתוחות" },
+    { "key": "field_lt_careers_btn_path", "label": "כפתור אל מסלול הגיוס", "name": "careers_btn_path", "type": "text", "wrapper": { "width": "50" }, "default_value": "איך מתקבלים" },
     { "key": "field_lt_careers_image", "label": "תמונת צוות", "name": "careers_image", "type": "image", "return_format": "array", "preview_size": "medium" },
     { "key": "field_lt_careers_culture_title", "label": "איך זה נראה · כותרת", "name": "careers_culture_title", "type": "text", "default_value": "איך זה נראה" },
     { "key": "field_lt_careers_gallery", "label": "תמונות: עובדים, משרדים, אווירה", "name": "careers_gallery", "type": "gallery", "return_format": "array", "preview_size": "medium" },
@@ -21,12 +23,14 @@
     ] },
     { "key": "field_lt_careers_people_title", "label": "האנשים · כותרת", "name": "careers_people_title", "type": "text", "wrapper": { "width": "50" }, "default_value": "האנשים" },
     { "key": "field_lt_careers_people_text", "label": "האנשים · פסקה קצרה", "name": "careers_people_text", "type": "text", "instructions": "על הצוות הרב-תחומי. מתחת: קישור לצוות בעמוד אודות.", "wrapper": { "width": "50" }, "default_value": "אדריכלים, מתכננים, כלכלנים ואנשי נתונים, באותו צוות ועל אותן תכניות." },
+    { "key": "field_lt_careers_people_link", "label": "האנשים · קישור לצוות", "name": "careers_people_link", "type": "text", "default_value": "להכיר את הצוות" },
     { "key": "field_lt_careers_path_title", "label": "מסלול הגיוס · כותרת", "name": "careers_path_title", "type": "text", "default_value": "מסלול הגיוס" },
     { "key": "field_lt_careers_path", "label": "מסלול הגיוס · שלבים", "name": "careers_path", "type": "repeater", "max": 4, "layout": "table", "button_label": "הוספת שלב", "log_default_rows": [{"name": "קורות חיים", "text": "שולחים מתוך עמוד המשרה."}, {"name": "שיחת היכרות", "text": "שיחה קצרה עם מי שמגייס לצוות."}, {"name": "משימת בית וראיון מקצועי", "text": "משימה קצרה מהעבודה עצמה, ושיחה עליה."}, {"name": "ברוכים הבאים", "text": "חפיפה מסודרת ואדם שמלווה אתכם בהתחלה."}], "sub_fields": [
       { "key": "field_lt_path_name", "label": "שם", "name": "name", "type": "text", "wrapper": { "width": "35" } },
       { "key": "field_lt_path_text", "label": "משפט", "name": "text", "type": "text", "wrapper": { "width": "65" } }
     ] },
     { "key": "field_lt_careers_values_title", "label": "הערכים בפועל · כותרת", "name": "careers_values_title", "type": "text", "instructions": "הערכים עצמם מגיעים מעמוד אודות (שם וביטוי מעשי).", "default_value": "הערכים בפועל" },
+    { "key": "field_lt_careers_values_link", "label": "הערכים בפועל · קישור", "name": "careers_values_link", "type": "text", "default_value": "הערכים שלנו" },
     { "key": "field_lt_careers_jobs_title", "label": "משרות · כותרת", "name": "careers_jobs_title", "type": "text", "wrapper": { "width": "50" }, "default_value": "משרות פתוחות" },
     { "key": "field_lt_careers_empty", "label": "אין משרות · טקסט", "name": "careers_empty", "type": "text", "instructions": "מתחת מופיעים קישורים ל-LinkedIn ול-Instagram.", "wrapper": { "width": "50" }, "default_value": "אין כרגע משרות פתוחות. משרות חדשות מתפרסמות גם ברשתות." },
 

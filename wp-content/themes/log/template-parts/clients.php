@@ -2,13 +2,13 @@
 /**
  * Client and partner logos (spec v6 §7, §12): only those with written approval. One slim running strip beside the
  * title, held on hover. Government bodies come first, then local authorities, then developers; inside a group the
- * admin's own order counts. The list is printed twice so the loop is seamless; the copy is hidden from screen
- * readers. Reduced motion gets a still, wrapped row.
+ * admin's own order counts (the logo board, log-core/inc/logos.php). The list is printed twice so the loop is
+ * seamless; the copy is hidden from screen readers. Reduced motion gets a still, wrapped row.
  *
  * $args['night']: the strip stands on night. A logo there is light grey; pointed at, it takes its own colours, with
- * only its dark ink set in the legend's white so nothing sinks into the ground (the two filters below).
+ * only its dark ink set in the legend's white so nothing sinks into the ground (log_logo_inks()).
  */
-$clients = new WP_Query( [
+$clients = get_posts( [
 	'post_type'      => 'log_client',
 	'posts_per_page' => -1,
 	'orderby'        => 'menu_order title',
@@ -18,38 +18,26 @@ $clients = new WP_Query( [
 	'no_found_rows'  => true,
 ] );
 $night = ! empty( $args['night'] );
-$rank  = array_flip( [ 'government', 'authority', 'developer', 'other' ] );
+$rank  = array_flip( array_keys( log_logo_groups() ) );
 $logos = [];
-while ( $clients->have_posts() ) {
-	$clients->the_post();
-	$svg   = log_field( 'logo_svg', get_the_ID() );
-	$thumb = $svg ? null : wp_get_attachment_image_src( (int) get_post_thumbnail_id(), 'medium' );
-	$src   = $svg['url'] ?? $thumb[0] ?? '';
-	if ( ! $src ) { continue; }
-	$w = (int) ( $svg['width'] ?? $thumb[1] ?? 0 );
-	$h = (int) ( $svg['height'] ?? $thumb[2] ?? 0 );
+foreach ( $clients as $client ) {
+	$logo = log_client_logo( $client->ID );
+	if ( ! $logo ) { continue; }
 	$logos[] = [
-		'src'  => $src,
-		'name' => get_the_title(),
-		'rank' => $rank[ log_field( 'body_type', get_the_ID() ) ?: 'other' ] ?? 3,
-		// A long wordmark and a tall crest weigh the same: the height follows the square root of the proportions.
-		'size' => $w && $h ? round( min( 1.3, max( .7, sqrt( 1.8 * $h / $w ) ) ), 2 ) : 1,
+		'src'  => $logo['src'],
+		'name' => get_the_title( $client ),
+		'rank' => $rank[ log_client_group( $client->ID ) ],
+		'size' => log_logo_size( $logo ),
 	];
 }
-wp_reset_postdata();
 usort( $logos, static fn( array $a, array $b ): int => $a['rank'] <=> $b['rank'] ); // stable: equals keep the admin's order
 if ( ! $logos ) : if ( ! log_show_empty() ) { return; } ?>
-	<p class="placeholder">כאן ירוצו לוגואים של לקוחות. מוצגים רק לקוחות עם לוגו שסומנו "אישור שימוש בלוגו".</p>
+	<p class="placeholder">כאן ירוצו לוגואים של לקוחות. <a href="<?php echo esc_url( log_logos_url() ); ?>">להעלאת לוגואים</a></p>
 	<?php return;
 endif;
 ?>
 <div class="logo-run<?php echo $night ? ' logo-run--night' : ''; ?>" style="--count: <?php echo (int) count( $logos ); ?>">
-	<?php if ( $night ) : // two inks for night: one light grey, a bright part a little dimmer than a dark one, so a crest keeps its drawing; and its own colours with the dark ink set in white ?>
-		<svg class="screen-reader-text" aria-hidden="true" focusable="false">
-			<filter id="logo-grey" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .949  0 0 0 0 .957  0 0 0 0 .945  -.18 -.36 -.06 1 0"/></filter>
-			<filter id="logo-colour" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .949  0 0 0 0 .957  0 0 0 0 .945  -.75 -1.48 -.28 1 0" result="ink"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ink"/></feMerge></filter>
-		</svg>
-	<?php endif; ?>
+	<?php if ( $night ) { echo log_logo_inks(); } // phpcs:ignore WordPress.Security.EscapeOutput -- fixed markup ?>
 	<div class="logo-run__track">
 		<?php for ( $copy = 0; $copy < 2; $copy++ ) : ?>
 			<ul class="logo-run__list"<?php echo $copy ? ' aria-hidden="true"' : ''; ?>>

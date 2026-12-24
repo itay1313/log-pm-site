@@ -33,6 +33,15 @@ add_action( 'acf/init', function () {
 		'parent_slug' => 'log-settings',
 		'capability'  => 'edit_pages',
 	] );
+	// Apart from the settings page, which holds API keys and stays with administrators: an editor changes a phone number too.
+	// The values are the same options as before (options_tlv_phone…), only the screen they are edited on is new.
+	acf_add_options_sub_page( [
+		'page_title'  => 'פרטי קשר ורשתות',
+		'menu_title'  => 'פרטי קשר',
+		'menu_slug'   => 'log-contact',
+		'parent_slug' => 'log-settings',
+		'capability'  => 'edit_pages',
+	] );
 } );
 
 /**
@@ -140,23 +149,6 @@ add_filter( 'acf/location/rule_match/page_template', function ( $match, array $r
 	$is = log_page_template( $page_id ) === $rule['value'];
 	return $rule['operator'] === '==' ? $is : ! $is;
 }, 10, 3 );
-
-/**
- * Admin bar on the site: a direct way from the page you're reading to the fields that hold its text.
- * Pages get WordPress's own "edit page"; archives and system pages read from the Texts options page.
- */
-add_action( 'admin_bar_menu', function ( WP_Admin_Bar $bar ) {
-	if ( is_admin() || ! current_user_can( 'edit_pages' ) || ! function_exists( 'acf_add_options_page' ) ) {
-		return;
-	}
-	if ( is_post_type_archive( [ 'log_project', 'log_job', 'log_knowledge' ] ) || is_singular( 'log_job' ) || is_404() || is_search() ) {
-		$bar->add_node( [
-			'id'    => 'log-texts',
-			'title' => 'עריכת הטקסטים בעמוד',
-			'href'  => admin_url( 'admin.php?page=log-texts' ),
-		] );
-	}
-}, 80 );
 
 /**
  * Loud notice when ACF Pro is missing: the whole content model depends on it.

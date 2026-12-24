@@ -37,10 +37,7 @@ if ( ! $galleries ) { // stock, until the page gets LOG's own pictures; one real
 		'title' => log_title( log_text( 'hero_title', 'התמונה המלאה מורכבת מהאנשים שלנו.' ), true ),
 		'body'  => static function () {
 			?><div class="opener__prose">
-				<?php if ( get_the_content() ) : the_content(); else : ?>
-					<p>הצוות של לוג רב-תחומי: אדריכלות, תכנון עיר ואזור, מדיניות ציבורית, הנדסה, גיאוגרפיה וחברה.</p>
-					<p>אנחנו עובדים משני משרדים, בירושלים ובתל אביב, ומלווים רשויות, משרדי ממשלה ויזמים בכל הארץ.</p>
-				<?php endif; ?>
+				<?php if ( get_the_content() ) { the_content(); } else { echo log_about_intro(); } // phpcs:ignore WordPress.Security.EscapeOutput -- fixed markup ?>
 			</div><?php
 		},
 		// How many people the page counts, once the team is really entered: a handful would read as a small firm.
