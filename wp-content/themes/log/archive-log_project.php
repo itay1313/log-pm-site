@@ -82,6 +82,7 @@ if ( count( $featured ) >= 1 ) : ?>
 <div class="container projects-list">
 	<?php if ( $public ) : // a search puts the featured ones away, and their line about the pictures with them: the list has its own for then ?>
 		<?php echo log_standin_note( wp_list_pluck( $public, 'ID' ), $featured ? 'standin-note--list' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_standin_note() ?>
+		<h2 class="screen-reader-text">כל הפרויקטים</h2>
 		<div class="grid grid--projects" id="projects-grid">
 			<?php foreach ( $public as $post ) : setup_postdata( $post ); // template scope is global scope
 				get_template_part( 'template-parts/card-project' );
