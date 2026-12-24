@@ -90,11 +90,29 @@ body.is-control {
   background: linear-gradient(to left, var(--rule) 0 var(--line-w), transparent 0) right / 25% 100% repeat-x,
     linear-gradient(var(--rule), var(--rule)) left / var(--line-w) 100% no-repeat;
 }
-/* Where the orange meets the dashes it fades into them, over the same length as every line that changes colour (LOG, 24.12.2026). */
-.stage-row__fill { position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 0; width: min(100%, var(--now, 0) * 25% + var(--switch-blend) / 2); background: linear-gradient(to left, var(--works) calc(100% - var(--switch-blend)), transparent); }
-.stage-row__fill:dir(ltr) { background: linear-gradient(to right, var(--works) calc(100% - var(--switch-blend)), transparent); }
-.stage-row--done .stage-row__fill { background: var(--works); }
-.stage-row--done .stage-row__fill { --works: var(--ink); }
+/* The orange is whole over the stages behind the project. Over the stage it is in it fades, tick to tick, into the
+   dashes of what is still ahead (LOG, 24.12.2026: "the orange, let its end be a gradient too, where it meets the
+   dashes"). The dashes under it keep the last of the colour, so the orange turns into them and leaves no smear; it goes
+   through the logo's deep orange, because bright orange thinned over night is brown. */
+.stage-row__fill {
+  --to: to left; --passed: calc(100% - 100% / var(--now, 1)); --stage: calc(100% / var(--now, 1));
+  position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 0; width: calc(var(--now, 1) * 25%);
+}
+.stage-row__fill:dir(ltr) { --to: to right; }
+.stage-row__fill::before, .stage-row__fill::after { content: ''; position: absolute; inset: 0; }
+.stage-row__fill::before {
+  background: linear-gradient(var(--to), var(--works) calc(var(--passed) + var(--stage) * .08),
+    color-mix(in srgb, color-mix(in srgb, var(--works), var(--logo-orange-deep)) 80%, transparent) calc(var(--passed) + var(--stage) * .34),
+    color-mix(in srgb, var(--logo-orange-deep) 48%, transparent) calc(var(--passed) + var(--stage) * .6),
+    color-mix(in srgb, var(--logo-orange-deep) 16%, transparent) calc(var(--passed) + var(--stage) * .82), transparent);
+}
+.stage-row__fill::after {
+  background: repeating-linear-gradient(var(--to), color-mix(in srgb, var(--works) 60%, transparent) 0 var(--dash), transparent 0 calc(var(--dash) + var(--dash-gap)));
+  -webkit-mask: linear-gradient(var(--to), #000 calc(var(--passed) + var(--stage) * .5), transparent);
+  mask: linear-gradient(var(--to), #000 calc(var(--passed) + var(--stage) * .5), transparent);
+}
+.stage-row--done .stage-row__fill { background: var(--works); --works: var(--ink); }
+.stage-row--done .stage-row__fill::before, .stage-row--done .stage-row__fill::after { content: none; }
 .stage-row__label { font: var(--type-label); color: var(--slate); }
 .opener .stage-row__track { --rule: color-mix(in srgb, var(--night-ink) 32%, transparent); }
 .opener .stage-row__label { color: var(--legend-muted); }
