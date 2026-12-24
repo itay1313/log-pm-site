@@ -168,7 +168,7 @@ if (chapters.length) {
   const at = places.map((p) => pages.indexOf(p.el));
   const R = 6, X = 22, PAD = 44;
   const wide = matchMedia(WIDE); // under it the line isn't shown
-  let length = 0, done = null, dot = null, stops = [], current = -1, flash = 0, tops = [], queued = false, was = 0;
+  let length = 0, done = null, dot = null, stops = [], current = -1, flash = 0, tops = [], marks = [], queued = false, was = 0;
 
   // Under 1100px the same stops fold into one round button at the bottom corner and the list it opens: the ring
   // turns orange as far as you have come, as the line does. The list is a dialog, so it holds the focus, closes
@@ -209,17 +209,29 @@ if (chapters.length) {
     done = route.querySelector('.bk-route__done');
     dot = route.querySelector('.bk-route__dot');
     stops = [...route.querySelectorAll('a')];
-    // A name never sits on the folio's line: where the two would meet it stands above it, half way to an opener's line (--lift).
+    // A name never sits on the folio's line: where the two would meet it stands on its own side of it, half way to an
+    // opener's line above or clear of the line below, and two names never share a place (--lift).
     const folio = document.querySelector('.bk-folio');
     const line = folio ? folio.getBoundingClientRect().top + scrollY - top(folio.closest('section')) + parseFloat(getComputedStyle(folio.closest('section')).marginTop) : Infinity;
-    stops.forEach((stop, i) => {
-      const over = y(i) - (line - 38);
-      if (over > 0 && over < 76) stop.style.setProperty('--lift', `${-over.toFixed(1)}px`);
-    });
+    const names = places.map((_, i) => (Math.abs(y(i) - line) < 38 ? (y(i) < line ? line - 38 : Math.min(line + 38, h - 20)) : y(i)));
+    for (let i = names.length - 2; i >= 0; i--) if (names[i] < line) names[i] = Math.min(names[i], names[i + 1] - 26);
+    for (let i = 1; i < names.length; i++) if (names[i] > line) names[i] = Math.max(names[i], names[i - 1] + 26);
+    stops.forEach((stop, i) => stop.style.setProperty('--lift', `${(names[i] - y(i)).toFixed(1)}px`));
+    // How far along the line the middle of each roundabout is: straight down to it, plus what the half circles add.
+    marks = places.map((_, i) => y(i) + (i + 0.5) * (Math.PI - 2) * R);
     length = done.getTotalLength();
     done.style.strokeDasharray = `${length} ${length}`;
     current = -1;
     update();
+  };
+
+  /** How far along the line the dot is: on a chapter's roundabout while its sheet stands in the window, and between two by the way driven. */
+  const along = (max) => {
+    const from = places.map((_, i) => Math.min(max, tops[at[i]] - tops[0]));
+    let i = 0;
+    while (i < from.length - 2 && scrollY >= from[i + 1]) i++;
+    const way = from[i + 1] - from[i];
+    return marks[i] + (marks[i + 1] - marks[i]) * (way > 0 ? Math.min(1, Math.max(0, (scrollY - from[i]) / way)) : 1);
   };
 
   const update = () => {
@@ -232,8 +244,9 @@ if (chapters.length) {
     const middle = scrollY + innerHeight / 2;
     for (let i = 0; i < tops.length && tops[i] <= middle; i++) page = i;
     if (wide.matches) {
-      done.style.strokeDashoffset = String(length * (1 - p));
-      const here = done.getPointAtLength(length * p);
+      const way = along(max);
+      done.style.strokeDashoffset = String(length - way);
+      const here = done.getPointAtLength(way);
       dot.setAttribute('cx', here.x.toFixed(1));
       dot.setAttribute('cy', here.y.toFixed(1));
     } else {

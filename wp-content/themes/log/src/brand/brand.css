@@ -1200,6 +1200,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-route a { position: absolute; left: 50%; width: 40px; height: 34px; margin: -17px 0 0 -20px; pointer-events: auto; cursor: pointer; outline-offset: -4px; }
 .bk-route a::before { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--works); scale: 0; transition: scale var(--t-touch) var(--ease-out); }
 .bk-route a:hover::before, .bk-route a:focus-visible::before { scale: 1; }
+.bk-route a.is-current::before { content: none; } /* the line's own dot already stands here: never two at one stop */
 .bk-route a span {
   position: absolute; top: calc(50% + var(--lift, 0px)); right: calc(100% - 2px); translate: 10px -50%; display: flex; align-items: baseline; gap: 9px;
   padding: 9px 13px 9px 12px; white-space: nowrap; background: var(--night-2); color: var(--night-ink); border-inline-start: 2px solid var(--works); box-shadow: 0 0 0 1px var(--night-line);
