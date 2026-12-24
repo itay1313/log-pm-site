@@ -19,6 +19,7 @@ import { gsap } from 'gsap';
 import earcut from 'earcut';
 import { color } from '../tokens/tokens.js';
 import { toLocal, toLngLat, lngLatToTile, tilesInBox, tileBoxLocal, ISRAEL_BOX } from './geo.js';
+import BORDER from './israel-border.json'; // Israel's land border without Judea, Samaria and Gaza (OpenStreetMap; round Jerusalem, Natural Earth)
 
 const C = {
   fog: color.mapFog,
@@ -45,6 +46,8 @@ const HOME_TALL = { tx: HX + 600, tz: HZ - 600, radius: 19000, phi: 0.78, theta:
 /** Where the camera rests, for a map of this size. */
 const homeFor = (w, h) => (w <= STACKED || w < h * 1.05 ? HOME_TALL : HOME_WIDE);
 export const STACKED = 1000; // px: at this width and under, words lie under the map and not beside it
+const TURN = 0.38; // with one plan the camera stands a little to its side, the way it does in "how we work": the houses show two walls
+const ROUND = 0.16; // and goes this far round it while the visitor reads
 const SWAY = 0.05; // the resting camera breathes this far, in tilt only: north never leaves the top
 const MID_AT = 9000; // below this the full-detail z14 city takes over from the z13 one
 const REGIONAL_AT = 170000;
@@ -54,6 +57,7 @@ const LIGHT = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 const MAX_DETAIL_TILES = LIGHT ? 18 : 30;
 const MAX_MID_TILES = LIGHT ? 9 : 12;
 const MAX_REGIONAL_TILES = 16;
+const MAX_SITE_TILES = LIGHT ? 16 : 30; // the city under one plan; a plan that needs more is a region, and has no houses to show
 
 // The last line of each of the scene's own fragment shaders. three's materials end on this step; a hand-written
 // shader has to ask for it. Into the composer's buffer it changes nothing (the output pass does the conversion), but
@@ -64,7 +68,7 @@ const TO_SCREEN = '#include <colorspace_fragment>';
 export async function createScene(container, { reduced = false } = {}) {
   const tpl = await tileTemplate();
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, LIGHT ? 1.5 : 1.75));
   container.appendChild(renderer.domElement);
 
@@ -73,7 +77,8 @@ export async function createScene(container, { reduced = false } = {}) {
   scene.fog = new THREE.Fog(C.fog, 1e5, 1e6);
   const camera = new THREE.PerspectiveCamera(30, 1, 10, 1e7);
   // A trace of glow only: the survey sheet is printed, not lit (no SaaS halo).
-  const composer = new EffectComposer(renderer);
+  // The stencil keeps a plan's ground off the sea (setSite).
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, stencilBuffer: true }));
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.14, 0.35, 0.78);
   bloom.enabled = !LIGHT;
@@ -121,6 +126,9 @@ export async function createScene(container, { reduced = false } = {}) {
     planEdge: lineMaterial(C.plan, 1.0, fogUniforms),
     planEdgeLarge: lineMaterial(C.plan, 1.0, fogUniforms),
   };
+
+  // Where there is water the stencil says so: a plan's ground is drawn on land only, and its line runs on over the sea, faint.
+  Object.assign(mat.sea, { stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp });
 
   // The plans' fills lie on the land, which is the night sky's fog colour.
   const setPlanFill = glassFill(mat.planFill, C.fog), setPlanFillLarge = glassFill(mat.planFillLarge, C.fog);
@@ -216,12 +224,37 @@ export async function createScene(container, { reduced = false } = {}) {
     }
   }
 
+  // The city under the plan the camera is with: every tile of it, whatever the distance from the middle of the picture.
+  const kept = new Set();
+  let siteCity = false; // the plan's own houses are being shown from farther than the city usually is
+  /** Load the houses a plan stands on (local x/z box). Returns false when it is a region and they would be too many. */
+  function coverSite([x0, z0, x1, z1], radius) {
+    kept.clear();
+    siteCity = false;
+    const z = radius < MID_AT ? 14 : 13, mode = z === 14 ? 'detail' : 'mid', map = loaded[mode];
+    const [w, n] = toLngLat(x0, z0), [e, s] = toLngLat(x1, z1);
+    const [tx0, ty0] = lngLatToTile(w, n, z), [tx1, ty1] = lngLatToTile(e, s, z);
+    if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > MAX_SITE_TILES) return false;
+    const [mx, my] = [(tx0 + tx1) / 2, (ty0 + ty1) / 2], want = [];
+    for (let x = tx0; x <= tx1; x++) for (let y = ty0; y <= ty1; y++) want.push([x, y]);
+    want.sort((a, b) => Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(b[0] - mx, b[1] - my)); // the middle first
+    for (const [x, y] of want) {
+      const key = `${z}/${x}/${y}`;
+      kept.add(key);
+      if (map.has(key)) continue;
+      map.set(key, null);
+      fetchTile(z, x, y, mode).then((d) => { if (map.has(key)) { map.set(key, addTile(d, mode, key)); evict(mode); } });
+    }
+    siteCity = true;
+    return true;
+  }
+
   function evict(mode) {
     const map = loaded[mode];
     const max = mode === 'detail' ? MAX_DETAIL_TILES : mode === 'mid' ? MAX_MID_TILES : MAX_REGIONAL_TILES;
     if (map.size <= max) return;
     const t = new THREE.Vector2(controls.target.x, controls.target.z);
-    const far = [...map.entries()].filter(([, g]) => g).sort((a, b) => tileCentre(b[0]).distanceTo(t) - tileCentre(a[0]).distanceTo(t));
+    const far = [...map.entries()].filter(([key, g]) => g && !kept.has(key)).sort((a, b) => tileCentre(b[0]).distanceTo(t) - tileCentre(a[0]).distanceTo(t));
     while (map.size > max && far.length) {
       const [key, g] = far.shift();
       g.traverse((o) => o.geometry?.dispose());
@@ -292,7 +325,7 @@ export async function createScene(container, { reduced = false } = {}) {
   // Beacons: one point per project for the drive's national chapter, lit in turn as uLit runs 0 → 1.
   const beaconMat = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { uLit: { value: 0 }, uAlpha: { value: 1 }, uSize: { value: 11 }, uWorks: { value: new THREE.Color(C.plan) }, uPlate: { value: new THREE.Color(C.fog) } },
+    uniforms: { uLit: { value: 0 }, uAlpha: { value: 1 }, uSize: { value: 11 }, uWorks: { value: new THREE.Color(C.plan) } },
     vertexShader: /* glsl */ `
       attribute float aOrder;
       uniform float uLit, uSize;
@@ -304,15 +337,15 @@ export async function createScene(container, { reduced = false } = {}) {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uWorks, uPlate;
+      uniform vec3 uWorks;
       uniform float uAlpha;
       varying float vOn;
       void main() {
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5 || vOn < 0.01) discard;
-        // The marker in miniature: an orange core in a navy ring, edges softened by a pixel.
-        float edge = 1.0 - smoothstep(0.44, 0.5, d);
-        gl_FragColor = vec4(mix(uWorks, uPlate, smoothstep(0.27, 0.31, d)), vOn * edge * uAlpha);
+        // The marker in miniature (hero.css, .hero-pin__dot): a small full core, and its colour fading out round it.
+        float core = 1.0 - smoothstep(0.17, 0.21, d), glow = 1.0 - smoothstep(0.1, 0.5, d);
+        gl_FragColor = vec4(uWorks, vOn * uAlpha * max(core, 0.6 * glow * glow));
         ${TO_SCREEN}
       }`,
   });
@@ -333,13 +366,16 @@ export async function createScene(container, { reduced = false } = {}) {
   // The build site (home/drive.js, chapter 2) --------------------------------
   // One plan drawn on its own: a dashed boundary that draws itself, its own fill, and a mask that lets
   // the building shader flatten what stands inside and raise it again floor by floor.
-  const site = { group: new THREE.Group(), ribbon: null, fill: null, mask: null, of: null };
+  const site = { group: new THREE.Group(), ribbon: null, fill: null, mask: null, soft: null, of: null };
   site.group.renderOrder = 11;
   site.group.visible = false;
   scene.add(site.group);
-  const ribbonMat = new THREE.ShaderMaterial({
+  const ribbonUniforms = { uDraw: { value: 0 }, uTotal: { value: 1 }, uWidth: { value: 6 }, uDash: { value: 60 }, uColor: { value: new THREE.Color(C.plan) }, uPen: { value: new THREE.Color(color.worksLight) } };
+  /** On land the line is whole; where the plan runs out over the sea it goes on faint, so the coast stays the coast. */
+  const ribbonFor = (alpha, wet) => new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { uDraw: { value: 0 }, uTotal: { value: 1 }, uWidth: { value: 6 }, uDash: { value: 60 }, uColor: { value: new THREE.Color(C.plan) } },
+    stencilWrite: true, stencilRef: 1, stencilFunc: wet ? THREE.EqualStencilFunc : THREE.NotEqualStencilFunc,
+    uniforms: { ...ribbonUniforms, uAlpha: { value: alpha } },
     vertexShader: /* glsl */ `
       attribute float aSide, aDist;
       attribute vec2 aDir;
@@ -351,17 +387,48 @@ export async function createScene(container, { reduced = false } = {}) {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform float uDraw, uTotal, uDash;
-      uniform vec3 uColor;
+      uniform float uDraw, uTotal, uDash, uAlpha;
+      uniform vec3 uColor, uPen;
       varying float vDist;
       void main() {
-        if (vDist > uDraw * uTotal || fract(vDist / uDash) > 0.5) discard; // dashes as long as their gaps
-        gl_FragColor = vec4(uColor, 0.9);
+        float drawn = uDraw * uTotal;
+        if (vDist > drawn || fract(vDist / uDash) > 0.5) discard; // dashes as long as their gaps
+        // While the line is being drawn its last stretch is still bright from the pen.
+        float pen = uDraw < 1.0 ? smoothstep(uDash * 9.0, 0.0, drawn - vDist) : 0.0;
+        gl_FragColor = vec4(mix(uColor, uPen, pen), uAlpha + (1.0 - uAlpha) * pen);
         ${TO_SCREEN}
       }`,
   });
-  const siteFillMat = new THREE.MeshBasicMaterial({ color: C.plan, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  const setSiteFill = glassFill(siteFillMat, C.buildingFace); // over the flattened city
+  const ribbonMats = [ribbonFor(0.92, false), ribbonFor(0.3, true)];
+  /**
+   * The plan's ground: orange glass that thins out as it nears the boundary, so the line stands on the night and not on
+   * the edge of a plate (LOG, 24.12.2026). On land only. uSoft is how far a point is from the boundary, 0 on it.
+   * The light map draws straight to the canvas, where a see-through face mixes in sRGB: there the shader gives the
+   * colour that lands where the linear mix lands (see glassFill()).
+   */
+  const siteFillMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
+    ...(LIGHT ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor } : {}),
+    uniforms: { uSoft: { value: null }, uMin: { value: new THREE.Vector2() }, uSize: { value: new THREE.Vector2(1, 1) }, uFill: { value: 0 }, uColor: { value: new THREE.Color(C.plan) }, uUnder: { value: new THREE.Color(C.buildingFace) } },
+    vertexShader: /* glsl */ `
+      uniform vec2 uMin, uSize;
+      varying vec2 vUv;
+      void main() { vUv = (position.xz - uMin) / uSize; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uSoft;
+      uniform vec3 uColor, uUnder;
+      uniform float uFill;
+      varying vec2 vUv;
+      vec3 enc(vec3 v) { return mix(1.055 * pow(v, vec3(1.0 / 2.4)) - 0.055, v * 12.92, step(v, vec3(0.0031308))); }
+      void main() {
+        float a = uFill * mix(0.1, 1.0, smoothstep(0.0, 1.0, texture2D(uSoft, vUv).r));
+        ${LIGHT
+    ? 'gl_FragColor = vec4(enc(mix(uUnder, uColor, a)) - (1.0 - a) * enc(uUnder), a);'
+    : `gl_FragColor = vec4(uColor, a);
+        ${TO_SCREEN}`}
+      }`,
+  });
 
   /** Rings of one plan (local x/z, outer first) become the site. Returns its centre, size and rings. */
   function setSite(boundary) {
@@ -390,6 +457,11 @@ export async function createScene(container, { reduced = false } = {}) {
     site.mask?.dispose();
     site.mask = new THREE.CanvasTexture(cv);
     site.mask.flipY = false;
+    site.soft?.dispose();
+    site.soft = softEdge(cv, maxX - minX, maxZ - minZ);
+    siteFillMat.uniforms.uSoft.value = site.soft;
+    siteFillMat.uniforms.uMin.value.set(minX, minZ);
+    siteFillMat.uniforms.uSize.value.set(maxX - minX, maxZ - minZ);
     Object.assign(mat.building.userData.site, { mask: site.mask, min: [minX, minZ], size: [maxX - minX, maxZ - minZ] });
     mat.building.userData.apply?.();
 
@@ -404,36 +476,49 @@ export async function createScene(container, { reduced = false } = {}) {
     site.fill = mesh(new Float32Array(pos), null, siteFillMat, 11);
     site.group.add(site.fill);
 
-    // Boundary ribbon along every outer ring, one quad per segment, distance carried for the dash and the draw.
-    const P = [], side = [], dir = [], dist = [], idx = [];
-    let total = 0;
-    for (const poly of local) {
-      const r = poly[0];
-      for (let i = 0; i < r.length - 1; i++) {
-        const [ax, az] = r[i], [bx, bz] = r[i + 1];
-        const len = Math.hypot(bx - ax, bz - az);
-        if (!len) continue;
-        const dx = (bx - ax) / len, dz = (bz - az) / len, b = P.length / 3;
-        for (const [x, z, d] of [[ax, az, total], [bx, bz, total + len]]) for (const sd of [-1, 1]) { P.push(x, 8, z); side.push(sd); dir.push(dx, dz); dist.push(d); }
-        idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
-        total += len;
-      }
+    // Boundary ribbon along every outer ring; twice, for the land and for the sea.
+    const { geometry, total } = ribbon(local.map((poly) => poly[0]), 8);
+    for (const m of ribbonMats) {
+      const line = new THREE.Mesh(geometry, m);
+      line.renderOrder = 12;
+      line.frustumCulled = false;
+      site.group.add(line);
     }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    geo.setAttribute('aSide', new THREE.Float32BufferAttribute(side, 1));
-    geo.setAttribute('aDir', new THREE.Float32BufferAttribute(dir, 2));
-    geo.setAttribute('aDist', new THREE.Float32BufferAttribute(dist, 1));
-    geo.setIndex(idx);
-    site.ribbon = new THREE.Mesh(geo, ribbonMat);
-    site.ribbon.renderOrder = 12;
-    site.ribbon.frustumCulled = false;
-    site.group.add(site.ribbon);
-    ribbonMat.uniforms.uTotal.value = total;
+    site.ribbon = true;
+    ribbonUniforms.uTotal.value = total;
 
     const cx = outer.reduce((a, [x]) => a + x, 0) / outer.length, cz = outer.reduce((a, [, z]) => a + z, 0) / outer.length;
     return { cx, cz, span: Math.max(maxX - minX, maxZ - minZ) - 2 * pad, rings: local.map((poly) => poly[0]) };
   }
+
+  // The country's border --------------------------------------------------------
+  // One thin line on the land side, without Judea, Samaria and Gaza (LOG, 24.12.2026): it shows, without a word, where
+  // the projects are and where there are none. The coast needs no line, the sea draws it.
+  const borderMat = new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { uColor: { value: new THREE.Color(color.nightInk) }, uOpacity: { value: 0 }, uWidth: { value: 1 }, uReveal: revealUniforms.uReveal, uCenter: revealUniforms.uCenter },
+    vertexShader: /* glsl */ `
+      attribute float aSide;
+      attribute vec2 aDir;
+      uniform float uWidth;
+      varying vec2 vXZ;
+      void main() {
+        vec3 p = position + vec3(-aDir.y, 0.0, aDir.x) * aSide * uWidth * 0.5;
+        vXZ = p.xz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor; uniform float uOpacity, uReveal; uniform vec2 uCenter;
+      varying vec2 vXZ;
+      void main() {
+        gl_FragColor = vec4(uColor, uOpacity * (1.0 - smoothstep(uReveal * 0.82, uReveal, distance(vXZ, uCenter))));
+        ${TO_SCREEN}
+      }`,
+  });
+  const border = new THREE.Mesh(ribbon([BORDER.map(([lng, lat]) => toLocal(lng, lat))], 3).geometry, borderMat);
+  border.renderOrder = 4;
+  border.frustumCulled = false;
+  scene.add(border);
 
   // Camera ------------------------------------------------------------------
   let HOME = homeFor(container.clientWidth || 1, container.clientHeight || 1);
@@ -452,17 +537,19 @@ export async function createScene(container, { reduced = false } = {}) {
   let tween = null, sway = null, settle = null;
   // While the page's scroll drives the camera (home/drive.js), moves and the sway stand aside.
   let held = false, heldSwaying = false, introDone = false;
-  /** The resting camera breathes in place: a slow tilt, never a turn. */
+  /** The resting camera breathes in place: a slow tilt, never a turn. With one plan it goes slowly round it, as "how we work" does. */
   function startSway() {
     if (reduced || held) return;
     readView();
     sway?.kill();
-    sway = gsap.to(view, { phi: view.phi - SWAY, duration: 16, ease: 'sine.inOut', yoyo: true, repeat: -1, onUpdate: applyView });
+    const to = leaning ? { theta: view.theta + Math.sign(view.theta || 1) * ROUND, duration: 28 } : { phi: view.phi - SWAY, duration: 16 };
+    sway = gsap.to(view, { ...to, ease: 'sine.inOut', yoyo: true, repeat: -1, onUpdate: applyView });
   }
   function moveTo(to, { duration = 2.2, ease = 'power3.inOut' } = {}) {
     if (held) return Promise.resolve();
     readView();
     zoom = null;
+    righting = false;
     tween?.kill();
     sway?.kill();
     controls.enabled = false;
@@ -485,7 +572,7 @@ export async function createScene(container, { reduced = false } = {}) {
   // The canvas size, read once per resize. Reading clientWidth/Height inside a frame, after the markers have
   // moved, forces a layout every time; this was the biggest cost of the opening.
   const size = { w: container.clientWidth || 1, h: container.clientHeight || 1 };
-  const beaconSize = () => (size.w < 700 ? 8 : 11) * renderer.getPixelRatio();
+  const beaconSize = () => (size.w < 700 ? 12 : 16) * renderer.getPixelRatio();
   const easeZoom = gsap.parseEase('power2.inOut'), easeTilt = gsap.parseEase('sine.inOut');
   /** The opening's flight to a view: radius in log space, the pan tied to the zoom, the tilt held back. */
   function flight(to, duration) {
@@ -534,6 +621,11 @@ export async function createScene(container, { reduced = false } = {}) {
    */
   let zoom = null; // { goal, x, z } while one is in the air
   const tiltAt = (r) => 0.3 + 0.62 * smooth(Math.log(520000), Math.log(6000), Math.log(r));
+  /** How far it leans over one plan: low, so the plan stands as a model, and only a region is seen from higher up. */
+  const leanAt = (r) => 0.96 - 0.34 * smooth(Math.log(45000), Math.log(320000), Math.log(r));
+  let leaning = false; // the camera is with one plan: zooming keeps its lean and its turn
+  let righting = false; // it let go of one: the view comes back upright, north up, under whatever the visitor does next
+  const restTilt = (r) => (leaning ? leanAt(r) : tiltAt(r));
   const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), ndc = new THREE.Vector2();
   function groundAt(px, py) {
     ndc.set((px / size.w) * 2 - 1, 1 - (py / size.h) * 2);
@@ -551,7 +643,7 @@ export async function createScene(container, { reduced = false } = {}) {
     view.radius *= k;
     view.tx = zoom.x + (view.tx - zoom.x) * k;
     view.tz = zoom.z + (view.tz - zoom.z) * k;
-    view.phi += (tiltAt(view.radius) - view.phi) * (1 - Math.exp(-Math.abs(step) * 1.6));
+    view.phi += (restTilt(view.radius) - view.phi) * (1 - Math.exp(-Math.abs(step) * 1.6));
     applyView();
     if (step === gap) zoom = null;
   }
@@ -568,6 +660,15 @@ export async function createScene(container, { reduced = false } = {}) {
     const dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
     if (zoom && !held && !tween?.isActive()) stepZoom(dt);
+    if (righting && !held && !tween?.isActive()) {
+      readView();
+      const k = reduced ? 1 : 1 - Math.exp(-dt * 3.4);
+      view.theta -= view.theta * k;
+      view.phi += (tiltAt(view.radius) - view.phi) * k;
+      righting = Math.abs(view.theta) > 0.001;
+      if (!righting) view.theta = 0;
+      applyView();
+    }
     if (!held && !tween?.isActive()) controls.update();
     const r = camera.position.distanceTo(controls.target);
     camera.near = Math.max(1, r * 0.004);
@@ -588,14 +689,16 @@ export async function createScene(container, { reduced = false } = {}) {
     setPlanFillLarge(planFade * 0.14 * (1 - smooth(80000, 30000, r))); // regional plans: gone by city level
     mat.planEdge.uniforms.uOpacity.value = planFade * 0.9;
     mat.planEdgeLarge.uniforms.uOpacity.value = planFade * (0.9 - 0.65 * smooth(80000, 30000, r)); // among the streets a town's outline reads as one more road
-    if (site.ribbon) {
-      const mpp = (2 * r * Math.tan((camera.fov * Math.PI) / 360)) / size.h;
-      // A quiet dashed boundary: a thin line in short dashes, the way the book draws one (08, "תכנית על המפה").
-      ribbonMat.uniforms.uWidth.value = 2.5 * mpp;
-      ribbonMat.uniforms.uDash.value = 22 * mpp;
-    }
+    const mpp = (2 * r * Math.tan((camera.fov * Math.PI) / 360)) / size.h;
+    // A quiet dashed boundary: a thin line in short dashes, the way the book draws one (08, "תכנית על המפה").
+    ribbonUniforms.uWidth.value = 2.5 * mpp;
+    ribbonUniforms.uDash.value = 22 * mpp;
+    // The country's own line: there while the country is, gone among the streets.
+    borderMat.uniforms.uWidth.value = 1.25 * mpp;
+    borderMat.uniforms.uOpacity.value = 0.62 * smooth(26000, 90000, r);
+    border.visible = r > 26000;
     groups.regional.visible = r < REGIONAL_AT;
-    groups.mid.visible = r < DETAIL_AT * 1.2 && r >= MID_AT;
+    groups.mid.visible = r < DETAIL_AT * (siteCity ? 2 : 1.2) && r >= MID_AT;
     groups.detail.visible = r < MID_AT;
 
     if (now - lastLod > 250) {
@@ -754,6 +857,7 @@ export async function createScene(container, { reduced = false } = {}) {
       introDone = true;
       if (held) return;
       Object.assign(view, HOME, v);
+      righting = false;
       applyView();
       const [lng, lat] = toLngLat(view.tx, view.tz);
       ensureAround(lng, lat, 'regional');
@@ -762,13 +866,57 @@ export async function createScene(container, { reduced = false } = {}) {
     view: () => { if (!held) readView(); return { ...view }; },
     landed: () => introDone,
 
-    /** Fly to a local point: dive and tilt (spec §7 "the camera tilts and flies"), north still up. Preloads the city on the way. */
-    flyTo(x, z, { radius = 2600, phi = tiltAt(radius), duration = 2.6 } = {}) {
-      const [lng, lat] = toLngLat(x, z);
+    /**
+     * Where the camera stands to show one plan the way "how we work" shows its plan: leaning low, a little to its side,
+     * the whole of it inside the window's free part (half of its width and height as shares of the window's). Of the two
+     * sides it takes the one that shows the plan larger.
+     */
+    planView(points, { halfW, halfH, near = 1100 }) {
+      const tan = Math.tan((camera.fov * Math.PI) / 360), aspect = size.w / size.h;
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const [x, z] of points) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      const views = [TURN, -TURN].map((theta) => {
+        const v = { tx: (x0 + x1) / 2, tz: (z0 + z1) / 2, radius: Math.max(near, (Math.hypot(x1 - x0, z1 - z0) / tan) * 0.7), phi: 0, theta };
+        const sn = Math.sin(theta), cs = Math.cos(theta);
+        for (let i = 0; i < 14; i++) {
+          v.phi = leanAt(v.radius);
+          const sp = Math.sin(v.phi), cp = Math.cos(v.phi), box = [Infinity, -Infinity, Infinity, -Infinity];
+          for (const [x, z] of points) {
+            const dx = x - v.tx, dz = z - v.tz, along = -(dx * sn + dz * cs); // away from the camera, on the ground
+            const depth = v.radius + along * sp, px = (dx * cs - dz * sn) / (Math.max(v.radius * 0.1, depth) * tan * aspect), py = (along * cp) / (Math.max(v.radius * 0.1, depth) * tan);
+            box[0] = Math.min(box[0], px); box[1] = Math.max(box[1], px); box[2] = Math.min(box[2], py); box[3] = Math.max(box[3], py);
+          }
+          const mx = ((box[0] + box[1]) / 2) * v.radius * tan * aspect, my = (((box[2] + box[3]) / 2) * v.radius * tan) / cp;
+          v.tx += (mx * cs - my * sn) * 0.8;
+          v.tz += (-mx * sn - my * cs) * 0.8;
+          v.radius = Math.min(HIGHEST, Math.max(near, v.radius * Math.max((box[1] - box[0]) / 4 / halfW, (box[3] - box[2]) / 4 / halfH)));
+        }
+        return v;
+      });
+      return views[0].radius <= views[1].radius * 1.04 ? views[0] : views[1];
+    },
+    /** Go to a plan's view, and stay with it: the camera keeps its lean, and goes slowly round it while nothing else moves it. */
+    goTo(v, { duration = 2.6 } = {}) {
+      leaning = true;
+      righting = false;
+      const [lng, lat] = toLngLat(v.tx, v.tz);
       ensureAround(lng, lat, 'regional');
-      ensureAround(lng, lat, 'detail');
-      readView();
-      return moveTo({ tx: x, tz: z, radius, phi, theta: 0 }, { duration, ease: 'power3.inOut' });
+      if (v.radius < MID_AT * 1.2) ensureAround(lng, lat, 'detail');
+      return moveTo(v, { duration, ease: 'power3.inOut' }).then(() => { if (leaning) startSway(); });
+    },
+    /** Stay with a plan from where the camera already stands. */
+    stay() { leaning = true; righting = false; startSway(); },
+    /** The houses of the plan the camera is with, and how much taller than life the model stands from there. */
+    coverSite: (box, radius) => coverSite(box, radius),
+    tall: (radius) => Math.min(7, Math.max(1, (radius / 3600) ** 0.85)),
+    /** It let go of the plan: the view rights itself, unless a flight of its own is taking it somewhere. */
+    letGo() {
+      if (!leaning) return;
+      leaning = false;
+      righting = !held;
+      sway?.kill();
+      kept.clear();
+      siteCity = false;
     },
 
     /** Frame a set of local points. `clear` is the share of the width, from the end side, that something stands on. */
@@ -809,7 +957,7 @@ export async function createScene(container, { reduced = false } = {}) {
       view.radius = goal;
       view.tx = x + (view.tx - x) * k;
       view.tz = z + (view.tz - z) * k;
-      view.phi += (tiltAt(goal) - view.phi) * (1 - Math.exp(-Math.abs(Math.log(k)) * 1.6));
+      view.phi += (restTilt(goal) - view.phi) * (1 - Math.exp(-Math.abs(Math.log(k)) * 1.6));
       applyView();
       const [x2, z2] = groundAt(to.px, to.py);
       view.tx += x - x2;
@@ -822,8 +970,6 @@ export async function createScene(container, { reduced = false } = {}) {
     moving: () => held || !!tween?.isActive(),
     isHeld: () => held,
     restRadius: () => restRadius,
-    /** How far the camera leans at a height: a map from high up, a model down in the streets. */
-    tilt: tiltAt,
     /** 1: every plan is drawn; 0: they have stepped back and only the site stands. */
     fadePlans(v) { planFade = v; },
 
@@ -872,13 +1018,14 @@ export async function createScene(container, { reduced = false } = {}) {
     setSite,
     siteOf: () => site.of,
     /** The site's state: on (flatten inside), draw (boundary 0 → 1), fill, rise (metres), dim (the city around), tint. */
-    site({ on = false, draw = 0, fill = 0, rise = 0, dim = 0, tint = 0 } = {}) {
+    site({ on = false, draw = 0, fill = 0, rise = 0, dim = 0, tint = 0, tall = 1 } = {}) {
       const u = mat.building.userData.site;
       Object.assign(u, { on: on ? 1 : 0, rise, dim, tint });
+      mat.building.userData.tall.value = tall;
       mat.building.userData.apply?.();
       site.group.visible = on;
-      ribbonMat.uniforms.uDraw.value = draw;
-      setSiteFill(fill);
+      ribbonUniforms.uDraw.value = draw;
+      siteFillMat.uniforms.uFill.value = fill;
     },
     /** All the other plans on or off (the build site draws its own). */
     showPlans(v) { groups.plans.visible = v; },
@@ -929,10 +1076,12 @@ function siteBuildings(material, line, face = 1) {
     uSiteColor: { value: new THREE.Color(color.works) }, uDimColor: { value: new THREE.Color(color.night2) },
     uQuiet: { value: new THREE.Color(color.nightLine) },
     uLine: { value: new THREE.Color(line) }, uFace: { value: face },
+    uTall: { value: 1 },
     uGrow: { value: 1e9 }, uGrowAt: { value: new THREE.Vector2() },
   };
   material.userData.face = u.uFace;
   material.userData.grow = u.uGrow;
+  material.userData.tall = u.uTall;
   material.userData.growAt = u.uGrowAt;
   material.userData.site = { mask: null, min: [0, 0], size: [1, 1], on: 0, rise: 0, dim: 0, tint: 0 };
   material.userData.apply = () => {
@@ -951,7 +1100,7 @@ function siteBuildings(material, line, face = 1) {
       .replace('void main() {', `#define LIE_LOW 0.62
         uniform sampler2D uSiteMask;
         uniform vec2 uSiteMin, uSiteSize;
-        uniform float uSiteOn, uRise, uGrow, uDim;
+        uniform float uSiteOn, uRise, uGrow, uDim, uTall;
         uniform vec2 uGrowAt;
         attribute vec2 aEdge, aSpot;
         attribute float aPlan;
@@ -969,9 +1118,12 @@ function siteBuildings(material, line, face = 1) {
           if (vSite > 0.5) transformed.y = min(transformed.y, uRise);
           else transformed.y *= 1.0 - LIE_LOW * uDim; // the city lies low round the site, so no tower stands before it
         }
+        // From far up a whole city's houses would lie flat as specks: the model is built taller, the low houses most.
+        float stands = transformed.y;
+        transformed.y *= 1.0 + (uTall - 1.0) * exp(-stands / 140.0);
         vEdge = aEdge;
         vPlan = aPlan * (1.0 - uDim * uSiteOn); // the other plans cool with the city round the site
-        vY = transformed.y;`);
+        vY = stands;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', `uniform float uDim, uTint, uSiteOn, uFace;
         uniform vec3 uSiteColor, uDimColor, uLine, uQuiet;
@@ -991,6 +1143,7 @@ function siteBuildings(material, line, face = 1) {
           if (lines < 0.3 && grain >= uFace) discard;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb = mix(diffuseColor.rgb, uSiteColor * 0.42, max(vSite * uTint, vPlan * uFace) * 0.7);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uSiteColor * mix(0.86, 0.3, wall), vSite * uTint * uSiteOn * smoothstep(0.1, 0.42, fe.x)); // there the faces carry the orange
         diffuseColor.rgb = mix(diffuseColor.rgb, uDimColor, (1.0 - vSite) * uDim * uSiteOn);`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
         // The opening draws the whole city in orange; as its volumes fill in (uFace) it cools to the night's own line,
@@ -1000,6 +1153,8 @@ function siteBuildings(material, line, face = 1) {
         vec3 lineColor = mix(mix(uLine, uQuiet, uFace), uSiteColor, ours);
         // From afar a plan's lines pack into a slab of plain orange: they sink into its walls, and the project's dot stays the brightest thing on it.
         float lineOn = lines * (1.0 - far * mix(0.4, 0.78, ours * uFace)) * (1.0 - (1.0 - vSite) * uDim * uSiteOn * 0.55);
+        // Over one plan from far up (a whole city) a wall is a few pixels wide: its lines step back and the light on its faces draws it.
+        lineOn *= 1.0 - 0.82 * uSiteOn * smoothstep(0.1, 0.42, fe.x);
         gl_FragColor.rgb = mix(gl_FragColor.rgb, lineColor, lineOn);`);
   };
   return material;
@@ -1054,6 +1209,56 @@ async function tileTemplate() {
   } catch {
     return 'https://tiles.openfreemap.org/planet/20261011_080001_pt/{z}/{x}/{y}.pbf';
   }
+}
+
+/** A line on the ground as quads, one per segment; the shaders give it its width. Carries the distance along it, for a dash and a draw. */
+function ribbon(lines, y) {
+  const P = [], side = [], dir = [], dist = [], idx = [];
+  let total = 0;
+  for (const r of lines) {
+    for (let i = 0; i < r.length - 1; i++) {
+      const [ax, az] = r[i], [bx, bz] = r[i + 1];
+      const len = Math.hypot(bx - ax, bz - az);
+      if (!len) continue;
+      const dx = (bx - ax) / len, dz = (bz - az) / len, b = P.length / 3;
+      for (const [x, z, d] of [[ax, az, total], [bx, bz, total + len]]) for (const sd of [-1, 1]) { P.push(x, y, z); side.push(sd); dir.push(dx, dz); dist.push(d); }
+      idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+      total += len;
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geometry.setAttribute('aSide', new THREE.Float32BufferAttribute(side, 1));
+  geometry.setAttribute('aDir', new THREE.Float32BufferAttribute(dir, 2));
+  geometry.setAttribute('aDist', new THREE.Float32BufferAttribute(dist, 1));
+  geometry.setIndex(idx);
+  return { geometry, total };
+}
+
+/**
+ * How far every point of a plan is from its boundary, as a texture: 0 on the line, 1 where the ground has its full colour.
+ * `mask` is the plan painted white on black, w × d metres. The band is a share of the plan's own depth, so a narrow
+ * strip and a whole city both keep a full middle. Two passes over a small grid (a chamfer), once per plan.
+ */
+function softEdge(mask, w, d) {
+  const N = 256, cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.drawImage(mask, 0, 0, N, N);
+  const px = g.getImageData(0, 0, N, N).data, D = new Float32Array(N * N);
+  const sx = w / N, sz = d / N, sd = Math.hypot(sx, sz);
+  for (let i = 0; i < D.length; i++) D[i] = px[i * 4] > 127 ? 1e9 : 0;
+  const at = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? 0 : D[y * N + x]);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (D[i]) D[i] = Math.min(D[i], at(x - 1, y) + sx, at(x, y - 1) + sz, at(x - 1, y - 1) + sd, at(x + 1, y - 1) + sd); }
+  let deep = 0;
+  for (let y = N - 1; y >= 0; y--) for (let x = N - 1; x >= 0; x--) { const i = y * N + x; if (D[i]) D[i] = Math.min(D[i], at(x + 1, y) + sx, at(x, y + 1) + sz, at(x + 1, y + 1) + sd, at(x - 1, y + 1) + sd); deep = Math.max(deep, D[i]); }
+  const band = Math.max(1e-6, deep * 0.36);
+  const out = new Uint8Array(N * N * 4);
+  for (let i = 0; i < D.length; i++) out[i * 4] = Math.min(255, (D[i] / band) * 255);
+  const tex = new THREE.DataTexture(out, N, N);
+  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 /** Is a point inside a closed ring of [x, z]? Even-odd. */

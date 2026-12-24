@@ -20,6 +20,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { toLocal } from '../hero/geo.js';
+import { FILL } from '../hero/map3d.js';
 import { initSmooth } from '../smooth.js';
 import { T, EASE } from '../motion-values.js';
 
@@ -383,7 +384,7 @@ function buildChapter(el, scene, features, hero) {
     if (mine) scene.site({
       on: live,
       draw: span(BUILD.draw, q),
-      fill: 0.16 * span(BUILD.fill, q), // orange glass, the streets showing through
+      fill: FILL * span(BUILD.fill, q), // orange glass, the streets showing through
       rise: h,
       dim: span([0.1, 0.22], q), // the city around goes quiet: no orange outside the plan
       tint: span([BUILD.rise[0], BUILD.rise[0] + 0.05], q),
