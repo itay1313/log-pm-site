@@ -12,7 +12,7 @@ while ( have_posts() ) : the_post();
 	$jid   = get_the_ID();
 	$open  = (bool) log_field( 'is_open', $jid );
 	$loc   = [ 'tel-aviv' => 'תל אביב', 'jerusalem' => 'ירושלים (גבעת שאול)', 'hybrid' => 'היברידי' ][ log_field( 'location', $jid, 'tel-aviv' ) ] ?? '';
-	$scope = [ 'full' => 'משרה מלאה', 'part' => 'משרה חלקית', 'student' => 'סטודנט/ית' ][ log_field( 'scope', $jid, 'full' ) ] ?? '';
+	$scope = [ 'full' => 'משרה מלאה', 'part' => 'משרה חלקית', 'student' => 'סטודנט.ית' ][ log_field( 'scope', $jid, 'full' ) ] ?? '';
 	$team  = log_field( 'team', $jid );
 	$jobs_url = get_post_type_archive_link( 'log_job' ) . '#jobs';
 	$details = array_filter( [

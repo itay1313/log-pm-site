@@ -31,6 +31,15 @@ export function initForms() {
       e.target.closest('.form__context').remove();
     });
 
+    for (const input of form.querySelectorAll('.file input')) {
+      const name = input.parentElement.querySelector('.file__name');
+      input.addEventListener('change', () => {
+        const file = input.files[0];
+        name.textContent = file ? file.name : name.dataset.empty;
+        name.classList.toggle('is-chosen', !!file);
+      });
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearErrors(form);

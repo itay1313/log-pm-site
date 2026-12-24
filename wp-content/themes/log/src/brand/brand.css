@@ -296,8 +296,9 @@ img, svg { display: block; max-width: 100%; }
 }
 .bk-opener__n span { display: block; margin-bottom: calc(-.0014em - 2px); }
 .bk-opener__n .is-round { translate: 0 -.0124em; }
-/* The chapter's name hangs from the head of its number (LOG, 24.12.2026), so a name of one line and of three start at one height. */
-.bk-opener__body { position: absolute; z-index: 1; inset-inline: var(--m); top: calc(218 * var(--u)); }
+/* The chapter's name hangs from the head of its number (LOG, 24.12.2026), so a name of one line and of three start alike.
+   --drop puts the highest ink of the two on one height, a lamed included (log_bk_opener()). */
+.bk-opener__body { position: absolute; z-index: 1; inset-inline: var(--m); top: calc((218 + var(--drop, 0)) * var(--u)); }
 .bk-title--opener { margin-top: 0; max-width: calc(560 * var(--u)); font-size: calc(112 * var(--u)); line-height: .94; letter-spacing: var(--track-headline); text-wrap: balance; }
 
 /* Chapter 08 opens with its grounds to take away: six small pictures under the line, from the start side. */

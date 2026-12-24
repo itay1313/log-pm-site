@@ -58,7 +58,7 @@ $distances = log_nav_distances();
 						<li>
 							<a class="dest__row" href="<?php echo esc_url( $url ); ?>" data-draw="<?php echo esc_attr( $draw ); ?>"<?php echo $current ? ' aria-current="page"' : ''; ?>>
 								<span class="dest__name"><span><?php echo esc_html( $label ); ?></span></span>
-								<span class="dest__dist"><?php echo esc_html( $current ? 'אתה כאן' : ( $draw === 'contact' ? log_text( 'header_cta', 'בואו נדבר', 'option' ) : ( $distances[ $i ] ?? '' ) ) ); ?></span>
+								<span class="dest__dist"><?php echo esc_html( $current ? 'אתם כאן' : ( $draw === 'contact' ? log_text( 'header_cta', 'בואו נדבר', 'option' ) : ( $distances[ $i ] ?? '' ) ) ); ?></span>
 							</a>
 						</li>
 					<?php endforeach; ?>

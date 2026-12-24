@@ -23,6 +23,7 @@ require LOG_CORE_DIR . 'inc/migrate.php';
 require LOG_CORE_DIR . 'inc/acf.php';
 require LOG_CORE_DIR . 'inc/rest-map.php';
 require LOG_CORE_DIR . 'inc/schema.php';
+require LOG_CORE_DIR . 'inc/share.php';
 require LOG_CORE_DIR . 'inc/setup.php';
 require LOG_CORE_DIR . 'inc/import.php';
 require LOG_CORE_DIR . 'inc/arcgis-sync.php';

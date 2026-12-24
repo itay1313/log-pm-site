@@ -13,9 +13,9 @@ $questions = [
 ];
 
 $words = [
+	[ 'מתכננים', 'ערים לא נבנות מעצמן.' ],
 	[ 'מחברים', 'אנחנו הצומת.' ],
 	[ 'מובילים', 'בפרונט. עם גב.' ],
-	[ 'מתכננים', 'ערים לא נבנות מעצמן.' ],
 ];
 
 $values = [
@@ -43,7 +43,7 @@ $writing = [
 <?php log_bk_close(); ?>
 
 <?php log_bk_open( '02', 'אנחנו הצומת', 'bk-junction' ); ?>
-	<?php log_bk_head( '02', 'אנחנו הצומת', 'לוג מחברת בין תכנון, אנשים וביצוע. השפה מראה את זה בכל עמוד: קווים דקים שנפגשים, ונקודה כתומה איפה שקורה משהו. שלוש המילים הן גם הסדר של רוב העמודים: איך זה מתחבר, מי מוביל ומה מתכננים.' ); ?>
+	<?php log_bk_head( '02', 'אנחנו הצומת', 'לוג מחברת בין תכנון, אנשים וביצוע. השפה מראה את זה בכל עמוד: קווים דקים שנפגשים, ונקודה כתומה איפה שקורה משהו. שלוש המילים הן גם הסדר של רוב העמודים: מה מתכננים, איך זה מתחבר ומי מוביל.' ); ?>
 	<?php // The sheet is the book's model of an axis (12, "ציר זמן"): one line edge to edge, a station every third of it, the same tick on every station, the number over the line and the words under it. The dot stands on the axis, on the station the sentence is about. ?>
 	<div class="bk-junction__road">
 		<i class="bk-line" aria-hidden="true"></i>
@@ -65,7 +65,7 @@ $writing = [
 	<?php // Two sentences to read, set to be read (Assistant, wide columns), and one line to remember, set as big as the sheet allows. ?>
 	<div class="bk-vision__cols">
 		<div><p class="bk-kicker bk-kicker--works">החזון שלנו</p><p class="bk-statement">להוביל את התכנון וההתחדשות העירונית בישראל, מהשכונה ועד המדינה כולה.</p></div>
-		<div><p class="bk-kicker bk-kicker--works">המשימה שלנו</p><p class="bk-statement">להפוך תוכניות על הנייר לשכונות שאנשים גרים בהן, חיים בהן.</p></div>
+		<div><p class="bk-kicker bk-kicker--works">המשימה שלנו</p><p class="bk-statement">להפוך תכניות על הנייר לשכונות שאנשים גרים בהן, חיים בהן.</p></div>
 	</div>
 	<div class="bk-vision__lead">
 		<i class="bk-line" aria-hidden="true"></i>
@@ -73,7 +73,7 @@ $writing = [
 		<?php // The sentence runs under the line at its full width: a second column here would break the two columns above (LOG, 14.12.2026). ?>
 		<div class="bk-vision__idea">
 			<p class="bk-statement bk-statement--big" data-fx-masked="<?php echo esc_url( log_bk_photo_url( 'aerial.jpg' ) ); ?>">בפרונט. עם גב.</p>
-			<p class="bk-vision__text">התוכנית שניהלתם היא התוכנית שתציגו, ומאחוריכם חברה שדורשת רף גבוה ונותנת גיבוי.</p>
+			<p class="bk-vision__text">התכנית שניהלתם היא התכנית שתציגו, ומאחוריכם חברה שדורשת רף גבוה ונותנת גיבוי.</p>
 		</div>
 	</div>
 <?php log_bk_close(); ?>
