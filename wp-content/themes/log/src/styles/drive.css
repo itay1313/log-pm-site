@@ -254,10 +254,10 @@ html.street-on .street__scene {
 html.street-on .street__scene :is(picture, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
 html.street-on .street__scene canvas { opacity: 0; transition: opacity var(--t-enter) var(--ease-out); }
 html.street-on .street__scene.is-live canvas { opacity: 1; }
-/* The night thickens above, for the header, and below, for whatever stands on the road. */
+/* The night thickens a little under the header and at the bottom edge. No more than that: the evening's own light is the scene. */
 html.street-on .street__scene::before {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 55%, transparent) 0, transparent 24%, transparent 72%, color-mix(in srgb, var(--night-deep) 45%, transparent) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 38%, transparent) 0, transparent 20%, transparent 80%, color-mix(in srgb, var(--night-deep) 30%, transparent) 100%);
 }
 /* Stop and start the traffic: the same thin circle as on the background films (video.css). */
 html.street-on .street__toggle:not([hidden]) { display: grid; position: sticky; z-index: 3; inset: auto; top: calc(100svh - 44px - clamp(16px, 2.4vw, 28px)); margin-block: -100vh calc(100vh - 44px); margin-inline: auto var(--edge-x); transition: opacity var(--t-touch) var(--ease-out), visibility 0s; }
@@ -270,7 +270,7 @@ html.street-on .street.is-covered .street__toggle { opacity: 0; visibility: hidd
  * a good part of that scroll is spent with a sign at reading size.
  */
 html.street-on .street__areas {
-  --ink: var(--legend); --slate: var(--legend-muted); --rule: var(--plate-line); --works-deep: var(--works); --per: 84;
+  --ink: var(--legend); --slate: var(--legend-muted); --rule: var(--plate-line); --works-deep: var(--works); --per: 92;
   position: relative; z-index: 1; height: calc((var(--n, 2) + var(--lead, 0)) * var(--per) * 1vh + 100vh); margin-top: -100vh; margin-top: -100svh; padding: 0;
   background: transparent; color: var(--legend); pointer-events: none;
 }
@@ -323,7 +323,7 @@ html.street-on .street__areas .section__title { margin-bottom: .45em; }
 .lanes__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lanes__go:hover, .lanes__go:focus-visible, .lanes__go[aria-current=true] { color: var(--legend); }
 .lanes__go[aria-current=true] .lanes__n { color: var(--works); }
-.lanes__go[aria-current=true]::after { transform: none; }
+.lanes__go[aria-current=true]::after { transform: scaleX(var(--done, 1)); transition: none; } /* street.js: it runs along the row with the scroll */
 .lanes__go:focus-visible { outline-offset: 2px; }
 
 /*

@@ -29,6 +29,7 @@ const SIGN = 7;      // metres: how wide a sign is,
 const CLEAR = 5;     // and how high over the road it hangs
 const FIRST = 0.3;   // the first sign is reached this many signs after the road fills the screen (plus --lead)
 const DOWN = 1.05;   // and the way to it takes this many
+const PULL = 11;     // how firmly the drive follows the hand: it sets out and comes to rest softly, about a fifth of a second behind
 const SCAN = [0.5, 0.86]; // the scan of the country, in the control company's chapter: it starts while the window still opens
 const phone = matchMedia('(max-width: 760px)');
 
@@ -58,7 +59,7 @@ export function initStreet(street) {
   const lastSign = square.querySelector('.square-sign');
   const world = square.querySelector('.square-world');
   const body = square.querySelector('.square-world__body');
-  const scan = initScan(square); // the country in dots, on the start of the control company's own drawing
+  let scan = null; // the country in dots, on the start of the control company's own drawing
   const roles = square.querySelector('.square-roles');
   // The window keeps the sign's keyline while it opens.
   const frame = document.createElement('span');
@@ -108,23 +109,26 @@ export function initStreet(street) {
   /* ---------------------------------------------------------------- drawing it */
 
   let u = -2, r = 0;      // where the scroll says the drive is: along the signs, and through the square's chapter
-  let felt = null;        // where it has got to: a wheel moves in steps, a drive doesn't
+  let felt = null, push = 0; // where it has got to, and how fast: a wheel moves in steps, a drive doesn't
+  let was = null, wide = 1;  // the lens opens a little with the speed, and closes again as the drive comes to a sign
   let cur = -1, clear = 1; // the row that is marked; how much of the last sign's face is left
   const aim = () => (n ? (u < n - 1 + STAY ? u : lerp(n - 1 + STAY, n, span([0.05, 0.3], r))) : lerp(-DOWN, 0, span([0, 0.3], r)));
 
   /** Hang a sign over the road: at its side street, at its distance. `low` is how far its chapter still has to come up. */
   function hang(el, i, at, shown = 1, low = 0) {
     const { w, h, x, y } = plates[i], d = stand + STEP * (i - at);
-    const k = d > 0.5 ? stand / d : 40;
+    const k = (d > 0.5 ? stand / d : 40) / wide;
     const o = shown * span([0.09, 0.15], k) * (1 - span([1.7, 2.6], k));
     el.style.transform = `translate(${(end[0] + (x - end[0]) * k - (w * k) / 2).toFixed(1)}px, ${(end[1] + (y - end[1]) * k - (h * k) / 2 - low).toFixed(1)}px) scale(${Math.min(k, 6).toFixed(4)})`;
     el.style.opacity = o.toFixed(3); // opacity only: a sign out of sight must still take keyboard focus
     return o;
   }
 
+  /** What the scene is shown with: the lamps come on as the road comes up into the window. */
+  const view = (at, on = 0) => ({ z: stand - STEP * (at + on * 0.22), story: felt, lamps: n ? span([-first - 0.05, -first + 0.44], felt) : 1, wide, time: clock });
   function paint() {
     const at = drive(felt), open = ease(span([0.42, 0.74], r));
-    if (!covered()) road?.draw({ z: stand - STEP * (at + open * 0.22), at, time: clock }); // and on past the last sign as its window opens
+    if (!covered()) road?.draw(view(at, open)); // and on past the last sign as its window opens
     signs.forEach((li, i) => {
       const o = hang(li, i, at);
       li.style.zIndex = String(100 - i); // nearer signs in front
@@ -137,6 +141,8 @@ export function initStreet(street) {
       cur = now;
       rows.forEach((row, i) => row.setAttribute('aria-current', i === cur ? 'true' : 'false'));
     }
+    // Its orange line is the scroll's own: it runs along the row as what is planned at the sign goes up.
+    if (cur >= 0) rows[cur].style.setProperty('--done', span([cur - 0.5, cur + 0.17], felt).toFixed(3));
     if (corner) {
       const o = 1 - span([n - 0.92, n - 0.42], u);
       corner.style.opacity = o.toFixed(3);
@@ -182,12 +188,18 @@ export function initStreet(street) {
     const real = last ? (time - last) / 1000 : 0, dt = Math.min(0.05, real || 0.016), target = aim();
     last = time;
     if (life.on) clock += dt;
-    felt = felt === null || Math.abs(target - felt) > 1.5 ? target : target + (felt - target) * Math.exp(-dt * 9);
-    if (Math.abs(target - felt) < 1e-4) felt = target;
+    if (felt === null || Math.abs(target - felt) > 1.5) { felt = target; push = 0; }
+    else { // a spring that never swings past where it is going
+      const off = felt - target, q = (push + PULL * off) * dt, e = Math.exp(-PULL * dt);
+      felt = target + (off + q) * e; push = (push - PULL * q) * e;
+      if (Math.abs(target - felt) < 1e-4 && Math.abs(push) < 1e-3) { felt = target; push = 0; }
+    }
+    const at = drive(felt), pace = was === null ? 0 : Math.min(1, Math.abs(at - was) / dt / 0.9);
+    was = at; wide += (1 + 0.07 * pace - wide) * (1 - Math.exp(-dt * 4)); if (pace === 0 && wide < 1.0005) wide = 1;
     if (road && real) road.pace(real);
     paint();
     // At rest, with the traffic stopped or out of sight, there is nothing to draw until the page moves again.
-    if (!seen || document.hidden || (felt === target && (!life.on || !road || covered()))) { running = false; last = 0; } else requestAnimationFrame(frameOf);
+    if (!seen || document.hidden || (felt === target && wide === 1 && (!life.on || !road || covered()))) { running = false; last = 0; } else requestAnimationFrame(frameOf);
   }
   function wake() { if (running || !seen || document.hidden) return; running = true; requestAnimationFrame(frameOf); }
   document.addEventListener('visibilitychange', wake);
@@ -196,21 +208,26 @@ export function initStreet(street) {
   const near = new IntersectionObserver(async ([e]) => {
     if (!e.isIntersecting) return;
     near.disconnect();
+    scan = initScan(square);
     try {
       const { roadScene } = await import('./road-scene.js');
-      const built = roadScene(canvas, n + 1);
+      const built = roadScene(canvas, signs.map((li) => li.dataset.area));
       built.size(W, H, lens, end[1]);
       await built.warm();
       road = built;
       measure();
-      road.draw({ z: stand - STEP * drive(felt), at: drive(felt), time: clock });
+      road.draw(view(drive(felt)));
       stage.classList.add('is-live');
       canvas.addEventListener('webglcontextlost', () => stage.classList.remove('is-live')); // a phone took the memory back: the still, until it returns
       canvas.addEventListener('webglcontextrestored', () => { stage.classList.add('is-live'); wake(); });
       wake();
     } catch (err) { console.warn('road:', err); } // no WebGL: the still stays under the signs
   }, { rootMargin: '250% 0px' });
-  near.observe(street);
+  // Not while the page opens: with a visitor's first sign (a pointer, a finger, a key, the wheel), and in an idle moment
+  // after it, so neither the opening nor the first scroll waits for the road to be built.
+  const hints = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'];
+  const come = () => { hints.forEach((type) => removeEventListener(type, come)); (window.requestIdleCallback || setTimeout)(() => near.observe(street), window.requestIdleCallback ? { timeout: 600 } : 60); };
+  if (scrollY > 0 || location.hash) come(); else hints.forEach((type) => addEventListener(type, come, { passive: true }));
 
   /* ---------------------------------------------------------------- the scroll */
 
