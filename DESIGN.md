@@ -288,6 +288,10 @@ Two things are drawn larger, once on a page: the motto in the home page's first 
 ### Named Rules
 **The Period Rule.** A headline ends in a period, set by `log_title()`; one that ends in ? or ! keeps it. Names (a project, a job, a person) are not headlines and take none. The page's main headline closes on the orange period: that is the page's dot. On the home page every chapter is a screen of its own, as a sheet is in the book, so each chapter's headline closes on the orange period too. The last word and its period are tied (`.title-end`), so a period never wraps alone.
 
+**The Touching Rule.** A large figure that stands on a line touches it and is not cut by it. Round figures (0, 3, 5, 6, 8, 9) are drawn below the baseline, so they are lifted by that much (`log_bk_figures()`, `.is-round`).
+
+**The Ink Rule.** Rows that share an edge share it by their ink, not their boxes: a headline moves out by its first letter's side bearing (`log_bk_title()`, `--bearing`). A label stands close over its headline and the sentence under it takes more air; the two gaps are never equal.
+
 **The Tabular Rule.** Every number is set with tabular numerals. Grid references are isolated left to right inside RTL text.
 
 ### Writing
