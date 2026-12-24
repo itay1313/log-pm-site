@@ -2,7 +2,7 @@
 """The photographs that stand in for projects without one: tools/project-photos.py <folder of originals> [only names…]
 
 Originals are <Pexels id>.jpg at 1920 px (ids, places and photographers: assets/img/standin/SOURCES.md). Every frame is
-cut to the tile's 4:3 and brought to one evening, so twenty photographers read as one series on the night page: one
+cut to the tile's 4:3 and brought to one evening, so nineteen photographs by ten people read as one series on the night page: one
 middle tone, one black that lands on the night, colours leaning to the brand's navy and amber and never past them. The
 picture stays a photograph: this moves its light and colour, nothing in it is added, removed or redrawn.
 Writes <name>.webp (800 x 600, the tile) and <name>-wide.webp (1440 x 1080, the featured tile and the project's opening).
