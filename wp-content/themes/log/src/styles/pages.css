@@ -470,20 +470,49 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .partners-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
 .partners-row li { display: inline-flex; align-items: center; gap: .6em; padding: .7rem 1.1rem; border-radius: var(--r-control); font: var(--type-name); box-shadow: inset 0 0 0 var(--line-w) var(--rule); }
 
-/* Client logos: one strip that runs right to left, edges fading into the page. */
-.logo-run { margin-top: clamp(1.75rem, 3.2vw, 3rem); overflow: hidden; direction: ltr; margin-inline: calc(50% - 50vw); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+/*
+ * Client logos: one slim strip. The title is a label at the start, a hair stands after it (the crossing of the line
+ * system: the subject changes here, the ground doesn't), and the logos run from the window's far edge towards it, the
+ * way Hebrew is read, so the first in the order stands next to the title. Held on hover and by the pause of the films.
+ */
+.section--clients { --logo-h: 44px; overflow: clip; }
+.section--clients > .container { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.home .section--clients { padding-block: 0; }
+.home .section--clients::before { content: ''; position: absolute; top: 0; inset-inline: 0; height: var(--rule-w); background: var(--hair); }
+.section--clients .section__title.section__title { max-width: none; margin: 0; padding-inline-end: clamp(1.5rem, 3vw, 3rem); font: var(--type-h4); letter-spacing: var(--track-heading); white-space: nowrap; }
+/* On an inner page the strip is a band between its own line and the next section's. */
+body:not(.home) .section--clients { padding-bottom: 0; }
+@media (min-width: 761px) {
+  body:not(.home) .section--clients > .container { grid-template-columns: auto minmax(0, 1fr); column-gap: 0; align-items: center; padding-top: 0; }
+  body:not(.home) .section--clients > .container > :is(.section__title, .logo-run) { grid-column: auto; margin-bottom: 0; }
+}
+.logo-run {
+  --fade: clamp(2rem, 5vw, 5rem);
+  align-self: stretch; display: flex; align-items: center; overflow: hidden; padding-block: 2.25rem; margin-inline-end: calc(50% - 50vw); border-inline-start: var(--rule-w) solid var(--rule-soft);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 2px), #000 0); mask: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 2px), #000 0);
+}
 .logo-run__track { display: flex; width: max-content; animation: logo-run calc(var(--count) * 3.2s) linear infinite; }
-.logo-run:hover .logo-run__track { animation-play-state: paused; }
-.logo-run__list { display: flex; align-items: center; gap: clamp(2.5rem, 6vw, 5rem); padding-inline-end: clamp(2.5rem, 6vw, 5rem); }
-.logo-run__list li { flex: none; display: grid; place-items: center; height: 88px; }
-.logo-run__list img { height: 72px; width: auto; max-width: 180px; object-fit: contain; filter: grayscale(1) contrast(1.1) opacity(.65); transition: filter var(--t-touch) var(--ease-out); }
+.logo-run:hover .logo-run__track, .films-off .logo-run__track { animation-play-state: paused; }
+.logo-run__list { display: flex; align-items: center; }
+.logo-run__list li { flex: none; display: grid; place-items: center; height: calc(var(--logo-h) * 1.3); padding-inline-start: clamp(2.5rem, 4.6vw, 4.5rem); }
+.logo-run__list img { grid-area: 1 / 1; height: calc(var(--logo-h) * var(--size, 1)); width: auto; max-width: none; filter: grayscale(1) contrast(1.1) opacity(.65); transition: filter var(--t-touch) var(--ease-out), opacity var(--t-touch) var(--ease-out); }
 .logo-run__list li:hover img { filter: none; }
-@keyframes logo-run { to { transform: translateX(-50%); } }
+.logo-run--night .logo-run__list img { filter: url(#logo-grey); opacity: .78; }
+.logo-run--night .logo-run__list .logo-run__colour { filter: url(#logo-colour); opacity: 0; }
+.logo-run--night .logo-run__list li:hover img { opacity: 0; }
+.logo-run--night .logo-run__list li:hover .logo-run__colour { opacity: 1; }
+@keyframes logo-run { to { transform: translateX(50%); } }
+@media (max-width: 760px) {
+  .section--clients { --logo-h: 38px; }
+  .section--clients > .container { grid-template-columns: minmax(0, 1fr); }
+  .home .section--clients .section__title.section__title { padding-top: 1.5rem; }
+  .logo-run { margin-inline: calc(50% - 50vw); padding-block: 1.1rem 1.5rem; border: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+}
 @media (prefers-reduced-motion: reduce) {
-	.logo-run { -webkit-mask-image: none; mask-image: none; margin-inline: 0; }
-	.logo-run__track { width: auto; }
-	.logo-run__list { flex-wrap: wrap; justify-content: center; row-gap: 1.5rem; }
-	.logo-run__list[aria-hidden] { display: none; }
+  .logo-run { -webkit-mask: none; mask: none; margin-inline: 0; }
+  .logo-run__track { width: auto; animation: none; }
+  .logo-run__list { flex-wrap: wrap; row-gap: 1rem; }
+  .logo-run__list[aria-hidden] { display: none; }
 }
 
 /* ------------------------------------------------------------------ careers, jobs */
