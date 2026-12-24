@@ -1,0 +1,188 @@
+/* ------------------------------------------------------------------ base */
+
+/*
+ * What the site sets for itself over the shared tokens (the brand book reads the same tokens and has its own sheet).
+ * One edge: the header, the map's tools, every opener, section and footer start and end on --edge-x, on every
+ * window. Subheads are Assistant SemiBold, open and unhurried, so the headline above them stays the one heavy thing.
+ *
+ * Four sizes, on every page (itay, 22.12.2026: many font sizes on one screen is what makes a page look unmade):
+ *   headline 36 → 56   every title, and every big figure in Assistant Light
+ *   subhead  24 → 28   the name of a part, a card, a step; a quote
+ *   text     18 → 20   everything that is read or pressed
+ *   small    16        captions and labels; nothing is smaller
+ * The shared tokens have more steps than that for the book's sheets; here they fall on these four. Only two things are
+ * drawn larger, once on a page: the motto on the home page and the outlined page number. Tell two things apart by
+ * weight, colour or space before reaching for a size.
+ */
+:root {
+  --gutter: clamp(20px, 5vw, 88px);
+  --container: 1600px;
+  --edge-x: max(var(--gutter), calc((100vw - var(--container)) / 2));
+  --gap-section: clamp(72px, 9vw, 144px);                        /* between any two sections, and under a picture */
+  --screen-pad: clamp(28px, 6vh, 64px);                          /* a full-screen chapter's air: under the header and over the window's foot, the same in all of them */
+  --screen-foot: var(--screen-pad);                              /* the same over the foot; a narrow window adds the lane bar */
+  --step-d: 36px;                                                /* a numbered step's circle, wherever steps stand on a line */
+  --gap-page: clamp(48px, 5.5vw, 88px);                          /* from the opener's edge to what the page starts with */
+  --fs-headline: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --fs-subhead: clamp(1.5rem, 1.35rem + .4vw, 1.75rem);
+  --fs-text: clamp(1.125rem, 1.05rem + .3vw, 1.25rem);
+  --fs-h1: var(--fs-headline); --fs-h2: var(--fs-headline);
+  --fs-h3: var(--fs-subhead); --fs-h4: var(--fs-subhead); --fs-title: var(--fs-subhead);
+  --fs-lead: var(--fs-text); --fs-base: var(--fs-text);
+  --fs-micro: var(--fs-small);
+  --fw-subhead: 600; --track-heading: 0; --lh-heading: 1.15;
+}
+
+@media (max-width: 900px) { :root { --screen-foot: calc(58px + 1rem + env(safe-area-inset-bottom)); } }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--slate) var(--paper); }
+/* What runs the whole window is measured in vw, which counts the scrollbar's width too: clipped, so a mouse user's page never slides sideways (clip, so sticky still works). */
+.site-main, .site-footer { overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--fs-base);
+  line-height: var(--lh-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--works); color: var(--plate); }
+input, textarea { caret-color: var(--works); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* The focus ring: deep orange holds 3.5:1 on paper and on navy; navy grounds get the bright orange. */
+:root { --focus: var(--works-deep); }
+:is(.site-header, .gantry, .hero, .drive, .road, .opener, .section--night, .section--control, .site-footer) { --focus: var(--works); }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb { background: var(--slate); border: 3px solid var(--paper); border-radius: var(--r-control); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: var(--lh-heading); margin: 0 0 .5em; letter-spacing: var(--track-heading); text-wrap: balance; }
+/* Headlines are Rubik Black, short, closed by a period (log_title()). Big figures stay light: --font-figure. */
+h1, h2 { font-family: var(--font-headline); font-weight: var(--fw-headline); letter-spacing: var(--track-headline); }
+/* The last word holds its period (no period alone on a line). The orange one is the page's junction: one per page,
+   and the headline's rise ends with it landing (motion.js). */
+.title-end, .tied { white-space: nowrap; }
+/* Round, like the book's: Rubik's period is a soft square. The period stays in the text, inside a small round box
+   that sits on the baseline (overflow: hidden puts an inline-block's baseline at its foot). */
+.period--dot { display: inline-block; width: .2em; height: .2em; margin-inline-start: .05em; overflow: hidden; border-radius: 50%; background: var(--works); color: transparent; line-height: 0; vertical-align: baseline; }
+h1 { font-size: var(--fs-h1); line-height: var(--lh-display); }
+h2 { font-size: var(--fs-h2); line-height: var(--lh-display); }
+h3 { font-size: var(--fs-title); font-weight: var(--fw-medium); letter-spacing: var(--track-title); line-height: var(--lh-title); }
+b, strong { font-weight: var(--fw-medium); }
+small, sub, sup { font-size: var(--fs-small); }
+p { margin: 0 0 1em; text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .24em; }
+a:hover { text-decoration-color: var(--works); }
+img, video { max-width: 100%; height: auto; display: block; }
+dl, ul, ol { margin: 0; padding: 0; }
+li { list-style: none; }
+dd, .num, [data-count], .tnum { font-variant-numeric: tabular-nums; }
+/* Grid references read easting / northing, left to right, as surveyors write them. */
+.grid-ref, [data-coord], .project__grid-ref b { direction: ltr; unicode-bidi: isolate; }
+
+.container { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
+.screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: absolute; inset-inline-start: 1rem; top: -100%; background: var(--works); color: var(--plate); padding: .7rem 1.1rem; z-index: 200; font: var(--type-legend); border-radius: var(--r-control); }
+.skip-link:focus { top: 1rem; }
+.placeholder { color: var(--slate); border: var(--line-w) dashed var(--rule); padding: 1.5rem; font-size: var(--fs-small); } /* dashed: it isn't built yet */
+
+/* ------------------------------------------------------------------ controls */
+
+/* Buttons are clear glass with a line around it, on every ground (buttons.css, which the brand book shares). */
+
+/*
+ * The route number: a page's number in the header order, set at the start of its heading and its menu row the way
+ * the brand book numbers a chapter ("07 · הקו הדק"): an orange figure, no plate around it. Deep orange on paper,
+ * where bright orange can't be read; a night world swaps it back to --works.
+ */
+.shield {
+  display: inline-block; vertical-align: top; margin: .3em 0 0; margin-inline-end: .55em;
+  font: var(--fw-medium) var(--fs-small)/1 var(--font-display); letter-spacing: 0; font-variant-numeric: tabular-nums;
+  color: var(--works-deep);
+}
+/* Title bands, the menu and the home map are navy without being night worlds: they take the bright orange. */
+:is(.hero, .page-header, .about-hero, .careers-hero, .control-hero, .gantry) .shield { color: var(--works); }
+
+/* The arrow, for every link that goes somewhere: one thin line, as long as its box is wide. It travels on hover. */
+.arrow {
+  display: inline-block; flex: none; width: 1.3em; height: .9em; min-height: 12px; background: currentColor; vertical-align: middle;
+  -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat;
+  transition: translate var(--t-touch) var(--ease-out);
+}
+.arrow--lane { rotate: 45deg; } /* lane arrows: forward and to the start side */
+a:hover > .arrow:not(.arrow--lane), a:focus-visible > .arrow:not(.arrow--lane), button:hover > .arrow { translate: -6px 0; }
+
+.icon { display: inline-block; width: 12px; height: 12px; background: currentColor; vertical-align: middle; }
+.icon--close { -webkit-mask: var(--icon-close) center / contain no-repeat; mask: var(--icon-close) center / contain no-repeat; }
+.icon--plus { -webkit-mask: var(--icon-plus) center / contain no-repeat; mask: var(--icon-plus) center / contain no-repeat; }
+.icon--minus { -webkit-mask: var(--icon-minus) center / contain no-repeat; mask: var(--icon-minus) center / contain no-repeat; }
+
+/* ------------------------------------------------------------------ links */
+
+.link-more, .link-row a, .back-link {
+  display: inline-flex; align-items: center; gap: .55em; font-family: var(--font-display); font-weight: var(--fw-medium);
+  color: inherit; text-decoration: none;
+}
+.link-more::after, .link-row a::after {
+  content: ''; width: 1.3em; height: .9em; background: currentColor; flex: none;
+  -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat;
+  transition: translate var(--t-touch) var(--ease-out);
+}
+.link-more:hover::after, .link-row a:hover::after, .link-more:focus-visible::after, .link-row a:focus-visible::after { translate: -6px 0; }
+.link-more { margin-top: 1.75rem; font-size: var(--fs-lead); }
+.link-row { display: flex; flex-wrap: wrap; gap: .9rem 2.5rem; margin: 2.25rem 0 0; }
+.link-row a { font-size: var(--fs-lead); }
+.link-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .24em; }
+.back-link { font-size: var(--fs-base); color: var(--legend-muted); margin-bottom: 1.5rem; }
+.back-link::before {
+  content: ''; width: 1.3em; height: .9em; background: currentColor; scale: -1 1;
+  -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat;
+  transition: translate var(--t-touch) var(--ease-out);
+}
+.back-link:hover::before { translate: 6px 0; }
+.back-link--light { color: var(--legend-muted); }
+
+/* ------------------------------------------------------------------ fields */
+
+.field { display: grid; gap: .45rem; }
+.field--wide { grid-column: 1 / -1; }
+.field > span { font: var(--type-label); }
+.field small { color: var(--slate); font-weight: var(--fw-regular); }
+/* A field is the thin line closed around the place to write, with the one rounded corner the book allows a line. */
+.field input, .field select, .field textarea, .filters select, .filters__search input, .search-form input {
+  font: inherit; font-size: var(--fs-base); color: var(--ink); background-color: var(--paper-2); width: 100%;
+  border: var(--line-w) solid var(--ink); border-radius: var(--r-control); padding: .85em 1.1em; transition: border-color var(--t-touch), box-shadow var(--t-touch);
+}
+.field input:focus, .field select:focus, .field textarea:focus, .filters select:focus, .filters__search input:focus, .search-form input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--focus); }
+.field input[type=file] { padding: .6em; }
+.field .is-invalid { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 25%, transparent); }
+.field__hint { font-size: var(--fs-small); color: var(--danger); }
+select { appearance: none; cursor: pointer; padding-left: 2.6rem !important; }
+.field select, .filters select { background: var(--paper-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2315202b' stroke-width='2'/%3E%3C/svg%3E") left 1rem center / 12px 8px no-repeat; }
+.check { display: flex; gap: .7rem; align-items: flex-start; font-size: var(--fs-small); margin-bottom: .8rem; }
+.check input { margin-top: .3em; width: 1.1rem; height: 1.1rem; accent-color: var(--works); }
+.check .field__hint { display: block; width: 100%; }
+.hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
+.form { max-width: 680px; }
+.form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; margin-bottom: 1.5rem; }
+@media (max-width: 560px) { .form__grid { grid-template-columns: 1fr; } }
+.form__error { color: var(--danger); margin: .75rem 0; }
+.form__success { font: var(--type-title); padding: 1.25rem 0; border-top: var(--line-w) solid var(--ink); }
+.form__context { color: var(--slate); margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: var(--rule-w) solid var(--rule); }
+.form__context-clear { font: inherit; font-size: var(--fs-small); color: var(--slate); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; margin-inline-start: .5rem; }
+.form button[type=submit] { margin-top: .75rem; }
+.notice { padding: 1.1rem 0; border-top: var(--line-w) solid var(--ink); font: var(--type-title); }
+
+.search-form { display: flex; gap: .5rem; max-width: 680px; }
+.search-form input { height: 3.25rem; padding-block: 0; }
+/* The search button is the page's action (.btn--primary, buttons.css), as tall as the field. */
+.search-form .btn { flex: none; padding-block: 0; }
+
+.filters select, .filters__search input, .search-form input { border-radius: var(--r-control); padding-inline: 1.35em; }

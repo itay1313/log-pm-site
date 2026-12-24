@@ -1,0 +1,9 @@
+{
+  "key": "group_log_person",
+  "title": "פרטי איש צוות",
+  "fields": [
+    { "key": "field_lpe_role", "label": "תפקיד", "name": "role", "type": "text", "wrapper": { "width": "50" }, "instructions": "התמונה היא \"תמונה ראשית\". היחידה הארגונית נבחרת בתיבה בצד, והסדר לפי \"סדר\" במאפייני העמוד. אין עמוד אישי." }
+  ],
+  "location": [[{ "param": "post_type", "operator": "==", "value": "log_person" }]],
+  "active": true
+}

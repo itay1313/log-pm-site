@@ -1,0 +1,55 @@
+{
+  "key": "group_log_page_about",
+  "title": "אודות, אנשים וערכים · תוכן",
+  "fields": [
+    { "key": "field_la_tab_hero", "label": "פתיחה", "name": "", "type": "tab" },
+    { "key": "field_la_hero_title", "label": "כותרת", "name": "hero_title", "type": "text", "default_value": "התמונה המלאה מורכבת מהאנשים שלנו." },
+    { "key": "field_la_note", "label": "", "name": "", "type": "message", "message": "שתי פסקאות הפתיחה נכתבות בעורך הרגיל של העמוד. התמונה הראשית של העמוד היא תמונת הצוות הגדולה.", "esc_html": 0 },
+
+    { "key": "field_la_tab_story", "label": "הסיפור", "name": "", "type": "tab" },
+    { "key": "field_la_story_title", "label": "כותרת", "name": "story_title", "type": "text", "default_value": "הסיפור שלנו" },
+    { "key": "field_la_story_text", "label": "טקסט", "name": "story_text", "type": "textarea", "rows": 6, "instructions": "הסיפור והדרך המקצועית של לוג, והיתרונות שלה. שורה ריקה בין פסקאות.", "default_value": "לוג ניהול פרויקטים מקדמת תכנון עירוני בכל קנה מידה, מתכניות מפורטות ועד תכניות מתאר כוללניות ואסטרטגיות. אנחנו מובילים תכנון של יותר מחצי מיליון יחידות דיור ומאות אלפי מ\"ר למסחר ותעסוקה בכל הארץ: תכניות לאומיות, התחדשות עירונית, שטחים פתוחים, המגזר הכפרי והחברה הערבית.\n\nהצוות רב-תחומי: אדריכלות, תכנון עיר ואזור, מדיניות ציבורית, הנדסה, גיאוגרפיה, חברה ועוד. כל אחד ואחת מביאים ידע מהתחום שלהם, והעבודה המשותפת הופכת כל פרויקט ללמידה של כולנו.\n\nכחברת הבקרה של הרשות הממשלתית להתחדשות עירונית, לוג מלווה את כל פרויקטי ההתחדשות בישראל ונותנת לרשות כלים טכנולוגיים לניתוח, למעקב, לזיהוי חסמים ולהצעת פתרונות בשטח." },
+
+    { "key": "field_la_tab_expertise", "label": "המומחיות", "name": "", "type": "tab" },
+    { "key": "field_la_expertise_title", "label": "כותרת", "name": "expertise_title", "type": "text", "default_value": "המומחיות שלנו" },
+    { "key": "field_la_expertise", "label": "תחומי התכנון שבצוות", "name": "expertise", "type": "repeater", "layout": "table", "button_label": "הוספת תחום", "instructions": "ריק: מוצגים תחומי הפעילות עם המשפט שלהם.", "sub_fields": [
+      { "key": "field_la_expertise_name", "label": "תחום", "name": "name", "type": "text", "wrapper": { "width": "35" } },
+      { "key": "field_la_expertise_text", "label": "משפט", "name": "text", "type": "text", "wrapper": { "width": "65" } }
+    ] },
+
+    { "key": "field_la_tab_vision", "label": "החזון", "name": "", "type": "tab" },
+    { "key": "field_la_vision_title", "label": "כותרת", "name": "vision_title", "type": "text", "default_value": "החזון" },
+    { "key": "field_la_vision_short", "label": "במשפט קצר", "name": "vision_short", "type": "text", "default_value": "מתכננים. מחברים. מובילים." },
+    { "key": "field_la_vision_long", "label": "במשפט מורחב", "name": "vision_long", "type": "textarea", "rows": 2, "default_value": "להוביל תכנון עירוני שמחבר בין צרכי העיר, האנשים שגרים בה והכלים לממש אותו." },
+
+    { "key": "field_la_tab_values", "label": "ערכים", "name": "", "type": "tab" },
+    { "key": "field_la_values_title", "label": "כותרת", "name": "values_title", "type": "text", "default_value": "הערכים שלנו" },
+    { "key": "field_la_values", "label": "ארבעת הערכים", "name": "values", "type": "repeater", "min": 0, "max": 4, "layout": "block", "button_label": "הוספת ערך", "log_default_rows": [{"name": "אחריות אישית", "line": "כל אחת ואחד מחזיקים את הפרויקט שלהם מקצה לקצה.", "practice_1": "מנהל הפרויקט הוא הכתובת של הרשות, מהישיבה הראשונה ועד מתן התוקף."}, {"name": "שותפות מקצועית", "line": "רשויות, יזמים ומוסדות תכנון הם שותפים, לא צדדים.", "practice_1": "כל החלטה תכנונית נבדקת מול מי שיחיה איתה."}, {"name": "הדדיות", "line": "למידת עמיתים היא חלק מהעבודה, לא תוספת לה.", "practice_1": "צוותים מציגים זה לזה פרויקטים פתוחים, לא רק גמורים."}, {"name": "חושבים פתרונות", "line": "כל חסם הוא שאלה שעוד לא נענתה.", "practice_1": "מגיעים לישיבה עם שתי דרכים קדימה, לא עם בעיה."}], "sub_fields": [
+      { "key": "field_la_value_name", "label": "שם הערך", "name": "name", "type": "text", "wrapper": { "width": "30" } },
+      { "key": "field_la_value_line", "label": "תיאור קצר", "name": "line", "type": "text", "wrapper": { "width": "70" } },
+      { "key": "field_la_value_p1", "label": "ביטוי מעשי אחד", "name": "practice_1", "type": "text" }
+    ] },
+
+    { "key": "field_la_tab_groups", "label": "הצוות", "name": "", "type": "tab" },
+    { "key": "field_la_team_title", "label": "כותרת", "name": "team_title", "type": "text", "wrapper": { "width": "50" }, "default_value": "הצוות" },
+    { "key": "field_la_team_lede", "label": "משפט", "name": "team_lede", "type": "text", "wrapper": { "width": "50" }, "default_value": "האנשים שמחזיקים את הפרויקטים, מהנהלה ועד התפעול." },
+    { "key": "field_la_team_note", "label": "", "name": "", "type": "message", "message": "העובדים עצמם: \"צוות\" בתפריט. לכל עובד תמונה, שם, תפקיד ויחידה ארגונית; הסדר לפי \"סדר\" במאפייני העמוד.", "esc_html": 0 },
+
+    { "key": "field_la_tab_offices", "label": "המשרדים והחיים בחברה", "name": "", "type": "tab" },
+    { "key": "field_la_offices_title", "label": "כותרת", "name": "offices_title", "type": "text", "wrapper": { "width": "50" }, "default_value": "המשרדים והחיים בחברה" },
+    { "key": "field_la_offices_line", "label": "משפט", "name": "offices_line", "type": "text", "wrapper": { "width": "50" }, "default_value": "ירושלים ותל אביב, אירועים ויום עבודה רגיל." },
+    { "key": "field_la_gallery_jlm", "label": "גלריה · ירושלים", "name": "gallery_jlm", "type": "gallery", "return_format": "array", "preview_size": "medium", "wrapper": { "width": "33" } },
+    { "key": "field_la_gallery_tlv", "label": "גלריה · תל אביב", "name": "gallery_tlv", "type": "gallery", "return_format": "array", "preview_size": "medium", "wrapper": { "width": "33" } },
+    { "key": "field_la_gallery_life", "label": "גלריה · אירועים ויום עבודה", "name": "gallery_life", "type": "gallery", "return_format": "array", "preview_size": "medium", "wrapper": { "width": "34" } },
+
+    { "key": "field_la_tab_cta", "label": "סיום", "name": "", "type": "tab" },
+    { "key": "field_la_clients_title", "label": "לקוחות · כותרת", "name": "clients_title", "type": "text", "default_value": "לקוחות ושותפים" },
+    { "key": "field_la_careers_title", "label": "הזמנה לקריירה · כותרת", "name": "careers_title", "type": "text", "wrapper": { "width": "50" }, "default_value": "רוצים לעבוד איתנו?" },
+    { "key": "field_la_careers_text", "label": "הזמנה לקריירה · משפט", "name": "careers_text", "type": "text", "wrapper": { "width": "50" }, "default_value": "אנחנו מחפשים אנשים שאוהבים ערים, נתונים ואנשים, בערך באותה מידה." },
+    { "key": "field_la_cta_careers", "label": "כפתור קריירה", "name": "cta_careers", "type": "text", "wrapper": { "width": "50" }, "default_value": "לקריירה בלוג" }
+  ],
+  "location": [[{ "param": "page_template", "operator": "==", "value": "page-about.php" }]],
+  "position": "acf_after_title",
+  "hide_on_screen": ["discussion", "comments", "author"],
+  "active": true
+}

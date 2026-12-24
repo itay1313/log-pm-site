@@ -1,0 +1,216 @@
+/* ------------------------------------------------------------------ the gantry: header over every page */
+
+.site-header {
+  position: fixed; inset-inline: 0; top: 0; z-index: 60; color: var(--legend);
+  transition: background-color var(--t-touch) var(--ease-out), box-shadow var(--t-touch) var(--ease-out);
+}
+.site-header.is-solid { background-color: var(--plate); box-shadow: 0 var(--rule-w) 0 var(--hair); }
+body.admin-bar .site-header { top: var(--wp-admin--admin-bar--height, 0px); }
+/* On a phone (600px and under) WordPress lets its bar scroll away with the page. The header is fixed under it, so it
+   would hang 46px down with the page showing above it: the bar holds its place there too, as at every other width. */
+@media (max-width: 600px) { body.admin-bar #wpadminbar { position: fixed; } }
+/* Where the fixed header ends in the window: its height, plus WordPress's bar for a signed-in editor. Whatever holds
+   its place under the header on a scrolling page (a sticky title, an index, a side column) measures from here.
+   Anchors don't: WordPress already gives the page a scroll-padding of its bar's height. */
+body { --header-edge: var(--header-h); }
+body.admin-bar { --header-edge: calc(var(--header-h) + var(--wp-admin--admin-bar--height, 0px)); }
+.site-header__inner { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; min-height: var(--header-h); display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.75rem); }
+.site-header__logo { text-decoration: none; color: inherit; display: inline-flex; }
+.site-header__tools { margin-inline-start: auto; display: flex; align-items: center; gap: clamp(1.25rem, 2.4vw, 2.5rem); }
+/* "Talk to us" is a plain link: the words and the arrow, no box. The menu is the header's one outlined control. */
+.site-header__talk { display: inline-flex; align-items: center; gap: .7em; min-height: 2.75rem; font: var(--type-legend); color: var(--legend); text-decoration: none; }
+.site-header__talk .arrow { width: 1.6em; height: .75em; color: var(--works); }
+
+/* Every page that doesn't open on a full-screen cover hangs its header over a navy strip, so the gantry
+   always reads light on navy; the page's own title band continues the strip. The strip is the header's height for a
+   signed-in editor too: WordPress already moves the whole page down by its bar, so adding the bar here counts it twice. */
+body:not(.has-cover) .site-main { padding-top: var(--header-h); background: linear-gradient(var(--plate) 0 var(--header-h), transparent 0); }
+
+/* The menu button: the thin line around the word and two lanes. It stands still under the pointer (buttons.css). */
+.menu-toggle, .gantry__close {
+  position: relative; display: inline-flex; align-items: center; gap: .95rem; min-height: 3rem; padding: 0 1.3rem 0 1.45rem; border: 0;
+  font: var(--type-legend); cursor: pointer;
+}
+.menu-toggle__lanes { display: grid; justify-items: start; gap: 6px; width: 22px; }
+.menu-toggle__lanes i { width: 100%; height: var(--line-w); background: currentColor; }
+.menu-toggle__lanes i + i { width: 60%; }
+
+/* ------------------------------------------------------------------ the two worlds: a lane split */
+
+/*
+ * In the header the split is one drawing between the two names: a thin line that forks, a branch to each world.
+ * The names hug it from both sides, so the pair reads as one sign. The branch of the world you are in, or point
+ * at, is driven in orange from the stem up (the book's switch: the road you take). Phones and the menu use the lane arrows.
+ */
+.twin-nav { display: flex; align-items: center; gap: .35rem; }
+.twin-nav__item {
+  position: relative; display: flex; align-items: center; gap: .6rem;
+  padding: .45rem .5rem .5rem; color: var(--legend-muted); text-decoration: none;
+}
+.twin-nav__text { display: grid; }
+.twin-nav__item--projects .twin-nav__text { justify-items: end; text-align: end; } /* towards the fork */
+.twin-nav__item .arrow { display: none; width: 1.05rem; height: .75rem; transition: translate var(--t-touch) var(--ease-out); }
+.twin-nav__item--control .arrow { rotate: 135deg; order: -1; }
+.twin-nav__name { font: var(--fw-medium) var(--fs-base)/1.2 var(--font-display); color: var(--legend); }
+.twin-nav__line { font-size: var(--fs-micro); line-height: 1.3; white-space: nowrap; }
+.twin-nav__fork { flex: none; width: 1.75rem; height: 2.25rem; overflow: visible; }
+.twin-nav__fork path { fill: none; stroke: var(--hair-strong); stroke-width: var(--line-w); }
+.twin-nav__fork .twin-nav__lit { stroke: var(--works); stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--t-land) var(--ease-out), opacity 0s var(--t-land); }
+.twin-nav:has(.twin-nav__item--projects:is(:hover, :focus-visible, .is-active)) .twin-nav__lit--projects,
+.twin-nav:has(.twin-nav__item--control:is(:hover, :focus-visible, .is-active)) .twin-nav__lit--control { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset var(--t-land) var(--ease-out); }
+@media (max-width: 1180px) { .twin-nav__line { display: none; } .twin-nav__fork { width: 1.4rem; height: 1.8rem; } }
+
+/* The lane split at the top of the menu: the two worlds side by side, each outlined in the thin line. On the home
+   map the pair stays in the header like everywhere else, so nothing hangs over the headline or the destination bar. */
+.twin-nav--sign { gap: 8px; }
+.twin-nav--sign .twin-nav__item {
+  min-width: 15rem; padding: .95rem 1.25rem 1rem; gap: .9rem; border-radius: var(--r-control); color: var(--legend-muted);
+  box-shadow: inset 0 0 0 var(--line-w) var(--hair);
+}
+.twin-nav--sign .twin-nav__item .arrow { display: inline-block; width: 1.5rem; height: 1.05rem; margin-inline-start: auto; color: var(--works); }
+.twin-nav--sign .twin-nav__item--projects .twin-nav__text { justify-items: start; text-align: start; }
+.twin-nav--sign .twin-nav__item:hover .arrow { translate: -2px -2px; }
+.twin-nav--sign .twin-nav__item--control:hover .arrow { translate: 2px -2px; }
+.twin-nav--sign .twin-nav__item--control .arrow { margin-inline: 0 auto; }
+.twin-nav--sign .twin-nav__name { font: var(--type-title); letter-spacing: var(--track-heading); }
+.twin-nav--sign .twin-nav__line { display: block; font-size: var(--fs-micro); white-space: normal; }
+.twin-nav--sign .twin-nav__item:hover { background: none; box-shadow: inset 0 0 0 var(--line-w) var(--hair-strong); }
+.twin-nav--sign .twin-nav__item.is-active { box-shadow: inset 0 0 0 var(--line-w) var(--works); border-radius: var(--r-control); }
+.twin-nav--sign { display: grid; grid-template-columns: 1fr; }
+.twin-nav--sign .twin-nav__item { min-width: 0; }
+
+/* Phones: logo and menu on top; the lane split rides the bottom edge of the screen. */
+@media (max-width: 900px) {
+  :root { --header-h: 68px; }
+  .site-header__logo .logo { --logo-w: 5.25rem; }
+  .site-header__talk { display: none; }
+  .menu-toggle { min-height: 2.75rem; padding-inline: 1.05rem .95rem; gap: .8rem; }
+  .twin-nav__fork { display: none; }
+  .twin-nav:not(.twin-nav--sign) .twin-nav__item .arrow { display: inline-block; }
+  .twin-nav:not(.twin-nav--sign) .twin-nav__item--projects .twin-nav__text { justify-items: start; text-align: start; }
+  .twin-nav:not(.twin-nav--sign) {
+    position: fixed; z-index: 55; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+    background: var(--plate); box-shadow: 0 calc(-1 * var(--rule-w)) 0 var(--plate-line); padding-bottom: env(safe-area-inset-bottom);
+    transition: translate var(--t-land) var(--ease-out);
+  }
+  .twin-nav:not(.twin-nav--sign) .twin-nav__item { justify-content: center; padding: .95rem .5rem; border-radius: 0; }
+  .twin-nav:not(.twin-nav--sign) .twin-nav__item + .twin-nav__item { box-shadow: inset calc(-1 * var(--rule-w)) 0 0 var(--plate-line); }
+  .twin-nav:not(.twin-nav--sign) .twin-nav__item.is-active { box-shadow: inset 0 var(--line-w) 0 var(--works); }
+  .twin-nav:not(.twin-nav--sign) .twin-nav__item.is-active .arrow { color: var(--works); }
+  .twin-nav:not(.twin-nav--sign) .twin-nav__item + .twin-nav__item.is-active { box-shadow: inset 0 var(--line-w) 0 var(--works), inset calc(-1 * var(--rule-w)) 0 0 var(--plate-line); }
+  body.home.at-map .twin-nav:not(.twin-nav--sign), body.sheet-open .twin-nav:not(.twin-nav--sign) { translate: 0 110%; }
+}
+
+/* ------------------------------------------------------------------ the menu: a full-screen gantry sign */
+
+.gantry {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 10px;
+  border: 0; background: transparent; color: var(--legend); overflow: hidden;
+}
+.gantry::backdrop { background: color-mix(in srgb, var(--night-deep) 55%, transparent); }
+/*
+ * The plate is a night sheet set like a chapter opener in the brand book. A thin line under the top bar runs edge
+ * to edge; a second line parts the destinations from the side column and cuts through it, the dot where they meet.
+ * The first is grey from the start side and turns orange at the crossing (--x). --mh, --mv and --md are the lines
+ * and the dot being drawn when the menu opens (motion.js); without motion they are simply there.
+ */
+.gantry__plate {
+  --pad-x: clamp(28px, 4.4vw, 72px); --pad-b: clamp(28px, 4vw, 56px); --gap: clamp(2rem, 4.5vw, 5rem); --side: clamp(300px, 30vw, 460px);
+  --x: calc(var(--pad-x) + var(--side) + var(--gap) / 2); /* the crossing, from the plate's left edge */
+  position: relative; height: 100%; overflow: auto; overscroll-behavior: contain; border-radius: var(--r-frame); background: var(--plate);
+  padding: clamp(18px, 2.4vw, 32px) var(--pad-x) 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: auto 1fr; column-gap: var(--gap);
+}
+.gantry__top { position: relative; grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-bottom: clamp(14px, 2vw, 26px); }
+.gantry__close { gap: .8rem; }
+.gantry__close .icon { width: 13px; height: 13px; }
+.gantry__cross { display: contents; }
+.gantry__cross-h {
+  position: absolute; z-index: 2; inset-inline: 0; height: var(--line-w); margin-top: calc(var(--line-w) / -2); pointer-events: none;
+  grid-row: 2; align-self: start; /* it lies on the seam between the top bar and the sheet */
+  background: linear-gradient(to right, var(--works) calc(var(--x) - var(--switch-blend) / 2), var(--hair-strong) calc(var(--x) + var(--switch-blend) / 2));
+  transform: scaleX(var(--mh, 1)); transform-origin: 100% 50%;
+}
+.gantry__cross-v { position: absolute; z-index: 2; left: var(--x); width: var(--rule-w); grid-row: 2; align-self: stretch; height: 100%; background: var(--hair-strong); pointer-events: none; transform: scaleY(var(--mv, 1)); transform-origin: 50% 0; }
+.gantry__cross-dot {
+  position: absolute; z-index: 3; left: var(--x); grid-row: 2; align-self: start; width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2) calc(var(--dot) / -2 + var(--rule-w) / 2);
+  border-radius: 50%; background: var(--works); pointer-events: none; scale: var(--md, 1);
+}
+
+/* Destinations: a Light number, the name heavy, what lies down that road, the arrow. Rows between hairs; the row
+   you point at takes the thin orange line, laid from the start side, and its arrow steps on. */
+.gantry__nav { align-self: center; padding-block: 1.5rem var(--pad-b); }
+.dest { border-top: var(--rule-w) solid var(--hair); }
+.dest__row {
+  position: relative; display: grid; grid-template-columns: clamp(2.4rem, 4vw, 3.75rem) minmax(0, 1fr) auto auto; align-items: center; column-gap: clamp(.75rem, 2vw, 2rem);
+  padding: clamp(.2rem, .9vh, .55rem) 0; border-bottom: var(--rule-w) solid var(--hair); color: var(--legend); text-decoration: none;
+}
+.dest__row::after { content: ''; position: absolute; inset-inline: 0; bottom: calc(-1 * var(--rule-w)); height: var(--line-w); background: var(--works); transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--t-land) var(--ease-out); }
+.dest__row:dir(ltr)::after { transform-origin: 0 50%; }
+.dest__n { font: var(--fw-light) var(--fs-lead)/1 var(--font-figure); font-variant-numeric: tabular-nums; color: var(--legend-muted); }
+.dest__name { display: block; overflow: hidden; font: var(--fw-headline) clamp(var(--fs-h3), min(4.8vw + 1.2vh, 10vh), var(--fs-h1))/var(--lh-heading) var(--font-headline); letter-spacing: var(--track-headline); padding-bottom: .06em; }
+.dest__name > span { display: inline-block; }
+.dest__dist { font: var(--type-legend); color: var(--legend-muted); font-variant-numeric: tabular-nums; text-align: end; }
+.dest__row .arrow { width: clamp(1.75rem, 2.4vw, 2.4rem); height: clamp(1.2rem, 1.6vw, 1.6rem); color: var(--legend-muted); transition: translate var(--t-land) var(--ease-out); }
+.dest__row:hover .arrow, .dest__row:focus-visible .arrow { translate: -8px 0; }
+.dest__row:hover::after, .dest__row:focus-visible::after { transform: none; }
+.dest__item.is-current .dest__n { color: var(--works); }
+.dest__row:focus-visible { outline-offset: -2px; }
+/* "You are here" is the junction: the orange dot, then the words. No plate. */
+.dest__item.is-current .dest__dist::before { content: 'אתה כאן'; display: inline-block; margin-inline-end: 1.1rem; padding-inline-start: calc(var(--dot) + .5em); background: radial-gradient(circle closest-side, var(--works) 96%, transparent) right center / var(--dot) var(--dot) no-repeat; color: var(--legend); font-weight: var(--fw-medium); }
+
+/* The side column stands on a place: the picture runs from the crossing lines out to the plate's edges. At a third
+   of its strength over the night it is the book's one even layer; the words on it stay white. */
+.gantry__side { position: relative; display: flex; flex-direction: column; gap: 1.6rem; margin-inline-end: calc(-1 * var(--pad-x)); padding: clamp(1.5rem, 4vh, 2.75rem) 0 var(--pad-b); padding-inline-end: var(--pad-x); }
+.gantry__place { position: absolute; z-index: 0; inset-block: 0; inset-inline: calc(var(--gap) / -2) 0; width: calc(100% + var(--gap) / 2); max-width: none; height: 100%; object-fit: cover; opacity: .34; pointer-events: none; }
+.gantry__place--colour { filter: grayscale(.85); }
+.gantry__side > :not(.gantry__place) { position: relative; z-index: 1; }
+/* In the menu "talk to us" is the one orange action. The search is a thin line to write on, like "לאן?" on the map:
+   it turns orange while you type, and the word at its end sends it. */
+.gantry__side .search-form { gap: 0; align-items: center; max-width: none; box-shadow: inset 0 calc(-1 * var(--line-w)) 0 var(--hair-strong); transition: box-shadow var(--t-touch) var(--ease-out); }
+.gantry__side .search-form:hover { box-shadow: inset 0 calc(-1 * var(--line-w)) 0 var(--legend); }
+.gantry__side .search-form:focus-within { box-shadow: inset 0 calc(-1 * var(--line-w)) 0 var(--works); }
+.gantry__side .search-form input { flex: 1; min-width: 0; height: 3.5rem; padding-inline: 0 .75rem; border: 0; border-radius: 0; background: transparent; color: var(--legend); font-size: var(--fs-lead); }
+.gantry__side .search-form input:focus { box-shadow: none; }
+.gantry__side .search-form input::placeholder { color: var(--legend-muted); opacity: 1; }
+.gantry__side .search-form input::-webkit-search-cancel-button { filter: invert(1); }
+.gantry__side .search-form button { min-height: 2.75rem; padding: 0 0 0 .25rem; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--legend); transition: color var(--t-touch) var(--ease-out); }
+.gantry__side .search-form button::before, .gantry__side .search-form button::after { display: none; } /* in the menu the search is a word on the line, not glass */
+.gantry__side .search-form button:hover, .gantry__side .search-form button:focus-visible { background: none; box-shadow: none; color: var(--works); }
+.gantry__contact { display: grid; gap: .5rem; margin-top: auto; font: var(--type-legend); }
+.gantry__contact p { margin: 0; color: var(--legend-muted); }
+.gantry__contact b { color: var(--legend); font-weight: var(--fw-medium); margin-inline-end: .4em; }
+/* Plain links only: the button keeps its own ink on orange. */
+.gantry__contact a:not(.btn) { color: var(--legend); text-decoration: none; }
+.gantry__contact a:not(.btn):hover { color: var(--works); }
+.gantry__contact .btn { justify-self: start; margin-top: 1rem; }
+@media (max-width: 900px) {
+  .gantry { padding: 6px; }
+  /* One column: the destinations, then the side column on its place, edge to edge. The second line stays home. */
+  .gantry__plate { --pad-x: 22px; --x: 36%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; padding-top: 16px; }
+  .gantry__cross-v, .gantry__cross-dot { display: none; }
+  .gantry__nav { align-self: start; padding-block: .75rem 1.75rem; }
+  .dest { border-top: 0; }
+  .dest__row { grid-template-columns: 2.5rem minmax(0, 1fr) auto; row-gap: .1rem; padding-block: .4rem; }
+  .dest__n { font-size: var(--fs-lead); }
+  .dest__dist { grid-column: 2; grid-row: 2; text-align: start; font-size: var(--fs-small); }
+  /* Too narrow to share a line with the description: "you are here" stands on its own line above it. */
+  .dest__item.is-current .dest__dist::before { display: block; width: fit-content; margin-block-end: .15rem; }
+  .dest__row .arrow { grid-row: 1 / span 2; grid-column: 3; }
+  .gantry__side { margin-inline: calc(-1 * var(--pad-x)); padding: 1.75rem var(--pad-x) 28px; gap: 1.25rem; }
+  .gantry__place { inset-inline: 0; width: 100%; }
+  .gantry__side .search-form { order: -1; } /* search first; the lanes follow */
+  .gantry__contact { margin-top: .5rem; }
+  .twin-nav--sign { grid-template-columns: 1fr 1fr; }
+  .twin-nav--sign .twin-nav__item { gap: .4rem; padding: .8rem .7rem; }
+  .twin-nav--sign .twin-nav__name { font-size: var(--fs-base); white-space: nowrap; }
+  .twin-nav--sign .twin-nav__line { display: none; }
+  .twin-nav--sign .twin-nav__item .arrow { width: 1.4rem; height: 1rem; }
+}
+body.menu-open { overflow: hidden; }
+
+/* A phone on its side: a third of the screen went to bars. The two lanes stand in the menu there. */
+@media (max-width: 900px) and (max-height: 480px) {
+  :root { --header-h: 60px; --screen-foot: 1rem; }
+  .twin-nav:not(.twin-nav--sign) { display: none; }
+}

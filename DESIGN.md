@@ -1,0 +1,458 @@
+---
+name: LOG Project Management
+description: The site follows LOG's brand book. One thin line, one orange dot, night for places and paper for people.
+colors:
+  night: "#13212f"
+  night-2: "#1b2c3d"
+  night-line: "#3a4e62"
+  night-deep: "#0b131b"
+  night-ink: "#f2f4f1"
+  night-muted: "#a3b3bf"
+  night-rule-soft: "#2a3d50"
+  paper: "#e7eae6"
+  paper-2: "#f4f5f2"
+  ink: "#15202b"
+  slate: "#53606a"
+  rule: "#b8c0c2"
+  rule-soft: "#d3d8d6"
+  works: "#f89e2d"
+  works-light: "#fbc48a"
+  works-deep: "#97580c"
+  sign-ink: "#15202b"
+  logo-grey: "#77787b"
+  logo-orange-deep: "#f67b1c"
+  danger: "#b3261e"
+  map-fog: "#1d2a3a"
+  map-sea: "#2f4a63"
+  map-building-face: "#3a4858"
+  map-road-national: "#9db1c6"
+  map-road-regional: "#b4c4d4"
+  map-road: "#e3ebf2"
+  map-road-major: "#ffffff"
+  map-sky: "#4a6178"
+  map-sky-zenith: "#121922"
+  map-tree: "#3e5a52"
+  map-tree-lit: "#557466"
+typography:
+  headline:
+    fontFamily: "'Rubik', 'Assistant', system-ui, sans-serif"
+    fontSize: "clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem)"
+    fontWeight: 900
+    lineHeight: 0.92
+    letterSpacing: "-0.01em"
+  section:
+    fontFamily: "'Rubik', 'Assistant', system-ui, sans-serif"
+    fontSize: "clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem)"
+    fontWeight: 900
+    lineHeight: 0.92
+    letterSpacing: "-0.01em"
+  row:
+    fontFamily: "'Assistant', system-ui, sans-serif"
+    fontSize: "clamp(1.5rem, 1.35rem + .4vw, 1.75rem)"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "0"
+  subhead:
+    fontFamily: "'Assistant', system-ui, sans-serif"
+    fontSize: "clamp(1.5rem, 1.35rem + .4vw, 1.75rem)"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "0"
+  figure:
+    fontFamily: "'Assistant', system-ui, sans-serif"
+    fontSize: "clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem)"
+    fontWeight: 300
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+    fontFeature: "tnum"
+  title:
+    fontFamily: "'Assistant', system-ui, sans-serif"
+    fontSize: "clamp(1.5rem, 1.35rem + .4vw, 1.75rem)"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "0"
+  legend:
+    fontFamily: "'Assistant', system-ui, sans-serif"
+    fontSize: "clamp(1.125rem, 1.05rem + .3vw, 1.25rem)"
+    fontWeight: 600
+    lineHeight: 1.2
+  body:
+    fontFamily: "'Assistant', system-ui, sans-serif"
+    fontSize: "clamp(1.125rem, 1.05rem + .3vw, 1.25rem)"
+    fontWeight: 400
+    lineHeight: 1.6
+  prose:
+    fontFamily: "'Assistant', system-ui, sans-serif"
+    fontSize: "clamp(1.125rem, 1.05rem + .3vw, 1.25rem)"
+    fontWeight: 400
+    lineHeight: 1.7
+  label:
+    fontFamily: "'Assistant', system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.4
+  caption:
+    fontFamily: "'Assistant', system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.3
+rounded:
+  control: "8px"
+  button: "999px"
+  surface: "0"
+  map-frame: "26px"
+spacing:
+  line: "1.5px"
+  rule: "1px"
+  dot: "10px"
+  gutter: "clamp(20px, 5vw, 88px)" # the site (base.css); the book keeps the token's clamp(16px, 4vw, 56px)
+  section: "clamp(72px, 9vw, 144px)"
+  page: "clamp(48px, 5.5vw, 88px)" # from the opener to what the page starts with
+  header: "84px"
+  header-phone: "68px"
+  container: "1600px" # the site; the token stays 1320px
+components:
+  button: # clear glass: ink on paper, night-ink on night
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    typography: "{typography.legend}"
+    rounded: "{rounded.button}"
+    padding: "0.8em 1.65em"
+  button-primary: # the same, with the whole 1.5px line
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    typography: "{typography.legend}"
+    rounded: "{rounded.button}"
+    padding: "0.8em 1.65em"
+  field:
+    backgroundColor: "{colors.paper-2}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "0.85em 1.1em"
+  chip:
+    backgroundColor: "transparent"
+    textColor: "{colors.slate}"
+    rounded: "{rounded.control}"
+    padding: "0.6rem 1.25rem"
+  chip-active:
+    backgroundColor: "{colors.night}"
+    textColor: "{colors.night-ink}"
+  title-band:
+    backgroundColor: "{colors.night}"
+    textColor: "{colors.night-ink}"
+    typography: "{typography.headline}"
+  row:
+    textColor: "{colors.ink}"
+    typography: "{typography.row}"
+    padding: "clamp(1.25rem, 2.2vw, 1.9rem) 0"
+  white-sheet:
+    backgroundColor: "{colors.night-ink}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.surface}"
+  night-section:
+    backgroundColor: "{colors.night}"
+    textColor: "{colors.night-ink}"
+---
+
+# Design System: LOG Project Management
+
+## Overview
+
+**The source is the brand book.** The book is a live page at `/brand` (`page-brand.php`, `inc/brand-book.php`, `template-parts/brand/*.php`, `src/brand/`). It has fourteen chapters, and the site is built on them. When the book and this file disagree, the book is right and this file is stale. The site's templates and the book draw the same components (`log_line()`, `log_circle()`, `log_dot()`, `log_icon()`, `log_logo()`) from the same tokens (`src/tokens/tokens.json`), so a change to a rule lands in both.
+
+**The idea: we are the junction.** LOG connects planning, people and execution. The logo's O is a roundabout seen from above, cut into four quarters. Lines are roads: thin, one weight, running to the edge and crossing. One orange dot sits where something happens. A line that turns from grey to orange is a plan leaving the paper.
+
+**Two grounds.** Night (navy, asphalt at night) is for places: the home map, every page's opener, the menu, the control company, the footer. Paper is for people, figures and reading. Orange is spent once.
+
+**What the book's review of 14.12.2026 settled.** The book and the site both follow these:
+- One gap between a head and its content, and the same gap from the content to the closing line. Content fills the height between them instead of floating in it.
+- Every screen is exactly the window's height, and nothing stands closer to its edges than the margin.
+- The O marks where we are or frames a person or a figure. It is never an ornament: no quarter-arc opens a quote, no empty circle fills a space.
+- No line without a job. Lines part rows; a short line under a text, or one that stops just short of a photograph, goes.
+- Subheads are Assistant SemiBold 600 at 1.15 leading and no tracking (in the book: `.bk-page`, `src/brand/brand.css`). ExtraBold read as dense beside Rubik Black.
+- The orange at the start of a closing line is short and one length on every page. It is not a progress bar.
+- An axis carries its number above the line, a tick on it, and its words below.
+
+**What the recording of that review added (heard 23.12.2026).**
+- At rest a headline stands on the same edge as the label over it and the sentence under it. It may arrive tilted; it lands flat, and nothing tilts it after.
+- One orange dot closes the headline. A second belongs only where two lines cross, because it explains why part of the line is orange. There is no third.
+- Lines stand between rows only: none over the first row, none after the last, where the closing line already is.
+- Rows gather round the line that parts them, as far above it as below. They are not stretched to the edges of the page.
+- One division per sheet: a sheet in two columns or three keeps it to the foot. A sentence that belongs to all of them runs the full width.
+- On an axis the station we are at is orange whole: number, tick and dot.
+- The chapter line down the side is a hairline that fades before the corners: dashed ahead, whole behind, one orange dot on it. It must not close a frame round the sheet.
+- No element appears once. An outlined word, a dash as a bullet or a loose arc has to come from the language and return, or go.
+- A line that draws itself is complete when the sheet is at rest, wherever on the sheet it stands.
+
+**What a pass over sheets 19 to 60 with the same eye added (23.12.2026).**
+- A line is a whole number of screen pixels (`--line-w`, `--hair`). A fraction draws the same line at 1px in one place and 2px in the next.
+- A row's words stand in the middle between its two lines, and a sample stands in the middle of its row, level with its name.
+- A line that connects ends on the thing: on the swatch, on the photograph's edge, on the end of its column. Never just short of it, never past it.
+- Things of one kind have one size: four pictures in a row are equal in width and height, and their texts share one pattern.
+- Paper has no shadow. A hairline is enough to part paper from paper; only glass over a picture has a soft one.
+- A slide, a post and a letter shown in the book keep the book's own rules inside them.
+
+**One value for one job (itay's note on the footer, 23.12.2026).** In the book, on a whole sheet:
+- The footer's words stand half way between its line and the foot of the window.
+- A row has 12 over its words and 12 under them, measured to the letters, not to the line box: Hebrew sits low, so the padding is 10.5 and 13.5.
+- A name stands 14 under its picture and its text 4 under the name. A table's head stands 14 over its line.
+- Running text comes in four sizes: 14, 16, 20 and 28. Headlines, large figures and what a specimen shows are apart from it.
+
+The book's chapters, and where each lives on the site:
+
+| | Chapter | On the site |
+|---|---|---|
+| 01 | How to use the book | Six questions before a page is designed: place or person, the one thing, which template, where text starts, which line, what to check. |
+| 02 | The idea | The junction: the dot where an opener's two lines meet, the same in the footer, the roundabout that opens the home page. |
+| 03 | Tone | Copy rules below (Writing). |
+| 04 | The logo | `log_logo()` in the header, menu and footer. |
+| 05 | Colour | Colors. |
+| 06 | Type and grid | Typography, Layout. |
+| 07 | The thin line | The Line System. |
+| 08 | Grounds | Night for places, paper for people. |
+| 09 | Photography | Photography. |
+| 10 | Icons | Icons. |
+| 11 | Data | Stage rows, timelines, figures. |
+| 12 | Social | Not on the site. |
+| 13 | Examples | The footer follows the cover; team cards follow the team slide. |
+| 14 | What we don't do | Do's and Don'ts. |
+
+**The book on a phone and in Safari (23.12.2026).**
+- Nothing that is read is under 13px on a phone. A drawing may shrink with the screen, its words don't.
+- What covers the page stands where Hebrew lines end, not where they begin, and steps aside while you read on (the chapters button).
+- Specimens that are compared stay in one row or in even rows: never three and a fourth alone.
+- Safari paints a sheet only inside its own box: the space round the drawing is the sheet's border, never its margin. Safari also writes letter-spaced Hebrew in an SVG backwards: only figures are spaced there.
+
+**The site on a phone and in Safari (23.12.2026).**
+- Whatever a finger presses has 44px to land on. A small link gets it as room round the word, never as a larger word (`@media (pointer: coarse)` in pages.css).
+- One finger always scrolls the page, over the map too. Two hold the map: the ground under them stays under them, wherever they land.
+- A picture beside words shrinks until it is whole; it is never cropped by the window's side.
+- On its side a phone is too low for one screen per chapter: the chapters follow one another as plain sections, and the bar with the two worlds steps out.
+- A grid of one column is `minmax(0, 1fr)`, never `1fr`: in Safari one full-bleed line widens the whole column. A plane in 3D carries its own `perspective()`; taken from its parent, Safari didn't draw the road.
+
+## Colors
+
+One palette for the site and the book (`src/tokens/tokens.json`). Two families, night and day, and one orange.
+
+**No colour outside the tokens.** CSS reads `var(--…)` and makes a shade or a shadow with `color-mix()` between tokens; JS reads `tokens.js` (`color`, `alpha`, `mix`). Shadows and scrims are night-deep at an opacity, never black. `npm run build` runs `src/tokens/lint.mjs` first and fails on any raw #hex, rgb() or 0x colour in `src/`; a mask or a light temperature is marked `colour-ok: <reason>`.
+
+### The pairs the book allows
+- **Ink on paper** (13.6:1): text, the default.
+- **Night ink on night** (14.8:1): text on dark.
+- **Sign ink on orange** (7.7:1): an orange box always carries dark text. Never white on orange.
+- **Orange on night:** an accent on dark. A word, a number, a line, the dot.
+- **Slate on paper** (5.3:1), **night muted on night** (7.6:1): secondary text.
+- **Never:** orange as text on paper (2.0:1), paper as text on orange. Orange that has to be read small on paper is `works-deep` (4.7:1).
+
+### Night and day
+The night family is `night-*`; the older `plate-*` and `legend-*` names are aliases in tokens.css.
+- **Night** (`night`): the dark ground.
+- **Raised night** (`night-2`), **night line** (`night-line`), **night deep** (`night-deep`): one surface up, a line on night, and what lies behind the page.
+- **Hairs** (`hair`, `hair-strong`, `hair-ink`): translucent lines. `hair-strong` is the structural line on night; `hair` the rule between rows.
+- **Paper** (`paper`, `paper-2`), **ink** (`ink`), **slate** (`slate`), **rule** (`rule`, `rule-soft`): the day family.
+- **Sign ink** (`sign-ink`): text on orange and on white sheets. A night world never swaps it.
+- **Danger** (`danger`): field errors only.
+
+### Named Rules
+**One Orange.** Orange marks one thing on a page: the dot. After that it marks state (the line under the current world, a focused field's line, the stages a project has passed, a hovered arrow) and LOG's work on the map. It is never an ornament and never a second accent beside the dot.
+
+**The Token Swap Rule.** Night is made by reassigning tokens on a container (`paper` becomes `night`, `ink` becomes `night-ink`, `slate` becomes `night-muted`, `rule` becomes `night-line`, `works-deep` becomes `works`). Components follow by themselves. Never write a night variant of a component by hand.
+
+## Typography
+
+**Two families, as LOG approved them in the brand book (v3).** Rubik for the headline, Assistant for everything else. Both are open-source (OFL) variable fonts, self-hosted in `assets/fonts/`, a Hebrew and a Latin file each.
+
+Five voices, each with one job:
+- **Rubik Black 900** (`--font-headline`, `--fw-headline`): headlines only. Two to four words, closed by the orange period, which is drawn round (Rubik's own period is a soft square).
+- **Assistant SemiBold 600** (`--font-display`, `--fw-subhead`): subheads, h3 and h4, a story's parts, with no negative tracking. The headline above them is the one heavy thing (the client's note on the book, 14.12.2026). The site sets this in `base.css`, over the token.
+- **Assistant SemiBold 600** (`--font-display`, `--fw-medium`): labels: buttons, captions, counts, the page number. Assistant's 500 reads as regular, so labels never use it.
+- **Assistant Regular 400** (`--font-text`): reading.
+- **Assistant Light 300** (`--font-figure`): big numbers and numbering. Not sentences.
+
+Rubik is wide and heavy where the narrow face before it was not: headlines top out at 56 on the site and keep their tracking near zero (`--track-headline` -0.01em). Assistant sets small for its size: body text is 20px on the site.
+
+### Hierarchy
+One scale, in `tokens.json`: sizes `--fs-*`, weights `--fw-*`, leading `--lh-*`, tracking `--track-*`, and `--type-*` roles in tokens.css to use with `font:`. No stylesheet sets a size outside it. The book's type sheet (chapter 06) lists every level with its size on the site, a slide and a post. Sizes below run from a 375px phone to a 1366px screen.
+
+**The site sets four of them** (itay, 22.12.2026: many font sizes on one screen is what makes a page look unmade). `base.css` maps every `--fs-*` token onto four sizes, so a role can keep its name and still land on the scale; the book keeps the full set for its sheets.
+
+- **Headline** `--fs-headline` (36 → 56px), h1 and h2: every title in Rubik Black, the road signs, and every big figure in Assistant Light.
+- **Subhead** `--fs-subhead` (24 → 28px), h3, h4 and title: the name of a card, a step, a value, a row; quotes and the one-sentence statement in Light.
+- **Text** `--fs-text` (18 → 20px), lead and base: everything that is read or pressed.
+- **Small** `--fs-small` (16px), small and micro: captions, labels, meta, numbers inside small circles. Nothing is smaller, apart from MapLibre's attribution.
+
+Two things are drawn larger, once on a page: the motto in the home page's first chapter and the outlined page number. Before reaching for a size, tell two things apart by weight, colour or space. A figure inside a block of text (the build steps, a card) is set in the text's size, SemiBold; only a figure with room of its own takes the headline size.
+
+### Named Rules
+**The Period Rule.** A headline ends in a period, set by `log_title()`; one that ends in ? or ! keeps it. Names (a project, a job, a person) are not headlines and take none. The page's main headline closes on the orange period: that is the page's dot. On the home page every chapter is a screen of its own, as a sheet is in the book, so each chapter's headline closes on the orange period too. The last word and its period are tied (`.title-end`), so a period never wraps alone.
+
+**The Tabular Rule.** Every number is set with tabular numerals. Grid references are isolated left to right inside RTL text.
+
+### Writing
+From chapter 03. Open with what is, not what isn't. Write at eye level, exact in numbers and terms, and say what is hard too. Gender with a period: את.ה, מנהל.ת. No words that mark age ("צוות צעיר", "דינמי"). Before publishing: could a competitor sign the sentence almost unchanged? If so, sharpen it. No hyphen before a number in Hebrew: rephrase.
+
+## Layout
+
+RTL throughout; "start" is the right edge, "forward" is left. **One edge:** the header, the map's tools and the words beside it, every opener, section and the footer start and end on `--edge-x`, whatever the window: a gutter of clamp(20px, 5vw, 88px), and from 1776px up the container's 1600px centred. **One rhythm:** `--gap-section` (clamp(72px, 9vw, 144px)) between any two sections and under a hanging picture, `--gap-page` (clamp(48px, 5.5vw, 88px)) between an opener and what the page starts with. No page sets its own. They live at the top of `base.css`. The header is 84px (68px on phones) and hangs over a navy strip that the page's opener continues.
+
+**Every inner page opens like a chapter of the book** (`template-parts/opener.php`, `src/styles/opener.css`), the same sheet as the home page's first chapter and the menu. One thin line crosses the window. The title stands heavy on it (64px at most) on the start side; the page's number in the header order stands on it in outline on the end side, whole, in a column of its own: no line crosses it and no title covers it. Under the line a hair parts the text from the count, the dot where the two meet. The line is grey over the text and orange over the count. Under the grey stands the text (a lede, tags, the page's actions); under the orange what the page counts: how many projects, items, open jobs or people, the stage a project has reached, a job's number. Contact opens on its title alone (spec v6 §15); the offices' phones stand with the offices below. A place behind the sheet (a project's photograph, the control and careers films) is greyed under one even night layer; a picture of people hangs below the sheet into the paper, in colour. A project stands on its place at full window height and draws no number: nothing lies over the place. One item of a list, the search and a plain page get the same sheet, lower. 404 draws its own number where a page's number stands. On phones the number stands above the title, the hair and its dot are left out and the count moves under the text.
+
+**Below the opener a page is a run of sections, each hanging from one thin line.** On a wide screen (1000px and up) the section's title stands in the start column (4 of 12) and holds its place while the rows beside it pass; the content takes the other eight, so no half of a sheet is left empty. Rows that hang from the section's line give up their own top line. A section whose content needs the whole width (people, pictures, cards, a timeline) is `.section--wide`: the title and its lede share the first row. The home page's chapters are screens of their own and don't follow this. A plain page (the legal pages, `page.php`) is one such column without the line: the text stands in the eight, and when it has three parts or more their index, numbered, holds its place in the start column. Under 1000px the index is left out.
+
+**The home page is the map**, full viewport, and the opening screen carries nothing else (LOG, 23.12.2026): no headline, no search, no filters, no figures. Three glass buttons on the end side choose what the map shows, תכניות אסטרטגיות, התחדשות עירונית, תכניות מתאר, and stay there at every zoom; a second press shows everything again. Under them the compass and the zoom, and at the start side's foot the way on ("על לוג"). The page's H1 and lede are in the markup for a screen reader and a search engine, and show when there is no WebGL. Searching and filtering by stage or authority live on /projects, where there is a list to filter. The group a project belongs to comes from its domain (`log_map_areas()` in log-core).
+
+**The home map** opens north up on Gush Dan and stays north up on every flight; the compass brings it back. The wheel zooms towards the pointer with no key to hold, and the browser never zooms the page under it. Scrolling down goes back out as far as the opening view, and the next scroll goes on down the page, whose first chapter carries on with the same move. On touch one finger scrolls and two move and pinch (`pinch()` in scene.js). **A project up close is shown the way "how we work" shows its plan:** the camera comes down to it, the boundary draws dashed, the ground fills, the buildings inside rise in orange, the city goes quiet, and its name, facts and stage stand on the start side over the night (`.hero-focus`). A press on its dot goes on to its page. Zooming in on a project by hand ends in the same place. The browser's Back closes it, and Back from its page returns to it on the map. The scene slides the picture (`setShift()`) so the plan stands in the middle of what the words and the tools leave free; at 1000px and under the words stand under the picture. Orange on the map means one thing, what LOG plans: the plans' ground, the buildings standing in them and the dots. From the opening view a plan is a breath of orange on the ground inside a thin orange edge, its buildings are copper, and the dot is the brightest thing on it. A plan takes a building whole or leaves it. Round a project up close the city lies low (`LIE_LOW`), so the project stands alone the way a model stands on its board and no tower hides it. The dot says where it leads only under the pointer; the link beside the project says it all the time. The rest of the city is drawn in the night's own blue, and its side streets come up only near the ground. The opening draws the whole city in orange and lets it cool until only the projects are left lit. A plan over 6 km² gets a faint ground and lights nothing, and its edge fades down among the streets, where it would read as one more road. The real strategic plans are 17 to 154 km long: the camera backs off until a plan is whole, looks straighter down the higher it stands, and a group's view holds the whole of every big plan. Zooming by hand never opens a plan larger than the opening view. In the country view a city's name stands on the row of its dots, out to the sea or to the east, never over them. Every full-screen chapter keeps the same air under the header and over the window's foot (`--screen-pad`).
+
+**The drive.** The map stays pinned behind the first chapter and the scroll moves its camera (`src/home/drive.js`): from Gush Dan straight up to the whole country, which stands upright on the map's side of the window, north up, every project lighting as a small orange beacon. The drive has numbered chapters, each marked the way the book marks a chapter: the number in orange over how many there are ("01 / 04"), with no circle beside it: a circle stands only where it marks something, and a headline that closes on the orange period. The first chapter is set like a chapter opener in the book, over the map instead of a photograph. One thin line crosses the window: the motto stands heavy on it, larger than any other headline on the site, as the book's openers are, the country stands clear above it, and under it a hair parts the text from the figures, the dot where they meet. The line is grey from the start side and turns orange at the dot: under the orange stand LOG's two figures, under the grey the text, one paragraph at a time, the motto lighting a sentence with each. The second chapter dives into one real plan and "how we work" plays out on it one step at a time: the boundary draws as a dashed line (not built yet), the site fills, and the buildings inside rise. The plan's area, its housing and the way to its page stand with the text of their step (its real stage is on that page: the rail is the only progress line on this screen); nothing is written on the map. Along its bottom runs the rail, the book's timeline: the four steps on one line, the first on the page's start edge and the last on its end edge, that turns orange as far as the work has come.
+
+**The road.** After the map the drive goes on along a night road (`src/home/road.js`, CSS 3D). The road waits under the build chapter's last screen, behind its night, so its horizon is at that chapter's edge when it lifts. Each practice area is a sign on a gantry, edged in the thin line. The drive slows under every sign, so the sign stands at reading size for most of its stretch of scroll, then moves on quickly to the next; on a phone the sign is the width of the screen. In the bottom start corner stands the index: the chapter's title over a row for every area (number, name, count), rows between hairs, the area overhead marked in white with an orange number and the thin orange line under it. A row drives to its sign. The index leaves with the last sign, and an exit sign comes up the shoulder and opens into the control company. Its world is a place: LOG's aerial roundabout at night, greyed under one even night layer, with the chapter's number in outline over it, the legend on the start side and the control page's three roles on one timeline line that ends at the last of them (`log_control_roles()` feeds both pages). The road, its lane dashes and the gantry steel are a drawing of a road, not interface: they are the one place where a thick shape is allowed. The dashes move by sliding the whole plane, never by repainting it: that is what keeps the road at full frame rate on a slow machine.
+
+**The footer is the last junction**, set like the openers. "בואו נדבר." stands on a thin line that bleeds to both edges of the window; under it the level-2 pages are six rows between hairs, with LOG's offices beside them, and the dot sits where the hair between the two columns meets the line. Contact, which is the talk itself, has no call and no line.
+
+**No line down the page.** The switch line that ran down every page's margin and filled with orange was taken out (22.12.2026): a long orange line competed with the page. The switch line lives where it counts something: the build chapter's rail and the stage row.
+
+Below the map, content is rows, not grids of boxes: a thin ink line on top, grey hairs between. Figures are Light numbers, each under a thin line. Project tiles use an auto-fill grid (min 300px) and say four things on four lines: the place and the domain, the name, the stage line, and under it the stage's name with one number at the other edge; on a phone a project in a list is a row (a small square picture, then its name, place and stage), so a list reads as a list. Knowledge items are rows too, with or without a picture: what it is and when, the title and a line, the picture, the arrow. The featured one leads above them. Search results are grouped the way sections are: the group's name and its count in the start column, the rows beside it.
+
+Breakpoints: 1180px (the two worlds lose their second line), 900px (header collapses, the two worlds move to a fixed bottom bar), 760px (home: legend on top, tools at the bottom; steps go vertical), 700px and 560px (forms, team circles shrink to 148px, two across).
+
+## Shapes
+
+**Two radii.** `--r-control` (8px) for what you type in and for chips and tags; `--r-button` (a capsule) for buttons, which are clear glass (below). Photographs, cards, sheets, dialogs and the projects map are square. The home map's frame (`--r-frame`) is the one exception: it is a sheet laid on the table that opens to the full window as the drive begins.
+
+**A control is outlined, never filled.** The thin line around the word and the ground showing through it. State is said by the dot, the line or the weight, not by a fill.
+
+**No plates.** Figures, facts, offices, quotes and counts are type under a thin line or rows between hairs. Not navy boxes.
+
+### The Line System
+
+The book's thin line (chapter 07; `inc/lines.php`, `src/styles/lines.css`). Every line and circle has one weight, `--line-w` (1.5px; 1.25 units on a book sheet): thin, so it reads as drawn, not built. It runs to the edge, and cuts square: lines cross, they never round off. Each kind marks one thing, and a line nobody can name the meaning of doesn't go on the page.
+
+- **Solid** (`log_line()`): what exists or was approved. Page structure, axes, a finished stage.
+- **Dashed** (`log_line( 'dashed' )`): only what doesn't exist yet, or a reference line such as an average. Never decoration, never on a photo, never around a person.
+- **Switch** (`log_line( 'switch', [ 'at' => 40 ] )`): grey until the point where LOG comes in, orange from there. Once per line, and only when it means something.
+- **Dot** (`log_line( 'dot' )`, `log_dot()`): the line ends in a filled orange dot, `--dot` 10px, no ring. One orange dot on a page; the headline's orange period is it. A second dot belongs only where two lines cross on a new screen (the footer), and on a map or a chart, where every dot is data.
+- **Cross** (`log_line( 'cross' )`): a second line cuts straight through, the dot on the crossing.
+
+**The hair.** Between the rows of a list or a table the book draws a 1px grey rule (`--rule-w`, in `rule` or `hair`). It is never ink and never a frame. Everything else is `--line-w`.
+
+A circle is a line that closes (`log_circle()`), at the same weight however big it gets:
+
+- **Full:** a counted number in Assistant Light. Steps.
+- **Dashed:** what is planned and hasn't happened. Never around a person.
+- **Split:** a person: four quarters cut where the logo's O is cut, orange and grey in turn. Team cards.
+- **Halves:** a person in black only.
+
+No filled circle bigger than the dot, no thick circle, no gradient circle, no ring around a dot, no circle inside a circle (except a photo inside a split circle), and no circle as an ornament.
+
+## Photography
+
+Two kinds (chapter 09).
+
+- **Places:** aerial and city pictures. A place that carries text is greyed and takes one even layer, from light paper to night (`grayscale(.85)` under the scrim: the project hero photo, the three city films). Small text on a place is white, never grey or orange, and the layer thickens to night behind it: 4.5:1 over a white roof, measured on the pixels (the book, 24.12.2026). In the book, glass on a photograph carries 66% night for the same reason (`--on-photo`). No layer without text on it.
+- **People:** natural colour, daylight, no layer and no grey. On a team page a person stands in the split circle. No line crosses a face.
+
+Real pictures only: LOG's people and LOG's projects. The drawing that stands in for a project without a photo keeps its orange.
+
+## Icons
+
+Eighteen marks in one family (chapter 10; `inc/icons.php`, `log_icon()`): a 48 box, the thin line at any size, round joins, one orange part, dashes only for what isn't built. A new icon follows the same rules.
+
+The small interface marks are drawn the same way, as masks in tokens.css: the arrow, close, plus, minus, the caret. The arrow points forward (left). Its mask is never scaled, so the line keeps its 2px; the shaft is as long as the box is wide. No filled silhouettes, no second icon family, no emoji.
+
+## Components
+
+### Buttons
+Clear glass (`src/styles/buttons.css`, shared with the brand book's chapter 07). One family: a transparent capsule at least 52px tall, Assistant SemiBold at the base size, 0.8em by 1.65em padding, a line around it. The ground shows through: ink on paper, white on night and over a picture, where a small blur keeps the word readable.
+- **Everyday (`.btn`):** a hairline.
+- **Primary (`.btn--primary`, `.btn--works`):** the whole thin line (1.5px), nothing else. One per context.
+- **It stands still** (LOG, 23.12.2026): no fill and no change of colour under the pointer. Only an arrow, where there is one, steps forward, and a press sinks the button a hair.
+- **Focus ring:** 3px outline, 3px offset, `--focus`. It is an accessibility mark, not a line of the language.
+
+### The map's groups (home)
+Three buttons of the same glass, a touch darker because roads run under the words. Each opens with a small ring that fills with the orange dot when its group is the one on the map; the other two step back. No count on them.
+
+### Markers
+A project on the map is the dot, as the book marks a place on a photograph: 8px, orange, with a soft halo of its own colour. Under the pointer or the focus it raises its name on a glass label over a thin stem. Projects too close to tell apart share one dot with a second, fainter halo, which says how many only on hover or focus. With a project up close only its own dot stays, and its label is the way to its page.
+
+### Rows
+Practice areas, jobs, values, roles, footer destinations: a thin line on top, hairs between. Under the pointer the thin orange line is laid under the row and its arrow steps on. No plate.
+
+### Figures
+A label over a Light number, each pair under a thin line: the home figures, a project's numbers, a page's numbers.
+
+### Chips and tags
+A chip is outlined in grey and fills navy when it is on. A tag is outlined, never filled.
+
+### Fields
+The thin ink line closed around the place to write, 8px corners, light paper inside. Focus shows the ring. Errors turn the line danger red.
+
+### Cookie banner
+A raised night sheet in the start corner, the two answers outlined at the same weight. It is the quietest thing on the page, never the brightest. On a phone's home map it stands above the map's tools, never over them.
+
+### Navigation
+- **Header:** fixed, transparent over the map, navy once the page scrolls. Logo at the start, the two worlds, "בואו נדבר" as a plain link with the orange arrow, and one outlined control: the menu button, the word and two lanes in the thin line.
+- **The two worlds:** project management and the control company, with the lane split drawn once between their names: a thin line that forks, a branch to each. The branch of the world you are in, or point at, turns orange. On phones a fixed two-cell bar at the bottom, each world with its lane arrow.
+- **Menu:** a full-screen night sheet set like a chapter opener. A thin line under the top bar runs edge to edge and crosses the line that parts the destinations from the side column, the dot where they meet; the first is grey from the start side and orange from the crossing. Destinations are rows between hairs: a Light number, the name heavy, what lies down that road, the arrow. The row you point at takes the thin orange line and an orange number; the current page shows "אתה כאן" after an orange dot. The side column stands on one of LOG's places at night (the book's one even layer): the two worlds, the search as a thin line to write on, the offices, and "בואו נדבר" in orange. Opening, the lines draw, the crossing line cuts through and the dot lands last. Its close button is the menu button's twin.
+
+### Stage row and steps
+A project's stage is one thin line across four stages: solid orange behind, dashed grey ahead. Numbered steps follow the book's timeline: each number stands in a thin 36px circle (`--step-d`) and one line runs from the first number to the last. **A line ends at a number, a dot or the page's edge**, never out in the open: nothing runs on past the last step (the CEO's review, 23.12.2026).
+
+### Team
+`template-parts/card-person.php`: the photo in a split circle (176px, 148px on phones), the name and the role under it. Without a photo the circle holds initials.
+
+### Motion
+**One set of values (itay, 23.12.2026: "pleasant and professional").** The site and the book move by the same clock: the times are tokens, the rest is in `src/motion-values.js`. New motion picks from here and adds nothing.
+
+| What | Value |
+|---|---|
+| `--t-touch` | .3s: an answer to a pointer, a finger or the keyboard |
+| `--t-land` | .6s: a dot or a small mark |
+| `--t-enter` | .9s: words and rows |
+| `--t-scene` | 1.2s: a headline, a picture, a line across the page |
+| Curves | arriving `expo.out`, drawing `power3.inOut`, moving the window `power2.inOut`, the dot `back.out(1.7)` |
+| Distance, start, gap | 20px up; at 88% of the window; .08s between neighbours, closing up so the last starts by .48s |
+
+- The headline speaks first, the picture and the rows follow, the dot lands last.
+- Nothing is missing when a sheet comes to rest, and what the window has already passed is simply there: it doesn't play unseen.
+- Hover answers with one thing only, the thing that says what a click does. A press gives a little. What isn't a link doesn't react to the pointer.
+- A drift belongs to photographs and to a chapter's number. Words never drift.
+- The opening of the site and of the book are the only scenes with a clock of their own.
+
+**On the site** (`src/motion.js`). Everything arrives once and in the order it is read: the line, the headline, the picture, the rows, and the orange dot last. Whatever comes into view together shares one queue, so neighbours follow each other instead of starting at once; what the window jumped over simply stands there, and nothing the visitor already sees blinks out to come in. An opener draws itself: the line from the start side, the title and the number rising onto it, the hair down from it, and the dot where they have met. Headlines rise out of line masks. Pictures unroll from their top edge. A project's stage runs along its line as far as the project has got. Circles close counter-clockwise, the way traffic turns in a roundabout (`src/lines/draw.js`). Figures count once (`src/fx/count.js`). On the map the dots land one after another from the middle out, after the opening and when a group is chosen.
+
+**One way between pages.** A navy sheet rises, the name of the next page stands up on the thin line, and the next page arrives under the same sheet (`html.is-covered`, set in the head), which lifts off its opener. From the map to a project it is the same sheet, over a camera that goes on down. Links are fetched while the pointer rests on them.
+
+**A pointer gets one answer.** A row that leads somewhere has the thin orange line laid under it from the start side, and its arrow steps on as the line reaches it: practice areas, jobs, articles, the menu and the footer alike. A text link's arrow steps. A picture comes nearer. The fork in the header is driven in orange up the branch you point at. Buttons stand still. Nothing follows the pointer and nothing speeds up with the scroll.
+
+The home page opens on a roundabout that becomes the logo's O (`src/home/roundabout.js`), once per visit, and any key, click or scroll skips it. Lenis smooths the wheel. Reduced motion turns all of it off and shows everything.
+
+What keeps it fast on a slow machine: transforms and opacity only; a piece held back from the first paint (`motion.css`) is released from its safety animation as soon as motion.js sets its opacity, because a finished animation that still fills keeps its element on a layer for the life of the page; a vector drawing that is revealed or moved (`.card__art`) sits on a layer of its own, so it is rastered once.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** start from the book: find the sheet that is closest to what you need and follow it.
+- **Do** build with `log_line()`, `log_circle()`, `log_dot()`, `log_icon()`, `log_logo()` and the tokens before writing new CSS.
+- **Do** give every page one headline that ends in the orange period.
+- **Do** make night by swapping tokens on the container.
+- **Do** grey a place under its layer, and leave people in colour.
+- **Do** set every number in tabular numerals.
+
+### Don't (chapter 14):
+- **Don't** add a third colour for variety.
+- **Don't** recolour, stretch or redraw the logo, or use it as a graphic element, a frame or a background. Its O turns in one place, over the map while the map loads (`log_ring_glyph()`). It stood in the home headline too until 22.12.2026; it came out by the client's rule that a circle is there only when it marks something.
+- **Don't** put more than one orange dot on a page, apart from a map or a chart.
+- **Don't** run a line over a face.
+- **Don't** draw thick lines or filled frames. A rounded corner only in a thin line, and on the glass buttons.
+- **Don't** let text leave its frame.
+- **Don't** put a ring around a dot.
+- **Don't** stop a line in the middle of the page without a reason.
+- **Don't** put a number, a label or a panel on the home map. What is counted stands beside it.
+- **Don't** cut a number, a logo or a title with a line, or stand one behind the other.
+- **Don't** draw a circle, an arc or a line that marks nothing.
+- **Don't** use a second icon family, emoji or glyph characters as icons.
+
+## Open
+- `log_route_shield()` and `.shield` keep their old names: they print the page number in the menu and the footer. Page titles no longer carry it (the opener draws the number), and the home page's chapters count themselves in order (`.chapter-n`).
+- The about opener counts the team only from eight people up, so a half-entered team doesn't read as a small firm.
+- The about page's opening picture is a stand-in until LOG picks a team photo.

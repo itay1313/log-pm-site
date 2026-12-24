@@ -1,0 +1,66 @@
+/*
+ * LOG · one language for the site and the brand book. Night (navy, asphalt at night) for the map and the
+ * places, road paper by day for people and reading, one orange for the one thing that matters now.
+ *
+ * Every raw value (colour, size, weight, radius, easing) lives in src/tokens/tokens.json and reaches this
+ * file through tokens.gen.css. This file keeps what is built from those values: legacy aliases, type roles,
+ * icons, grain and the font faces.
+ */
+@import './tokens.gen.css';
+
+:root {
+  /* Older names, kept so markup and styles that read them follow the night family. New code uses --night-*. */
+  --plate: var(--night);
+  --plate-2: var(--night-2);
+  --plate-line: var(--night-line);
+  --plate-deep: var(--night-deep);
+  --legend: var(--night-ink);
+  --legend-muted: var(--night-muted);
+  --orange: var(--works);
+  --orange-deep: var(--works-deep);
+  --grey: var(--slate);
+  --line: var(--rule-soft);
+  /* The day values, fixed here on :root. Night worlds swap --slate and --rule (pages.css); a white sign
+     inside one still reads them by day. */
+  --day-slate: var(--slate);
+  --day-rule: var(--rule);
+
+  /* Type roles: use these with `font:` so a role is one line, everywhere. */
+  /* The book's voices (v3): Rubik Black for the headline only, Assistant ExtraBold for subheads, Assistant for
+     reading and labels, Assistant Light for figures. */
+  --type-h1: var(--fw-headline) var(--fs-h1)/var(--lh-display) var(--font-headline);
+  --type-h2: var(--fw-headline) var(--fs-h2)/var(--lh-display) var(--font-headline);
+  --type-h3: var(--fw-subhead) var(--fs-h3)/var(--lh-heading) var(--font-display);
+  --type-h4: var(--fw-subhead) var(--fs-h4)/var(--lh-heading) var(--font-display);
+  --type-title: var(--fw-medium) var(--fs-title)/var(--lh-title) var(--font-display);
+  --type-name: var(--fw-medium) var(--fs-lead) var(--font-display);
+  --type-legend: var(--fw-medium) var(--fs-base) var(--font-display);
+  --type-label: var(--fw-medium) var(--fs-small) var(--font-display);
+  --type-micro: var(--fw-medium) var(--fs-micro) var(--font-display);
+  --type-meta: var(--fw-regular) var(--fs-small) var(--font-text);
+
+  /*
+   * Small marks, drawn in the thin line like the icons (inc/icons.php). The arrow points forward: left in RTL.
+   * It is a mask at its own size (64 by 12, never scaled), anchored at its head: the shaft is as long as the box
+   * is wide and the line keeps its 2px at every length.
+   */
+  --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='12' viewBox='0 0 64 12'%3E%3Cpath d='M7 1 2 6l5 5M2 6h62' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 1.5l9 9M10.5 1.5l-9 9' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1v10M1 6h10' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 6h10' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --icon-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+
+  color-scheme: light;
+  accent-color: var(--works);
+  /* Print grain over the map and the road: the sheet reads printed, not lit. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-strength: .09;
+}
+
+/* Fonts: the brand book's two families, back as LOG approved them (v3): Rubik for headlines, Assistant for
+   everything else. Both are variable (one file covers every weight), open-source (OFL, assets/fonts/OFL.txt) and
+   self-hosted, split into a Hebrew and a Latin file so a page fetches only the script it sets. */
+@font-face { font-family: 'Rubik'; src: url('../../assets/fonts/rubik-hebrew.woff2') format('woff2'); font-weight: 300 900; font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Rubik'; src: url('../../assets/fonts/rubik-latin.woff2') format('woff2'); font-weight: 300 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Assistant'; src: url('../../assets/fonts/assistant-hebrew.woff2') format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Assistant'; src: url('../../assets/fonts/assistant-latin.woff2') format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }

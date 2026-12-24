@@ -1,0 +1,56 @@
+/* ------------------------------------------------------------------ motion (motion.js) */
+
+/*
+ * What motion.js animates in is held back from the first paint, so nothing flashes before it rises.
+ * html.motion is set in the head only when reduced motion is off; if the script never arrives,
+ * the safety animation shows everything after 2.4s.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html.motion :is(.hero-area, .hero-bar > *, .hero-next,
+    .opener__title, .opener__kicker, .opener__text > *, .opener__side > *, .opener__cross, .opener__n) {
+    opacity: 0; animation: motion-safety .01s 2.4s forwards;
+  }
+  /* Once motion.js has given a piece its own opacity, the safety animation lets go of it. Left in place it keeps
+     filling forwards for the life of the page, and the browser keeps every such piece on a layer of its own: on a
+     long page that cost a third of the frame rate, measured, even with the pieces far off screen. */
+  html.motion :is(.hero-area, .hero-bar > *, .hero-next,
+    .opener__title, .opener__kicker, .opener__text > *, .opener__side > *, .opener__cross, .opener__n)[style*="opacity"] { animation: none; }
+}
+@keyframes motion-safety { to { opacity: 1; } }
+
+.site-main { position: relative; }
+
+/*
+ * Page change: a navy sheet rises over the page, a thin line draws across it and the name of the place you are going
+ * to stands on it. The next page arrives under the same sheet (html.is-covered, set in the head from the session, so
+ * there is no flash between the two) and the sheet lifts off its opener.
+ */
+.page-cover, html.is-covered body::after {
+  position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+  background: var(--plate);
+}
+.page-cover { visibility: hidden; }
+.page-cover__line, html.is-covered body::after { --line-y: 62svh; }
+.page-cover__line { position: absolute; inset-inline: 0; top: var(--line-y); height: var(--line-w); background: var(--hair-strong); transform-origin: 100% 50%; }
+html:dir(ltr) .page-cover__line { transform-origin: 0 50%; }
+.page-cover__say { margin: 0; position: absolute; inset-inline: var(--edge-x); bottom: calc(100svh - 62svh); overflow: hidden; padding-block: .2em .12em; font: var(--fw-headline) var(--fs-h1)/.95 var(--font-headline); letter-spacing: var(--track-headline); color: var(--legend); white-space: nowrap; }
+.page-cover__say > span { display: block; overflow: hidden; text-overflow: ellipsis; }
+html.is-covered body::after {
+  content: ''; background: linear-gradient(var(--hair-strong), var(--hair-strong)) 0 var(--line-y) / 100% var(--line-w) no-repeat, var(--plate);
+  animation: cover-safety .01s 1.6s forwards;
+}
+html.is-covered body::before {
+  content: var(--cover-title, ''); position: fixed; z-index: 9999; inset-inline: var(--edge-x); bottom: calc(100svh - 62svh); padding-block: .2em .12em; overflow: hidden; pointer-events: none;
+  font: var(--fw-headline) var(--fs-h1)/.95 var(--font-headline); letter-spacing: var(--track-headline); color: var(--legend); white-space: nowrap; text-overflow: ellipsis;
+  animation: cover-safety .01s 1.6s forwards;
+}
+@keyframes cover-safety { to { visibility: hidden; } }
+
+/* What an action brings with it (an error beside its field, a message after sending) comes up into its place. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.field__hint, .form__error, .form__success, .form__after):not([hidden]) { animation: come-up var(--t-land) var(--ease-out); }
+  .form__after:not([hidden]) { animation-delay: .08s; animation-fill-mode: backwards; }
+  .lightbox[open] { animation: come-in var(--t-touch) var(--ease-out); }
+}
+@keyframes come-up { from { opacity: 0; translate: 0 10px; } }
+@keyframes come-in { from { opacity: 0; } }

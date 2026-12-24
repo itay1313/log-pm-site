@@ -1,0 +1,60 @@
+{
+  "key": "group_log_project",
+  "title": "פרטי פרויקט",
+  "fields": [
+    { "key": "field_lp_tab_main", "label": "נתונים", "name": "", "type": "tab", "placement": "top" },
+    { "key": "field_lp_city", "label": "עיר / יישוב", "name": "city", "type": "text", "instructions": "כפי שיופיע בחלונית ובכרטיס. הרשות עצמה נקבעת בתיבה \"רשויות\" (מגיעה מ-ArcGIS).", "wrapper": { "width": "50" } },
+    { "key": "field_lp_client", "label": "לקוח", "name": "client", "type": "post_object", "post_type": ["log_client"], "allow_null": 1, "return_format": "id", "wrapper": { "width": "50" } },
+    { "key": "field_lp_milestone", "label": "אבן דרך סטטוטורית", "name": "milestone", "type": "select", "instructions": "כמו ב-ArcGIS. השלב (1–4) נגזר ממנה אוטומטית.", "choices": { "": "—", "01": "1 · טרום תכנון", "02": "2 · טרום סטטוטורי", "03": "3 · המלצה להפקדה", "04": "4 · קליטה במחוזית", "05": "5 · החלטה להפקדה", "06": "6 · פרסום הפקדה", "07": "7 · דיון בהתנגדויות", "08": "8 · החלטה למתן תוקף", "09": "9 · מתן תוקף", "11": "0 · אחר" }, "allow_null": 1, "return_format": "value", "wrapper": { "width": "25" } },
+    { "key": "field_lp_stage", "label": "שלב (ידני)", "name": "stage", "type": "select", "instructions": "מחושב אוטומטית: אבן הדרך קובעת את השלב, וסטטוס \"הושלם\" גובר. בחרו ידנית רק כשאין אבן דרך.", "choices": { "1": "1 · איתור והיתכנות", "2": "2 · תכנון וקידום סטטוטורי", "3": "3 · ליווי ואישור", "4": "4 · בקרה ומעקב" }, "default_value": "1", "return_format": "value", "wrapper": { "width": "25" } },
+    { "key": "field_lp_status", "label": "סטטוס", "name": "status", "type": "select", "choices": { "01": "בתהליך", "02": "הושלם", "03": "הופסק", "99": "מבוטל" }, "default_value": "01", "return_format": "value", "wrapper": { "width": "25" } },
+    { "key": "field_lp_year", "label": "שנת התחלה", "name": "year", "type": "number", "min": 1950, "max": 2100, "step": 1, "wrapper": { "width": "25" }, "instructions": "ממנה מחושב \"שנים בתהליך\"." },
+    { "key": "field_lp_plan_type", "label": "סוג תכנית", "name": "plan_type", "type": "select", "choices": { "מפורטת": "מפורטת", "מתארית": "מתארית", "מדיניות": "מדיניות", "אחר": "אחר" }, "default_value": "מפורטת", "return_format": "value", "wrapper": { "width": "25" } },
+    { "key": "field_lp_institution", "label": "מוסד תכנון", "name": "institution", "type": "select", "choices": { "": "—", "ועדה מחוזית": "ועדה מחוזית", "ועדה מקומית": "ועדה מקומית", "ותמ\"ל": "ותמ\"ל" }, "allow_null": 1, "return_format": "value", "wrapper": { "width": "25" } },
+    { "key": "field_lp_district", "label": "מחוז", "name": "district", "type": "select", "choices": { "": "—", "דרום": "דרום", "תל אביב": "תל אביב", "מרכז": "מרכז", "צפון": "צפון", "חיפה": "חיפה", "ירושלים": "ירושלים" }, "allow_null": 1, "return_format": "value", "wrapper": { "width": "25" } },
+    { "key": "field_lp_plan_number", "label": "מספר תכנית", "name": "plan_number", "type": "text", "instructions": "מבא\"ת (302-0922633) או ותמ\"ל (תמל/3010).", "wrapper": { "width": "25" } },
+    { "key": "field_lp_plan_url", "label": "קישור למבא\"ת", "name": "plan_url", "type": "url", "wrapper": { "width": "50" } },
+    { "key": "field_lp_units", "label": "יח\"ד", "name": "units", "type": "number", "min": 0, "step": 1, "wrapper": { "width": "25" } },
+    { "key": "field_lp_sqm", "label": "מ\"ר תעסוקה ומסחר", "name": "sqm_employment", "type": "number", "min": 0, "step": 1, "wrapper": { "width": "25" } },
+    { "key": "field_lp_dunam", "label": "שטח (דונם)", "name": "dunam", "type": "number", "min": 0, "step": 1, "wrapper": { "width": "25" } },
+    { "key": "field_lp_national", "label": "תכנית ארצית", "name": "is_national", "type": "true_false", "instructions": "בלי מיקום אחד: לא מקבלת סיכה, ומופיעה ברשימת \"פריסה ארצית\".", "ui": 1, "wrapper": { "width": "25" } },
+
+    { "key": "field_lp_tab_story", "label": "הסיפור", "name": "", "type": "tab", "placement": "top" },
+    { "key": "field_lp_challenge", "label": "האתגר", "name": "challenge", "type": "textarea", "rows": 4, "instructions": "מה היה מורכב בפרויקט." },
+    { "key": "field_lp_process", "label": "העבודה של לוג והניהול המקצועי", "name": "process", "type": "textarea", "rows": 4, "instructions": "מה לוג עשתה, איך ניהלה, ועם מי עבדה." },
+    { "key": "field_lp_solution", "label": "ההתקדמות והתוצאות", "name": "solution", "type": "textarea", "rows": 4, "instructions": "מה הושג עד היום." },
+    { "key": "field_lp_next", "label": "השלב הבא", "name": "next_step", "type": "textarea", "rows": 3, "instructions": "מה צפוי בהמשך. לא מוצג בפרויקט שהושלם." },
+    { "key": "field_lp_quote", "label": "ציטוט", "name": "quote", "type": "textarea", "rows": 2, "wrapper": { "width": "70" } },
+    { "key": "field_lp_quote_by", "label": "שם האומר", "name": "quote_by", "type": "text", "wrapper": { "width": "30" } },
+
+    { "key": "field_lp_tab_media", "label": "מדיה", "name": "", "type": "tab", "placement": "top" },
+    { "key": "field_lp_video", "label": "וידאו ראשי", "name": "video", "type": "file", "instructions": "MP4 קצר ללולאה, במקום התמונה הראשית. נטען רק כשהוא על המסך.", "mime_types": "mp4,webm", "return_format": "array" },
+    { "key": "field_lp_gallery", "label": "גלריה", "name": "gallery", "type": "gallery", "return_format": "array", "preview_size": "medium" },
+    { "key": "field_lp_milestones", "label": "אבני דרך", "name": "milestones", "type": "repeater", "layout": "table", "button_label": "הוספת אבן דרך", "sub_fields": [
+      { "key": "field_lp_ms_year", "label": "שנה", "name": "year", "type": "number", "min": 1990, "max": 2100, "wrapper": { "width": "20" } },
+      { "key": "field_lp_ms_event", "label": "אירוע", "name": "event", "type": "text", "wrapper": { "width": "60" } },
+      { "key": "field_lp_ms_pending", "label": "עתידי", "name": "pending", "type": "true_false", "ui": 1, "wrapper": { "width": "20" }, "instructions": "מוצג עם המילה \"בהמשך\". רק אבן דרך מתועדת." }
+    ] },
+    { "key": "field_lp_partners", "label": "שותפים", "name": "partners", "type": "repeater", "layout": "table", "button_label": "הוספת שותף", "sub_fields": [
+      { "key": "field_lp_pt_name", "label": "שם", "name": "name", "type": "text", "wrapper": { "width": "50" } },
+      { "key": "field_lp_pt_role", "label": "תפקיד", "name": "role", "type": "text", "wrapper": { "width": "50" } }
+    ] },
+
+    { "key": "field_lp_tab_map", "label": "מפה", "name": "", "type": "tab", "placement": "top" },
+    { "key": "field_lp_lat", "label": "קו רוחב (lat)", "name": "lat", "type": "number", "step": "0.000001", "wrapper": { "width": "33" } },
+    { "key": "field_lp_lng", "label": "קו אורך (lng)", "name": "lng", "type": "number", "step": "0.000001", "wrapper": { "width": "33" } },
+    { "key": "field_lp_arcgis_id", "label": "מזהה ב-ArcGIS", "name": "arcgis_id", "type": "text", "instructions": "לסנכרון עתידי. לא מוצג באתר.", "wrapper": { "width": "34" } },
+    { "key": "field_lp_boundary", "label": "גבול התכנית (GeoJSON)", "name": "boundary", "type": "textarea", "rows": 6, "instructions": "Polygon או MultiPolygon ב-WGS84. מוצג ככתם כתום במפה.", "placeholder": "{\"type\":\"Polygon\",\"coordinates\":[[[34.78,32.08],...]]}" },
+
+    { "key": "field_lp_tab_publish", "label": "פרסום", "name": "", "type": "tab", "placement": "top" },
+    { "key": "field_lp_approved", "label": "מאושר לפרסום", "name": "approved", "type": "true_false", "instructions": "רק פרויקט מאושר נשלח לאתר: מפה, רשימה וחיפוש. ההחלטה של קובי.", "ui": 1, "wrapper": { "width": "33" } },
+    { "key": "field_lp_full_page", "label": "עמוד מלא (לא בשימוש)", "name": "full_page", "type": "true_false", "instructions": "לא משפיע כרגע: לכל פרויקט מאושר יש עמוד באתר. העמוד מציג את מה שיש, ונהיה שלם עם תחום, שלב וסיפור מקצועי (לפחות האתגר או העבודה של לוג).", "ui": 1, "wrapper": { "width": "33" } },
+    { "key": "field_lp_featured", "label": "פרויקט נבחר", "name": "featured", "type": "true_false", "instructions": "מופיע בראש רשימת הפרויקטים (4 עד 6).", "ui": 1, "wrapper": { "width": "33" } }
+  ],
+  "location": [[{ "param": "post_type", "operator": "==", "value": "log_project" }]],
+  "position": "normal",
+  "style": "default",
+  "label_placement": "top",
+  "active": true,
+  "show_in_rest": 0
+}

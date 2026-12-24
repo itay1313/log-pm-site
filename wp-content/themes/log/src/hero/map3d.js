@@ -1,0 +1,559 @@
+/**
+ * The 3D layer of the home map. Mounted by hero.js. The opening screen is the map and nothing else (LOG, 23.12.2026).
+ *
+ *  - Dots: every public project with a place is the book's dot on a map. Pointed at, it raises its name on a glass
+ *    label over a thin stem. Projects too close to tell apart share one dot, which opens on a click.
+ *  - A project up close: the camera comes down to it and it is shown the way "how we work" shows its plan. The boundary
+ *    draws itself dashed, the ground fills, the buildings inside rise in orange, the city round it goes quiet, and its
+ *    name and facts stand on the start side. The dot stays, and a press on it goes on to the project's page. Zooming in
+ *    on a project by hand ends in the same place; zooming out, Escape, the browser's Back or "חזרה למפה" leaves it.
+ *  - The wheel zooms, with no key to hold, and the browser never zooms the page under it. Scrolling up comes nearer;
+ *    scrolling down goes back out as far as the view the visitor started from, and from there it scrolls the page,
+ *    whose first chapter carries on with the same move, up to the whole country (home/drive.js).
+ *  - Touch: one finger scrolls the page, two move and pinch the map.
+ *  - North is up. The compass brings the opening view back.
+ */
+import { gsap } from 'gsap';
+import { SplitText } from 'gsap/SplitText';
+import { createScene, HIGHEST, STACKED } from './scene.js';
+import { leaveTo } from '../motion.js';
+import { T, EASE, RISE, step } from '../motion-values.js';
+import { toLocal } from './geo.js';
+
+const fmt = new Intl.NumberFormat('he-IL');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** A project's name; a dash stays with the word before it, never first on a line (log_name() in PHP). */
+const name = (s) => esc(s).replace(/(\S+ [–-])(?= )/g, '<span class="tied">$1</span>');
+const slugOf = (p) => decodeURIComponent(p.slug || '');
+const CLUSTER_PX = 16;  // dots nearer than this would touch: they become one
+const OVERLAP_M = 60;   // closer than this, projects can't be told apart by zooming
+const RISE_TOP = 320, FLOOR = 6; // scene metres, as in home/drive.js: the buildings rise a floor at a time
+const NEAR_IN = 1.7, NEAR_OUT = 2; // times a project's own distance: closer than the first it opens, farther than the second it closes
+const GESTURE = 180;    // ms without a wheel event that end one gesture
+
+export async function mount3D(hero, features, { pred, onFocus }) {
+  const stage = hero.querySelector('.hero-stage');
+  const pinsEl = hero.querySelector('.hero-pins');
+  const labelsEl = hero.querySelector('.hero-labels');
+  const panel = hero.querySelector('.hero-focus');
+  const compass = hero.querySelector('.hero-compass');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const under = matchMedia(`(max-width: ${STACKED}px)`); // the words stand under the picture and not beside it
+
+  const scene = await createScene(stage, { reduced });
+
+  // Projects with a place on the map. A plan's own middle and size say where the camera stands to see it whole.
+  const all = features
+    .filter((f) => f.geometry && !f.properties.national)
+    .map((f) => { const [x, z] = toLocal(...f.geometry.coordinates); return { id: f.id, p: f.properties, x, z, ...extent(f.properties.boundary, x, z) }; });
+  const shown = () => all.filter((it) => pred(it.p));
+  scene.setPlans(features.filter((f) => pred(f.properties)));
+  if (!reduced) await scene.warm(); // shaders compile behind the loader, not during the opening
+
+  hero.classList.add('is-ready');
+  window.LOGhero = scene;
+
+  // Where the three buttons stand, for a narrow window, where they would lie on the country: the group is framed beside
+  // them and no city's name runs under them. Read once per size, never in the frame.
+  const areas = hero.querySelector('.hero-areas');
+  let toolsAt = null;
+  function tools() {
+    if (toolsAt) return toolsAt;
+    const s = stage.getBoundingClientRect(), a = areas.getBoundingClientRect();
+    return (toolsAt = { right: a.right - s.left, top: a.top - s.top, bottom: a.bottom - s.top, share: under.matches ? Math.min(0.5, (a.right - s.left) / s.width) : 0 });
+  }
+  addEventListener('resize', () => { toolsAt = null; });
+
+  /** How far back the camera stands from a project, so its plan fills the picture's free part. */
+  function distance(it) {
+    const { w, h } = scene.size();
+    const room = under.matches ? { x: 0.86, y: 0.5 } : { x: 0.38, y: 0.72 }; // the share of the window the words leave free
+    const k = 2 * Math.tan((scene.camera.fov * Math.PI) / 360);
+    const fit = (lean) => Math.max(it.w / (k * (w / h) * room.x), (it.d * lean) / (k * room.y));
+    // A strategic plan can be half the Negev. The higher the camera, the straighter down it looks and the deeper a plan stands.
+    return Math.min(HIGHEST, Math.max(1250, fit(0.8 + 0.35 * (0.92 - scene.tilt(fit(0.8))) / 0.62)));
+  }
+  /** Zooming by hand opens a project only if it is a place in the view the visitor started from, not the ground under all of it. */
+  const opensByZoom = (it) => distance(it) * NEAR_IN < scene.restRadius();
+
+  /* ---------------------------------------------------------------- one project up close */
+
+  let focus = null;   // the project the camera is with
+  let before = null;  // the view it was opened from
+  let parked = null;  // the project the page's scroll took the camera from
+  let cameFrom = null; // what had the keyboard's focus
+  // What the site shows, tweened as one: the same states the build chapter goes through.
+  const REST = { draw: 0, fill: 0, rise: RISE_TOP, dim: 0, tint: 0, plans: 1, shift: 0, lift: 0 };
+  const now = { ...REST, on: false };
+  let show = null;
+  function paint() {
+    if (scene.isHeld()) return;
+    scene.site({
+      on: now.on, draw: now.draw, fill: 0.16 * now.fill, dim: now.dim, tint: now.tint,
+      rise: now.rise >= RISE_TOP ? 1e5 : Math.floor(now.rise / FLOOR) * FLOOR,
+    });
+    scene.fadePlans(now.plans);
+    scene.setShift(now.shift, now.lift);
+  }
+
+  /** Come down to a project and lay it out. `fly: false` stays where the camera already is. */
+  function openProject(it, { fly = true, push = false, by = null } = {}) {
+    if (focus === it) return;
+    const r = distance(it), at = scene.view();
+    if (!focus) before = push || at.radius > r * NEAR_OUT ? at : { ...at, tx: it.cx, tz: it.cz, radius: r * 3, phi: scene.tilt(r * 3) };
+    focus = it;
+    regroup?.progress(1).kill();
+    parked = null;
+    cameFrom = by;
+    hero.classList.add('is-focused');
+    if (it.p.boundary && scene.siteOf() !== it.p.boundary) scene.setSite(it.p.boundary);
+    Object.assign(now, { on: !!it.p.boundary, draw: 0, fill: 0, tint: 0, rise: RISE_TOP });
+    const slow = fly ? 1 : 0.7;
+    const wait = fly ? 0.9 : 0;
+    show?.kill();
+    show = gsap.timeline({ onUpdate: paint })
+      .to(now, { ...slide(), duration: 1.6 * slow, ease: 'power3.inOut' }, 0)
+      .to(now, { plans: 0, dim: 1, duration: 1.2 * slow, ease: 'power1.inOut' }, wait * 0.5)
+      .to(now, { rise: 0, duration: 0.6 * slow, ease: 'power2.in' }, wait)
+      .to(now, { draw: 1, duration: 1.5 * slow, ease: 'power2.inOut' }, wait + 0.3)
+      .to(now, { fill: 1, duration: 0.9 * slow, ease: 'none' }, wait + 0.9)
+      .set(now, { tint: 1 }, wait + 0.62)
+      .to(now, { rise: RISE_TOP, duration: 1.7 * slow, ease: 'power2.inOut' }, wait + 0.9);
+    if (reduced) show.progress(1);
+    if (fly) scene.flyTo(it.cx, it.cz, { radius: r, duration: 2.4 });
+    tell(project(it), fly ? 0.75 : 0.1);
+    onFocus(slugOf(it.p), { push });
+  }
+  /** The picture slides to the middle of what the words and the tools on the other side leave free. */
+  function slide() {
+    if (under.matches) return { shift: 0, lift: 0.17 };
+    return { shift: 0.1, lift: 0 };
+  }
+
+  /** Back to the whole map: to the view it was opened from, or only let go of the project and stay. */
+  function closeProject({ fly = true } = {}) {
+    if (!focus) return closePanel();
+    const it = focus;
+    focus = null;
+    hero.classList.remove('is-focused');
+    show?.kill();
+    show = gsap.timeline({ onUpdate: paint, onComplete: () => { now.on = false; paint(); } })
+      .to(now, { draw: 0, fill: 0, duration: 0.7, ease: 'power2.inOut' }, 0)
+      .to(now, { tint: 0, dim: 0, plans: 1, duration: 0.9, ease: 'power1.inOut' }, 0.1)
+      .to(now, { rise: RISE_TOP, duration: 0.4 }, 0)
+      .to(now, { shift: 0, lift: 0, duration: 1.4, ease: 'power3.inOut' }, 0);
+    if (reduced) show.progress(1);
+    const hadFocus = panel.contains(document.activeElement);
+    closePanel();
+    // The keyboard goes back to the project's dot, once the frame has laid the dots out again.
+    if (fly && before) scene.moveTo({ ...before, theta: 0 }, { duration: 1.9 }).then(() => { if (hadFocus) gsap.delayedCall(0.1, () => pinOf(it)?.focus({ preventScroll: true })); });
+    onFocus(null);
+  }
+  function go(it) {
+    hero.dispatchEvent(new CustomEvent('log:map-go'));
+    scene.flyTo(it.cx, it.cz, { radius: distance(it) * 0.5, phi: scene.tilt(distance(it)) + 0.13, duration: 1.8 }); // the camera goes on down under the rising sheet
+    leaveTo(it.p.url, it.p.title);
+  }
+
+  /* ---------------------------------------------------------------- the words beside it */
+
+  const back = '<button type="button" class="back-link hero-focus__back">חזרה למפה</button>';
+  function project({ p }) {
+    const st = p.completed ? 4 : Math.min(4, Math.max(1, Number(p.stageNumber) || 1));
+    const place = [...new Set([p.city, p.authorityName].filter(Boolean))].join(' · ');
+    const facts = [[p.units, 'יחידות דיור'], [p.dunam, 'דונם'], [p.sqm, 'מ"ר']].filter(([n]) => n).slice(0, 2);
+    return `${back}
+      <h2 class="hero-focus__title">${name(p.title)}</h2>
+      <p class="hero-focus__meta">${esc([p.domainName, place].filter(Boolean).join(' · '))}</p>
+      ${facts.length ? `<dl class="hero-focus__facts">${facts.map(([n, k]) => `<div><dt>${k}</dt><dd>${fmt.format(n)}</dd></div>`).join('')}</dl>` : ''}
+      <div class="stage-row${p.completed ? ' stage-row--done' : ''}"><span class="stage-row__track" aria-hidden="true" style="--now:${st}"><span class="stage-row__fill"></span></span><span class="stage-row__label">${esc(p.stageLabel)}</span></div>
+      ${p.page ? `<p class="link-row"><a class="hero-focus__go" href="${esc(p.url)}">לעמוד הפרויקט</a></p>` : ''}`;
+  }
+  /** Projects with no dot of their own to press: several on one spot, or plans of the whole country. */
+  function list(title, items) {
+    return `${back}
+      <h2 class="hero-focus__title">${esc(title)}</h2>
+      <ul class="hero-focus__list" data-lenis-prevent>${items.map(({ id, p }) => {
+        const words = `<strong>${esc(p.title)}</strong><span>${esc([p.domainName, p.city].filter(Boolean).join(' · '))}</span>`;
+        return `<li>${all.some((it) => it.id === id) ? `<button type="button" data-id="${id}">${words}</button>` : p.page ? `<a href="${esc(p.url)}">${words}</a>` : words}</li>`;
+      }).join('')}</ul>`;
+  }
+  let telling = null;
+  function tell(html, delay = 0) {
+    telling?.kill();
+    panel.innerHTML = html;
+    panel.hidden = false;
+    hero.classList.add('has-words');
+    const parts = [...panel.children];
+    if (reduced) { gsap.set(panel, { '--scrim': 1 }); return; }
+    // The night comes up first; then what is read first: the name rises, the facts follow, and the stage's line runs last,
+    // as the camera lands.
+    const title = panel.querySelector('.hero-focus__title'), fill = panel.querySelector('.stage-row__fill');
+    const rest = parts.filter((el) => el !== title);
+    const lines = SplitText.create(title, { type: 'lines', mask: 'lines' }).lines;
+    telling = gsap.timeline({ delay })
+      .fromTo(panel, { '--scrim': 0 }, { '--scrim': 1, duration: T.enter, ease: 'none' }, 0)
+      .fromTo(lines, { yPercent: 112 }, { yPercent: 0, duration: T.scene, stagger: step(lines.length), ease: EASE.out }, 0.15)
+      .fromTo(rest, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: T.enter, stagger: step(rest.length), ease: EASE.out, clearProps: 'transform' }, 0.3);
+    if (fill) telling.fromTo(fill, { scaleX: 0 }, { scaleX: 1, transformOrigin: '100% 50%', duration: T.scene, ease: EASE.line }, 0.6);
+    gsap.set(rest, { opacity: 0 });
+    gsap.set(lines, { yPercent: 112 });
+  }
+  function closePanel() {
+    if (panel.hidden) return;
+    telling?.kill();
+    hero.classList.remove('has-words');
+    const done = () => { panel.hidden = true; panel.innerHTML = ''; };
+    if (reduced) return done();
+    telling = gsap.timeline({ onComplete: done })
+      .to([...panel.children], { opacity: 0, duration: T.touch, ease: 'none' }, 0)
+      .to(panel, { '--scrim': 0, duration: T.land, ease: 'none' }, 0);
+  }
+  const intoPanel = () => (panel.querySelector('.hero-focus__go, .hero-focus__list :is(a, button)') || panel.querySelector('.hero-focus__back'))?.focus({ preventScroll: true });
+  panel.addEventListener('click', (e) => {
+    if (e.target.closest('.hero-focus__back')) return hero.dispatchEvent(new CustomEvent('log:map-back'));
+    const b = e.target.closest('button[data-id]');
+    if (b) { const it = all.find((x) => x.id === Number(b.dataset.id)); if (it) { openProject(it, { push: true, by: 'key' }); if (e.detail === 0) intoPanel(); } return; }
+    const a = e.target.closest('.hero-focus__go');
+    if (a && focus && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); go(focus); }
+  });
+
+  /* ---------------------------------------------------------------- the wheel, the pinch, the buttons */
+
+  let lastPage = -1e9; // the last moment the page itself was scrolling
+  let latch = false, lastWheel = 0; // a project just opened under the wheel: what is left of that gesture doesn't push past its framing
+  let gate = 0, gateFrom = 0; // the gesture that brought the camera back out to where it rests ends here
+  addEventListener('scroll', () => { if (scrollY > 2) lastPage = performance.now(); }, { passive: true });
+
+  /** Nearer or farther by a factor; a project the camera closes in on opens, and one it backs away from lets go. */
+  function zoom(factor, at = {}) {
+    if (!scene.landed() || scene.moving()) return;
+    const near = focus ? distance(focus) * 0.55 : 700;
+    const p = scene.zoomAt(factor, { near, ...at });
+    if (!p) return;
+    const r = scene.goalRadius();
+    if (focus) { if (factor > 1 && r > distance(focus) * NEAR_OUT) hero.dispatchEvent(new CustomEvent('log:map-out')); return; }
+    if (factor > 1) return;
+    // The project under the pointer, by its own size: a large neighbour doesn't open in place of the one pointed at.
+    let best = null, d = Infinity;
+    for (const it of shown()) {
+      const e = Math.hypot(it.cx - p[0], it.cz - p[1]) / Math.max(it.span * 0.7, r * 0.12);
+      if (e < d) { best = it; d = e; }
+    }
+    if (best && d < 1 && r < distance(best) * NEAR_IN && opensByZoom(best)) { openProject(best); latch = true; }
+  }
+  hero.addEventListener('wheel', (e) => {
+    if (e.target.closest('.hero-focus__list, .hero-drawer')) return;
+    const pinch = e.ctrlKey || e.metaKey;
+    if (pinch) e.preventDefault(); // never the browser's own zoom while the pointer is on the map
+    const t = performance.now();
+    if (scrollY > 2 || hero.classList.contains('is-driving')) { lastPage = t; return; }
+    const step = Math.max(-240, Math.min(240, e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1))) * (pinch && Math.abs(e.deltaY) < 50 ? 5 : 1);
+    if (!step) return;
+    const out = step > 0, far = focus ? Math.max(scene.restRadius(), distance(focus) * NEAR_OUT * 1.1) : scene.restRadius();
+    if (out && !pinch && scene.goalRadius() >= far * 0.98 && !focus) {
+      // Back where the visitor started. The rest of this gesture stops here; the next one scrolls the page.
+      if (t - gate < GESTURE && t - gateFrom < 700) { gate = t; e.preventDefault(); e.stopPropagation(); return; }
+      lastPage = t;
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation(); // the page's smooth scroll doesn't hear it
+    if (!out && t - lastPage < 260) { lastPage = t; return; } // the tail of a scroll back up to the map
+    const rest = latch && t - lastWheel < GESTURE * 2;
+    lastWheel = t;
+    if (rest || scene.moving()) return;
+    latch = false;
+    zoom(Math.exp(step * 0.0021), { ...pointer(e), ...(pinch ? {} : { far }) });
+    if (out && !pinch && scene.goalRadius() >= far * 0.98) gate = gateFrom = t;
+  }, { capture: true, passive: false });
+  const pointer = (e) => { const r = stage.getBoundingClientRect(); return { px: e.clientX - r.left, py: e.clientY - r.top }; };
+  /**
+   * Touch: one finger scrolls the page, two hold the map, and the ground under them stays under them. Read here and
+   * not by three's controls: a finger that lands on a dot or a button counts too, and iOS reports the same pinch twice.
+   */
+  let fingers = 0, grip = null; // how many are down, and where two of them stood last
+  scene.controls.touches.ONE = scene.controls.touches.TWO = -1;
+  stage.addEventListener('pointerdown', () => scene.stopDrift(), { capture: true });
+  const gripOf = ([a, b]) => ({ ...pointer({ clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 }), d: Math.max(24, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)) });
+  const free = () => scene.landed() && !scene.moving() && !hero.classList.contains('is-driving');
+  hero.addEventListener('touchstart', (e) => {
+    fingers = e.touches.length;
+    grip = fingers === 2 && free() ? gripOf(e.touches) : null;
+  }, { passive: true });
+  hero.addEventListener('touchmove', (e) => {
+    if (e.touches.length < 2 || hero.classList.contains('is-driving')) return;
+    if (e.cancelable) e.preventDefault(); // never the browser's own zoom while the fingers are on the map
+    if (!grip || e.touches.length > 2 || !free()) return;
+    const now = gripOf(e.touches);
+    scene.pinch(grip, now, { near: focus ? distance(focus) * 0.55 : 700 });
+    grip = now;
+  }, { passive: false });
+  const letGo = (e) => {
+    fingers = e.touches.length;
+    if (!grip) return;
+    grip = null;
+    if (!free()) return;
+    // Let go close to a project, it opens; far from the open one, it closes.
+    const v = scene.view();
+    if (focus) { if (v.radius > distance(focus) * NEAR_OUT) hero.dispatchEvent(new CustomEvent('log:map-out')); return; }
+    const it = shown().filter((x) => v.radius < distance(x) * NEAR_IN && opensByZoom(x)).sort((a, b) => Math.hypot(a.cx - v.tx, a.cz - v.tz) - Math.hypot(b.cx - v.tx, b.cz - v.tz))[0];
+    if (it && Math.hypot(it.cx - v.tx, it.cz - v.tz) < Math.max(it.span, v.radius * 0.2)) openProject(it);
+  };
+  hero.addEventListener('touchend', letGo);
+  hero.addEventListener('touchcancel', letGo);
+  // Safari reports a trackpad pinch as gestures of its own; with fingers down the lines above have it already.
+  let scale = 1;
+  hero.addEventListener('gesturestart', (e) => { e.preventDefault(); scale = 1; });
+  hero.addEventListener('gesturechange', (e) => { e.preventDefault(); if (scrollY > 2 || fingers) return; zoom(scale / e.scale, pointer(e)); scale = e.scale; });
+
+  hero.querySelector('.hero-zoom__in')?.addEventListener('click', () => zoom(0.5));
+  hero.querySelector('.hero-zoom__out')?.addEventListener('click', () => zoom(2));
+  compass?.addEventListener('click', () => { hero.dispatchEvent(new CustomEvent('log:map-out')); scene.home(); });
+
+  /* ---------------------------------------------------------------- dots */
+
+  // A pool of DOM buttons re-laid out every frame.
+  const pool = [];
+  const pinOf = (it) => pool.find((b) => !b.hidden && (b._item === it || b._cluster?.includes(it)));
+  function pinNode(i) {
+    if (!pool[i]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hero-pin';
+      b.innerHTML = '<span class="hero-pin__dot" aria-hidden="true"></span><span class="hero-pin__label" aria-hidden="true"><span class="glass glass--dark hero-pin__say"></span><i></i></span>';
+      pinsEl.appendChild(b);
+      b.addEventListener('click', (e) => {
+        const key = e.detail === 0;
+        if (b._cluster) return clusterClick(b._cluster, key);
+        if (!b._item) return;
+        if (b._item === focus) { if (focus.p.page) go(focus); return; }
+        openProject(b._item, { push: true });
+        if (key) intoPanel(); // Escape or "חזרה למפה" brings the focus back to the dot
+      });
+      pool[i] = b;
+    }
+    return pool[i];
+  }
+  function clusterClick(items, key) {
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const it of items) { minX = Math.min(minX, it.x); maxX = Math.max(maxX, it.x); minZ = Math.min(minZ, it.z); maxZ = Math.max(maxZ, it.z); }
+    if (Math.max(maxX - minX, maxZ - minZ) < OVERLAP_M || scene.radius() < 900) {
+      tell(list(`${items.length} פרויקטים במקום אחד`, items));
+      if (key) intoPanel();
+      return;
+    }
+    scene.fit(items.map((it) => [it.x, it.z]), { near: 1500 });
+  }
+
+  /* ---------------------------------------------------------------- labels */
+
+  // Major city names at the national level, from where LOG works.
+  const cities = (() => {
+    const m = new Map();
+    for (const it of all) {
+      const c = it.p.city;
+      if (!c) continue;
+      const e = m.get(c) || { name: c, x: 0, z: 0, n: 0 };
+      e.x += it.x; e.z += it.z; e.n++;
+      m.set(c, e);
+    }
+    // A name stands clear beside its dots, on their row: out to the sea on the coast, to the east inland, where
+    // other dots lie to the west. The point it hangs from is the last dot on that side.
+    return [...m.values()].map((e) => ({ ...e, x: e.x / e.n, z: e.z / e.n })).sort((a, b) => b.n - a.n).slice(0, 12).map((c) => {
+      const row = all.filter((it) => Math.abs(it.z - c.z) < 7000).map((it) => it.x);
+      const inland = row.some((x) => x < c.x - 25000);
+      const near = row.filter((x) => Math.abs(x - c.x) < (inland ? 10000 : 25000));
+      return { ...c, side: inland ? 1 : -1, x: inland ? Math.max(c.x, ...near) : Math.min(c.x, ...near) };
+    });
+  })();
+  labelsEl.innerHTML = cities.map((c) => `<span class="hero-label">${esc(c.name)}</span>`).join('');
+  const labelNodes = [...labelsEl.children];
+  // Each name's width, kept by a ResizeObserver so the frame never measures: a name is held inside the window by it.
+  const labelSizes = new ResizeObserver((entries) => entries.forEach((e) => { e.target._w = e.borderBoxSize?.[0]?.inlineSize ?? e.target.offsetWidth; }));
+  labelNodes.forEach((n) => labelSizes.observe(n));
+  /**
+   * How far a point on screen lies under the drive's first legend, 0 → 1. Wide windows have the legend in the
+   * bottom start corner (the page is right to left), narrow ones across the bottom; the names thin out towards it.
+   */
+  function underLegend(x, y, W, H) {
+    if (W <= 900) return Math.min(1, Math.max(0, (y / H - 0.24) / 0.16));
+    const d = Math.hypot((W - x) / (0.62 * W), (y - 0.78 * H) / (0.74 * H));
+    return Math.min(1, Math.max(0, (1 - d) / 0.38, (y / H - 0.56) / 0.06)); // and nothing under the sheet's line
+  }
+  const EDGE = 10; // px a name keeps from the window's side
+  function layoutLabels(r) {
+    const op = r > 120000 ? Math.min(1, (r - 120000) / 90000) : 0;
+    labelsEl.style.opacity = op;
+    if (!op) return;
+    // While the drive's first chapter reads, no city name stands behind its text: drive.js sets labelsEl.veil,
+    // 0 → 1, as the legend arrives, and a name under the legend fades by that much.
+    const veil = labelsEl.veil || 0;
+    const { w: W, h: H } = scene.size();
+    // Two names never overlap: the city with more projects keeps its place, a smaller one beside it waits until
+    // the camera is near enough for both.
+    const taken = [];
+    cities.forEach((c, i) => {
+      const s = scene.toScreen(c.x, c.z), node = labelNodes[i];
+      node.style.display = s ? '' : 'none';
+      if (!s) return;
+      // A name whose place nears the window's edge stays whole inside it; it leaves as the place itself does.
+      const half = (node._w || 90) / 2 + EDGE;
+      let at = s.x + c.side * (half + 4);
+      if (at < half || at > W - half) at = s.x - c.side * (half + 4); // no room on its side: it stands on the other, never on its dot
+      const x = half * 2 < W ? Math.min(W - half, Math.max(half, at)) : at;
+      const y = s.y;
+      const under = hero.classList.contains('is-driving') ? null : tools();
+      const clash = (under && x - half < under.right && y > under.top - 14 && y < under.bottom + 14) || taken.some((t) => Math.abs(t.x - x) < t.half + half - EDGE && Math.abs(t.y - y) < 20);
+      if (!clash) taken.push({ x, y, half });
+      const out = Math.max(-s.x, s.x - W, 0);
+      const keep = clash ? 0 : (veil ? 1 - veil * underLegend(x, y, W, H) : 1) * Math.max(0, 1 - out / 24);
+      node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+      const o = keep < 1 ? keep.toFixed(2) : '';
+      if (node._o !== o) { node._o = o; node.style.opacity = o; }
+    });
+  }
+
+  /* ---------------------------------------------------------------- frame */
+
+  let flying = false; // the opening: the markers are hidden, so they aren't laid out either
+  let ripple = false; // the dots land one after another from the middle of the picture out, once the camera is nearly there
+  const landDots = () => { ripple = !reduced; };
+  function startRipple(clusters, W, H) {
+    ripple = false;
+    const far = clusters.map((c, i) => [i, Math.hypot(c.x - W / 2, c.y - H / 2)]).sort((a, b) => a[1] - b[1]);
+    const gap = Math.min(0.05, 0.7 / Math.max(1, far.length));
+    far.forEach(([i], n) => pool[i].style.setProperty('--wait', `${(n * gap).toFixed(3)}s`));
+    pinsEl.classList.remove('is-landing');
+    void pinsEl.offsetWidth; // start again if the last ripple is still running
+    pinsEl.classList.add('is-landing');
+    pinsEl.style.opacity = '';
+    gsap.delayedCall(T.land + 0.75, () => pinsEl.classList.remove('is-landing'));
+  }
+  scene.onFrame((r) => {
+    if (flying) { layoutLabels(r); return; }
+    const { w: W, h: H } = scene.size(); // no layout reads in the frame: the markers move right after
+    if (focus && !scene.moving() && !scene.zooming()) { // dragged away from it
+      const v = scene.view();
+      if (Math.hypot(v.tx - focus.cx, v.tz - focus.cz) > Math.max(focus.span * 0.8, v.radius * 0.45)) hero.dispatchEvent(new CustomEvent('log:map-out'));
+    }
+    const vis = [];
+    for (const it of focus ? [focus] : shown()) { // with one project up close, only its own dot is on the map
+      const s = scene.toScreen(it.x, it.z);
+      if (s && s.x > -10 && s.x < W + 10 && s.y > -10 && s.y < H + 10) vis.push({ it, s });
+    }
+    // Greedy screen-space clustering
+    const clusters = [];
+    for (const v of vis) {
+      const c = clusters.find((c) => Math.abs(c.x - v.s.x) < CLUSTER_PX && Math.abs(c.y - v.s.y) < CLUSTER_PX);
+      if (c) { c.items.push(v.it); c.x = (c.x * (c.items.length - 1) + v.s.x) / c.items.length; c.y = (c.y * (c.items.length - 1) + v.s.y) / c.items.length; }
+      else clusters.push({ x: v.s.x, y: v.s.y, items: [v.it] });
+    }
+    clusters.forEach((c, i) => {
+      const b = pinNode(i);
+      const it = c.items.length === 1 ? c.items[0] : null;
+      b._item = it;
+      b._cluster = it ? null : c.items;
+      const open = !!it && it === focus;
+      const many = `${c.items.length} פרויקטים`;
+      const say = !it ? many : !open ? it.p.title : it.p.page ? 'לעמוד הפרויקט' : '';
+      const name = !it ? `${many} במקום הזה` : open ? `לעמוד הפרויקט ${it.p.title}` : `${it.p.title}${it.p.city ? `, ${it.p.city}` : ''}`;
+      if (b._say !== say) { b._say = say; b.querySelector('.hero-pin__say').textContent = say; }
+      if (b._name !== name) { b._name = name; b.setAttribute('aria-label', name); }
+      const kind = open ? 'is-open' : it ? '' : 'is-cluster';
+      if (b._kind !== kind) { b._kind = kind; b.className = `hero-pin ${kind}`.trim(); }
+      const side = c.x < 150 ? 'start' : c.x > W - 150 ? 'end' : ''; // a label near the window's side leans into the map
+      if (b._side !== side) { b._side = side; b.dataset.lean = side; }
+      b.style.transform = `translate(${Math.round(c.x)}px, ${Math.round(c.y)}px)`;
+      b.hidden = false;
+    });
+    for (let i = clusters.length; i < pool.length; i++) pool[i].hidden = true;
+    if (ripple) startRipple(clusters, W, H);
+
+    layoutLabels(r);
+    if (compass) compass.style.setProperty('--rot', `${(-scene.theta() * 180) / Math.PI}deg`);
+  });
+
+  // Pause when off-screen or hidden
+  new IntersectionObserver(([e]) => (e.isIntersecting ? scene.resume() : scene.pause())).observe(hero);
+  document.addEventListener('visibilitychange', () => (document.hidden ? scene.pause() : scene.resume()));
+  under.addEventListener('change', () => { if (focus) { Object.assign(now, slide()); paint(); } });
+
+  const land = () => { flying = false; hero.classList.remove('is-intro'); };
+  let regroup = null;
+  return {
+    async intro() {
+      hero.classList.add('is-intro');
+      flying = true;
+      const home = scene.homeView();
+      scene.setBeacons(all.map((it) => [it.x, it.z]), home.tx, home.tz);
+      await scene.intro({ onLand: () => { land(); landDots(); } });
+    },
+    /** Straight to a view, with no opening: back from a project's page, or a link to one. */
+    arrive(view) { scene.arrive(view); land(); },
+    /**
+     * One group of projects, or all of them. The camera frames the group; the plans in it that have no place on the
+     * map (the whole country's) are named on the start side.
+     */
+    refilter({ fit = false, title = '' } = {}) {
+      if (focus && !pred(focus.p)) closeProject({ fly: false });
+      else if (!focus) closePanel();
+      scene.setPlans(features.filter((f) => pred(f.properties)));
+      if (!fit) return;
+      if (focus) closeProject({ fly: false });
+      // The old group's dots leave at once and the new one's land as the camera gets there; its grounds come up under them.
+      if (!reduced) {
+        regroup?.kill();
+        pinsEl.style.opacity = '0';
+        gsap.killTweensOf(now, 'plans');
+        now.plans = 0; paint();
+        regroup = gsap.timeline().add(landDots, T.scene).to(now, { plans: 1, duration: T.enter, ease: 'power1.out', onUpdate: paint }, T.scene);
+      }
+      const pts = shown();
+      const rest = title ? features.filter((f) => pred(f.properties) && (f.properties.national || !f.geometry)).map((f) => ({ id: f.id, p: f.properties })) : [];
+      if (!title) scene.home(); else if (pts.length) scene.fit(pts.flatMap(corners), { clear: tools().share }); else scene.country();
+      if (title && !pts.length) tell(rest.length ? list(title, rest) : `${back}<h2 class="hero-focus__title">${esc(title)}</h2><p class="hero-focus__meta">עדיין אין במפה פרויקטים בקבוצה הזו.</p>`, 0.6);
+    },
+    focusSlug(slug, opts = {}) {
+      const it = all.find((x) => slugOf(x.p) === slug);
+      if (!it) return false;
+      if (opts.fly === false) scene.arrive({ tx: it.cx, tz: it.cz, radius: distance(it), phi: scene.tilt(distance(it)) });
+      openProject(it, opts);
+      return true;
+    },
+    close: closeProject,
+    hasPanel: () => !panel.hidden,
+    focused: () => (focus ? slugOf(focus.p) : null),
+    /** The page's scroll takes the camera (home/drive.js): the project lets go at once, and comes back with the map. */
+    park() {
+      const it = focus;
+      if (it) closeProject({ fly: false }); else closePanel();
+      show?.kill();
+      regroup?.progress(1).kill();
+      Object.assign(now, REST, { on: false });
+      scene.site({ on: false });
+      scene.fadePlans(1);
+      parked = it;
+    },
+    unpark() { if (parked) openProject(parked, { fly: false }); else { Object.assign(now, REST, { on: false }); paint(); } },
+    scene,
+    /** Every project on the map as local x/z, for the drive's beacons. */
+    points: all.map((it) => [it.x, it.z]),
+  };
+}
+
+/** What a group's view has to hold of one project: its dot, and the whole of a plan too big to be a dot. */
+const corners = (it) => (it.span < 8000 ? [[it.x, it.z]] : [[it.x, it.z], [it.cx - it.w / 2, it.cz - it.d / 2], [it.cx + it.w / 2, it.cz + it.d / 2]]);
+
+/** A plan's middle, the width and depth of its box and the longer of them, in local metres; without a boundary, the point itself. */
+function extent(boundary, x, z) {
+  const polys = boundary?.type === 'Polygon' ? [boundary.coordinates] : boundary?.type === 'MultiPolygon' ? boundary.coordinates : [];
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const poly of polys) for (const [lng, lat] of poly[0]) {
+    const [a, b] = toLocal(lng, lat);
+    x0 = Math.min(x0, a); x1 = Math.max(x1, a); z0 = Math.min(z0, b); z1 = Math.max(z1, b);
+  }
+  if (!Number.isFinite(x0)) return { cx: x, cz: z, w: 500, d: 500, span: 500 };
+  const w = x1 - x0, d = z1 - z0;
+  return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, w, d, span: Math.max(w, d) };
+}

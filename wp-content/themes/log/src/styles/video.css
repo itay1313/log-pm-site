@@ -1,0 +1,49 @@
+/* ------------------------------------------------------------------ background videos (template-parts/video-bg.php) */
+
+/*
+ * Night footage under white legends. The clip itself is graded so its black is the plate and its highlights
+ * stop near 64% (tools/video-bg.sh); the navy scrim does the rest, and it is not optional: daylight footage
+ * alone gives white text only ~2.6:1. Measured with tools/video-contrast.py on every frame, at the scrim's
+ * lightest point under the text: footer 6.7:1, control 5.2:1, careers 5.5:1 (AA body text is 4.5).
+ * The band paints no z-index of its own, so its pause button can sit above the band's text.
+ */
+.vbg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: var(--plate); }
+.vbg--bleed { left: calc(50% - 50vw); right: calc(50% - 50vw); }
+/* The footage is a place under a legend: greyed, then the one night layer over it (the book, chapter 09). */
+.vbg__video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--vbg-focus, 50% 50%); filter: grayscale(.85) contrast(1.05); }
+/* The map's print grain over the footage too: places read printed, like the map and the road, not lit like a screen. */
+.vbg::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: var(--grain) 0 0 / 180px 180px; opacity: var(--grain-strength); mix-blend-mode: overlay;
+}
+.vbg::after {
+  content: ''; position: absolute; inset: 0;
+  background: var(--vbg-scrim, linear-gradient(color-mix(in srgb, var(--night) 40%, transparent), color-mix(in srgb, var(--night) 40%, transparent)));
+}
+
+/* Stop / play: a small thin circle in the band's end corner */
+.vbg__toggle {
+  position: absolute; z-index: 2; inset-block-end: clamp(16px, 2.4vw, 28px); inset-inline-end: var(--edge-x);
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--night) 60%, transparent); color: var(--legend); box-shadow: inset 0 0 0 var(--line-w) var(--hair-strong);
+  pointer-events: auto; cursor: pointer;
+}
+.vbg__toggle::before {
+  content: ''; width: 12px; height: 14px;
+  background: linear-gradient(to right, currentColor 0 4px, transparent 4px 8px, currentColor 8px);
+}
+.vbg__toggle[aria-pressed='true']::before { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); translate: 1px 0; }
+
+/* Footer: the city under "let's talk" and its junction, greyed and fading out into the destinations */
+.site-footer { isolation: isolate; }
+.site-footer > .vbg {
+  inset: 0 0 auto; height: clamp(440px, 64vh, 760px);
+  --vbg-scrim: linear-gradient(var(--plate) 0, color-mix(in srgb, var(--night) 48%, transparent) 22%, color-mix(in srgb, var(--night) 44%, transparent) 46%, color-mix(in srgb, var(--night) 80%, transparent) 72%, var(--plate) 100%);
+}
+.site-footer > .vbg .vbg__toggle { inset-block: calc(var(--header-h) + 12px) auto; } /* clear of the fixed header when the footer reaches the top */
+.site-footer__inner { position: relative; z-index: 1; }
+
+@media (max-width: 700px) {
+  /* Phones: "let's talk" and its arrow fill the width, so the pause button gets its own row above them */
+  .site-footer:has(> .vbg) .site-footer__lead { padding-top: calc(var(--header-h) + 76px); }
+}

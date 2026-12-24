@@ -1,0 +1,47 @@
+/*
+ * Buttons: one family, in clear glass. Shared by the site (main.css) and the brand book (brand.css), so the book shows
+ * the button the site really has.
+ *
+ * A button is transparent and it stands still (LOG, 23.12.2026): the ground shows through it, on paper, on night and on
+ * a photograph, and nothing about it changes colour under the pointer. What says "press me" is the capsule, its line and
+ * the legend; what says "this one first" is the line's weight, not a fill. Only an arrow, where there is one, steps
+ * forward, and a press sinks the button a hair.
+ *
+ * --k-line is the legend and the line, ink on paper and white on night. The glass itself is a breath of light at the top
+ * edge and a small blur, which a photograph behind it needs and a plain ground never shows. For a visitor who asked for
+ * less transparency, or with no backdrop filter, it is as readable: the legend stands on the ground itself.
+ */
+:is(.btn, .menu-toggle, .gantry__close, .hero-area, .hero-zoom, .hero-compass) {
+  --k-line: var(--ink);
+  --k-edge: color-mix(in srgb, var(--k-line) 34%, transparent);
+  --k-edge-w: 1px;
+  isolation: isolate; border-radius: var(--r-button); color: var(--k-line);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--night-ink) 9%, transparent), transparent 60%);
+  -webkit-backdrop-filter: blur(6px) saturate(1.3); backdrop-filter: blur(6px) saturate(1.3);
+  box-shadow: inset 0 0 0 var(--k-edge-w) var(--k-edge);
+  transition: scale var(--t-touch) var(--ease-out);
+}
+/* On night grounds, and on anything that lies on a photograph, the line and the legend are white. */
+:is(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .road, .bk-night, body.page-template-page-control) .btn,
+:is(.menu-toggle, .gantry__close, .hero-area, .hero-zoom, .hero-compass) { --k-line: var(--night-ink); }
+/* Over the map the glass is a touch darker: roads and roofs run under the words. */
+:is(.hero-area, .hero-zoom, .hero-compass) { background: color-mix(in srgb, var(--night) 34%, transparent); }
+:is(.btn, .menu-toggle, .gantry__close, .hero-area):active { scale: .98; }
+@media (prefers-reduced-transparency: reduce) {
+  :is(.btn, .menu-toggle, .gantry__close) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :is(.hero-area, .hero-zoom, .hero-compass) { background: var(--night); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/*
+ * At least 52px tall, Assistant SemiBold at the base size, the same padding everywhere.
+ *   .btn                         the hairline capsule: the everyday button
+ *   .btn--primary, .btn--works   the page's one action: the book's thin line, whole
+ */
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .7em;
+  min-height: 3.25rem; padding: .8em 1.65em; border: 0; text-decoration: none; cursor: pointer;
+  font: var(--fw-medium) var(--fs-base)/1.2 var(--font-display);
+}
+.btn .arrow { width: 1.15em; height: .8em; }
+.btn--primary, .btn--works { --k-edge: var(--k-line); --k-edge-w: var(--line-w); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }

@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-22T15:09:14+00:00",
+  "title": "Design System: LOG Project Management",
+  "extensions": {
+    "colorMeta": {
+      "plate": {
+        "role": "neutral",
+        "displayName": "Guide-Sign Navy",
+        "canonical": "#13212f",
+        "oklch": "oklch(24.2% 0.033 249.3)",
+        "tonalRamp": [
+          "#020c18",
+          "#172534",
+          "#324151",
+          "#4f5f70",
+          "#718294",
+          "#95a7b9",
+          "#bbcde0",
+          "#e3f0fe"
+        ]
+      },
+      "plate-2": {
+        "role": "neutral",
+        "displayName": "Raised Navy",
+        "canonical": "#1b2c3d",
+        "oklch": "oklch(28.7% 0.039 249.3)",
+        "tonalRamp": [
+          "#010c1b",
+          "#152536",
+          "#304254",
+          "#4d6073",
+          "#6f8397",
+          "#93a7bc",
+          "#b8cde3",
+          "#e2f0ff"
+        ]
+      },
+      "plate-line": {
+        "role": "neutral",
+        "displayName": "Plate Rule",
+        "canonical": "#3a4e62",
+        "oklch": "oklch(41.6% 0.042 248.9)",
+        "tonalRamp": [
+          "#000c1c",
+          "#132537",
+          "#2e4255",
+          "#4b6075",
+          "#6d8399",
+          "#91a7be",
+          "#b6cde5",
+          "#e3f0fe"
+        ]
+      },
+      "legend": {
+        "role": "neutral",
+        "displayName": "Retroreflective White",
+        "canonical": "#f2f4f1",
+        "oklch": "oklch(96.5% 0.004 134.8)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232422",
+          "#3f403e",
+          "#5c5e5c",
+          "#7f817e",
+          "#a3a5a2",
+          "#c9cbc8",
+          "#edefec"
+        ]
+      },
+      "legend-muted": {
+        "role": "neutral",
+        "displayName": "Faded Legend",
+        "canonical": "#a3b3bf",
+        "oklch": "oklch(75.8% 0.025 240.2)",
+        "tonalRamp": [
+          "#030c15",
+          "#19262f",
+          "#34424c",
+          "#51606a",
+          "#73838e",
+          "#97a7b3",
+          "#bdcdd9",
+          "#e0f1fe"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Road Paper",
+        "canonical": "#e7eae6",
+        "oklch": "oklch(93.4% 0.006 137.8)",
+        "tonalRamp": [
+          "#0a0c09",
+          "#232522",
+          "#3e403d",
+          "#5c5e5b",
+          "#7e817d",
+          "#a3a5a2",
+          "#c8cbc8",
+          "#ecefeb"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Light Paper",
+        "canonical": "#f4f5f2",
+        "oklch": "oklch(96.9% 0.004 121.6)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242422",
+          "#3f403e",
+          "#5d5e5b",
+          "#80817e",
+          "#a4a5a2",
+          "#cacbc8",
+          "#eeefec"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Road Ink",
+        "canonical": "#15202b",
+        "oklch": "oklch(23.9% 0.026 249.0)",
+        "tonalRamp": [
+          "#040c16",
+          "#1a2530",
+          "#35414d",
+          "#525f6c",
+          "#748290",
+          "#98a6b5",
+          "#beccdb",
+          "#e2f0ff"
+        ]
+      },
+      "slate": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "#53606a",
+        "oklch": "oklch(48.2% 0.023 241.1)",
+        "tonalRamp": [
+          "#040c14",
+          "#1a262e",
+          "#35414b",
+          "#53606a",
+          "#75828d",
+          "#99a7b2",
+          "#becdd8",
+          "#e2f1fd"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#b8c0c2",
+        "oklch": "oklch(80.2% 0.009 214.4)",
+        "tonalRamp": [
+          "#070c0e",
+          "#1f2527",
+          "#3a4143",
+          "#585f61",
+          "#7a8284",
+          "#9ea6a8",
+          "#c4ccce",
+          "#e8f0f2"
+        ]
+      },
+      "rule-soft": {
+        "role": "neutral",
+        "displayName": "Soft Rule",
+        "canonical": "#d3d8d6",
+        "oklch": "oklch(87.8% 0.006 170.4)",
+        "tonalRamp": [
+          "#090c0b",
+          "#212524",
+          "#3d413f",
+          "#5a5f5d",
+          "#7d8180",
+          "#a1a6a4",
+          "#c7ccca",
+          "#ebf0ee"
+        ]
+      },
+      "works": {
+        "role": "primary",
+        "displayName": "Works-Zone Orange",
+        "canonical": "#f7931d",
+        "oklch": "oklch(75.2% 0.166 62.3)",
+        "tonalRamp": [
+          "#150700",
+          "#381c00",
+          "#5e3402",
+          "#884d01",
+          "#b96a00",
+          "#eb8908",
+          "#ffba7c",
+          "#ffead9"
+        ]
+      },
+      "works-deep": {
+        "role": "primary",
+        "displayName": "Deep Works Orange",
+        "canonical": "#b9650a",
+        "oklch": "oklch(59.2% 0.139 58.1)",
+        "tonalRamp": [
+          "#160700",
+          "#3a1b00",
+          "#613100",
+          "#8c4a01",
+          "#bc6710",
+          "#e48c42",
+          "#feba85",
+          "#feeadc"
+        ]
+      },
+      "sign-ink": {
+        "role": "neutral",
+        "displayName": "Sign Ink",
+        "canonical": "#15202b",
+        "oklch": "oklch(23.9% 0.026 249.0)",
+        "tonalRamp": [
+          "#040c16",
+          "#1a2530",
+          "#35414d",
+          "#525f6c",
+          "#748290",
+          "#98a6b5",
+          "#beccdb",
+          "#e2f0ff"
+        ]
+      },
+      "danger": {
+        "role": "error",
+        "displayName": "Danger Red",
+        "canonical": "#b3261e",
+        "oklch": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#1f0000",
+          "#4b0001",
+          "#7c0203",
+          "#ac1d17",
+          "#d64a3d",
+          "#ff7363",
+          "#feb6ab",
+          "#ffe9e5"
+        ]
+      },
+      "night-rule-soft": {
+        "role": "neutral",
+        "displayName": "Night Soft Rule",
+        "canonical": "#2a3d50",
+        "oklch": "oklch(35.2% 0.041 249.1)",
+        "tonalRamp": [
+          "#000c1c",
+          "#132537",
+          "#2e4255",
+          "#4c6074",
+          "#6e8398",
+          "#91a7be",
+          "#b7cde5",
+          "#e3f0fe"
+        ]
+      },
+      "map-fog": {
+        "role": "map",
+        "displayName": "Map Fog",
+        "canonical": "#1d2a3a",
+        "oklch": "oklch(28.1% 0.035 254.0)",
+        "tonalRamp": [
+          "#030b19",
+          "#182535",
+          "#334152",
+          "#505f71",
+          "#728295",
+          "#96a6ba",
+          "#bbcce1",
+          "#e4f0fe"
+        ]
+      },
+      "map-sea": {
+        "role": "map",
+        "displayName": "Map Sea",
+        "canonical": "#2f4a63",
+        "oklch": "oklch(39.9% 0.054 247.5)",
+        "tonalRamp": [
+          "#000c1b",
+          "#0b263d",
+          "#27425b",
+          "#45617b",
+          "#67849f",
+          "#8aa8c5",
+          "#afceec",
+          "#e2f0fe"
+        ]
+      },
+      "map-road-national": {
+        "role": "map",
+        "displayName": "National Road",
+        "canonical": "#9db1c6",
+        "oklch": "oklch(75.2% 0.038 249.6)",
+        "tonalRamp": [
+          "#010c1a",
+          "#152536",
+          "#304153",
+          "#4e6072",
+          "#6f8296",
+          "#93a7bc",
+          "#b9cde3",
+          "#e3f0fe"
+        ]
+      },
+      "map-road-regional": {
+        "role": "map",
+        "displayName": "Regional Road",
+        "canonical": "#b4c4d4",
+        "oklch": "oklch(81.3% 0.029 248.2)",
+        "tonalRamp": [
+          "#030c17",
+          "#192531",
+          "#34414e",
+          "#515f6d",
+          "#738291",
+          "#97a7b6",
+          "#bdcddd",
+          "#e2f0ff"
+        ]
+      },
+      "map-road": {
+        "role": "map",
+        "displayName": "Street",
+        "canonical": "#e3ebf2",
+        "oklch": "oklch(93.6% 0.013 244.3)",
+        "tonalRamp": [
+          "#070c10",
+          "#1f252a",
+          "#3a4146",
+          "#585f64",
+          "#7a8187",
+          "#9ea6ac",
+          "#c4ccd2",
+          "#e8f0f7"
+        ]
+      },
+      "map-road-major": {
+        "role": "map",
+        "displayName": "Major Road",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles in the navy title band; the home headline on the sea."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles on road paper."
+      },
+      "destination": {
+        "displayName": "Destination",
+        "purpose": "Names in destination rows and the menu gantry."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Step, card and sidebar titles."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Counts on distance signs, tabular."
+      },
+      "sign-legend": {
+        "displayName": "Sign Legend",
+        "purpose": "Text on a plate: buttons, menu toggle, header links."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default running text."
+      },
+      "prose": {
+        "displayName": "Prose",
+        "purpose": "Long reading, 62-66ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Filter captions, card meta, table heads; sentence case."
+      }
+    },
+    "shadows": [
+      {
+        "name": "keyline",
+        "value": "inset 0 0 0 5px <ground>, inset 0 0 0 7px <line>",
+        "purpose": "Draws the plate keyline; scaled 3/5, 4/6, 6/8, 10/13 by plate size."
+      },
+      {
+        "name": "map-plate-drop",
+        "value": "0 24px 50px -20px rgba(5,10,16,.7)",
+        "purpose": "Plates standing on the map."
+      },
+      {
+        "name": "white-sign-drop",
+        "value": "0 30px 60px -18px rgba(5,10,16,.7), 0 4px 12px rgba(5,10,16,.3)",
+        "purpose": "White signs over the map or page."
+      },
+      {
+        "name": "control-drop",
+        "value": "0 10px 24px -10px rgba(5,10,16,.7)",
+        "purpose": "Small map controls."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 3px solid #f7931d; outline-offset: 3px",
+        "purpose": "Every focusable element; fields use 0 0 0 3px #f7931d."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "CSS state transitions; arrows step 6px over .45s."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(.76, 0, .24, 1)",
+        "purpose": "Symmetric CSS moves."
+      },
+      {
+        "name": "legend-rise",
+        "value": "GSAP yPercent 112 -> 0, power4.out, 1.05-1.15s, stagger .08",
+        "purpose": "Headings rise out of line masks."
+      },
+      {
+        "name": "plate-unroll",
+        "value": "GSAP clipPath inset(0 0 100% 0 round 10px) -> inset(0), expo.out, 1.2s, stagger .08",
+        "purpose": "Plates and tiles mount from their top edge."
+      },
+      {
+        "name": "count-once",
+        "value": "GSAP expo.out, 1.4s",
+        "purpose": "Figures count up once on entering view."
+      },
+      {
+        "name": "lane-line-draw",
+        "value": "GSAP scaleY 0 -> 1, scrub .6",
+        "purpose": "The lane line draws as far as the reader has scrolled."
+      },
+      {
+        "name": "gantry-open",
+        "value": "GSAP clipPath round 20px, expo.inOut .8s; names power4.out 1s stagger .055",
+        "purpose": "The full-screen menu."
+      },
+      {
+        "name": "page-cover",
+        "value": "GSAP clipPath, expo.in .55s out / expo.inOut .85s in",
+        "purpose": "Navy cover between pages."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "lane-short",
+        "value": "1180px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "760px"
+      },
+      {
+        "name": "narrow",
+        "value": "700px"
+      },
+      {
+        "name": "small",
+        "value": "560px"
+      },
+      {
+        "name": "short-viewport",
+        "value": "max-height 760px"
+      }
+    ],
+    "swapPoints": [
+      {
+        "file": "wp-content/themes/log/src/styles/tokens.css",
+        "what": "Every colour, font, radius, keyline and icon token."
+      },
+      {
+        "file": "wp-content/themes/log/src/styles/pages.css",
+        "what": "Night token swap on .sheet--night, .section--control, .section--night, .site-footer and body.page-template-page-control (holds #2a3d50 night-rule-soft)."
+      },
+      {
+        "file": "wp-content/themes/log/src/hero/scene.js",
+        "what": "The C palette of the 3D map: fog, sea, roads, building and plan colours."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (navy plate)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The default sign you press: navy plate, white keyline; hover turns the keyline orange.",
+      "html": "<button class=\"ds-btn\">לכל הפרויקטים <svg class=\"ds-arrow\" viewBox='0 0 26 18' width='22' height='15' aria-hidden='true'><path fill='currentColor' d='M0 9 10.5 0v5.6H26v6.8H10.5V18z'/></svg></button>",
+      "css": ".ds-btn { --k-ground: var(--plate, #13212f); --k-line: var(--legend, #f2f4f1); display: inline-flex; align-items: center; gap: .75em; font-family: var(--font-display, 'Assistant', system-ui, sans-serif); font-weight: 700; font-size: 1.0625rem; line-height: 1.2; padding: 1.05em 1.6em; border: 0; border-radius: var(--r-plate, 10px); background: var(--k-ground); color: var(--legend, #f2f4f1); box-shadow: inset 0 0 0 var(--keyline-inset, 5px) var(--k-ground), inset 0 0 0 calc(var(--keyline-inset, 5px) + var(--keyline, 2px)) var(--k-line); cursor: pointer; transition: box-shadow .3s cubic-bezier(.16,1,.3,1); } .ds-btn .ds-arrow { transition: translate .45s cubic-bezier(.16,1,.3,1); } .ds-btn:hover, .ds-btn:focus-visible { --k-line: var(--works, #f7931d); } .ds-btn:hover .ds-arrow { translate: -6px 0; } .ds-btn:focus-visible { outline: 3px solid var(--works, #f7931d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Works Button (orange plate)",
+      "kind": "button",
+      "refersTo": "button-works",
+      "description": "Orange plate with a navy keyline, for the main way forward on a navy ground.",
+      "html": "<button class=\"ds-btn-works\">לחברת הבקרה</button>",
+      "css": ".ds-btn-works { --k-ground: var(--works, #f7931d); --k-line: var(--plate, #13212f); font-family: var(--font-display, 'Assistant', system-ui, sans-serif); font-weight: 700; font-size: 1.0625rem; padding: 1.05em 1.6em; border: 0; border-radius: 10px; background: var(--k-ground); color: var(--plate, #13212f); box-shadow: inset 0 0 0 var(--keyline-inset, 5px) var(--k-ground), inset 0 0 0 calc(var(--keyline-inset, 5px) + var(--keyline, 2px)) var(--k-line); cursor: pointer; transition: background-color .3s, box-shadow .3s; } .ds-btn-works:hover, .ds-btn-works:focus-visible { --k-ground: var(--legend, #f2f4f1); } .ds-btn-works:focus-visible { outline: 3px solid var(--works, #f7931d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Day Button (white plate)",
+      "kind": "button",
+      "refersTo": "button-day",
+      "description": "White sign with a sign-ink keyline; hover keyline turns deep orange.",
+      "html": "<button class=\"ds-btn-day\">דחייה</button>",
+      "css": ".ds-btn-day { --k-ground: var(--legend, #f2f4f1); --k-line: var(--sign-ink, #15202b); font-family: var(--font-display, 'Assistant', system-ui, sans-serif); font-weight: 700; font-size: 1.0625rem; padding: 1.05em 1.6em; border: 0; border-radius: 10px; background: var(--k-ground); color: var(--sign-ink, #15202b); box-shadow: inset 0 0 0 var(--keyline-inset, 5px) var(--k-ground), inset 0 0 0 calc(var(--keyline-inset, 5px) + var(--keyline, 2px)) var(--k-line); cursor: pointer; transition: box-shadow .3s; } .ds-btn-day:hover { --k-line: var(--works-deep, #b9650a); } .ds-btn-day:focus-visible { outline: 3px solid var(--works, #f7931d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Destination Plate",
+      "kind": "input",
+      "refersTo": "destination-plate",
+      "description": "The \"לאן?\" search on the home map: the page's primary action.",
+      "html": "<form class=\"ds-dest\" dir=\"rtl\"><label class=\"ds-dest__label\" for=\"ds-q\">לאן?</label><input id=\"ds-q\" type=\"search\" placeholder=\"פרויקט, עיר או רשות\"><button class=\"ds-dest__go\" aria-label=\"חיפוש\"><svg viewBox='0 0 26 18' width='22' height='15' aria-hidden='true'><path fill='currentColor' d='M0 9 10.5 0v5.6H26v6.8H10.5V18z'/></svg></button></form>",
+      "css": ".ds-dest { --k-ground: #13212f; --k-line: #f2f4f1; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; width: min(100%, 620px); min-height: 78px; border-radius: 10px; background: var(--k-ground); box-shadow: inset 0 0 0 var(--keyline-inset, 5px) var(--k-ground), inset 0 0 0 calc(var(--keyline-inset, 5px) + var(--keyline, 2px)) var(--k-line), 0 24px 50px -20px rgba(5,10,16,.7); transition: box-shadow .3s; } .ds-dest:focus-within { --k-line: #f7931d; } .ds-dest__label { padding-inline: 1.6rem .9rem; font-family: var(--font-display, 'Assistant', system-ui, sans-serif); font-weight: 700; font-size: 1.5rem; color: #f7931d; } .ds-dest input { min-width: 0; height: 100%; border: 0; background: transparent; color: #f2f4f1; font-family: var(--font-display, 'Assistant', system-ui, sans-serif); font-weight: 500; font-size: 1.3125rem; } .ds-dest input::placeholder { color: #a3b3bf; } .ds-dest input:focus { outline: none; } .ds-dest__go { align-self: stretch; display: grid; place-items: center; width: 68px; margin: 9px; border: 0; border-radius: 5px; background: #f7931d; color: #13212f; cursor: pointer; transition: background-color .25s; } .ds-dest__go:hover, .ds-dest__go:focus-visible { background: #f2f4f1; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Form field on paper: white ground, 2px ink border, orange ring on focus.",
+      "html": "<label class=\"ds-field\" dir=\"rtl\"><span>שם מלא</span><input type=\"text\" placeholder=\"איך קוראים לך\"></label>",
+      "css": ".ds-field { display: grid; gap: .45rem; } .ds-field > span { font-family: var(--font-display, 'Assistant', system-ui, sans-serif); font-size: .9375rem; font-weight: 500; color: #15202b; } .ds-field input { font: inherit; font-size: 1.0625rem; color: #15202b; background: #f2f4f1; border: 2px solid #15202b; border-radius: 6px; padding: .8em .95em; transition: box-shadow .25s; } .ds-field input:focus { outline: none; box-shadow: 0 0 0 3px #f7931d; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filter chip; the active one becomes a navy plate with an orange keyline.",
+      "html": "<div dir=\"rtl\" style=\"display:flex;gap:.5rem\"><button class=\"ds-chip is-active\">הכל</button><button class=\"ds-chip\">הנהלה</button><button class=\"ds-chip\">תכנון</button></div>",
+      "css": ".ds-chip { font-family: var(--font-display, 'Assistant', system-ui, sans-serif); font-weight: 700; font-size: 1rem; padding: .6rem 1.1rem; border: 0; border-radius: 8px; background: transparent; color: #53606a; box-shadow: inset 0 0 0 2px #b8c0c2; cursor: pointer; transition: color .25s, background-color .25s, box-shadow .25s; } .ds-chip:hover { color: #15202b; box-shadow: inset 0 0 0 2px #15202b; } .ds-chip.is-active { background: #13212f; color: #f2f4f1; box-shadow: inset 0 0 0 3px #13212f, inset 0 0 0 5px #f7931d; } .ds-chip:focus-visible { outline: 3px solid #f7931d; outline-offset: 3px; }"
+    },
+    {
+      "name": "Route Shield",
+      "kind": "custom",
+      "refersTo": "route-shield",
+      "description": "The page number set inline at the start of a page title.",
+      "html": "<h1 class=\"ds-title\" dir=\"rtl\"><span class=\"ds-shield\">03</span>אודות</h1>",
+      "css": ".ds-title { font-family: var(--font-display, 'Assistant', system-ui, sans-serif); font-weight: 700; font-size: 3.5rem; line-height: .94; letter-spacing: -0.035em; color: #f2f4f1; background: #13212f; padding: 1.5rem; margin: 0; } .ds-shield { display: inline-block; vertical-align: .5em; margin-inline-end: .45em; padding: .3em .5em .24em; border-radius: .35em; font: 700 max(.8125rem, .26em)/1 'Rubik', system-ui, sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; background: #f7931d; color: #15202b; box-shadow: inset 0 0 0 .17em #f7931d, inset 0 0 0 .3em #15202b; }"
+    },
+    {
+      "name": "Distance Sign",
+      "kind": "card",
+      "refersTo": "distance-sign",
+      "description": "Live figures on a navy plate with the road to all of them.",
+      "html": "<div class=\"ds-dist\" dir=\"rtl\"><div><span>פרויקטים</span><b>94</b></div><div><span>יחידות דיור</span><b>108,092</b></div><a href=\"#\">לכל הפרויקטים <svg viewBox='0 0 26 18' width='22' height='15' aria-hidden='true'><path fill='currentColor' d='M0 9 10.5 0v5.6H26v6.8H10.5V18z'/></svg></a></div>",
+      "css": ".ds-dist { min-width: 330px; padding: 1.15rem 1.65rem 1rem; border-radius: 10px; background: #13212f; color: #f2f4f1; box-shadow: inset 0 0 0 5px #13212f, inset 0 0 0 7px #f2f4f1; font-family: var(--font-display, 'Assistant', system-ui, sans-serif); } .ds-dist div { display: flex; justify-content: space-between; align-items: baseline; gap: 2.5rem; padding: .2rem 0; } .ds-dist span { font-weight: 500; font-size: 1.0625rem; } .ds-dist b { font-size: 3rem; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .ds-dist a { display: flex; justify-content: space-between; align-items: center; margin-top: .75rem; padding-top: .8rem; border-top: 2px solid #3a4e62; color: #f7931d; font-weight: 700; font-size: 1.125rem; text-decoration: none; } .ds-dist a:hover { color: #f2f4f1; } .ds-dist a svg { transition: translate .45s cubic-bezier(.16,1,.3,1); } .ds-dist a:hover svg { translate: -6px 0; }"
+    },
+    {
+      "name": "Destination Row",
+      "kind": "custom",
+      "refersTo": "destination-row",
+      "description": "A practice area or job as a destination; hovering lights the row as a navy sign.",
+      "html": "<a class=\"ds-row\" href=\"#\" dir=\"rtl\"><b>התחדשות עירונית</b><span>תכנון, ליווי ובקרה מהשלב הראשון</span><em>32 פרויקטים</em></a>",
+      "css": ".ds-row { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1.6fr) auto; align-items: center; column-gap: 2rem; padding: 1.5rem 0; border-top: 2px solid #b8c0c2; border-bottom: 2px solid #b8c0c2; color: #15202b; text-decoration: none; transition: background-color .35s cubic-bezier(.16,1,.3,1), color .35s, padding .45s cubic-bezier(.16,1,.3,1), border-radius .35s; } .ds-row b { font-family: var(--font-display, 'Assistant', system-ui, sans-serif); font-size: 2.25rem; line-height: 1.02; letter-spacing: -0.025em; } .ds-row span { color: #53606a; } .ds-row em { font-style: normal; font-family: var(--font-display, 'Assistant', system-ui, sans-serif); font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; } .ds-row:hover, .ds-row:focus-visible { background: #13212f; color: #f2f4f1; padding-inline: 1.5rem; border-radius: 10px; outline: none; } .ds-row:hover span { color: #a3b3bf; } .ds-row:hover em { color: #f7931d; }"
+    },
+    {
+      "name": "Lane Split",
+      "kind": "nav",
+      "refersTo": "button-primary",
+      "description": "The two worlds as two plates that part ways; the current one carries an orange keyline.",
+      "html": "<nav class=\"ds-lanes\" dir=\"rtl\"><a class=\"is-active\" href=\"#\"><span><b>ניהול פרויקטים</b><small>תכנון וניהול ברמת הרשות</small></span><svg style='rotate:45deg' viewBox='0 0 26 18' width='22' height='15' aria-hidden='true'><path fill='currentColor' d='M0 9 10.5 0v5.6H26v6.8H10.5V18z'/></svg></a><a href=\"#\"><svg style='rotate:135deg' viewBox='0 0 26 18' width='22' height='15' aria-hidden='true'><path fill='currentColor' d='M0 9 10.5 0v5.6H26v6.8H10.5V18z'/></svg><span><b>חברת הבקרה</b><small>הבקרה הלאומית בהתחדשות עירונית</small></span></a></nav>",
+      "css": ".ds-lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ds-lanes a { display: flex; align-items: center; justify-content: space-between; gap: .9rem; padding: .95rem 1.2rem 1rem; border-radius: 10px; background: #13212f; color: #a3b3bf; text-decoration: none; box-shadow: inset 0 0 0 5px #13212f, inset 0 0 0 7px #f2f4f1; transition: box-shadow .3s; } .ds-lanes span { display: grid; } .ds-lanes b { font-family: var(--font-display, 'Assistant', system-ui, sans-serif); font-size: 1.25rem; color: #f2f4f1; } .ds-lanes small { font-size: .8125rem; } .ds-lanes a:hover, .ds-lanes a.is-active { box-shadow: inset 0 0 0 5px #13212f, inset 0 0 0 7px #f7931d; } .ds-lanes a.is-active svg, .ds-lanes a:hover svg { color: #f7931d; } .ds-lanes a:focus-visible { outline: 3px solid #f7931d; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Guide Sign",
+    "overview": "**Creative North Star: \"The Guide Sign\"**\n\nThe site is Israel's road guide-sign system turned to planning work. Every surface answers the same three questions a sign answers: where you are, how far it is, and which way is forward. The building block is the plate: a navy ground, a white keyline inset a few pixels from the edge, rounded corners. Buttons, the destination search, the filters, the figures, the map markers, the menu and the page-change cover are all plates of different sizes. Nothing is a floating card with a soft blur; a thing either is a sign or it sits on the road.\n\nThere are two grounds. Navy plate carries the home map, every page's title band, the full-screen menu, the control company's whole page and the footer. Road paper, a cool off-white, carries reading below the title band. Works-zone orange is LOG's own colour on the map and the colour of anything active: hover keylines, focus rings, the current lane, the route shields, the \"go\" button, the lane line that draws down the page as you scroll. A white sign with an ink keyline (the project card, the list drawer, the dialog, the cookie banner) is the third material, used when a sign has to hold reading content over the map or a page.\n\nDensity follows signage: big legends in Rubik, tabular figures, one arrow shape for every link that goes somewhere, and rows of destinations instead of card grids. Motion is GSAP: legends rise out of line masks, plates unroll from their top edge, arrows step forward on hover, figures count once. Under reduced motion nothing moves and nothing is hidden.",
+    "keyCharacteristics": [
+      "The plate (navy, 2px white keyline inset 5px, 10px corners) is the one container, drawn with two inset shadows and no extra element.",
+      "Works orange marks LOG's work and every active state, and nothing decorative.",
+      "Route shields number the pages: a small orange shield at the start of each page title and menu row.",
+      "One authored guide-sign arrow (broad head, square shaft), pointing forward, which is left in RTL.",
+      "Rubik Black for headlines, Assistant for every legend, figure and running text, tabular numerals for every number.",
+      "Night is a token swap, never a repaint of individual components."
+    ],
+    "rules": [
+      {
+        "name": "The Works Zone Rule",
+        "body": "Orange means one of two things: LOG's work, or \"this is active\". Hover, focus, current page, selected filter, live count. If orange appears on something idle and decorative, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token Swap Rule",
+        "body": "Night is made by reassigning tokens on a container (`paper` becomes `plate`, `ink` becomes `legend`, `slate` becomes `legend-muted`, `rule` becomes `plate-line`, `rule-soft` becomes `night-rule-soft`, `works-deep` becomes `works`). Components follow by themselves. Never write a night variant of a component by hand.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number (counts, units, distances, years, shields, grid references) is set with tabular numerals. Grid references are isolated left-to-right inside RTL text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Legend Rule",
+        "body": "Text that sits on a plate is Assistant Bold. Assistant Regular is for reading, not for signs.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lane Line",
+        "body": "One dashed orange line (4px wide, 30px dash, 24px gap; 3px, 18/16 on phones) runs down the start edge of the main content and draws in as the reader scrolls.",
+        "section": "layout"
+      },
+      {
+        "name": "The Keyline Rule",
+        "body": "State changes the keyline, not the shadow. Hover and focus recolour the keyline to orange; a plate does not lift, grow a glow, or change its drop.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** build every new container as a plate: navy ground, white 2px keyline inset 5px, 10px corners, drawn with the two inset shadows.",
+      "**Do** reserve works orange for LOG's work and active state, and use `works-deep` when orange has to be read as small text on paper.",
+      "**Do** make night by swapping tokens on the container (The Token Swap Rule).",
+      "**Do** use the one guide-sign arrow for every link that goes somewhere, pointing forward (left), and move it forward on hover.",
+      "**Do** set every number in tabular numerals and isolate grid references left to right.",
+      "**Do** put a route shield at the start of every page title and its menu row.",
+      "**Do** show state by recolouring the keyline orange, not by lifting or glowing."
+    ],
+    "donts": [
+      "**Don't** put a panel behind the home headline or anything that hides the map; the headline sits on the sea.",
+      "**Don't** fall back to a centred headline with two buttons, or a three-card service grid; lists of things are destination rows.",
+      "**Don't** use a second icon family, emoji or glyph characters as icons; the authored arrow, close, plus, minus and caret masks are the whole set.",
+      "**Don't** add small uppercase kickers above headings; the route shield and the title band already say where you are.",
+      "**Don't** paint night variants of single components or hard-code navy into a component.",
+      "**Don't** let a white sign's keyline swap with the night world; it stays `sign-ink`."
+    ]
+  }
+}

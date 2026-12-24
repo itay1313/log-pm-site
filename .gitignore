@@ -1,0 +1,18 @@
+node_modules/
+.DS_Store
+wp-content/themes/log/assets/dist/
+.playground/
+*.log
+.env
+tools/fixtures/private/
+.deploy/
+
+# Impeccable native engine binary (reinstall with: npx impeccable install --project --providers=claude)
+.claude/skills/impeccable/scripts/bin/
+# Impeccable working files: review captures and decision-page state stay local
+.impeccable/review/
+.impeccable/questions/
+
+# Client documents and page dumps: local only, never on GitHub (the repo is public)
+docs/*.pdf
+r.html

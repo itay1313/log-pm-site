@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "id": "18001",
+      "caption": "סיור בשכונת לב העיר בחדרה עם צוות התכנון והמינהלת העירונית. 19,800 יח\"ד בדרך.",
+      "media_type": "IMAGE",
+      "media_url": "https://picsum.photos/seed/hadera/800/800.jpg",
+      "permalink": "https://www.instagram.com/p/TEST18001/",
+      "timestamp": "2026-10-12T09:30:00+0000"
+    },
+    {
+      "id": "18002",
+      "caption": "יום כלבים במשרד תל אביב.",
+      "media_type": "VIDEO",
+      "media_url": "https://example.com/video.mp4",
+      "thumbnail_url": "https://picsum.photos/seed/dogs/800/800.jpg",
+      "permalink": "https://www.instagram.com/p/TEST18002/",
+      "timestamp": "2026-10-08T14:00:00+0000"
+    },
+    {
+      "id": "18003",
+      "caption": "פוסט בלי תמונה — אמור להידלג",
+      "media_type": "IMAGE",
+      "permalink": "https://www.instagram.com/p/TEST18003/",
+      "timestamp": "2026-10-01T10:00:00+0000"
+    }
+  ]
+}

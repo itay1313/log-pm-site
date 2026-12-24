@@ -1,0 +1,55 @@
+/*
+ * Liquid glass, the one material of the language (book 08, "זכוכית"; LOG asked for iOS 26's, 3.12.2026). Clear, not
+ * frosted: whatever is behind it stays readable, bent a little and brightened. Four parts, and nothing else:
+ *   the body    barely tinted (--g-tint), blurring a few pixels and lifting the colour behind it;
+ *   the rim     a hairline of light, bright at the top-start and bottom-end corners, gone along the sides;
+ *   the sheen   light pooled inside the top edge, and a faint glow at the foot;
+ *   the shadow  one soft shadow under it, from the same light as everything else.
+ * Used by buttons (buttons.css), labels on the map, data on a photograph, a person's name tag.
+ *   .glass          clear glass for dark grounds and photographs, white legend
+ *   .glass--day     clear glass on paper, ink legend
+ *   .glass--works   orange glass: what is planned, and the one action; always an ink legend
+ */
+.glass {
+  --g-tint: color-mix(in srgb, var(--night-ink) 12%, transparent);
+  --g-rim: color-mix(in srgb, var(--night-ink) 88%, transparent);
+  --g-blur: 6px;
+  position: relative; isolation: isolate;
+  color: var(--night-ink);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--night-ink) 16%, transparent), transparent 46%),
+    var(--g-tint);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(1.7) brightness(1.06);
+  backdrop-filter: blur(var(--g-blur)) saturate(1.7) brightness(1.06);
+  box-shadow:
+    inset 0 1px 1px color-mix(in srgb, var(--night-ink) 45%, transparent),
+    inset 0 -10px 14px -12px color-mix(in srgb, var(--night-ink) 38%, transparent),
+    0 12px 28px -16px color-mix(in srgb, var(--night-deep) 70%, transparent);
+}
+.glass::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(135deg, var(--g-rim), transparent 32%, transparent 64%, color-mix(in srgb, var(--g-rim) 60%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.glass:dir(rtl)::after { background: linear-gradient(225deg, var(--g-rim), transparent 32%, transparent 64%, color-mix(in srgb, var(--g-rim) 60%, transparent)); }
+.glass--day {
+  --g-tint: color-mix(in srgb, var(--night-ink) 34%, transparent);
+  --g-rim: var(--night-ink);
+  color: var(--ink);
+  box-shadow:
+    inset 0 1px 1px var(--night-ink),
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 10px 24px -14px color-mix(in srgb, var(--night-deep) 45%, transparent);
+}
+.glass--works {
+  --g-tint: color-mix(in srgb, var(--works) 62%, transparent);
+  --g-rim: color-mix(in srgb, var(--works-light) 95%, transparent);
+  color: var(--sign-ink);
+}
+.glass--dark { --g-tint: color-mix(in srgb, var(--night) 46%, transparent); }
+@media (prefers-reduced-transparency: reduce) {
+  .glass { --g-tint: var(--night); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass--day { --g-tint: var(--night-ink); }
+  .glass--works { --g-tint: var(--works); }
+}
