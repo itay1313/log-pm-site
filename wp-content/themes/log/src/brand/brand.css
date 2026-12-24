@@ -1402,25 +1402,35 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 
 /*
  * 10, from above and at eye level. The aerial fills the sheet under its scrim; a ring marks the junction and one line
- * runs from it to the edge of a person's photograph, whose corner towards the words is cut by a quarter of the O. The
- * name sits on glass at the photograph's edge. --px, --py: the portrait's corner on the sheet.
+ * runs from it to the near corner of a person's photograph, whose outer corner is cut by a quarter of the O. The words
+ * hold the start side, the person the end side from the folio logo's edge, and the junction is between them. The name
+ * sits on glass at the photograph's edge.
+ * --x, --y: the ring's place on the sheet; the portrait starts at its height. --pw: the portrait's width. In sheet units.
  */
-.bk-meet { --px: 933; --py: 284; --ly: 310; } /* --ly: the line's height (main.js). The photograph starts on it, so the line ends on its corner */
+.bk-meet { --x: 690; --y: 262; --pw: 316; }
 .bk-meet > .bk-head { margin-inline-end: calc(560 * var(--u)); }
-.bk-meet__place { position: absolute; inset: 0; z-index: -1; margin: 0; container-type: inline-size; --k: calc(100cqw / 1280); }
+.bk-meet > .bk-head .bk-lede { max-width: calc(410 * var(--u)); } /* the ring keeps its air */
+.bk-meet__place { position: absolute; inset: 0; z-index: -1; margin: 0; container-type: inline-size; }
+.bk-meet__place > * { --k: calc(100cqw / 1280); }
 .bk-meet__aerial { position: absolute; inset: calc(-1 * var(--gy)) calc(-1 * var(--gx)); } /* the place runs on to the window's edge, like every bleed */
-.bk-meet__aerial img { object-position: 70% 50%; }
+/* The photograph (2200 by 875) is laid by its roundabout, which is at 46.6% of its width and 43.2% of its height: that
+ * point goes under the ring, and the photograph is the smallest that still covers the window on all four sides. */
+.bk-meet__aerial, .bk-meet__ring, .bk-meet__line, .bk-meet__tag {
+  --iw: max((var(--x) * var(--k) + var(--gx)) / .4657, ((1280 - var(--x)) * var(--k) + var(--gx)) / .5343, (var(--y) * var(--k) + var(--gy)) / .432 * 2.5143, ((720 - var(--y)) * var(--k) + var(--gy)) / .568 * 2.5143);
+  --r: calc(var(--iw) * .0387);
+}
+.bk-meet__aerial img { position: absolute; inset: auto; max-width: none; width: var(--iw); height: calc(var(--iw) / 2.5143); left: calc(var(--x) * var(--k) + var(--gx) - .4657 * var(--iw)); top: calc(var(--y) * var(--k) + var(--gy) - .432 * var(--iw) / 2.5143); }
 /* Small text stands straight on this aerial, so the layer is night behind the head and the folio and opens round the
  * junction between them. The text is white, not the grey of a plain night sheet (4.5:1 over a white roof). */
 .bk-meet { --muted: var(--night-ink); }
 @media print, (min-width: 1100px) and (min-height: 600px) {
-  .bk-meet__aerial::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--night) 84%, transparent) calc(var(--gy) + 236 * var(--u)), color-mix(in srgb, var(--night-2) 58%, transparent) calc(var(--gy) + 330 * var(--u)), color-mix(in srgb, var(--night-2) 58%, transparent) calc(100% - var(--gy) - 150 * var(--u)), color-mix(in srgb, var(--night) 78%, transparent) calc(100% - var(--gy) - 50 * var(--u))); }
+  .bk-meet__aerial::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--night) 84%, transparent) calc(var(--gy) + 296 * var(--u)), color-mix(in srgb, var(--night-2) 58%, transparent) calc(var(--gy) + 390 * var(--u)), color-mix(in srgb, var(--night-2) 58%, transparent) calc(100% - var(--gy) - 150 * var(--u)), color-mix(in srgb, var(--night) 78%, transparent) calc(100% - var(--gy) - 50 * var(--u))); }
 }
-.bk-meet__ring { position: absolute; left: calc((var(--x) - var(--r)) * var(--k)); top: calc((var(--y) - var(--r)) * var(--k)); width: calc(2 * var(--r) * var(--k)); aspect-ratio: 1; border: var(--line-w) solid var(--night-ink); border-radius: 50%; }
-.bk-meet__line { position: absolute; left: calc((var(--x) + var(--r)) * var(--k)); top: calc(var(--y) * var(--k)); width: calc((var(--px) - var(--x) - var(--r)) * var(--k)); height: var(--line-w); background: var(--night-ink); transform-origin: left; }
-.bk-meet__line::after { content: ''; position: absolute; right: 0; top: 50%; width: var(--dot); aspect-ratio: 1; translate: 50% -50%; border-radius: 50%; background: var(--night-ink); }
-.bk-meet__tag { position: absolute; left: calc(var(--x) * var(--k)); translate: -50% 0; top: calc((var(--y) + var(--r) + 16) * var(--k)); padding: calc(8 * var(--u)) calc(14 * var(--u)); border-radius: calc(14 * var(--u)); font: var(--fw-medium) calc(14 * var(--u))/1 var(--font-display); white-space: nowrap; }
-.bk-meet__person { position: absolute; left: calc(var(--px) * var(--u)); right: var(--m); top: calc(max(var(--py), var(--ly)) * var(--u)); height: calc((672 - max(var(--py), var(--ly))) * var(--u)); margin: 0; isolation: isolate; overflow: hidden; border-start-start-radius: calc(140 * var(--u)); }
+.bk-meet__ring { position: absolute; left: calc(var(--x) * var(--k) - var(--r)); top: calc(var(--y) * var(--k) - var(--r)); width: calc(2 * var(--r)); aspect-ratio: 1; border: var(--line-w) solid var(--night-ink); border-radius: 50%; }
+.bk-meet__line { position: absolute; left: calc(var(--m) + var(--pw) * var(--k)); top: calc(var(--y) * var(--k)); width: calc((var(--x) - var(--pw)) * var(--k) - var(--r) - var(--m)); height: var(--line-w); background: var(--night-ink); transform-origin: right; }
+.bk-meet__line::after { content: ''; position: absolute; left: 0; top: 50%; width: var(--dot); aspect-ratio: 1; translate: 0 -50%; border-radius: 50%; background: var(--night-ink); }
+.bk-meet__tag { position: absolute; left: calc(var(--x) * var(--k)); translate: -50% 0; top: calc((var(--y) + 16) * var(--k) + var(--r)); padding: calc(8 * var(--u)) calc(14 * var(--u)); border-radius: calc(14 * var(--u)); font: var(--fw-medium) calc(14 * var(--u))/1 var(--font-display); white-space: nowrap; }
+.bk-meet__person { position: absolute; left: var(--m); width: calc(var(--pw) * var(--u)); top: calc(var(--y) * var(--u)); height: calc((672 - var(--y)) * var(--u)); margin: 0; isolation: isolate; overflow: hidden; border-start-end-radius: calc(140 * var(--u)); }
 .bk-meet__person img { object-position: 50% 22%; }
 .bk-meet__name { position: absolute; inset-inline-start: calc(16 * var(--u)); bottom: calc(16 * var(--u)); display: grid; gap: calc(3 * var(--u)); margin: 0; padding: calc(10 * var(--u)) calc(16 * var(--u)); border-radius: calc(14 * var(--u)); font-size: calc(14 * var(--u)); }
 .bk-meet__name b { font: var(--fw-bold) calc(20 * var(--u))/1.2 var(--font-display); }
@@ -1469,10 +1479,12 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   :is(.bk-street, .bk-build, .bk-meet) .bk-folio { order: 3; }
   /* The meeting stacks: the aerial with its ring as a band, the line dropping from it to the person. */
   .bk-meet__place { position: relative; z-index: 0; order: 1; height: auto; aspect-ratio: 1280 / 720; margin: 28px calc(-1 * var(--m)) 0; overflow: hidden; }
-  .bk-meet__line { width: var(--line-w); height: calc(100% - (var(--y) + var(--r)) * var(--k)); left: calc(var(--x) * var(--k)); top: calc((var(--y) + var(--r)) * var(--k)); transform-origin: top; }
-  .bk-meet__line::after { right: 50%; top: auto; bottom: 0; translate: 50% 50%; }
-  .bk-meet__tag { left: calc((var(--x) + var(--r)) * var(--k) + 10px); top: calc(var(--y) * var(--k)); translate: 0 -50%; font-size: 13px; padding: 7px 12px; }
-  .bk-meet__person { position: relative; inset: auto; order: 2; height: 420px; margin: 0 calc(-1 * var(--m)) 0 0; border-start-start-radius: 140px; }
+  .bk-meet__line { width: var(--line-w); height: calc(100% - var(--y) * var(--k) - var(--r)); left: calc(var(--x) * var(--k)); top: calc(var(--y) * var(--k) + var(--r)); transform-origin: top; }
+  .bk-meet__line::after { left: 50%; top: auto; bottom: 0; translate: -50% 0; }
+  .bk-meet > .bk-head .bk-lede { max-width: none; }
+  .bk-meet__tag { left: calc(var(--x) * var(--k) + var(--r) + 10px); top: calc(var(--y) * var(--k)); translate: 0 -50%; font-size: 13px; padding: 7px 12px; }
+  .bk-meet__person { position: relative; inset: auto; order: 2; width: auto; height: 420px; margin: 0 0 0 calc(-1 * var(--m)); border-start-end-radius: 140px; }
+  .bk-meet__person img { object-position: 50% 6%; } /* the line lands above the head, not on it */
 }
 
 /* ------------------------------------------------------------------ phones: the sheet lets go of its height and reflows */

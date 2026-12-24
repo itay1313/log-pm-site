@@ -353,40 +353,6 @@ addEventListener('click', (e) => {
   history.replaceState(null, '', link.hash);
 });
 
-/**
- * The ring on "from above, and at eye level" marks the roundabout in the photograph. Its place is written for the sheet's
- * own 1280 by 720; on a wide window the photograph runs on to the window's edges and is cropped differently, so the ring
- * is moved to where that same point of the photograph now is, and its line and label go with it.
- */
-const meet = document.querySelector('.bk-meet__place');
-const aerial = meet?.querySelector('.bk-meet__aerial img');
-if (aerial) {
-  const marks = [...meet.querySelectorAll('.bk-meet__ring, .bk-meet__line, .bk-meet__tag')];
-  const read = (name) => Number(marks[0].style.getPropertyValue(name));
-  const [x0, y0, r0] = ['--x', '--y', '--r'].map(read);
-  const place = () => {
-    const { naturalWidth: w, naturalHeight: h } = aerial;
-    const box = meet.clientWidth;
-    if (!w || !box) return;
-    const k = box / 1280; // px in one sheet unit
-    const [fx, fy] = getComputedStyle(aerial).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
-    // object-fit: cover, for a box of bw by bh: the photograph's scale and its offset.
-    const cover = (bw, bh) => { const s = Math.max(bw / w, bh / h); return { s, x: (bw - w * s) * fx, y: (bh - h * s) * fy }; };
-    const drawn = cover(1280, 720);
-    const frame = aerial.parentElement;
-    const now = cover(frame.clientWidth / k, frame.clientHeight / k);
-    const zoom = now.s / drawn.s;
-    const at = { '--x': frame.offsetLeft / k + now.x + (x0 - drawn.x) * zoom, '--y': frame.offsetTop / k + now.y + (y0 - drawn.y) * zoom, '--r': r0 * zoom };
-    marks.forEach((el) => Object.entries(at).forEach(([name, v]) => el.style.setProperty(name, v.toFixed(1))));
-    meet.parentElement.style.setProperty('--ly', at['--y'].toFixed(1)); // the person's photograph starts at the line's height
-  };
-  if (aerial.complete) place();
-  aerial.addEventListener('load', place);
-  addEventListener('resize', place, { passive: true });
-  addEventListener('beforeprint', () => marks.forEach((el) => { el.style.setProperty('--x', x0); el.style.setProperty('--y', y0); el.style.setProperty('--r', r0); meet.parentElement.style.setProperty('--ly', y0); }));
-  addEventListener('afterprint', place);
-}
-
 /* ---------------------------------------------------------------- 3. the riso fields */
 
 /**
