@@ -37,14 +37,14 @@
 <?php
 // The chapter's moment: the two kinds of photograph on one sheet, joined the way the book joins everything, by one thin
 // line. It leaves the place from a ring round the junction and ends at the edge of the person's photograph, never on
-// the face. The ring and the line are in the aerial's own units (1280 by 720, as it fills the sheet).
+// the face. The ring has one place on the sheet, and the aerial is laid so that its roundabout is under it (brand.css).
 ?>
 <?php log_bk_open( '10', 'מלמעלה ובגובה העיניים', 'bk-meet', 'night' ); ?>
 	<figure class="bk-meet__place">
 		<?php echo log_bk_photo( 'aerial.jpg', 'צילום אוויר של כיכר. עיגול דק מסמן אותה, ומשם קו עובר אל צילום של אדם מצוות לוג.', 'bk-meet__aerial', 'mid' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-		<span class="bk-meet__ring" style="--x: 471; --y: 310; --r: 70" aria-hidden="true"></span>
-		<i class="bk-meet__line" style="--x: 471; --y: 310; --r: 70" aria-hidden="true"></i>
-		<span class="bk-meet__tag glass glass--dark" style="--x: 471; --y: 310; --r: 70" aria-hidden="true">מלמעלה: הצומת</span>
+		<span class="bk-meet__ring" aria-hidden="true"></span>
+		<i class="bk-meet__line" aria-hidden="true"></i>
+		<span class="bk-meet__tag glass glass--dark" aria-hidden="true">מלמעלה: הצומת</span>
 	</figure>
 	<?php log_bk_head( '10', 'מלמעלה, ובגובה העיניים', 'צילום אוויר מראה את התמונה המלאה. צילום של אדם מראה מי עושה את העבודה. הקו ביניהם נגמר בקצה הצילום, לא על הפנים.' ); ?>
 	<figure class="bk-meet__person">
