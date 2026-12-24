@@ -16,13 +16,14 @@ import { SplitText } from 'gsap/SplitText';
 import { initSmooth } from './smooth.js';
 import { drawLines } from './lines/draw.js';
 import { countUp } from './fx/count.js';
+import { breathe } from './breathe.js';
 import { T, EASE, RISE, START, step, landing } from './motion-values.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function initMotion() {
+export async function initMotion() {
   if (reduced()) return;
   document.documentElement.classList.add('js-motion');
   initSmooth();
@@ -30,7 +31,9 @@ export function initMotion() {
   pageCover();
   heroIntro();
   openers();
+  await breathe(); // the opening is on its way; what stands further down is prepared after it
   sections();
+  await breathe();
   drawLines();
   footer();
 }
@@ -142,15 +145,16 @@ function sections() {
   const covered = !!document.documentElement.dataset.covered;
   const seen = (el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight * 0.88 && r.bottom > 0; };
   const pieces = gsap.utils.toArray(`${PICTURES}, ${ROWS}, ${WORDS}`)
-    .filter((el) => !el.closest('.hero, .gantry, .drive-country, .drive-build, .street') && !el.parentElement.closest(`${PICTURES}, ${ROWS}`) && (covered || !seen(el)));
+    .filter((el) => !el.closest('[hidden], .hero, .gantry, .drive-country, .drive-build, .street') && !el.parentElement.closest(`${PICTURES}, ${ROWS}`) && (covered || !seen(el)));
   if (!pieces.length) return;
-  gsap.set(pieces.filter((el) => !el.matches(PICTURES)), { opacity: 0, y: RISE });
-  gsap.set(pieces.filter((el) => el.matches(PICTURES)), { clipPath: 'inset(0% 0% 100% 0%)' });
+  // Held back by a class (motion.css) and not piece by piece from here: on a page of a hundred projects that is one
+  // style pass and not hundreds.
+  pieces.forEach((el) => el.classList.add(el.matches(PICTURES) ? 'waits-rolled' : 'waits'));
   ScrollTrigger.batch(pieces, {
     start: START, once: true, interval: 0.06,
     onEnter: (batch) => {
       const past = batch.filter((el) => el.getBoundingClientRect().bottom < 0);
-      gsap.set(past, { clearProps: 'transform,opacity,clipPath' }); // jumped over: it stands there when the visitor comes back up
+      come(past); // jumped over: it stands there when the visitor comes back up
       arrive(batch.filter((el) => !past.includes(el)));
     },
   });
@@ -159,12 +163,16 @@ function sections() {
   countUp('.numbers dd, .project__numbers dd, .domain__count');
 }
 
+/** The class that held a piece back lets go of it. */
+const come = (els) => els.forEach((el) => el.classList.remove('waits', 'waits-rolled'));
+
 /** Bring pieces in, in the order given: also the cards a filter or "טעינת עוד" adds to a list. */
 export function arrive(els) {
   if (!els.length || reduced()) return;
   const title = els[0].closest('.section')?.querySelector('.section__title');
   const head = title?._came && performance.now() - title._came < 250 ? 0.24 : 0; // the headline leads its rows
   const gap = step(els.length);
+  come(els); // the tweens below hold them from here, from the same place
   els.forEach((el, i) => {
     const delay = head + i * gap;
     if (el.matches(PICTURES)) {

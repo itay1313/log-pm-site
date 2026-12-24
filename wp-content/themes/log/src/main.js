@@ -1,8 +1,14 @@
 import './styles/main.css';
 import { initConsent, track } from './consent.js';
 
+// A page that opens on its map says so before anything stands on that edge of the screen: the cookie bar would jump.
+if (document.getElementById('hero') && scrollY < innerHeight * 0.4) document.body.classList.add('at-map');
 initConsent();
-import('./motion.js').then((m) => m.initMotion()).catch(() => document.documentElement.classList.remove('js-motion'));
+// Projects archive: search and filters, gallery ↔ map, URL state. The map itself loads the first time it is asked for.
+// It says which cards the page starts with, so the motion waits for it and prepares only those.
+const list = document.getElementById('projects')
+  && import('./projects.js').then((m) => m.initProjects()).catch((err) => console.error(err)).then(() => document.getElementById('projects-grid')?.classList.add('is-ready'));
+import('./motion.js').then(async (m) => { await list; return m.initMotion(); }).catch(() => document.documentElement.classList.remove('js-motion'));
 
 // Measurement events that belong to a page load (spec v6 §21). Nothing personal is sent.
 {
@@ -173,11 +179,6 @@ if (teamGrid) {
       for (const card of teamGrid.children) card.hidden = !!f && !(card.dataset.unit || '').split(' ').includes(f);
     })
   );
-}
-
-// Projects archive: search and filters, gallery ↔ map, URL state. The map itself loads the first time it is asked for.
-if (document.getElementById('projects')) {
-  import('./projects.js').then((m) => m.initProjects());
 }
 
 // Knowledge center: type tabs, search, year, load more
