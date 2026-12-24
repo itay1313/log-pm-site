@@ -12,7 +12,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const site = process.argv[2] || 'http://localhost:8899/';
 const to = new URL('../wp-content/themes/log/assets/img/', import.meta.url).pathname;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-for (const [name, width, height, signs] of [['wide', 1920, 1080, 2], ['tall', 810, 1440, 1.9]]) {
+for (const [name, width, height, signs] of [['wide', 1920, 1080, 1.55], ['tall', 810, 1440, 1.32]]) {
   const page = await browser.newPage({ viewport: { width, height } });
   await page.addInitScript(() => {
     localStorage.setItem('log-bg-video', 'off'); // the traffic stands
@@ -20,7 +20,7 @@ for (const [name, width, height, signs] of [['wide', 1920, 1080, 2], ['tall', 81
   });
   await page.goto(site, { waitUntil: 'load' });
   await page.waitForSelector('html.street-on.drive-on', { state: 'attached' }); // both chapters have their full length
-  const stand = () => page.evaluate((signs) => { // past the second sign's crossing, with a planned house going up
+  const stand = () => page.evaluate((signs) => { // before the second sign's crossing: the cafe on the corner, and a planned house going up
     const areas = document.querySelector('.street__areas');
     const y = areas.getBoundingClientRect().top + scrollY + ((areas.offsetHeight - innerHeight) * signs) / areas.querySelectorAll('.domain__link').length;
     window.LOGlenis?.scrollTo(y, { immediate: true, force: true });
