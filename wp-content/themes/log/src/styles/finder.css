@@ -28,6 +28,9 @@ body:is(.post-type-archive-log_project, .single-log_project) {
 /* In the gallery it passes over the night, where it has to be one shade up to be seen, and over photographs, where its
    quiet words have to hold 4.5:1 on a white roof: more tint than on the map, and a lighter grey. */
 .projects:not(.is-map) .finder { --veil: color-mix(in srgb, color-mix(in srgb, var(--night-line) 34%, var(--night-2)) 76%, transparent); --legend-muted: color-mix(in srgb, var(--night-muted) 45%, var(--night-ink)); }
+/* Over the live map: more night in the bar and no blur, for the same reason as the map's buttons (buttons.css). */
+.projects.is-map .finder { --veil: color-mix(in srgb, var(--night) 82%, transparent); }
+.projects.is-map .finder::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (prefers-reduced-transparency: reduce) { .finder { --veil: var(--night-2) !important; } .finder::before { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 .finder :is(input, select, button) { height: 48px; margin: 0; border: 0; border-radius: 24px; background: none; color: inherit; font: var(--type-legend); line-height: 1.2; }

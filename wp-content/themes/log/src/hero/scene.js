@@ -70,7 +70,9 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   const homeOf = (w, h) => (home === 'country' ? restFrame?.() || NATIONAL : homeFor(w, h));
   const tpl = await tileTemplate();
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
+  // Where the composer draws (a desktop), the canvas only takes its finished picture: smoothing that again costs a small GPU
+  // half its time for nothing.
+  const renderer = new THREE.WebGLRenderer({ antialias: LIGHT, stencil: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, LIGHT ? 1.5 : 1.75));
   container.appendChild(renderer.domElement);
 

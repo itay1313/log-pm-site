@@ -14,7 +14,7 @@
 /* The map's print grain over the footage too: places read printed, like the map and the road, not lit like a screen. */
 .vbg::before {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: var(--grain) 0 0 / 180px 180px; opacity: var(--grain-strength); mix-blend-mode: overlay;
+  background: var(--grain) 0 0 / 180px 180px; opacity: var(--grain-strength);
 }
 .vbg::after {
   content: ''; position: absolute; inset: 0;

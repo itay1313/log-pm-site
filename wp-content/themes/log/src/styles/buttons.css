@@ -25,7 +25,11 @@
 :is(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .street, .bk-night, body.is-control) .btn,
 :is(.menu-toggle, .gantry__close, .hero-area, .hero-zoom, .hero-compass) { --k-line: var(--night-ink); }
 /* Over the map the glass is a touch darker: roads and roofs run under the words. */
-:is(.hero-area, .hero-zoom, .hero-compass) { background: color-mix(in srgb, var(--night) 34%, transparent); }
+:is(.hero-area, .hero-zoom, .hero-compass) { background: color-mix(in srgb, var(--night) 46%, transparent); }
+/* Over a picture that moves (the home page's map and road, the projects map) the glass has a tint and no blur: a blur is
+   worked out again for every frame, and on a small GPU the few buttons took as long as the whole map. */
+:is(.home .menu-toggle, .hero-area, .hero-zoom, .hero-compass, .hero .btn, .street .btn) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.home .menu-toggle { background: color-mix(in srgb, var(--night) 46%, transparent); }
 :is(.btn, .menu-toggle, .gantry__close, .hero-area):active { scale: .98; }
 @media (prefers-reduced-transparency: reduce) {
   :is(.btn, .menu-toggle, .gantry__close) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
