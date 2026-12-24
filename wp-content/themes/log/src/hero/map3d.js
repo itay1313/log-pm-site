@@ -26,6 +26,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 /** A project's name; a dash stays with the word before it, never first on a line (log_name() in PHP). */
 const name = (s) => esc(s).replace(/(\S+ [–-])(?= )/g, '<span class="tied">$1</span>');
 const slugOf = (p) => decodeURIComponent(p.slug || '');
+const COARSE = matchMedia('(pointer: coarse)');
 const CLUSTER_PX = 16;  // dots nearer than this would touch: they become one
 const OVERLAP_M = 60;   // closer than this, projects can't be told apart by zooming
 const NEAR_IN = 1.7, NEAR_OUT = 2; // times a project's own distance: closer than the first it opens, farther than the second it closes
@@ -328,16 +329,26 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
       b.innerHTML = '<span class="hero-pin__dot" aria-hidden="true"></span><span class="hero-pin__label" aria-hidden="true"><span class="glass glass--dark hero-pin__say"></span><i></i></span>';
       pinsEl.appendChild(b);
       b.addEventListener('click', (e) => {
-        const key = e.detail === 0;
-        if (b._cluster) return clusterClick(b._cluster, key);
-        if (!b._item) return;
-        if (b._item === focus) { if (focus.p.page) go(focus); return; }
-        openProject(b._item, { push: true });
+        const key = e.detail === 0, hit = !key && COARSE.matches ? nearest(e) || b : b;
+        if (hit._cluster) return clusterClick(hit._cluster, key);
+        if (!hit._item) return;
+        if (hit._item === focus) { if (focus.p.page) go(focus); return; }
+        openProject(hit._item, { push: true });
         if (key) intoPanel(); // Escape or "חזרה למפה" brings the focus back to the dot
       });
       pool[i] = b;
     }
     return pool[i];
+  }
+  // A finger's 44px round one dot reaches over its neighbours, so the dot nearest the finger is the one it meant.
+  function nearest({ clientX, clientY }) {
+    let best = null, d = Infinity;
+    for (const b of pool) {
+      if (b.hidden) continue;
+      const r = b.getBoundingClientRect(), at = Math.hypot(r.left + r.width / 2 - clientX, r.top + r.height / 2 - clientY);
+      if (at < d) { d = at; best = b; }
+    }
+    return best;
   }
   function clusterClick(items, key) {
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;

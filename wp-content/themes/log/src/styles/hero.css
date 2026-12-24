@@ -84,6 +84,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 @keyframes pin-land { from { scale: 0; } }
 .hero-pin { position: absolute; top: 0; left: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
 .hero-pin[hidden] { display: none; }
+@media (pointer: coarse) { .hero-pin::before { content: ''; position: absolute; inset: -8px; } } /* 44px for a finger; map3d.js takes the nearest dot */
 .hero-pin__dot { position: absolute; inset: 0; }
 .hero-pin__dot::before, .hero-pin__dot::after { content: ''; position: absolute; inset: 0; margin: auto; border-radius: 50%; transition: scale var(--t-touch) var(--ease-out), background-color var(--t-touch); }
 .hero-pin__dot::before { width: 28px; height: 28px; scale: .86; background: radial-gradient(circle closest-side, color-mix(in srgb, var(--works) 62%, transparent) 14%, color-mix(in srgb, var(--works) 30%, transparent) 42%, color-mix(in srgb, var(--works) 9%, transparent) 72%, transparent); }
