@@ -73,7 +73,7 @@ function log_bk_figures( string $n ): string {
 
 /**
  * A chapter's opening sheet: night over one of LOG's places, the chapter's number very large in the book's figure
- * style, standing on the horizontal line, and its name set heavy on the same line. The two lines cross where they
+ * style, standing on the horizontal line, and its name set heavy at the number's head. The number says which chapter it is, so nothing small is written. The two lines cross where they
  * cross on the cover, on every opener. It carries the anchor the contents and the rail link to.
  */
 function log_bk_opener( string $n ): void {
@@ -83,14 +83,13 @@ function log_bk_opener( string $n ): void {
 	// Two chapters open on the place drawn instead of photographed: the one that sets the grounds, and the one with the map.
 	$drawn    = [ '09' => 5, '12' => 31 ][ $n ] ?? 0;
 	printf(
-		'<section class="bk-page bk-page--night bk-opener" id="ch-%1$s" data-chapter="%1$s" data-name="%2$s" aria-label="פרק %1$s: %2$s" style="--y: %5$d; --focus: %6$d%%">%3$s%4$s<p class="bk-opener__n" aria-hidden="true">%8$s</p><div class="bk-opener__body"><p class="bk-kicker bk-kicker--works">פרק %1$s מתוך %7$d</p>',
+		'<section class="bk-page bk-page--night bk-opener" id="ch-%1$s" data-chapter="%1$s" data-name="%2$s" aria-label="פרק %1$s: %2$s" style="--y: %5$d; --focus: %6$d%%">%3$s%4$s<p class="bk-opener__n" aria-hidden="true">%7$s</p><div class="bk-opener__body">',
 		esc_attr( $n ),
 		esc_attr( $chapters[ $n ] ?? '' ),
 		$drawn ? log_city( [ 'seed' => $drawn, 'cols' => 15, 'rows' => 9, 'scale' => 0.74, 'theta' => 30 + $drawn % 9, 'cx' => 0.36, 'cy' => 0.62, 'class' => 'bk-opener__city' ] ) : log_bk_photo( $photo, '', 'bk-photo--bleed', 'dark' ), // phpcs:ignore WordPress.Security.EscapeOutput
 		log_bk_cross(), // phpcs:ignore WordPress.Security.EscapeOutput
 		LOG_BK_CROSS[1],
 		[ 30, 62, 46, 78, 20 ][ $i % 5 ],
-		count( $chapters ),
 		log_bk_figures( $n ) // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_bk_figures()
 	);
 	log_bk_title( $chapters[ $n ] ?? '', 'h2', 'bk-title--opener' );

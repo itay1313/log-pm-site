@@ -296,13 +296,9 @@ img, svg { display: block; max-width: 100%; }
 }
 .bk-opener__n span { display: block; margin-bottom: calc(-.0014em - 2px); }
 .bk-opener__n .is-round { translate: 0 -.0124em; }
-.bk-opener__body { position: absolute; z-index: 1; inset-inline: var(--m); bottom: calc((720 - var(--y)) * var(--u) + 26 * var(--u)); }
-/* The other way LOG asked to see (24.12.2026): /brand/?titles=top hangs every chapter's name from the head of its number,
-   so one line and three start at one height. Once LOG has chosen, one of the two goes, with its line in main.js. */
-@media screen and (min-width: 1100px) and (min-height: 600px) {
-  .titles-top .bk-opener__body { bottom: auto; top: calc(183.5 * var(--u)); }
-}
-.bk-title--opener { margin-top: calc(14 * var(--u)); max-width: calc(560 * var(--u)); font-size: calc(112 * var(--u)); line-height: .94; letter-spacing: var(--track-headline); text-wrap: balance; }
+/* The chapter's name hangs from the head of its number (LOG, 24.12.2026), so a name of one line and of three start at one height. */
+.bk-opener__body { position: absolute; z-index: 1; inset-inline: var(--m); top: calc(218 * var(--u)); }
+.bk-title--opener { margin-top: 0; max-width: calc(560 * var(--u)); font-size: calc(112 * var(--u)); line-height: .94; letter-spacing: var(--track-headline); text-wrap: balance; }
 
 /* Chapter 08 opens with its grounds to take away: six small pictures under the line, from the start side. */
 .bk-get { position: absolute; z-index: 1; inset-inline-start: var(--m); top: calc((var(--y) + 18) * var(--u)); }
@@ -1502,7 +1498,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   .bk-lock .logo { top: 32px; --logo-w: 110px; }
   .bk-lock .bk-title--cover { font-size: 64px; }
   .bk-opener__n { font-size: 78vw; left: -2vw; top: auto; bottom: 12svh; height: auto; overflow: visible; }
-  .bk-opener__body { inset-inline: var(--m); bottom: 30svh; }
+  .bk-opener__body { inset-inline: var(--m); top: auto; bottom: calc(12svh + 52vw + 20px); } /* over the number's head */
   .bk-title--opener { font-size: 64px; }
   .bk-opener .bk-cross { display: none; }
   .bk-cover__body { margin-top: 22svh; }
@@ -1518,7 +1514,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   .bk-get ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .bk-get a { width: auto; }
   .bk-get a span { display: none; }
-  .bk-opener:has(.bk-get) .bk-opener__body { bottom: max(30svh, 316px); }
+  .bk-opener:has(.bk-get) .bk-opener__body { bottom: max(12svh + 52vw + 20px, 316px); }
   /* On a phone the city is the foot of the cover: a band along the bottom with its middle under the middle of the
      screen, and the words stand above it on the photograph. */
   .bk-cover__city {

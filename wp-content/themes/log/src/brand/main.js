@@ -30,9 +30,6 @@ import { riso, risoRest } from '../fx/riso.js';
 import { cityPulse, cityRise } from '../fx/city.js';
 import { EASE, RISE, SCRUB, START, T, landing, step } from '../motion-values.js';
 
-// The chapters' names in the other place LOG asked to see (brand.css, .titles-top).
-document.documentElement.classList.toggle('titles-top', new URLSearchParams(location.search).get('titles') === 'top');
-
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const pages = [...document.querySelectorAll('.bk-page')];
