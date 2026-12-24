@@ -243,14 +243,16 @@ function log_rest_apply( WP_REST_Request $r ) {
 		return new WP_Error( 'validation', 'יש כמה שדות לתקן.', [ 'status' => 422, 'fields' => $errors ] );
 	}
 
-	// Store the CV outside the public uploads listing: private attachment, random name.
+	// A private attachment under a random name, in the folder no address opens (cv.php).
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	require_once ABSPATH . 'wp-admin/includes/media.php';
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	add_filter( 'upload_dir', 'log_cv_upload_dir' );
+	add_filter( 'fallback_intermediate_image_sizes', '__return_empty_array' ); // no picture of a PDF's first page
 	$_FILES['cv']['name'] = wp_generate_password( 12, false ) . '.' . $check['ext'];
 	$attachment = media_handle_upload( 'cv', 0, [ 'post_status' => 'private' ], [ 'test_form' => false ] );
 	remove_filter( 'upload_dir', 'log_cv_upload_dir' );
+	remove_filter( 'fallback_intermediate_image_sizes', '__return_empty_array' );
 	if ( is_wp_error( $attachment ) ) {
 		return new WP_Error( 'upload', 'לא הצלחנו לשמור את הקובץ. נסו שוב.', [ 'status' => 500 ] );
 	}
@@ -297,30 +299,6 @@ function log_rest_apply( WP_REST_Request $r ) {
 	return rest_ensure_response( [ 'ok' => true, 'lead' => $lead, 'message' => 'תודה! קורות החיים אצלנו, ושלחנו לך אישור במייל. אם יש התאמה, נחזור אלייך.' ] );
 }
 
-function log_cv_upload_dir( array $dir ): array {
-	$dir['subdir'] = '/cv' . $dir['subdir'];
-	$dir['path']   = $dir['basedir'] . $dir['subdir'];
-	$dir['url']    = $dir['baseurl'] . $dir['subdir'];
-	return $dir;
-}
-
-/**
- * Block directory listing and direct access to CVs; WordPress serves them to logged-in editors only.
- */
-add_action( 'init', function () {
-	$dir = wp_upload_dir()['basedir'] . '/cv';
-	if ( ! is_dir( $dir ) ) {
-		wp_mkdir_p( $dir );
-	}
-	$ht = "$dir/.htaccess";
-	if ( ! file_exists( $ht ) ) {
-		file_put_contents( $ht, "Require all denied\n" );
-	}
-	if ( ! file_exists( "$dir/index.html" ) ) {
-		file_put_contents( "$dir/index.html", '' );
-	}
-} );
-
 /**
  * Admin view of a lead: read-only details, with a download link for the CV.
  */
@@ -345,7 +323,7 @@ add_action( 'add_meta_boxes_log_lead', function () {
 			printf( '<tr><th style="width:180px">%s</th><td>%s</td></tr>', esc_html( $labels[ $k ] ?? $k ), nl2br( esc_html( (string) $v ) ) );
 		}
 		if ( $att = get_post_meta( $post->ID, '_lead_attachment', true ) ) {
-			printf( '<tr><th>קורות חיים</th><td><a href="%s">הורדה</a></td></tr>', esc_url( wp_get_attachment_url( (int) $att ) ) );
+			printf( '<tr><th>קורות חיים</th><td><a href="%s">הורדה</a></td></tr>', esc_url( log_cv_url( (int) $att ) ) );
 		}
 		if ( $source ) {
 			printf( '<tr><th>מקור הגעה</th><td><code>%s</code></td></tr>', esc_html( wp_json_encode( $source, JSON_UNESCAPED_UNICODE ) ) );

@@ -27,6 +27,7 @@ require LOG_CORE_DIR . 'inc/setup.php';
 require LOG_CORE_DIR . 'inc/import.php';
 require LOG_CORE_DIR . 'inc/arcgis-sync.php';
 require LOG_CORE_DIR . 'inc/forms.php';
+require LOG_CORE_DIR . 'inc/cv.php';
 require LOG_CORE_DIR . 'inc/search.php';
 require LOG_CORE_DIR . 'inc/social.php';
 require LOG_CORE_DIR . 'inc/admin-list.php';
