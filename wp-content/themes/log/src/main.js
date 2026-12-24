@@ -211,6 +211,14 @@ if (street && !matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)
   import('./home/street.js').then((m) => m.initStreet(street)).catch((err) => console.error(err));
 }
 
+// The control company: one drawing beside the words, and the method's four small ones.
+{
+  const story = document.querySelector('.control-story');
+  if (story) import('./control/control.js').then((m) => m.initControl(story)).catch((err) => { console.error(err); story.classList.add('is-plain'); });
+  const steps = document.querySelectorAll('[data-method-figure]');
+  if (steps.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) import('./control/method.js').then((m) => m.initMethod(steps)).catch(() => {});
+}
+
 // Background videos: a few navy-graded loops behind white-text bands (template-parts/video-bg.php).
 {
   const vbg = [...document.querySelectorAll('[data-vbg]')];

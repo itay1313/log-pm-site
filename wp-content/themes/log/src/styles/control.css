@@ -1,0 +1,152 @@
+/* ------------------------------------------------------------------ the control company (page-control.php) */
+
+/*
+ * One drawing stays in the window while the words go by. The words and the stage share one grid cell: the stage is
+ * sticky in it, and on a wide window it keeps the end side while the words keep the start side. The hair under the
+ * opener's crossing is the line between the two. On a narrow window the drawing stands over the words, and they pass
+ * under it. src/control/control.js draws and leads; these rules are the places.
+ */
+.control-story {
+  --beside: 1;                                                   /* read by control.js: the drawing stands beside the words */
+  --hang: calc(100svh - var(--header-edge));                     /* the window under the header */
+  --g: clamp(2rem, 5vw, 5rem);
+  --band-w: min(100vw - 2 * var(--gutter), var(--container));
+  --side-w: calc((var(--band-w) - var(--g)) * .5);
+  --beat: 78svh;                                                 /* the scroll one role takes */
+  position: relative; display: grid; background: var(--plate); color: var(--legend);
+}
+.control-story > * { grid-area: 1 / 1; min-width: 0; }
+.control-story__text { position: relative; z-index: 1; }
+
+/* The title's line crosses near the middle of the window, so the scan has half the country before it. */
+.control-story .opener { grid-template-rows: minmax(0, 56fr) minmax(max-content, 44fr); min-height: var(--hang); }
+/* The opener's line is grey here as far as the crossing; the orange stretch is the scan, and the drawing takes it from there. */
+.control-story .opener { --side-w: inherit; --g: inherit; --band-w: inherit; background: none; }
+.control-story:not(.is-plain) .opener__h { background: linear-gradient(to right, transparent calc(var(--x) + var(--dot) / 2), var(--hair-strong) 0); }
+.control-story:not(.is-plain) .opener__v { top: calc(var(--dot) / 2); }
+.control-story:not(.is-plain) .opener__dot { visibility: hidden; }
+
+.control-stage { position: sticky; top: var(--header-edge); align-self: start; height: var(--hang); overflow: clip; }
+.control-stage__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.control-stage__box { position: absolute; inset-block: var(--screen-pad) calc(var(--screen-pad) + 2.75rem); inset-inline-end: var(--edge-x); width: var(--side-w); }
+.control-stage__key {
+  position: absolute; bottom: var(--screen-pad); inset-inline-end: var(--edge-x); width: var(--side-w); display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.6rem; margin: 0;
+  font: var(--type-label); color: var(--legend-muted); opacity: 0; transition: opacity var(--t-land) var(--ease-out);
+}
+.control-stage__key span { display: inline-flex; align-items: center; gap: .55rem; }
+.control-stage__key i { margin-inline-end: -.3rem; font-style: normal; }
+.control-stage__key :is(.control-stage__on, .control-stage__off, .control-stage__with, .control-stage__log)::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--legend); }
+.control-stage__key .control-stage__log::before { background: var(--works); }
+.control-stage__key .control-stage__off::before { border: var(--line-w) solid var(--legend); background: none; }
+.has-state .control-stage__key, .has-table .control-stage__key { opacity: 1; }
+.control-story:not(.has-table) .control-stage__with, .has-table :is(.control-stage__on, .control-stage__off) { display: none; }
+
+/* Round the table: control.js seats each body beside its arc, at the box's own edge. */
+.control-bodies ul { margin: 0; padding: 0; list-style: none; }
+.control-bodies li {
+  position: absolute; display: grid; align-content: center; width: max-content; max-width: 11rem; font: var(--type-legend); line-height: 1.3; color: var(--legend); text-align: center; text-wrap: balance;
+  opacity: 0; transition: opacity var(--t-land) var(--ease-out);
+}
+.control-bodies li[data-side="start"] { text-align: right; }
+.control-bodies li[data-side="end"] { text-align: left; }
+.control-bodies li[data-at="top"] { align-content: end; }
+.control-bodies li[data-at="foot"] { align-content: start; }
+.control-bodies li.is-on { opacity: 1; }
+.is-bare .control-bodies li { opacity: 0; }
+
+/* The words. */
+.control-what, .control-roles { margin-inline-start: var(--edge-x); width: var(--side-w); }
+.control-what { display: grid; align-content: center; min-height: var(--hang); padding-block: var(--screen-pad); }
+.control-story .section__title { max-width: none; margin: 0 0 1.75rem; }
+.control-what .section__prose { max-width: 34rem; color: var(--legend-muted); }
+.control-what .section__prose p:first-child { color: var(--legend); }
+.control-what .section__prose > :last-child { margin-bottom: 0; }
+
+.control-roles { min-height: calc(var(--hang) + var(--beats) * var(--beat)); }
+.control-roles__panel { position: sticky; top: var(--header-edge); display: grid; align-content: center; height: var(--hang); padding-block: var(--screen-pad); }
+.control-roles__list { max-width: 34rem; margin: 0; padding: 0; list-style: none; }
+.control-role { position: relative; padding-block: clamp(1.1rem, 2.6svh, 1.75rem); color: var(--legend-muted); transition: color var(--t-touch) var(--ease-out); }
+/* The hair over each role fills as its drawing goes by. */
+.control-role::before, .control-role::after { content: ''; position: absolute; top: 0; inset-inline: 0; height: var(--rule-w); background: var(--hair-strong); }
+.control-role::after { background: var(--legend); transform: scaleX(var(--p, 0)); transform-origin: 100% 50%; }
+.control-role h3 { margin: 0 0 .4rem; font: var(--type-h4); letter-spacing: var(--track-heading); }
+.control-role p { margin: 0; font-size: var(--fs-base); line-height: 1.5; }
+.control-role.is-now { color: var(--legend); }
+.control-role__go { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: start; cursor: pointer; }
+.control-role__go::after { content: ''; position: absolute; inset: 0; } /* the whole role answers */
+@media (hover: hover) { .control-role:hover { color: var(--legend); } }
+
+/* A narrow window, or a low one: one role at a time in one place, and the three hairs side by side over it. */
+@media (max-width: 999px), (max-height: 640px) {
+  .control-roles__list { display: grid; }
+  .control-role { --gap: .5rem; --w: calc((100% - (var(--beats) - 1) * var(--gap)) / var(--beats)); grid-area: 1 / 1; padding-block: 1.25rem 0; color: var(--legend); }
+  .control-role::before, .control-role::after { inset-inline: calc(var(--k) * (var(--w) + var(--gap))) auto; width: var(--w); }
+  .control-role > * { opacity: 0; transition: opacity var(--t-touch) var(--ease-out); }
+  .control-role.is-now > * { opacity: 1; transition-delay: calc(var(--t-touch) / 2); }
+  .control-role p { color: var(--legend-muted); }
+  .control-role__go { pointer-events: none; }
+}
+
+/* A low window (a phone on its side): still beside each other. */
+@media (max-width: 900px) and (max-height: 640px) and (min-width: 640px) {
+  .control-story .opener__top { min-height: 0; padding-top: 1.5rem; }
+  .control-story .opener__band { grid-template-columns: minmax(0, 1fr) var(--side-w); padding-block: 1rem; }
+  .control-story .opener__h { --x: calc(50vw - var(--band-w) / 2 + var(--cross)); }
+  .control-story .opener__v { display: block; bottom: 0; }
+}
+@media (max-height: 640px) {
+  .control-story { --screen-pad: 1.25rem; }
+  .control-story .section__title { margin-bottom: 1rem; }
+}
+
+/* A narrow window: the drawing over the words, and the words pass under it. */
+@media (max-width: 999px) and (min-height: 641px), (max-width: 639px) {
+  .control-story { --beside: 0; --lane: calc(58px + env(safe-area-inset-bottom)); --stage-h: clamp(230px, min(58svh, var(--hang) - var(--lane) - 16.5rem), 760px); --beat: 70svh; padding-bottom: var(--gap-page); }
+  .control-stage { z-index: 2; height: var(--stage-h); overflow: visible; background: var(--plate); }
+  .control-stage::after { content: ''; position: absolute; top: 100%; inset-inline: 0; height: 1.75rem; background: linear-gradient(var(--plate), transparent); pointer-events: none; }
+  .control-stage__box { inset: 1rem var(--edge-x) 2.75rem; width: auto; }
+  .control-stage__key { inset: auto var(--edge-x) .5rem; width: auto; }
+  .control-story .opener { min-height: calc(var(--hang) - var(--lane)); padding-top: var(--stage-h); }
+  .control-story .opener__top { min-height: 0; padding-top: 0; }
+  .control-story:not(.is-plain) .opener__h { background: var(--hair-strong); }
+  .control-what, .control-roles { width: auto; margin-inline: var(--edge-x); }
+  .control-what { min-height: 0; padding-block: 10svh 26svh; }
+  .control-roles { min-height: calc(var(--hang) + var(--beats) * var(--beat)); }
+  .control-roles__panel { top: calc(var(--header-edge) + var(--stage-h)); align-content: start; height: calc(var(--hang) - var(--stage-h)); padding-block: 1.5rem var(--lane); }
+  .control-story .section__title { margin-bottom: 1.25rem; }
+  .control-story .opener { grid-template-rows: auto auto; align-content: start; }
+  .control-stage__key { gap: .2rem clamp(.9rem, 5vw, 1.6rem); }
+  .control-bodies li { max-width: 8.6rem; font: var(--type-label); line-height: 1.3; }
+}
+@media (max-width: 380px) { .control-stage__key i { display: none; } }
+@media (min-width: 640px) and (max-width: 999px) { .control-bodies li { max-width: 10rem; font: var(--type-legend); line-height: 1.3; } }
+
+/* Without the script (page-control.php, main.js) the words stand alone, in their own order. */
+.control-story.is-plain { display: block; }
+.is-plain .control-stage { position: static; height: auto; padding: 0 var(--edge-x) var(--gap-section); background: none; }
+.is-plain .control-stage::after, .is-plain :is(.control-stage__canvas, .control-stage__box, .control-stage__key) { display: none; }
+.is-plain .control-bodies h2 { position: static; width: auto; height: auto; margin: 0 0 1rem; clip: auto; font: var(--type-h4); }
+.is-plain .control-bodies li { position: static; max-width: none; padding-block: .35rem; opacity: 1; }
+.is-plain .opener { min-height: 0; padding-top: 0; }
+.is-plain .control-what { min-height: 0; padding-block: var(--gap-page); }
+.is-plain .control-roles { min-height: 0; padding-bottom: var(--gap-page); }
+.is-plain .control-roles__panel { position: static; height: auto; padding: 0; }
+.is-plain .control-roles__list { display: block; }
+.is-plain .control-role { padding-block: 1.25rem; }
+.is-plain .control-role::before { inset-inline: 0; width: auto; }
+.is-plain .control-role::after { display: none; }
+.is-plain .control-role > * { opacity: 1; }
+
+/* ------------------------------------------------------------------ the method */
+
+.method { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(2rem, 4vw, 4rem); margin: 0; padding: 0; list-style: none; }
+.method__figure { display: block; width: min(84%, 21rem); height: auto; margin-bottom: 1.5rem; fill: var(--ink); overflow: visible; }
+.method__figure .is-found { fill: var(--works); }
+.method__step h3 { margin: 0 0 .4rem; font: var(--type-h4); letter-spacing: var(--track-heading); }
+@media (max-width: 1100px) { .method { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 3rem; } }
+@media (max-width: 640px) {
+  .method { grid-template-columns: minmax(0, 1fr); row-gap: 2.25rem; }
+  .method__step { display: grid; grid-template-columns: minmax(0, 1fr) 40%; column-gap: 1.25rem; align-content: center; grid-template-rows: auto 1fr; }
+  .method__figure { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 100%; margin: 0; }
+}
+.method__step p { max-width: 28ch; margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--slate); }

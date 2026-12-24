@@ -27,7 +27,7 @@ body:not(.home) .opener-hang:has(.opener-hang__media > *) + .section { padding-t
 .opener + .container > .filters:first-child, .opener + .filters { padding-top: var(--gap-page); }
 body:not(.home) .section > .container { position: relative; padding-top: clamp(1.4rem, 2.4vw, 2.25rem); }
 body:not(.home) .section > .container::before { content: ''; position: absolute; top: 0; inset-inline: 0; height: var(--line-w); background: var(--ink); transform-origin: 100% 50%; }
-body.page-template-page-control .section > .container::before { background: var(--hair-strong); } /* the structural line on night */
+body.is-control .section > .container::before { background: var(--hair-strong); } /* the structural line on night */
 @media (prefers-reduced-motion: no-preference) {
   html.js-motion body:not(.home) .section > .container::before { transform: scaleX(0); transition: transform var(--t-scene) var(--ease-in-out); }
   html.js-motion body:not(.home) .section.is-in > .container::before { transform: none; }
@@ -44,8 +44,8 @@ body:not(.home) .section > .container > .section__title + * { margin-top: 0; }
   /* Up to three more projects: three columns, so the row closes at the container's edge. */
   .section--more .grid--projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Rows that hang from the section's line give up their own. */
-  body:not(.home) .section:not(.section--wide) > .container > :is(.values, .roles, .expertise, .jobs, .domains) { border-top: 0; margin-top: 0; }
-  body:not(.home) .section:not(.section--wide) > .container > :is(.values, .roles, .expertise) > :first-child,
+  body:not(.home) .section:not(.section--wide) > .container > :is(.values, .expertise, .jobs, .domains) { border-top: 0; margin-top: 0; }
+  body:not(.home) .section:not(.section--wide) > .container > :is(.values, .expertise) > :first-child,
   body:not(.home) .section:not(.section--wide) > .container > .jobs > :first-child a { padding-top: 0; }
   body:not(.home) .section:not(.section--wide) > .container > .expertise > :nth-child(2) { padding-top: 0; }
   body:not(.home) .expertise { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -65,14 +65,13 @@ body:not(.home) .section > .container > .section__title + * { margin-top: 0; }
 }
 
 /* The control company is its own world: the whole page in night, header and lanes included. */
-body.page-template-page-control {
+body.is-control {
   --paper: var(--plate); --paper-2: var(--plate-2); --ink: var(--legend); --slate: var(--legend-muted);
   --rule: var(--plate-line); --rule-soft: var(--night-rule-soft); --works-deep: var(--works);
   color-scheme: dark; background: var(--plate); color: var(--legend);
 }
 
 /* The title band is the opener (opener.css). */
-.placeholder--media { display: grid; place-items: center; aspect-ratio: 21 / 8; background: var(--plate-2); color: var(--legend-muted); border: 2px dashed var(--plate-line); font-family: var(--font-display); }
 
 .cta-row { display: flex; flex-wrap: wrap; gap: .75rem; }
 
@@ -449,16 +448,14 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .section--vision .section__lede { max-width: 30ch; font: var(--fw-light) var(--fs-h4)/1.3 var(--font-figure); letter-spacing: var(--track-heading); color: var(--ink); }
 @media (min-width: 1000px) { .section--vision .section__lede { font-size: var(--fs-h3); line-height: 1.25; } }
 /* Values and roles: legend rows, the name at display size, its line and its practice beside it */
-.values, .roles { margin-top: 2.25rem; border-top: var(--line-w) solid var(--ink); }
-.values__item, .roles__item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr); column-gap: clamp(1.25rem, 3vw, 3rem); align-items: baseline; padding: clamp(1.25rem, 2.2vw, 1.8rem) 0; border-bottom: var(--rule-w) solid var(--rule); }
-.roles__item { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.values { margin-top: 2.25rem; border-top: var(--line-w) solid var(--ink); }
+.values__item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr); column-gap: clamp(1.25rem, 3vw, 3rem); align-items: baseline; padding: clamp(1.25rem, 2.2vw, 1.8rem) 0; border-bottom: var(--rule-w) solid var(--rule); }
 .values__n { display: none; }
-.values__item h3, .roles__item h3 { margin: 0; font: var(--type-h4); letter-spacing: var(--track-heading); }
-.values__item p, .roles__item p { color: var(--slate); margin: 0; font-size: var(--fs-base); }
+.values__item h3 { margin: 0; font: var(--type-h4); letter-spacing: var(--track-heading); }
+.values__item p { color: var(--slate); margin: 0; font-size: var(--fs-base); }
 .values__practice { display: flex; gap: .55rem; align-items: baseline; color: var(--ink) !important; font-size: var(--fs-base); }
 .values__practice::before { content: ''; flex: none; width: 1.1em; height: 12px; align-self: center; background: var(--slate); -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat; }
-@media (max-width: 760px) { .values__item, .roles__item { grid-template-columns: 1fr; row-gap: .5rem; } .values__practice { margin-top: .25rem !important; } }
-.roles__item .stage { display: none; }
+@media (max-width: 760px) { .values__item { grid-template-columns: 1fr; row-gap: .5rem; } .values__practice { margin-top: .25rem !important; } }
 .offices { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
 .offices__item { display: grid; margin: 0; padding-top: 1.1rem; border-top: var(--rule-w) solid var(--rule); }
 .offices__item:first-child { padding-top: 0; border-top: 0; }

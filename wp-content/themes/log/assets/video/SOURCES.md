@@ -8,12 +8,10 @@ Both licenses allow commercial use with no credit required; they don't allow res
 | Files | Where it plays | Source | License | Command |
 |---|---|---|---|---|
 | `footer-city-*` | Footer, under "בואו נדבר" (every page but contact) | Pexels 39370152, twilight cityscape from above | Pexels License | `SAT=0.5 tools/video-bg.sh night.mp4 footer-city 4 14 0.5 0.9` |
-| `control-city-*` | Control company opening | Pexels 31383775, drone between residential towers in Israel | Pexels License | `tools/video-bg.sh towers.mp4 control-city 6 14 0.5 0.8` |
 | `careers-build-*` | Careers opening | Pexels 12757594, tower and crane at sunset | Pexels License | `SAT=0.55 tools/video-bg.sh crane.mp4 careers-build 1 14 0.5 0.9` |
 | `street-walk-*` | Home, "תחומי פעילות": the walk down the street behind the signs | Pexels 17759119, "City Street Walk at Night" by German Korb, Old Montreal at dusk | Pexels License | `tools/street-film.sh walk.mp4 32.6 24.6 0.5` |
 
 Pages: pexels.com/video/stunning-twilight-cityscape-from-above-39370152,
-pexels.com/video/stunning-aerial-view-of-modern-high-rise-buildings-31383775,
 pexels.com/video/drone-shot-of-a-skyscraper-at-sunset-12757594,
 pexels.com/video/city-street-walk-at-night-17759119.
 
