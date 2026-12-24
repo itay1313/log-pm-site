@@ -44,7 +44,7 @@
 /* Round the table: control.js seats each body beside its arc, at the box's own edge. */
 .control-bodies ul { margin: 0; padding: 0; list-style: none; }
 .control-bodies li {
-  position: absolute; display: grid; align-content: center; width: max-content; max-width: 11rem; font: var(--type-legend); line-height: 1.3; color: var(--legend); text-align: center;
+  position: absolute; display: grid; align-content: center; width: max-content; max-width: 11rem; font: var(--type-legend); line-height: 1.3; color: var(--legend); text-align: center; text-wrap: balance;
   opacity: 0; transition: opacity var(--t-land) var(--ease-out);
 }
 .control-bodies li[data-side="start"] { text-align: right; }
@@ -101,7 +101,7 @@
 
 /* A narrow window: the drawing over the words, and the words pass under it. */
 @media (max-width: 999px) and (min-height: 641px), (max-width: 639px) {
-  .control-story { --beside: 0; --lane: calc(58px + env(safe-area-inset-bottom)); --stage-h: clamp(230px, min(58svh, var(--hang) - var(--lane) - 16.5rem), 760px); --beat: 70svh; }
+  .control-story { --beside: 0; --lane: calc(58px + env(safe-area-inset-bottom)); --stage-h: clamp(230px, min(58svh, var(--hang) - var(--lane) - 16.5rem), 760px); --beat: 70svh; padding-bottom: var(--gap-page); }
   .control-stage { z-index: 2; height: var(--stage-h); overflow: visible; background: var(--plate); }
   .control-stage::after { content: ''; position: absolute; top: 100%; inset-inline: 0; height: 1.75rem; background: linear-gradient(var(--plate), transparent); pointer-events: none; }
   .control-stage__box { inset: 1rem var(--edge-x) 2.75rem; width: auto; }

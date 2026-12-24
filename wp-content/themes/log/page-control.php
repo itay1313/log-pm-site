@@ -22,7 +22,7 @@ $method = log_rows( 'method', [
 ] );
 $numbers  = array_filter( log_rows( 'numbers', [] ), static fn( $n ) => ! empty( $n['value'] ) && ! empty( $n['approved'] ) ); // approved control data only
 $partners = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', log_text( 'partners', "הרשות הממשלתית להתחדשות עירונית\nמינהלות להתחדשות עירונית\nמוסדות תכנון\nמשרדי ממשלה" ) ) ) );
-$round    = count( $roles ) >= 3 && count( $partners ) >= 2 && count( $partners ) <= 6; // the third role's drawing seats them; otherwise they stand as a list
+$round    = count( $roles ) >= 3 && in_array( count( $partners ), [ 3, 4, 5 ], true ); // the third role seats three to five of them round the table, by name on every window; otherwise they stand as a list
 
 $unit = get_term_by( 'slug', 'control', 'log_unit' );
 $team = $unit ? new WP_Query( [
