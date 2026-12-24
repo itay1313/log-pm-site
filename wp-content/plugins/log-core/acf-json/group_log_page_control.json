@@ -38,7 +38,7 @@
 
     { "key": "field_lc_tab_partners", "label": "שותפים ופנייה", "name": "", "type": "tab" },
     { "key": "field_lcp_partners_title", "label": "כותרת", "name": "partners_title", "type": "text", "default_value": "שותפי העבודה" },
-    { "key": "field_lcp_partners", "label": "רשימה", "name": "partners", "type": "textarea", "rows": 4, "instructions": "שורה לכל גוף.", "default_value": "הרשות הממשלתית להתחדשות עירונית\nמינהלות להתחדשות עירונית\nמוסדות תכנון\nמשרדי ממשלה" },
+    { "key": "field_lcp_partners", "label": "רשימה", "name": "partners", "type": "textarea", "rows": 4, "instructions": "שורה לכל גוף. שלושה עד חמישה גופים יושבים סביב השולחן בתרשים של התפקיד השלישי; מספר אחר מוצג כרשימה בסוף העמוד.", "default_value": "הרשות הממשלתית להתחדשות עירונית\nמינהלות להתחדשות עירונית\nמוסדות תכנון\nמשרדי ממשלה" },
     { "key": "field_lcp_contact_title", "label": "פנייה · כותרת", "name": "contact_title", "type": "text", "wrapper": { "width": "50" }, "default_value": "פנייה לחברת הבקרה" },
     { "key": "field_lcp_cta", "label": "פנייה · כפתור", "name": "cta", "type": "text", "instructions": "פותח את צור קשר עם הנושא \"חברת הבקרה\".", "wrapper": { "width": "50" }, "default_value": "לטופס הפנייה" }
   ],
