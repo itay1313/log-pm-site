@@ -147,7 +147,7 @@ export function initStreet(street) {
     clear = 1 - span([0.36, 0.44], r);
     // Its chapter is still scrolling up over the road while the sign comes near, and the sign keeps to its post all the same.
     hang(lastSign, n, at, clear * span([0.02, 0.12], r), Math.max(0, innerHeight - r * (last4.end - last4.start)));
-    lastSign.style.visibility = clear > 0.001 ? 'visible' : 'hidden';
+    lastSign.style.visibility = clear > 0.001 && r > 0.02 ? 'visible' : 'hidden'; // hidden, so its ring doesn't turn unseen
     street.classList.toggle('is-covered', covered());
     if (r < 0.36) {
       world.style.clipPath = 'inset(50% 50% 50% 50%)';
