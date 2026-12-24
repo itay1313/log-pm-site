@@ -117,15 +117,15 @@ $drive_project = (int) log_field( 'drive_project' );
 </div>
 
 <?php
-// The street (src/home/street.js): a walk along a real city street, filmed (assets/video/SOURCES.md), with a practice area's
-// sign at every corner and an index of all of them in the corner of the window (built by street.js from this list); then the
-// last sign opens into the control company: its place, its legend and its three roles. Without motion both are ordinary
-// sections; the film is decoration only and is fetched when the street comes near.
-$film = static fn( string $file ): string => esc_url( LOG_THEME_URI . "/assets/video/street-walk-$file?v=" . filemtime( LOG_THEME_DIR . "/assets/video/street-walk-$file" ) );
+// The road (src/home/street.js): a drive down a straight city road, drawn live (road-scene.js), with a practice area's sign
+// before every side street and an index of all of them in the corner of the window (built by street.js from this list); then
+// the last sign opens into the control company: its drawing, its legend and its three roles. Without motion both are
+// ordinary sections. The scene is decoration only; the picture under it is a still of the same road (tools/road-still.mjs).
+$still = static fn( string $cut ): string => esc_url( LOG_THEME_URI . "/assets/img/road-$cut.jpg?v=" . filemtime( LOG_THEME_DIR . "/assets/img/road-$cut.jpg" ) );
 ?>
 <div class="street" id="street">
-<div class="street__scene" aria-hidden="true"><video muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" data-wide="<?php echo $film( '1920.mp4' ); ?>" data-wide-poster="<?php echo $film( '1920.jpg' ); ?>" data-tall="<?php echo $film( '810.mp4' ); ?>" data-tall-poster="<?php echo $film( '810.jpg' ); ?>"></video><picture><source media="(max-aspect-ratio: 4/5)" srcset="<?php echo $film( '810.jpg' ); ?>" width="810" height="1440"><img src="<?php echo $film( '1920.jpg' ); ?>" width="1920" height="1080" alt="" loading="lazy" decoding="async"></picture></div>
-<button type="button" class="vbg__toggle street__toggle" aria-pressed="false" hidden><span class="screen-reader-text">עצירת התנועה ברחוב</span></button>
+<div class="street__scene" aria-hidden="true"><picture><source media="(max-aspect-ratio: 4/5)" srcset="<?php echo $still( 'tall' ); ?>" width="810" height="1440"><img src="<?php echo $still( 'wide' ); ?>" width="1920" height="1080" alt="" loading="lazy" decoding="async"></picture><canvas></canvas></div>
+<button type="button" class="vbg__toggle street__toggle" aria-pressed="false" hidden><span class="screen-reader-text">עצירת התנועה בכביש</span></button>
 <?php
 if ( $domains ) : ?>
 	<section class="section section--domains street__areas" data-section="domains" aria-labelledby="domains-title">

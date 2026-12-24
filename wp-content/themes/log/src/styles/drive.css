@@ -217,20 +217,19 @@ html.drive-on .drive-build.is-live .process li .build-facts { grid-column: 1 / -
 /* ------------------------------------------------------------------ the street: a sign at every corner, then the control company */
 
 /*
- * html.street-on (src/home/street.js: motion allowed) turns the practice areas and the control company into one walk
- * along a real city street in the evening. A sticky scene holds the film (street-film.js); the practice areas are the
- * street signs at its corners, the page's own list stood in the film's perspective; then the last sign opens into the
- * control company's world. Without it (reduced motion, a phone on its side, no script) the street is a still, and the
- * areas are a plain list on the same night under it.
+ * html.street-on (src/home/street.js: motion allowed) turns the practice areas and the control company into one drive
+ * down a straight city road in the evening. A sticky scene holds the road, drawn live (road-scene.js) over a still of
+ * itself; the practice areas are the signs over it, the page's own list hung in the road's perspective; then the last
+ * sign opens into the control company's world. Without it (reduced motion, a phone on its side, no script) the road is
+ * the still, and the areas are a plain list on the same night under it.
  */
 .street { position: relative; }
-.street__toggle { display: none; }
-html.street-on .street__scene picture, html:not(.street-on) .street__scene video { display: none; }
+.street__toggle, html:not(.street-on) .street__scene canvas { display: none; }
+.street__scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
 html:not(.street-on) .street__scene { position: relative; height: clamp(16rem, 56vh, 34rem); overflow: hidden; background: var(--plate); }
-html:not(.street-on) .street__scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
 html:not(.street-on) .street__scene::after {
   content: ''; position: absolute; inset: 0;
-  background: linear-gradient(180deg, var(--plate) 0, transparent 34%, transparent 46%, var(--plate) 100%), color-mix(in srgb, var(--night) 14%, transparent);
+  background: linear-gradient(180deg, var(--plate) 0, transparent 34%, transparent 46%, var(--plate) 100%);
 }
 html:not(.street-on) .street__areas {
   --ink: var(--legend); --slate: var(--legend-muted); --rule: var(--plate-line); --works-deep: var(--works);
@@ -252,16 +251,15 @@ html.street-on .street__scene {
   display: block; position: sticky; top: 0; z-index: 0; height: 100vh; height: 100svh; overflow: hidden;
   background: linear-gradient(180deg, var(--night-deep) 0%, var(--plate) 60%, var(--night-deep) 100%);
 }
-.street__scene video { position: absolute; left: 0; top: 0; max-width: none; object-fit: cover; will-change: transform; } /* laid out by street.js: the end of the street on one point of the window */
-/* One thin layer of night over the film, so the white of the signs and the title is the brightest thing in it; thicker
-   above, for the header, and below, for whatever stands on the street. */
+html.street-on .street__scene :is(picture, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+html.street-on .street__scene canvas { opacity: 0; transition: opacity var(--t-enter) var(--ease-out); }
+html.street-on .street__scene.is-live canvas { opacity: 1; }
+/* The night thickens above, for the header, and below, for whatever stands on the road. */
 html.street-on .street__scene::before {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 72%, transparent) 0, transparent 26%, transparent 70%, color-mix(in srgb, var(--night-deep) 55%, transparent) 100%),
-    color-mix(in srgb, var(--night) 14%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 55%, transparent) 0, transparent 24%, transparent 72%, color-mix(in srgb, var(--night-deep) 45%, transparent) 100%);
 }
-/* Stop and play the street: the same thin circle as on the background films (video.css). */
+/* Stop and start the traffic: the same thin circle as on the background films (video.css). */
 html.street-on .street__toggle:not([hidden]) { display: grid; position: sticky; z-index: 3; inset: auto; top: calc(100svh - 44px - clamp(16px, 2.4vw, 28px)); margin-block: -100vh calc(100vh - 44px); margin-inline: auto var(--edge-x); transition: opacity var(--t-touch) var(--ease-out), visibility 0s; }
 html.street-on .street.is-covered .street__toggle { opacity: 0; visibility: hidden; } /* nothing of the street shows any more */
 /* A narrow window has the index and the lane bar at the bottom: the button stands under the header, over the signs. */
@@ -327,28 +325,23 @@ html.street-on .street__areas .section__title { margin-bottom: .45em; }
 .lanes__go:focus-visible { outline-offset: 2px; }
 
 /*
- * The signs. Each is the size it is read at, and street.js stands it in the street: its corner, its distance. A street
- * sign as they are here: a dark plate, a thin white line set in from its edge, one name, on a thin post that stands on
- * the pavement (--post is its length).
+ * The signs. Each is the size it is read at, and street.js hangs it over the road: its place, its distance. A road sign
+ * in the page's own colours: a dark plate, a thin white line set in from its edge, one name. The post it hangs from is part
+ * of the road (road-scene.js, posts()).
  */
 html.street-on .street__areas .domains { position: absolute; z-index: 1; inset: 0 calc(50% - 50vw); margin: 0; border: 0; overflow: hidden; }
 html.street-on .street__areas .domain { position: absolute; left: 0; top: 0; border: 0; opacity: 0; transform-origin: 0 0; will-change: transform, opacity; }
 html.street-on :is(.street__areas .domain__link, .square-sign) {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; width: min(26rem, 82vw); margin: 0; padding: 1.55rem 1.8rem 1.4rem; background: var(--plate); color: var(--legend);
-  box-shadow: inset 0 0 0 7px var(--plate), inset 0 0 0 calc(7px + var(--line-w)) var(--legend), 0 30px 60px -24px color-mix(in srgb, var(--night-deep) 90%, transparent);
-  transition: box-shadow var(--t-touch) var(--ease-out);
+  outline: var(--line-w) solid var(--legend); outline-offset: calc(-7px - var(--line-w)); /* not an inset shadow: that one leaks a hair of light at the plate's own edge when it is scaled */
+  box-shadow: 0 30px 60px -24px color-mix(in srgb, var(--night-deep) 90%, transparent);
+  transition: outline-color var(--t-touch) var(--ease-out);
 }
 html.street-on .street__areas .domain__link { position: relative; }
-html.street-on :is(.street__areas .domain__link, .square-sign)::after {
-  content: ''; position: absolute; z-index: -1; top: 100%; inset-inline-end: 12%; width: 4px; height: var(--post, 0); pointer-events: none;
-  background: linear-gradient(90deg, var(--plate-line), var(--night-deep) 75%); transform: none; transition: none; /* round: lit from one side */
-}
-html.street-on .square .square-sign::after { inset-inline: 12% auto; }
+html.street-on .street__areas .domain__link::before { display: none; } /* the list's own hover line */
 html.street-on .street__areas .domain__link { pointer-events: none; }
-html.street-on .street__areas .domain__link::before { display: none; }
 html.street-on .street__areas .domain__link:hover, html.street-on .street__areas .domain__link:focus-visible {
-  background: var(--plate); outline: none;
-  box-shadow: inset 0 0 0 7px var(--plate), inset 0 0 0 calc(7px + var(--line-w)) var(--works), 0 30px 60px -24px color-mix(in srgb, var(--night-deep) 90%, transparent);
+  background: var(--plate); outline: var(--line-w) solid var(--works); outline-offset: calc(-7px - var(--line-w));
 }
 html.street-on :is(.street__areas .domain__name, .square-sign__name) { font: var(--fw-subhead) var(--fs-h3)/var(--lh-heading) var(--font-display); letter-spacing: var(--track-heading); text-wrap: balance; }
 html.street-on .street__areas .domain__line { font-size: var(--fs-base); line-height: 1.4; }
