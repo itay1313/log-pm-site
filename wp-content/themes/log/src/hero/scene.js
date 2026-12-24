@@ -65,7 +65,9 @@ const MAX_SITE_TILES = LIGHT ? 16 : 30; // the city under one plan; a plan that 
 // linear values: the sea near black, the lines faint, the orange too red.
 const TO_SCREEN = '#include <colorspace_fragment>';
 
-export async function createScene(container, { reduced = false } = {}) {
+/** `home`: where the camera rests: over Gush Dan ('city'), or over the whole country ('country'). */
+export async function createScene(container, { reduced = false, home = 'city' } = {}) {
+  const homeOf = (w, h) => (home === 'country' ? restFrame?.() || NATIONAL : homeFor(w, h));
   const tpl = await tileTemplate();
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
@@ -113,9 +115,11 @@ export async function createScene(container, { reduced = false } = {}) {
     uCenter: { value: new THREE.Vector2(NATIONAL.tx, NATIONAL.tz) },
     uBox: { value: new THREE.Vector4(...tileBoxLocal(...ISRAEL_BOX, 8)) },
   };
+  // Seen as a country, the roads beyond Israel's border step back, so its shape reads without a word (LOG, 24.12.2026).
+  const landUniforms = { ...countryMask(), uOut: { value: 1 } };
   const mat = {
-    national: lineMaterial(C.roadNational, 0.42, fogUniforms, revealUniforms),
-    regional: lineMaterial(C.roadRegional, 0.0, fogUniforms),
+    national: lineMaterial(C.roadNational, 0.42, { ...fogUniforms, ...landUniforms }, revealUniforms),
+    regional: lineMaterial(C.roadRegional, 0.0, { ...fogUniforms, ...landUniforms }),
     road: lineMaterial(C.road, 0.0, fogUniforms),
     roadMajor: lineMaterial(C.roadMajor, 0.0, fogUniforms),
     rail: lineMaterial(C.road, 0.0, fogUniforms),
@@ -521,7 +525,8 @@ export async function createScene(container, { reduced = false } = {}) {
   scene.add(border);
 
   // Camera ------------------------------------------------------------------
-  let HOME = homeFor(container.clientWidth || 1, container.clientHeight || 1);
+  let restFrame = null;
+  let HOME = homeOf(container.clientWidth || 1, container.clientHeight || 1);
   const view = { ...NATIONAL };
   function applyView() {
     const t = new THREE.Vector3(view.tx, 0, view.tz);
@@ -697,6 +702,7 @@ export async function createScene(container, { reduced = false } = {}) {
     borderMat.uniforms.uWidth.value = 1.25 * mpp;
     borderMat.uniforms.uOpacity.value = 0.62 * smooth(26000, 90000, r);
     border.visible = r > 26000;
+    landUniforms.uOut.value = 1 - 0.66 * smooth(26000, 120000, r);
     groups.regional.visible = r < REGIONAL_AT;
     groups.mid.visible = r < DETAIL_AT * (siteCity ? 2 : 1.2) && r >= MID_AT;
     groups.detail.visible = r < MID_AT;
@@ -715,6 +721,18 @@ export async function createScene(container, { reduced = false } = {}) {
 
   let shift = 0; // fraction of the width the picture slides towards the end side, clear of what stands on the start side
   let lift = 0; // the same upwards, as a fraction of the height: a phone's words stand under the picture
+  /**
+   * The view that frames a set of local points: their width against the window's, their depth against the height,
+   * whichever asks for more distance. `clear` is the share of the width, from the end side, that something stands on;
+   * `top` the share of the height the header and what hangs under it cover.
+   */
+  function frameFor(points, { near = 0, clear = 0, top = 0.08 } = {}) {
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const [x, z] of points) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
+    const tan = 2 * Math.tan((camera.fov * Math.PI) / 360), aspect = size.w / size.h;
+    const radius = Math.min(HIGHEST, Math.max(near || HOME_WIDE.radius, Math.max((maxX - minX) / (aspect * (1 - clear)) * 1.35, ((maxZ - minZ) * 1.38) / (1 - top), near ? 0 : 5400) / tan));
+    return { tx: (minX + maxX) / 2 - (clear / 2) * radius * tan * aspect, tz: (minZ + maxZ) / 2 - (top / 2) * radius * tan, radius, phi: tiltAt(radius), theta: 0 };
+  }
   let restRadius = HOME.radius; // how far back the last named view stands (home, or a group in the window): where zooming out ends and the page begins
   function applyShift() {
     const { w, h } = size;
@@ -734,8 +752,8 @@ export async function createScene(container, { reduced = false } = {}) {
   let rehoming = null; // the flight a resize started: while it is in the air, the next resize may redirect it
   /** A tablet turned on its side, a window dragged narrower: home moves, and a camera resting there goes with it. */
   function rehome(w, h) {
-    const next = homeFor(w, h);
-    if (next === HOME) return;
+    const next = homeOf(w, h);
+    if (next === HOME || (next.radius === HOME.radius && next.tx === HOME.tx)) return;
     if (restRadius === HOME.radius) restRadius = next.radius;
     HOME = next;
     const resting = sway?.isActive() || (rehoming && tween === rehoming && tween.isActive());
@@ -920,16 +938,14 @@ export async function createScene(container, { reduced = false } = {}) {
     },
 
     /** Frame a set of local points. `clear` is the share of the width, from the end side, that something stands on. */
-    fit(points, { duration = 2, near = 0, clear = 0 } = {}) {
+    fit(points, { duration = 2, ...how } = {}) {
       if (!points.length) return Promise.resolve();
-      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-      for (const [x, z] of points) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
-      // The group's width against the window's width, its depth against the height; whichever asks for more distance.
-      const tan = 2 * Math.tan((camera.fov * Math.PI) / 360), aspect = size.w / size.h;
-      const radius = Math.min(HIGHEST, Math.max(near || HOME.radius, Math.max((maxX - minX) / (aspect * (1 - clear)) * 1.35, (maxZ - minZ) * 1.5, near ? 0 : 5400) / tan));
-      if (!near) restRadius = radius; // `near`: a closer look at a few of them, not a view of its own
-      return moveTo({ tx: (minX + maxX) / 2 - (clear / 2) * radius * tan * aspect, tz: (minZ + maxZ) / 2 - 0.04 * radius * tan, radius, phi: tiltAt(radius), theta: 0 }, { duration }); // a little lower than the middle: the header stands over the top
+      const to = frameFor(points, how);
+      if (!how.near) restRadius = to.radius; // `near`: a closer look at a few of them, not a view of its own
+      return moveTo(to, { duration });
     },
+    /** A map that rests on what it shows (/projects): its own points are its home. */
+    rest(points, how) { restFrame = () => frameFor(points, how); HOME = restFrame(); restRadius = HOME.radius; },
 
     home() { restRadius = HOME.radius; return moveTo(HOME, { duration: 2.4 }).then(startSway); },
 
@@ -1261,6 +1277,25 @@ function softEdge(mask, w, d) {
   return tex;
 }
 
+/** Israel as a texture, white inside its border (the line is closed out at sea), and the box it covers in local metres. */
+function countryMask() {
+  const ring = [...BORDER, [34.1, 31.9], [34.7, 33.3]].map(([lng, lat]) => toLocal(lng, lat));
+  const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), pad = 4000;
+  const box = [Math.min(...xs) - pad, Math.min(...zs) - pad, Math.max(...xs) + pad, Math.max(...zs) + pad];
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 1024;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#000'; // colour-ok: a mask
+  g.fillRect(0, 0, 512, 1024);
+  g.beginPath();
+  ring.forEach(([x, z]) => g.lineTo(((x - box[0]) / (box[2] - box[0])) * 512, ((z - box[1]) / (box[3] - box[1])) * 1024));
+  g.fillStyle = '#fff'; // colour-ok: a mask
+  g.fill();
+  const tex = new THREE.CanvasTexture(cv);
+  tex.flipY = false;
+  return { uLand: { value: tex }, uLandBox: { value: new THREE.Vector4(...box) } };
+}
+
 /** Is a point inside a closed ring of [x, z]? Even-odd. */
 function inRing(x, z, ring) {
   let inside = false;
@@ -1327,6 +1362,7 @@ function lineMaterial(color, opacity, fog, reveal = null) {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    defines: fog.uLand ? { LAND: 1 } : {},
     uniforms: {
       uColor: { value: new THREE.Color(color) },
       uOpacity: { value: opacity },
@@ -1348,11 +1384,18 @@ function lineMaterial(color, opacity, fog, reveal = null) {
       uniform vec3 uColor; uniform float uOpacity; uniform float uReveal; uniform vec2 uCenter;
       uniform float uFogNear; uniform float uFogFar; uniform vec4 uBox;
       varying vec2 vXZ; varying float vDepth;
+      #ifdef LAND
+        uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uOut;
+      #endif
       ${BOX_FADE}
       void main() {
         float reveal = 1.0 - smoothstep(uReveal * 0.82, uReveal, distance(vXZ, uCenter));
         float fog = 1.0 - smoothstep(uFogNear, uFogFar, vDepth);
-        gl_FragColor = vec4(uColor, uOpacity * reveal * fog * boxFade(vXZ, uBox, 60000.0));
+        float land = 1.0;
+        #ifdef LAND
+          land = mix(uOut, 1.0, texture2D(uLand, (vXZ - uLandBox.xy) / (uLandBox.zw - uLandBox.xy)).r);
+        #endif
+        gl_FragColor = vec4(uColor, uOpacity * land * reveal * fog * boxFade(vXZ, uBox, 60000.0));
         ${TO_SCREEN}
       }`,
   });

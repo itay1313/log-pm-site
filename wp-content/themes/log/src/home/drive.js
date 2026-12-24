@@ -20,7 +20,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { toLocal } from '../hero/geo.js';
-import { FILL } from '../hero/map3d.js';
+import { FILL } from '../hero/plan.js';
 import { initSmooth } from '../smooth.js';
 import { T, EASE } from '../motion-values.js';
 

@@ -122,6 +122,7 @@ a:hover > .arrow:not(.arrow--lane), a:focus-visible > .arrow:not(.arrow--lane), 
 .icon { display: inline-block; width: 12px; height: 12px; background: currentColor; vertical-align: middle; }
 .icon--close { -webkit-mask: var(--icon-close) center / contain no-repeat; mask: var(--icon-close) center / contain no-repeat; }
 .icon--plus { -webkit-mask: var(--icon-plus) center / contain no-repeat; mask: var(--icon-plus) center / contain no-repeat; }
+.icon--search { width: 20px; height: 20px; -webkit-mask: var(--icon-search) center / contain no-repeat; mask: var(--icon-search) center / contain no-repeat; }
 .icon--minus { -webkit-mask: var(--icon-minus) center / contain no-repeat; mask: var(--icon-minus) center / contain no-repeat; }
 
 /* ------------------------------------------------------------------ links */
