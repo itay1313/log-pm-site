@@ -12,7 +12,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const site = process.argv[2] || 'http://localhost:8899/';
 const to = new URL('../wp-content/themes/log/assets/img/', import.meta.url).pathname;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-for (const [name, width, height, signs] of [['wide', 1920, 1080, 1.55], ['tall', 810, 1440, 1.32]]) {
+for (const [name, width, height, signs] of [['wide', 1920, 1080, 1.4], ['tall', 810, 1440, 1.32]]) {
   const page = await browser.newPage({ viewport: { width, height } });
   await page.addInitScript(() => {
     localStorage.setItem('log-bg-video', 'off'); // the traffic stands
