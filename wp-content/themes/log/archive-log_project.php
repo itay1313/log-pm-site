@@ -20,18 +20,19 @@ get_template_part( 'template-parts/opener', null, [
 		printf( '<p class="opener__figure"><b>%s</b><span>פרויקטים</span></p>', esc_html( number_format_i18n( count( log_public_projects() ) ) ) );
 	},
 ] );
-// Featured first (stable), then newest first.
-$public = log_public_projects();
-usort( $public, static fn( $a, $b ) => ( (int) log_field( 'featured', $b->ID ) <=> (int) log_field( 'featured', $a->ID ) ) ?: strcmp( $b->post_date, $a->post_date ) ?: $a->ID <=> $b->ID );
+$public   = log_projects_in_order();
 $featured = array_slice( array_values( array_filter( $public, static fn( $p ) => log_field( 'featured', $p->ID ) && log_project_has_page( $p->ID ) ) ), 0, 6 );
 $national = array_values( array_filter( $public, static fn( $p ) => (bool) log_field( 'is_national', $p->ID ) ) );
 
 if ( count( $featured ) >= 1 ) : ?>
 	<section class="container featured" id="projects-featured" aria-labelledby="featured-title">
-		<h2 class="featured__title" id="featured-title"><?php echo log_title( log_text( 'featured_title', 'פרויקטים נבחרים', 'option' ) ); ?></h2>
+		<header class="featured__head">
+			<h2 class="featured__title" id="featured-title"><?php echo log_title( log_text( 'featured_title', 'פרויקטים נבחרים', 'option' ) ); ?></h2>
+			<?php echo log_standin_note( wp_list_pluck( $public, 'ID' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_standin_note() ?>
+		</header>
 		<div class="featured__grid">
-			<?php foreach ( $featured as $post ) : setup_postdata( $post ); // template scope is global scope
-				get_template_part( 'template-parts/card-project', null, [ 'featured' => true ] );
+			<?php foreach ( $featured as $i => $post ) : setup_postdata( $post ); // template scope is global scope
+				get_template_part( 'template-parts/card-project', null, [ 'featured' => $i ? 'row' : 'lead' ] );
 			endforeach; wp_reset_postdata(); ?>
 		</div>
 	</section>
@@ -79,7 +80,8 @@ if ( count( $featured ) >= 1 ) : ?>
 <?php endif; ?>
 
 <div class="container projects-list">
-	<?php if ( $public ) : ?>
+	<?php if ( $public ) : // a search puts the featured ones away, and their line about the pictures with them: the list has its own for then ?>
+		<?php echo log_standin_note( wp_list_pluck( $public, 'ID' ), $featured ? 'standin-note--list' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_standin_note() ?>
 		<div class="grid grid--projects" id="projects-grid">
 			<?php foreach ( $public as $post ) : setup_postdata( $post ); // template scope is global scope
 				get_template_part( 'template-parts/card-project' );

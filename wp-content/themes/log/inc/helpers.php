@@ -372,6 +372,83 @@ function log_team_standin(): string {
 }
 
 /**
+ * The public projects as the list shows them: featured first, then newest.
+ */
+function log_projects_in_order(): array {
+	static $list = null;
+	if ( null === $list ) {
+		$list = log_public_projects();
+		usort( $list, static fn( $a, $b ) => ( (int) log_field( 'featured', $b->ID ) <=> (int) log_field( 'featured', $a->ID ) ) ?: strcmp( $b->post_date, $a->post_date ) ?: $a->ID <=> $b->ID );
+	}
+	return $list;
+}
+
+/**
+ * A project without a photograph shows a real picture of an Israeli city until LOG uploads its own
+ * (assets/img/standin/projects/, made by tools/project-photos.py, sources in SOURCES.md). It is never the project
+ * itself, and log_standin_note() says so wherever one shows.
+ *
+ * Walking the list in its own order, a project takes a picture of its own city, if one hasn't just been shown, and
+ * otherwise the picture that was shown longest ago. One place never gets the same picture twice while there are others,
+ * so neighbours don't match in the list or in a search for a city, and the tile and the project's page agree.
+ * Projects with a photograph of their own keep their turn, so uploading one doesn't move the others.
+ */
+function log_project_standin( int $pid ): string {
+	static $of = null;
+	if ( null === $of ) {
+		// Picture => its city. The order alternates: from above, a building, a skyline. '!' = known by its shore, for its own city only.
+		$pictures = [
+			'quarter' => 'מודיעין', 'cranes' => 'תל אביב', 'houses' => 'חולון', 'balconies' => 'תל אביב', 'circle' => 'אום אל', 'gold' => 'תל אביב',
+			'blocks' => 'חולון', 'facade' => 'רמת גן', 'roofs' => 'אום אל', 'tower' => 'תל אביב', 'terraces' => 'תל אביב', 'slabs' => 'תל אביב',
+			'slope' => 'אום אל', 'site' => 'תל אביב', 'courts' => 'מודיעין', 'pair' => 'תל אביב', 'school' => 'אום אל', 'ayalon' => 'תל אביב',
+			'old-north' => 'תל אביב', 'offices' => 'רמת גן',
+			'haifa-1' => '!חיפה', 'haifa-2' => '!חיפה', 'netanya' => '!נתניה', 'ashdod-1' => '!אשדוד', 'ashdod-2' => '!אשדוד', 'ashkelon' => '!אשקלון',
+		];
+		$gap  = 9; // tiles before a city's own picture may come back: more than two rows of the widest grid
+		$last = array_fill_keys( array_keys( $pictures ), -100 );
+		$seen = [];
+		$of   = [];
+		foreach ( log_projects_in_order() as $i => $p ) {
+			$place = log_project_place( $p->ID );
+			$home  = static fn( string $city ) => str_contains( $place, ltrim( $city, '!' ) );
+			$fit   = array_filter( $pictures, static fn( $city ) => '!' !== $city[0] || $home( $city ) );
+			$fit   = array_diff_key( $fit, $seen[ $place ] ?? [] ) ?: $fit;
+			$own   = array_filter( $fit, static fn( $city, $name ) => $home( $city ) && $i - $last[ $name ] >= $gap, ARRAY_FILTER_USE_BOTH );
+			$from  = array_intersect_key( $last, $own ?: $fit );
+			$pick  = array_search( min( $from ), $from, true );
+			$last[ $pick ] = $i;
+			$of[ $p->ID ]  = $pick;
+			$seen[ $place ][ $pick ] = true;
+		}
+	}
+	return $of[ $pid ] ?? 'quarter';
+}
+
+/**
+ * The picture itself, in the two sizes it comes in. Its alt is empty: it says nothing about the project.
+ */
+function log_project_standin_img( int $pid, array $attr = [] ): string {
+	$src  = LOG_THEME_URI . '/assets/img/standin/projects/' . log_project_standin( $pid );
+	$attr = $attr + [ 'src' => $src . '.webp', 'srcset' => "$src.webp 800w, $src-wide.webp 1440w", 'sizes' => '(max-width: 760px) 100vw, 380px', 'width' => 800, 'height' => 600, 'alt' => '', 'decoding' => 'async' ];
+	$html = '';
+	foreach ( $attr as $k => $v ) {
+		$html .= sprintf( ' %s="%s"', $k, esc_attr( (string) $v ) );
+	}
+	return "<img$html>";
+}
+
+/**
+ * One quiet line that says the pictures are stand-ins. It goes by itself: no project in $ids without a photograph, no line.
+ */
+function log_standin_note( array $ids, string $class = '' ): string {
+	$missing = array_filter( $ids, static fn( $id ) => ! has_post_thumbnail( $id ) );
+	if ( ! $missing ) {
+		return '';
+	}
+	return sprintf( '<p class="%s">%s</p>', esc_attr( trim( 'standin-note ' . $class ) ), esc_html( count( $ids ) > 1 ? 'התמונות להמחשה' : 'התמונה להמחשה' ) );
+}
+
+/**
  * Stock pictures that stand in an empty gallery until LOG uploads its own (assets/img/standin/, sources and
  * license in its SOURCES.md). Each one has the shape of an ACF image, so the templates draw it like a real one.
  */

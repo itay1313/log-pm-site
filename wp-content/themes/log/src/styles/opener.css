@@ -72,7 +72,7 @@
 
 /* A place behind the sheet: greyed, under one even night layer (the book, chapter 09). */
 .opener__place { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--plate); }
-.opener__place > :is(img, video, .project__art) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.opener__place > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .opener__place > :is(img, video) { filter: grayscale(.85) contrast(1.05); }
 .opener__place::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: color-mix(in srgb, var(--night) 62%, transparent); }
 /* A film brings its own layer (video.css): one even layer here too, and its stop button stands clear of the count. */

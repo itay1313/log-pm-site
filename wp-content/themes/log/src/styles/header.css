@@ -59,6 +59,7 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
 @media (prefers-reduced-motion: no-preference) { .twin-nav__item.is-active .circ svg { animation: ring-turn var(--t-scene) var(--ease-in-out) var(--t-land); } }
 .twin-nav__name { font: var(--fw-medium) var(--fs-base)/1.2 var(--font-display); color: var(--legend); }
 .twin-nav__line { font-size: var(--fs-micro); line-height: 1.3; white-space: nowrap; }
+.single-log_project .site-header:not(.is-solid) .twin-nav__line { color: var(--legend); } /* it stands on the project's picture: small words on a place are white */
 .twin-nav__fork { flex: none; width: 1.75rem; height: 2.25rem; overflow: visible; }
 .twin-nav__fork path { fill: none; stroke: var(--hair-strong); stroke-width: var(--line-w); }
 .twin-nav__fork .twin-nav__lit { stroke: var(--works); stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--t-land) var(--ease-out), opacity 0s var(--t-land); }

@@ -38,21 +38,22 @@ while ( have_posts() ) : the_post();
 			'class'  => 'opener--tall project__hero',
 			'n'      => '', // a place stands behind the sheet here: nothing is drawn over it
 			'title'  => log_name( get_the_title() ),
-			'media'  => static function () use ( $pid, $stage ) {
+			'media'  => static function () use ( $pid ) {
 				if ( $video = log_field( 'video', $pid ) ) : ?>
 					<video class="project__media" src="<?php echo esc_url( $video['url'] ); ?>" muted loop playsinline preload="metadata" poster="<?php echo esc_url( get_the_post_thumbnail_url( $pid, 'log-wide' ) ); ?>" aria-hidden="true"></video>
 					<button type="button" class="project__pause" aria-pressed="false">עצירת הסרטון</button>
 				<?php elseif ( has_post_thumbnail() ) :
 					the_post_thumbnail( 'log-wide', [ 'class' => 'project__media', 'fetchpriority' => 'high', 'sizes' => '100vw' ] );
-				else : // no photo yet: main.js draws the same building illustration the hero card shows ?>
-					<div class="project__media project__art" data-id="<?php echo (int) $pid; ?>" data-domain="<?php echo esc_attr( (string) log_first_term_slug( $pid, 'log_domain' ) ); ?>" data-stage="<?php echo (int) ( $stage['completed'] ? 4 : $stage['number'] ); ?>" aria-hidden="true"></div>
-				<?php endif;
+				else : // no photo of its own yet: the same city its tile shows
+					echo log_project_standin_img( $pid, [ 'class' => 'project__media', 'fetchpriority' => 'high', 'sizes' => '(max-width: 760px) 250vw, 100vw' ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_project_standin_img()
+				endif;
 			},
 			'kicker' => static function () {
 				?><a class="back-link back-link--light" href="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>" data-back data-back-home="חזרה למפה">חזרה לפרויקטים</a><?php
 			},
 			'body'   => static function () use ( $pid ) {
 				printf( '<p class="project__meta">%s</p>', log_project_meta_line( $pid ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_project_meta_line()
+				echo log_field( 'video', $pid ) ? '' : log_standin_note( [ $pid ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_standin_note()
 			},
 			// Where the project stands is what this page counts: the four stages, filled as far as it has come.
 			'side'   => static function () use ( $stage ) {
@@ -177,6 +178,8 @@ while ( have_posts() ) : the_post();
 			<section class="section section--more section--wide">
 				<div class="container">
 					<h2 class="section__title"><?php echo log_title( 'פרויקטים נוספים' ); ?></h2>
+					<?php // When this project's opening already carries the line, it isn't said twice. ?>
+					<?php echo has_post_thumbnail( $pid ) ? log_standin_note( wp_list_pluck( $related->posts, 'ID' ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_standin_note() ?>
 					<div class="grid grid--projects">
 						<?php while ( $related->have_posts() ) : $related->the_post(); get_template_part( 'template-parts/card-project' ); endwhile; wp_reset_postdata(); ?>
 					</div>

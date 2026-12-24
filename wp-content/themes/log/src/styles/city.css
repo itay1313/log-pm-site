@@ -35,7 +35,7 @@
 .cty .b.is-lit { --cty-top: color-mix(in srgb, var(--night-ink) 55%, var(--night)); }
 
 /* A building the plan proposes: orange glass. See-through walls with their edges in the line, a floor line on every
-   storey, a brighter roof (src/hero/illustration.js, ghostPart). Only what is planned is orange. */
+   storey, a brighter roof. Only what is planned is orange. */
 .cty .b--ghost { opacity: 1; }
 .cty .b--ghost .w { fill: var(--works); fill-opacity: .2; stroke: var(--works); }
 .cty .b--ghost .r { fill: var(--works-light); fill-opacity: .34; stroke: var(--works-light); }
