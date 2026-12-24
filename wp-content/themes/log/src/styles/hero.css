@@ -74,48 +74,36 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-label { position: absolute; top: 0; left: 0; font: var(--fw-medium) var(--fs-small) var(--font-display); letter-spacing: .02em; color: var(--legend); white-space: nowrap; translate: -50% -50%; text-shadow: 0 1px 10px color-mix(in srgb, var(--night-deep) 95%, transparent); }
 
 /*
- * Dots. LOG's words (24.12.2026): "a small core, full of colour, and up to the real size a gradient that fades", because
- * the dots were "a bit fat" and broke "all the delicate language". So a dot is light and not a disc: a 4px core, and
- * its light falling off at once, from the logo's bright orange to its deep one, to nothing at 20px. The deep orange is
- * what keeps the light warm: bright orange thinned over navy turns to brown. No ring, no edge, nothing dark. Pointed at, the light opens and it raises its name on
- * a glass label over a thin stem, the same label the book puts on an aerial.
+ * Signs (src/hero/sign.js). A project on the map is LOG's O: a thin ring of four quarters, one for each stage, the
+ * quarter it stands in orange, the ones behind it bright and the ones to come dim. No dots and no glow (LOG,
+ * 24.12.2026: "something that is theirs"). From near by it opens into the plan's own outline and stays at its corner.
+ * Pointed at, a sign raises its name on a glass label over a thin stem, the same label the book puts on an aerial.
  */
 .hero-pins { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity var(--t-enter) ease; }
 .hero-pins, .hero-labels { clip-path: inset(var(--header-edge) 0 0); }
 .hero.is-intro .hero-pins { opacity: 0; }
 .hero.is-intro .hero-pin { pointer-events: none; }
-/* The dots land one after another, from the middle of the picture out (map3d.js). */
-.hero-pins.is-landing .hero-pin__dot { animation: pin-land var(--t-land) cubic-bezier(.34, 1.56, .64, 1) var(--wait, 0s) backwards; }
-@keyframes pin-land { from { scale: 0; } }
+/* The signs land one after another, from the middle of the picture out (map3d.js): each O draws itself, quarter after quarter. */
+.hero-pins.is-landing .hero-pin__o path { animation: o-draw calc(var(--t-land) * .5) var(--ease-out) calc(var(--wait, 0s) + var(--i) * var(--t-land) * .17) backwards; }
+@keyframes o-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes sign-in { from { opacity: 0; } }
 .hero-pin { position: absolute; top: 0; left: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
 .hero-pin[hidden] { display: none; }
-@media (pointer: coarse) { .hero-pin::before { content: ''; position: absolute; inset: -8px; } } /* 44px for a finger; map3d.js takes the nearest dot */
-.hero-pin__dot { position: absolute; inset: 0; }
-.hero-pin__dot::before, .hero-pin__dot::after { content: ''; position: absolute; inset: 0; margin: auto; border-radius: 50%; transition: scale var(--t-touch) var(--ease-out), background-color var(--t-touch); }
-.hero-pin__dot::before {
-  --deep: var(--logo-orange-deep); width: 20px; height: 20px;
-  background: radial-gradient(circle closest-side,
-    color-mix(in srgb, var(--works) 75%, transparent) 18%,
-    color-mix(in srgb, color-mix(in srgb, var(--works), var(--deep)) 43%, transparent) 40%,
-    color-mix(in srgb, var(--deep) 19%, transparent) 60%,
-    color-mix(in srgb, var(--deep) 5%, transparent) 80%, transparent);
-}
-.hero-pin__dot::after { width: 4px; height: 4px; background: var(--works); }
-/* Several projects on one spot: the same dot, its light a little wider. How many, it says when it is pointed at. */
-.hero-pin.is-cluster .hero-pin__dot::before { scale: 1.4; }
-.hero-pin.is-cluster .hero-pin__dot::after { scale: 1.25; }
-.hero-pin:is(:hover, :focus-visible) .hero-pin__dot::before { scale: 1.8; }
-.hero-pin:is(:hover, :focus-visible) .hero-pin__dot::after { scale: 1.5; }
-/* The project the camera is with: its core turns white, on the orange that surrounds it. */
-.hero-pin.is-open .hero-pin__dot::before { scale: 1.8; }
-.hero-pin.is-open .hero-pin__dot::after { background: var(--night-ink); scale: 1.75; }
+@media (pointer: coarse) { .hero-pin::before { content: ''; position: absolute; inset: -8px; } } /* 44px for a finger; map3d.js takes the nearest sign */
+.hero-pin__o { position: absolute; inset: 0; margin: auto; width: 24px; height: 24px; overflow: visible; transition: scale var(--t-touch) var(--ease-out); animation: sign-in var(--t-touch) var(--ease-out); } /* one that parts from its neighbour comes up; it doesn't jump in */
+.hero-pin__o path { fill: none; stroke: var(--night-ink); stroke-width: 1.5px; stroke-opacity: .5; transition: stroke-opacity var(--t-touch); }
+.hero-pin__o .is-past { stroke-opacity: .95; }
+.hero-pin__o .is-now { stroke: var(--works); stroke-width: 2px; stroke-opacity: 1; }
+.hero-pin:is(:hover, :focus-visible, .is-lit, .is-open) .hero-pin__o { scale: 1.4; }
+.hero-pin:is(:hover, :focus-visible, .is-lit) .hero-pin__o path { stroke-opacity: 1; }
+.hero.is-over-plan .hero-stage { cursor: pointer; }
 .hero-pin:focus-visible { outline-offset: -2px; border-radius: 50%; }
 .hero-pin__label { position: absolute; bottom: 50%; left: 50%; display: grid; justify-items: center; translate: -50% 0; opacity: 0; pointer-events: none; transition: opacity var(--t-touch); }
-.hero-pin__label i { width: var(--rule-w); height: 34px; margin-bottom: 7px; background: var(--night-ink); transform: scaleY(0); transform-origin: 50% 100%; transition: transform var(--t-touch) var(--ease-out); }
+.hero-pin__label i { width: var(--rule-w); height: 34px; margin-bottom: 13px; background: var(--night-ink); transform: scaleY(0); transform-origin: 50% 100%; transition: transform var(--t-touch) var(--ease-out); }
 .hero-pin__say { padding: .5rem 1rem .55rem; border-radius: 99px; font: var(--type-label); line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.hero-pin:is(:hover, :focus-visible, .is-open) { z-index: 2; }
-.hero-pin:is(:hover, :focus-visible) .hero-pin__label:not(:has(.hero-pin__say:empty)) { opacity: 1; }
-.hero-pin:is(:hover, :focus-visible) .hero-pin__label i { transform: none; }
+.hero-pin:is(:hover, :focus-visible, .is-open, .is-lit) { z-index: 2; }
+.hero-pin:is(:hover, :focus-visible, .is-lit) .hero-pin__label:not(:has(.hero-pin__say:empty)) { opacity: 1; }
+.hero-pin:is(:hover, :focus-visible, .is-lit) .hero-pin__label i { transform: none; }
 .hero-pin[data-lean=start] .hero-pin__say { translate: calc(50% - 18px) 0; }
 .hero-pin[data-lean=end] .hero-pin__say { translate: calc(-50% + 18px) 0; }
 

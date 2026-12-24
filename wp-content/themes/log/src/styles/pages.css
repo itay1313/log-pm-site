@@ -404,7 +404,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .plan__stage { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity var(--t-scene) var(--ease-out); -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 24%, #000 80%, transparent); } /* colour-ok: a mask */
 .plan.is-ready .plan__stage { opacity: 1; }
 .plan__stage canvas { display: block; width: 100%; height: 100%; }
-.plan__dot { pointer-events: none; }
+.plan__sign { pointer-events: none; }
 .plan__cta {
   position: absolute; inset-inline-start: var(--edge-x); bottom: clamp(1.5rem, 5vh, 3rem); z-index: 2; display: inline-flex; align-items: center; gap: .8em; min-height: 48px; font: var(--type-legend);
 }

@@ -1,11 +1,13 @@
 /**
  * The 3D layer of the home map. Mounted by hero.js. The opening screen is the map and nothing else (LOG, 23.12.2026).
  *
- *  - Dots: every public project with a place is the book's dot on a map. Pointed at, it raises its name on a glass
- *    label over a thin stem. Projects too close to tell apart share one dot, which opens on a click.
+ *  - Signs: every public project with a place is LOG's O, its orange quarter the stage it stands in (sign.js). As the
+ *    camera comes down the O opens into the plan's own outline and stays at its corner. Pointed at, a sign
+ *    raises its name on a glass label over a thin stem, and an open plan lights and is pressed anywhere on its ground.
+ *    Projects too close to tell apart share one O, which opens on a click.
  *  - A project up close: the camera comes down to it and it is shown the way "how we work" shows its plan. The boundary
  *    draws itself dashed, the ground fills, the buildings inside rise in orange, the city round it goes quiet, and its
- *    name and facts stand on the start side. The dot stays, and a press on it goes on to the project's page. Zooming in
+ *    name and facts stand on the start side. The O at its corner stays, and a press on it goes on to the project's page. Zooming in
  *    on a project by hand ends in the same place; zooming out, Escape, the browser's Back or "חזרה למפה" leaves it.
  *  - The wheel zooms, with no key to hold, and the browser never zooms the page under it. Scrolling up comes nearer;
  *    scrolling down goes back out as far as the view the visitor started from, and from there it scrolls the page,
@@ -15,7 +17,8 @@
  */
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
-import { createScene, HIGHEST, STACKED } from './scene.js';
+import { createScene, inRing, HIGHEST, STACKED } from './scene.js';
+import { SIGN, RING, beside, drawO, gather, openness, shapeOf, stageOf } from './sign.js';
 import { leaveTo } from '../motion.js';
 import { T, EASE, RISE, step } from '../motion-values.js';
 import { toLocal } from './geo.js';
@@ -32,7 +35,7 @@ const nameLines = (s) => {
 };
 const slugOf = (p) => decodeURIComponent(p.slug || '');
 const COARSE = matchMedia('(pointer: coarse)');
-const CLUSTER_PX = 16;  // dots nearer than this would touch: they become one
+const EDGE_OUT = 24;    // px outside the window a sign still counts, so the ones at its edge don't join and part as they leave
 const OVERLAP_M = 60;   // closer than this, projects can't be told apart by zooming
 const NEAR_IN = 1.7, NEAR_OUT = 2; // times a project's own distance: closer than the first it opens, farther than the second it closes
 const GESTURE = 180;    // ms without a wheel event that end one gesture
@@ -51,7 +54,7 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
   // Projects with a place on the map. A plan's own middle and size say where the camera stands to see it whole.
   const all = features
     .filter((f) => f.geometry && !f.properties.national)
-    .map((f) => { const [x, z] = toLocal(...f.geometry.coordinates); return { id: f.id, p: f.properties, x, z, ...extent(f.properties.boundary, x, z) }; });
+    .map((f) => { const [x, z] = toLocal(...f.geometry.coordinates); return { id: f.id, p: f.properties, x, z, ...extent(f.properties.boundary, x, z), ...shapeOf(f.properties.boundary), stage: stageOf(f.properties) }; });
   const shown = () => all.filter((it) => pred(it.p));
   scene.setPlans(features.filter((f) => pred(f.properties)));
   if (!reduced) await scene.warm(); // shaders compile behind the loader, not during the opening
@@ -157,7 +160,7 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
     if (reduced) show.progress(1);
     const hadFocus = panel.contains(document.activeElement);
     closePanel();
-    // The keyboard goes back to the project's dot, once the frame has laid the dots out again.
+    // The keyboard goes back to the project's sign, once the frame has laid the signs out again.
     if (fly && before) scene.moveTo({ ...before, theta: 0 }, { duration: 1.9 }).then(() => { if (hadFocus) gsap.delayedCall(0.1, () => pinOf(it)?.focus({ preventScroll: true })); });
     onFocus(null);
   }
@@ -186,7 +189,7 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
       </dl>
       ${p.page ? `<a class="btn btn--go hero-focus__go" href="${esc(p.url)}">לעמוד הפרויקט<i class="arrow" aria-hidden="true"></i></a>` : ''}`;
   }
-  /** Projects with no dot of their own to press: several on one spot, or plans of the whole country. */
+  /** Projects with no sign of their own to press: several on one spot, or plans of the whole country. */
   function list(title, items) {
     return `${back}
       <h2 class="hero-focus__title">${esc(title)}</h2>
@@ -288,7 +291,7 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
   const pointer = (e) => { const r = stage.getBoundingClientRect(); return { px: e.clientX - r.left, py: e.clientY - r.top }; };
   /**
    * Touch: one finger scrolls the page, two hold the map, and the ground under them stays under them. Read here and
-   * not by three's controls: a finger that lands on a dot or a button counts too, and iOS reports the same pinch twice.
+   * not by three's controls: a finger that lands on a sign or a button counts too, and iOS reports the same pinch twice.
    */
   let fingers = 0, grip = null; // how many are down, and where two of them stood last
   scene.controls.touches.ONE = scene.controls.touches.TWO = -1;
@@ -329,17 +332,18 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
   hero.querySelector('.hero-zoom__out')?.addEventListener('click', () => zoom(2));
   compass?.addEventListener('click', () => { hero.dispatchEvent(new CustomEvent('log:map-out')); scene.home(); });
 
-  /* ---------------------------------------------------------------- dots */
+  /* ---------------------------------------------------------------- signs */
 
-  // A pool of DOM buttons re-laid out every frame.
-  const pool = [];
-  const pinOf = (it) => pool.find((b) => !b.hidden && (b._item === it || b._cluster?.includes(it)));
-  function pinNode(i) {
-    if (!pool[i]) {
+  // One button for every sign on the map, moved every frame. It stays with its project (or the first of several), so the
+  // keyboard's focus and the pointer's hover stay where they are while signs join and part around it.
+  const pins = new Map();
+  const pinOf = (it) => [...pins.values()].find((b) => !b.hidden && (b._item === it || b._cluster?.includes(it)));
+  function pinNode(id) {
+    if (!pins.has(id)) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'hero-pin';
-      b.innerHTML = '<span class="hero-pin__dot" aria-hidden="true"></span><span class="hero-pin__label" aria-hidden="true"><span class="glass glass--dark hero-pin__say"></span><i></i></span>';
+      b.innerHTML = `${SIGN}<span class="hero-pin__label" aria-hidden="true"><span class="glass glass--dark hero-pin__say"></span><i></i></span>`;
       pinsEl.appendChild(b);
       b.addEventListener('click', (e) => {
         const key = e.detail === 0, hit = !key && COARSE.matches ? nearest(e) || b : b;
@@ -347,16 +351,55 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
         if (!hit._item) return;
         if (hit._item === focus) { if (focus.p.page) go(focus); return; }
         openProject(hit._item, { push: true });
-        if (key) intoPanel(); // Escape or "חזרה למפה" brings the focus back to the dot
+        if (key) intoPanel(); // Escape or "חזרה למפה" brings the focus back to the sign
       });
-      pool[i] = b;
+      pins.set(id, b);
     }
-    return pool[i];
+    return pins.get(id);
   }
-  // A finger's 44px round one dot reaches over its neighbours, so the dot nearest the finger is the one it meant.
+
+  /*
+   * A plan that is open on the map is pressed anywhere on its ground, and lights as the pointer comes over it. One that
+   * takes most of the window is not a place in it: that one has only its corner.
+   */
+  let over = null, pressed = null; // where the mouse stands over the map; where it, or a finger, went down
+  function planAt({ px, py }) {
+    if (focus || !scene.landed() || scene.moving() || hero.classList.contains('is-driving')) return null;
+    const [x, z] = scene.groundAt(px, py), { w, h } = scene.size();
+    let best = null;
+    for (const it of shown()) {
+      if (!(it.open >= 0.5) || it.px > 0.45 * Math.min(w, h) || (best && it.size >= best.size)) continue;
+      if (it.rings.some((ring) => inRing(x, z, ring))) best = it;
+    }
+    return best;
+  }
+  stage.addEventListener('pointermove', (e) => { over = e.pointerType === 'mouse' && !e.buttons ? pointer(e) : null; });
+  stage.addEventListener('pointerleave', () => { over = null; });
+  stage.addEventListener('pointerdown', (e) => { pressed = pointer(e); }, { capture: true });
+  stage.addEventListener('click', (e) => {
+    const at = pointer(e), from = pressed;
+    if (!from || Math.hypot(at.px - from.px, at.py - from.py) > 6) return; // it was a drag
+    const it = planAt(at);
+    if (it) openProject(it, { push: true });
+  });
+  let pointed = null; // the sign under the pointer or the keyboard's focus: its plan lights with it
+  pinsEl.addEventListener('pointerover', (e) => { pointed = e.target.closest('.hero-pin'); });
+  pinsEl.addEventListener('pointerout', () => { pointed = null; });
+  pinsEl.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) pointed = e.target; });
+  pinsEl.addEventListener('focusout', () => { pointed = null; });
+  let lit = null; // the plan that is lit, and says its name over its corner
+  function light(it) {
+    if (it === lit) return;
+    if (lit) pinOf(lit)?.classList.remove('is-lit');
+    lit = it;
+    hero.classList.toggle('is-over-plan', !!it);
+    scene.lightPlan(it?.id);
+  }
+
+  // A finger's 44px round one sign reaches over its neighbours, so the one nearest the finger is the one it meant.
   function nearest({ clientX, clientY }) {
     let best = null, d = Infinity;
-    for (const b of pool) {
+    for (const b of pins.values()) {
       if (b.hidden) continue;
       const r = b.getBoundingClientRect(), at = Math.hypot(r.left + r.width / 2 - clientX, r.top + r.height / 2 - clientY);
       if (at < d) { d = at; best = b; }
@@ -386,8 +429,8 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
       e.x += it.x; e.z += it.z; e.n++;
       m.set(c, e);
     }
-    // A name stands clear beside its dots, on their row: out to the sea on the coast, to the east inland, where
-    // other dots lie to the west. The point it hangs from is the last dot on that side.
+    // A name stands clear beside its signs, on their row: out to the sea on the coast, to the east inland, where
+    // others lie to the west. The point it hangs from is the last of them on that side.
     return [...m.values()].map((e) => ({ ...e, x: e.x / e.n, z: e.z / e.n })).sort((a, b) => b.n - a.n).slice(0, 12).map((c) => {
       const row = all.filter((it) => Math.abs(it.z - c.z) < 7000).map((it) => it.x);
       const inland = row.some((x) => x < c.x - 25000);
@@ -427,8 +470,8 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
       if (!s) return;
       // A name whose place nears the window's edge stays whole inside it; it leaves as the place itself does.
       const half = (node._w || 90) / 2 + EDGE;
-      let at = s.x + c.side * (half + 4);
-      if (at < half || at > W - half) at = s.x - c.side * (half + 4); // no room on its side: it stands on the other, never on its dot
+      let at = s.x + c.side * (half + 7);
+      if (at < half || at > W - half) at = s.x - c.side * (half + 7); // no room on its side: it stands on the other, never on its sign
       const x = half * 2 < W ? Math.min(W - half, Math.max(half, at)) : at;
       const y = s.y;
       const under = hero.classList.contains('is-driving') ? null : tools();
@@ -444,14 +487,16 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
 
   /* ---------------------------------------------------------------- frame */
 
-  let flying = false; // the opening: the markers are hidden, so they aren't laid out either
-  let ripple = false; // the dots land one after another from the middle of the picture out, once the camera is nearly there
+  /** Where a sign is on its way from the middle of its plan to the corner. */
+  const way = (from, to, k) => (from ? { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k } : to);
+  let flying = false; // the opening: the signs are hidden, so they aren't laid out either
+  let ripple = false; // the signs land one after another from the middle of the picture out, once the camera is nearly there
   const landDots = () => { ripple = !reduced; };
-  function startRipple(clusters, W, H) {
+  function startRipple(W, H) {
     ripple = false;
-    const far = clusters.map((c, i) => [i, Math.hypot(c.x - W / 2, c.y - H / 2)]).sort((a, b) => a[1] - b[1]);
+    const far = [...pins.values()].filter((b) => !b.hidden).sort((a, b) => Math.hypot(a._at.x - W / 2, a._at.y - H / 2) - Math.hypot(b._at.x - W / 2, b._at.y - H / 2));
     const gap = Math.min(0.05, 0.7 / Math.max(1, far.length));
-    far.forEach(([i], n) => pool[i].style.setProperty('--wait', `${(n * gap).toFixed(3)}s`));
+    far.forEach((b, n) => b.style.setProperty('--wait', `${(n * gap).toFixed(3)}s`));
     pinsEl.classList.remove('is-landing');
     void pinsEl.offsetWidth; // start again if the last ripple is still running
     pinsEl.classList.add('is-landing');
@@ -460,43 +505,67 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
   }
   scene.onFrame((r) => {
     if (flying) { layoutLabels(r); return; }
-    const { w: W, h: H } = scene.size(); // no layout reads in the frame: the markers move right after
+    const { w: W, h: H } = scene.size(); // no layout reads in the frame: the signs move right after
     if (focus && !scene.moving() && !scene.zooming()) { // dragged away from it
       const v = scene.view();
       if (Math.hypot(v.tx - focus.cx, v.tz - focus.cz) > Math.max(focus.span * 0.8, v.radius * 0.45)) hero.dispatchEvent(new CustomEvent('log:map-out'));
     }
-    const vis = [];
-    for (const it of focus ? [focus] : shown()) { // with one project up close, only its own dot is on the map
+    // With one project up close, only its own sign is on the map.
+    const small = [], opened = [], marks = [];
+    const inside = (s, d) => s && s.x > d && s.x < W - d && s.y > d && s.y < H - d;
+    for (const it of focus ? [focus] : shown()) {
       const s = scene.toScreen(it.x, it.z);
-      if (s && s.x > -10 && s.x < W + 10 && s.y > -10 && s.y < H + 10) vis.push({ it, s });
+      it.px = s ? it.size * s.k : 0;
+      it.open = openness(it.px);
+      if (it.open >= 0.5) opened.push([it, s]); else if (inside(s, -EDGE_OUT)) small.push({ x: s.x, y: s.y, stage: it.stage, it });
     }
-    // Greedy screen-space clustering
-    const clusters = [];
-    for (const v of vis) {
-      const c = clusters.find((c) => Math.abs(c.x - v.s.x) < CLUSTER_PX && Math.abs(c.y - v.s.y) < CLUSTER_PX);
-      if (c) { c.items.push(v.it); c.x = (c.x * (c.items.length - 1) + v.s.x) / c.items.length; c.y = (c.y * (c.items.length - 1) + v.s.y) / c.items.length; }
-      else clusters.push({ x: v.s.x, y: v.s.y, items: [v.it] });
+    /** How far (px) a place is from the nearest sign that already stands; under 0 they would touch. */
+    const room = (q, mine) => marks.reduce((d, m) => (m === mine ? d : Math.min(d, Math.hypot(m.x - q.x, m.y - q.y) - m.r - RING - 3)), Infinity);
+    marks.push(...gather(small));
+    for (const m of [...marks]) {
+      const it = m.items.length === 1 ? m.items[0].it : null;
+      if (!it || !it.open) continue;
+      const to = way(m, beside(scene.toScreen(...it.corners[0]), 0), it.open);
+      it.corner = 0;
+      if (room(to, m) >= 0) Object.assign(m, to);
     }
-    clusters.forEach((c, i) => {
-      const b = pinNode(i);
-      const it = c.items.length === 1 ? c.items[0] : null;
+    // The O of an open plan stands at one of its corners, and stays there until that corner leaves the window or another
+    // sign comes to it. With no corner free it stands on the plan's place, or wherever it has the most room.
+    for (const [it, s] of opened) {
+      const at = it.corners.map((c, i) => { const q = scene.toScreen(...c); return inside(q, 14) ? way(s, beside(q, i), it.open) : null; });
+      if (!at.some(Boolean)) continue;
+      at.push(inside(s, 14) ? { x: s.x, y: s.y } : null);
+      const free = at.map((q) => (q ? room(q) : -Infinity));
+      if (!(free[it.corner] >= 0)) { const i = free.findIndex((d) => d >= 0); it.corner = i < 0 ? free.indexOf(Math.max(...free)) : i; }
+      marks.push({ ...at[it.corner], r: RING, stage: it.stage, items: [{ it }] });
+    }
+    const still = !scene.moving() && !scene.zooming(), px = still ? Math.round : (v) => Math.round(v * 10) / 10; // sharp at rest, smooth on the move
+    const seen = new Set();
+    for (const c of marks) {
+      const it = c.items.length === 1 ? c.items[0].it : null, id = c.items[0].it.id;
+      const b = pinNode(id);
+      seen.add(id);
       b._item = it;
-      b._cluster = it ? null : c.items;
-      const open = !!it && it === focus;
+      b._cluster = it ? null : c.items.map((p) => p.it);
+      b._at = c;
+      const up = !!it && it === focus;
       const many = `${c.items.length} פרויקטים`;
-      const say = !it ? many : !open ? it.p.title : it.p.page ? 'לעמוד הפרויקט' : '';
-      const name = !it ? `${many} במקום הזה` : open ? `לעמוד הפרויקט ${it.p.title}` : `${it.p.title}${it.p.city ? `, ${it.p.city}` : ''}`;
+      const say = !it ? many : !up ? it.p.title : it.p.page ? 'לעמוד הפרויקט' : '';
+      const name = !it ? `${many} במקום הזה` : up ? `לעמוד הפרויקט ${it.p.title}` : `${it.p.title}${it.p.city ? `, ${it.p.city}` : ''}`;
       if (b._say !== say) { b._say = say; b.querySelector('.hero-pin__say').textContent = say; }
       if (b._name !== name) { b._name = name; b.setAttribute('aria-label', name); }
-      const kind = open ? 'is-open' : it ? '' : 'is-cluster';
-      if (b._kind !== kind) { b._kind = kind; b.className = `hero-pin ${kind}`.trim(); }
+      drawO(b, c.r, c.stage);
+      b.classList.toggle('is-open', up);
       const side = c.x < 150 ? 'start' : c.x > W - 150 ? 'end' : ''; // a label near the window's side leans into the map
       if (b._side !== side) { b._side = side; b.dataset.lean = side; }
-      b.style.transform = `translate(${Math.round(c.x)}px, ${Math.round(c.y)}px)`;
-      b.hidden = false;
-    });
-    for (let i = clusters.length; i < pool.length; i++) pool[i].hidden = true;
-    if (ripple) startRipple(clusters, W, H);
+      const place = `translate(${px(c.x)}px, ${px(c.y)}px)`;
+      if (b._place !== place) { b._place = place; b.style.transform = place; }
+      if (b.hidden) b.hidden = false;
+    }
+    for (const [id, b] of pins) if (!seen.has(id) && !b.hidden) b.hidden = true;
+    if (ripple) startRipple(W, H);
+    light((over && planAt(over)) || (pointed && !pointed.hidden && !focus && pointed._item?.open >= 0.5 ? pointed._item : null));
+    if (lit) pinOf(lit)?.classList.add('is-lit');
 
     layoutLabels(r);
     if (compass) compass.style.setProperty('--rot', `${(-scene.theta() * 180) / Math.PI}deg`);
@@ -514,12 +583,12 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
       hero.classList.add('is-intro');
       flying = true;
       const home = scene.homeView();
-      scene.setBeacons(all.map((it) => [it.x, it.z]), home.tx, home.tz);
+      scene.setBeacons(all, home.tx, home.tz, 1e6);
       await scene.intro({ onLand: () => { land(); landDots(); } });
     },
     /** Straight to a view, with no opening: back from a project's page, or a link to one. */
     arrive(view) { scene.arrive(view); land(); },
-    /** A map that opens on a press (/projects): it is there at once, comes a little nearer, and its dots land. */
+    /** A map that opens on a press (/projects): it is there at once, comes a little nearer, and its signs land. */
     async settle() {
       const at = scene.homeView();
       scene.arrive(reduced ? at : { ...at, radius: at.radius * 1.4, phi: 0.12 });
@@ -539,7 +608,7 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
       scene.setPlans(features.filter((f) => pred(f.properties)));
       if (!fit) return;
       if (focus) closeProject({ fly: false });
-      // The old group's dots leave at once and the new one's land as the camera gets there; its grounds come up under them.
+      // The old group's signs leave at once and the new one's land as the camera gets there; its grounds come up under them.
       if (!reduced) {
         regroup?.kill();
         pinsEl.style.opacity = '0';
@@ -581,10 +650,10 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
       if (cut) scene.finish(cut);
     },
     scene,
-    /** Every project on the map as local x/z, for the drive's beacons. */
-    points: all.map((it) => [it.x, it.z]),
+    /** Every project on the map, for the drive's signs over the country. */
+    points: all,
   };
 }
 
-/** What a group's view has to hold of one project: its dot, and the whole of a plan too big to be a dot. */
+/** What a group's view has to hold of one project: its place, and the whole of a plan too big to be one place. */
 const corners = (it) => (it.span < 8000 ? [[it.x, it.z]] : [[it.x, it.z], [it.cx - it.w / 2, it.cz - it.d / 2], [it.cx + it.w / 2, it.cz + it.d / 2]]);

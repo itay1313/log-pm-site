@@ -6,7 +6,7 @@
  *
  * Chapter 1, the whole country: the camera rises straight up from Gush Dan until all of Israel stands on the map's side
  * of the window, upright and north up as on the wall,
- * every project lights up as a beacon rippling out from where the camera stood, the figures count with them,
+ * every project's sign draws itself, rippling out from where the camera stood, the figures count with them,
  * and the legend reads in beats: one sentence of the headline at a time, alone on the line, with its own paragraph.
  *
  * Chapter 2, the build: the camera dives into one real plan and LOG's four steps happen on it. The boundary
@@ -101,7 +101,9 @@ export function initDrive(hero, map, features) {
   const figures = [...chapter.querySelectorAll('.drive-figures dd[data-count]')].map((dd) => ({ dd, n: Number(dd.dataset.count) }));
 
   const home = scene.homeView();
-  scene.setBeacons(points, home.tx, home.tz);
+  const country = () => (phone.matches ? TALL : WIDE).radius;
+  scene.setBeacons(points, home.tx, home.tz, country());
+  phone.addEventListener('change', () => scene.setBeacons(points, home.tx, home.tz, country()));
 
   // The legend reads in beats, and each beat has the reader's whole attention: one sentence of the headline
   // ("מתכננים." "מחברים." "מובילים.") stands alone on the line, large, over its own paragraph. The sentences that
