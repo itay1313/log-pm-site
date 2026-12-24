@@ -727,7 +727,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     const hotK = planUniforms.uHotK, same = planUniforms.uHot.value === hot;
     hotK.value += ((same && hot >= 0 ? 1 : 0) - hotK.value) * (1 - Math.exp(-dt * 14));
     if (!same && hotK.value < 0.06) planUniforms.uHot.value = hot;
-    setPlanFill(planFade * (0.42 - 0.3 * smooth(60000, 16000, r))); // city level: a breath of orange on the ground; the thin edge and the buildings inside it say the rest
+    setPlanFill(planFade * (0.24 - 0.12 * smooth(60000, 16000, r))); // city level: a breath of orange on the ground; the thin edge and the buildings inside it say the rest
     setPlanFillLarge(planFade * 0.14 * (1 - smooth(80000, 30000, r))); // regional plans: gone by city level
     mat.planEdge.uniforms.uOpacity.value = planFade * 0.9;
     mat.planEdgeLarge.uniforms.uOpacity.value = planFade * (0.9 - 0.65 * smooth(80000, 30000, r)); // among the streets a town's outline reads as one more road
