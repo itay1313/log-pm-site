@@ -20,6 +20,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { toLocal } from '../hero/geo.js';
+import { FILL } from '../hero/plan.js';
 import { initSmooth } from '../smooth.js';
 import { T, EASE } from '../motion-values.js';
 
@@ -166,8 +167,7 @@ export function initDrive(hero, map, features) {
     scene.setView(from);
     from = null;
     scene.setShift(slid.shift, slid.lift);
-    scene.release();
-    map.unpark();
+    map.unpark(scene.release());
     hero.classList.remove('is-driving');
     document.body.classList.add('at-map');
     tools.forEach((el) => (el.inert = false));
@@ -383,18 +383,18 @@ function buildChapter(el, scene, features, hero) {
     if (mine) scene.site({
       on: live,
       draw: span(BUILD.draw, q),
-      fill: 0.16 * span(BUILD.fill, q), // orange glass, the streets showing through
+      fill: FILL * span(BUILD.fill, q), // orange glass, the streets showing through
       rise: h,
       dim: span([0.1, 0.22], q), // the city around goes quiet: no orange outside the plan
       tint: span([BUILD.rise[0], BUILD.rise[0] + 0.05], q),
     });
 
     innerEl.style.setProperty('--scrim', span([0.08, 0.2], q).toFixed(3));
-    // Night falls over the site as the chapter ends, so the map hands over to the night road without a cut.
+    // Night falls over the site as the chapter ends, so the map hands over to the street at night without a cut.
     const fall = ease(span([0.93, 1], q));
     innerEl.style.setProperty('--fall', fall.toFixed(3));
-    // The road waits under this chapter's last screen and shows only once the night is whole (drive.css): when the
-    // chapter lifts, the road's horizon is already at its edge.
+    // The street waits under this chapter's last screen and shows only once the night is whole (drive.css): when the
+    // chapter lifts, the street is already at its edge.
     document.documentElement.classList.toggle('night-fallen', fall > 0.995);
 
     // One step at a time, under the title: it comes up into place and leaves upwards before the next arrives, the

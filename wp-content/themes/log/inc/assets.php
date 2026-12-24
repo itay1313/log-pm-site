@@ -89,7 +89,7 @@ add_filter( 'wp_script_attributes', function ( array $attrs ) {
 } );
 
 /**
- * Small inline config the JS reads: REST base, map token, measurement id.
+ * Small inline config the JS reads: REST base, measurement id.
  */
 add_action( 'wp_head', function () {
 	if ( log_is_brand_book() ) {
@@ -97,10 +97,6 @@ add_action( 'wp_head', function () {
 	}
 	$config = [
 		'rest'   => esc_url_raw( rest_url( 'log/v1/' ) ),
-		'mapbox' => [
-			'token' => function_exists( 'log_option' ) ? (string) log_option( 'mapbox_token', '' ) : '',
-			'style' => function_exists( 'log_option' ) ? (string) log_option( 'mapbox_style', '' ) : '',
-		],
 		// GA4 measurement id; loaded only after cookie consent (consent.js).
 		'ga'     => function_exists( 'log_option' ) ? (string) log_option( 'ga_id', '' ) : '',
 	];

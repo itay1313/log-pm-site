@@ -1,0 +1,129 @@
+/* ------------------------------------------------------------------ /projects: night, one bar of glass, two views */
+
+/*
+ * The page is night from end to end, like the home page (LOG, 24.12.2026): the gallery and the map lie on the same
+ * ground, so changing from one to the other never flashes, and a project's own page goes on in it. Tokens swap;
+ * components follow.
+ */
+body:is(.post-type-archive-log_project, .single-log_project) {
+  --paper: var(--plate); --paper-2: var(--plate-2); --ink: var(--legend); --slate: var(--legend-muted);
+  --rule: var(--plate-line); --rule-soft: var(--night-rule-soft); --works-deep: var(--works); --focus: var(--works);
+  color-scheme: dark; background: var(--plate); color: var(--legend);
+}
+.projects { --finder-h: 60px; --finder-top: calc(var(--header-edge) + 14px); }
+.projects-list { padding-top: calc(var(--finder-h) + var(--gap-page)); padding-bottom: var(--gap-section); min-height: 70svh; }
+
+/*
+ * The bar floats: no frame and no plate, only the ground behind it, blurred. It stands where the list begins, and stays
+ * under the header while the page goes by beneath it. Its dock takes no height, so the map lies under the bar whole.
+ */
+.finder-dock { position: sticky; z-index: 20; top: var(--finder-top); height: 0; padding-inline: var(--edge-x); }
+.finder {
+  position: relative; display: flex; align-items: center; gap: .25rem; min-height: var(--finder-h); padding: 6px; border-radius: 30px; color: var(--legend);
+  --veil: color-mix(in srgb, var(--night) 40%, transparent);
+  box-shadow: 0 24px 48px -28px var(--night-deep);
+}
+/* The glass is a layer of its own: a blur on the bar itself would hold the lists that open from it inside it. */
+.finder::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--veil); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
+.projects:not(.is-map) .finder { --veil: color-mix(in srgb, var(--night-line) 46%, transparent); } /* on the flat night of the gallery it is one shade up, or it would not be seen */
+@media (prefers-reduced-transparency: reduce) { .finder { --veil: var(--night-2) !important; } .finder::before { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+.finder :is(input, select, button) { height: 48px; margin: 0; border: 0; border-radius: 24px; background: none; color: inherit; font: var(--type-legend); line-height: 1.2; }
+.finder :is(input, select, button):focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; box-shadow: none; }
+.finder :is(select, button) { cursor: pointer; }
+
+.finder__search { flex: 1 1 12rem; min-width: 0; display: flex; align-items: center; padding-inline-start: 1.1rem; }
+.finder__search .icon { flex: none; color: var(--legend-muted); }
+.finder__search input { width: 100%; min-width: 0; padding: 0 .8rem; appearance: none; }
+.finder__search input:focus-visible { outline: none; } /* the caret and the glass's own line say it */
+.finder__search input::placeholder { color: var(--legend-muted); opacity: 1; }
+.finder__search input::-webkit-search-cancel-button { display: none; }
+.finder::after { /* the thin line runs under the bar while the visitor writes, from the start side, as under any row that is pointed at */
+  content: ''; position: absolute; inset-inline: 30px; bottom: 0; height: var(--line-w); background: var(--works); transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--t-land) var(--ease-out);
+}
+.finder:has(input:focus)::after { transform: none; }
+.finder__count { flex: none; margin: 0; font: var(--type-label); color: var(--legend-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.finder__clear { flex: none; display: grid; place-items: center; width: 44px; padding: 0; }
+.finder__clear .icon { transition: rotate var(--t-land) var(--ease-out); }
+.finder__clear:hover .icon { rotate: 90deg; }
+
+.finder__picks { flex: none; display: flex; align-items: center; }
+.finder select { appearance: none; width: auto; max-width: 13.5rem; padding: 0 1.1rem 0 2.5rem !important; field-sizing: content; text-overflow: ellipsis; white-space: nowrap; }
+@supports not (appearance: base-select) { .finder select { background: var(--icon-caret-night) left 1.1rem center / 11px 8px no-repeat; } }
+.finder select.is-set, .finder__tag { color: var(--works); }
+.finder__tag { display: flex; align-items: center; gap: .7rem; padding: 0 1.1rem; white-space: nowrap; }
+.finder__tag .icon { width: 10px; height: 10px; }
+
+/* The two views: the thin line under the one that is open. */
+.finder__view { flex: none; display: flex; margin-inline-start: .5rem; padding-inline-start: .5rem; border-inline-start: var(--rule-w) solid var(--hair); }
+.finder__view button { position: relative; min-width: 44px; padding: 0 1.1rem; color: var(--legend-muted); transition: color var(--t-touch); }
+.finder__view button::after { content: ''; position: absolute; inset-inline: 1.1rem; bottom: 8px; height: var(--line-w); background: var(--works); transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--t-land) var(--ease-out); }
+.finder__view button:is(:hover, [aria-pressed=true]) { color: var(--legend); }
+.finder__view button[aria-pressed=true]::after { transform: none; }
+.finder__open { display: none; }
+
+/*
+ * The list a filter opens is the same glass, where the browser lets a page draw it (appearance: base-select); elsewhere
+ * it is the system's own dark list.
+ */
+@supports (appearance: base-select) {
+  .finder select, .finder select::picker(select) { appearance: base-select; }
+  .finder select { display: inline-flex; align-items: center; gap: .7rem; padding: 0 1.1rem !important; }
+  .finder select::picker-icon { content: ''; flex: none; width: 11px; height: 8px; background: currentColor; -webkit-mask: var(--icon-caret) center / contain no-repeat; mask: var(--icon-caret) center / contain no-repeat; opacity: .7; transition: rotate var(--t-touch) var(--ease-out); }
+  .finder select:open::picker-icon { rotate: 180deg; }
+  .finder select::picker(select) {
+    min-width: max(anchor-size(width), 16rem); max-height: min(60svh, 27rem); margin-block-start: 14px; padding: 8px; border: 0; border-radius: 26px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--night-line) transparent;
+    background: color-mix(in srgb, var(--night) 78%, transparent); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); color: var(--legend); box-shadow: 0 32px 64px -28px var(--night-deep);
+    opacity: 0; translate: 0 -8px; transition: opacity var(--t-touch) var(--ease-out), translate var(--t-touch) var(--ease-out), overlay var(--t-touch) allow-discrete, display var(--t-touch) allow-discrete;
+  }
+  .finder select:open::picker(select) { opacity: 1; translate: 0 0; }
+  @starting-style { .finder select:open::picker(select) { opacity: 0; translate: 0 -8px; } }
+  .finder option { display: flex; align-items: center; min-height: 46px; padding: 0 1rem; border-radius: 18px; font: var(--type-legend); color: var(--legend); cursor: pointer; transition: color var(--t-touch); }
+  .finder option[hidden], .finder select:not(.is-set) option[value=""] { display: none; }
+  .finder option[value=""] { font-size: 0; } /* its words are the filter's name, which the closed list shows; in the open one it is the way back to everything */
+  .finder option[value=""]::after { content: attr(data-all); margin: 0; padding: 0; font: var(--type-legend); color: inherit; }
+  .finder option::checkmark { display: none; }
+  .finder option::before { content: ''; flex: none; width: 7px; height: 7px; margin-inline-end: .8rem; border-radius: 50%; background: var(--works); scale: 0; transition: scale var(--t-touch) var(--ease-out); }
+  .finder option:checked::before { scale: 1; }
+  .finder option::after { content: attr(data-count); margin-inline-start: auto; padding-inline-start: 2rem; font: var(--type-label); color: var(--legend-muted); font-variant-numeric: tabular-nums; }
+  .finder option:is(:hover, :focus-visible) { background: none; color: var(--works); outline: none; }
+}
+
+/* ------------------------------------------------------------------ the map view */
+
+/* The home page's map, whole: it fills the window from its top edge, the bar floats over it. */
+.site-main:has(> .projects.is-map) { padding-top: 0; background: none; }
+.projects.is-map :is(.opener, .featured, .grid--projects, .projects-more) { display: none; }
+.projects.is-filtered .featured { display: none; }
+.hero--projects { --edge: var(--screen-pad); }
+.hero--projects .hero-focus { padding-top: calc(var(--finder-top) + var(--finder-h) + var(--screen-pad)); }
+.hero--projects .hero-pins, .hero--projects .hero-labels { clip-path: inset(var(--header-edge) 0 0); }
+.projects.is-map .projects-list { min-height: 0; padding-top: var(--gap-page); padding-bottom: var(--gap-section); }
+.projects.is-map .projects-list:not(:has(> .national:not(.is-empty), > #projects-empty:not([hidden]))) { padding: 0; }
+.national.is-empty { display: none; }
+.national { margin: 0; }
+
+@media (max-width: 1000px) { .hero--projects .hero-focus { padding-top: 6rem; } }
+
+/* Narrow: the search and the two views on one row, the three filters in a sheet of the same glass under them. */
+@media (max-width: 1100px) {
+  .projects { --finder-h: 56px; --finder-top: calc(var(--header-edge) + 8px); }
+  .finder { padding: 4px; border-radius: 28px; }
+  .finder__search { flex-basis: 0; padding-inline-start: .9rem; }
+  .finder__search input { padding-inline: .6rem .2rem; }
+  .finder__view { margin-inline-start: 0; padding-inline-start: 0; border: 0; }
+  .finder__view button { padding: 0 .65rem; }
+  .finder__view button::after { inset-inline: .65rem; }
+  .finder__open { display: inline-flex; align-items: center; gap: .5rem; padding: 0 .65rem; }
+  .finder__open[data-count]:not([data-count=""])::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--works); }
+  .finder__picks {
+    position: absolute; inset-inline: 0; top: calc(100% + 8px); display: grid; padding: 8px; border-radius: 28px; box-shadow: 0 32px 64px -28px var(--night-deep);
+    background: color-mix(in srgb, var(--night) 82%, transparent); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5);
+    opacity: 0; visibility: hidden; translate: 0 -8px; transition: opacity var(--t-touch) var(--ease-out), translate var(--t-touch) var(--ease-out), visibility 0s var(--t-touch);
+  }
+  .finder.is-open .finder__picks { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+  .finder select, .finder__tag { width: 100%; max-width: none; justify-content: space-between; }
+  .finder select + select { border-top: 0; }
+}
+@media (max-width: 600px) { .finder__count, .finder:has(input:placeholder-shown) .finder__clear { display: none; } .finder__clear { width: 36px; } } /* here it clears what is written; a filter comes off in its own list */
+@media (prefers-reduced-transparency: reduce) { .finder__picks { background: var(--night-2) !important; } }

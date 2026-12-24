@@ -172,8 +172,8 @@ if (teamGrid) {
   );
 }
 
-// Projects archive: filters, gallery ↔ map toggle, URL state. The map itself loads on first toggle.
-if (document.getElementById('projects-grid') || document.getElementById('projects-map')) {
+// Projects archive: search and filters, gallery ↔ map, URL state. The map itself loads the first time it is asked for.
+if (document.getElementById('projects')) {
   import('./projects.js').then((m) => m.initProjects());
 }
 
@@ -212,21 +212,22 @@ if (document.querySelector('.project')) {
 
 // Home map: interface first, then the 3D layer (reduced motion gets the map without animation).
 const hero = document.getElementById('hero');
-if (hero) {
-  // While the map fills the screen, phones park the lane bar (the map's own tools stand on that edge); off screen the map stops drawing.
+// While a map fills the screen (home, /projects), phones park the lane bar: the map's own tools stand on that edge. Off
+// screen the map stops drawing.
+const mapStage = document.querySelector('.hero');
+if (mapStage) {
   new IntersectionObserver(([e]) => {
-    document.body.classList.toggle('at-map', e.intersectionRatio > 0.35 && !hero.classList.contains('is-driving'));
+    document.body.classList.toggle('at-map', e.intersectionRatio > 0.35 && !mapStage.classList.contains('is-driving'));
     if (document.body.classList.contains('menu-open')) return;
     if (e.isIntersecting) window.LOGhero?.resume(); else window.LOGhero?.pause();
-  }, { threshold: [0, 0.35, 0.6] }).observe(hero);
-  import('./hero.js').then((m) => m.initHero(hero)).catch((err) => { console.error(err); hero.classList.add('no-webgl'); });
+  }, { threshold: [0, 0.35, 0.6] }).observe(mapStage);
 }
+if (hero) import('./hero.js').then((m) => m.initHero(hero)).catch((err) => { console.error(err); hero.classList.add('no-webgl'); });
 
-// The road below the map: the practice areas as gantries, then the exit into the control company.
-// CSS 3D only, so it needs motion allowed, not WebGL.
-const road = document.getElementById('road');
-if (road && !matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches) {
-  import('./home/road.js').then((m) => m.initRoad(road)).catch((err) => console.error(err));
+// The street below the map: a street sign for each practice area, then the square and the control company.
+const street = document.getElementById('street');
+if (street && !matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches) {
+  import('./home/street.js').then((m) => m.initStreet(street)).catch((err) => console.error(err));
 }
 
 // Background videos: a few navy-graded loops behind white-text bands (template-parts/video-bg.php).

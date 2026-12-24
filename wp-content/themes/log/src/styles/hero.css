@@ -32,8 +32,8 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero__loading .ring-glyph .circ svg { animation: ring-turn 2.4s var(--ease-in-out) infinite; }
 .hero.is-ready .hero__loading, .hero.no-webgl .hero__loading { opacity: 0; scale: .8; }
 /*
- * The ring glyph: the logo's O as the line system's split circle, drawn in the line's one weight. It has one job, to
- * say the map is loading, and turns only while it does.
+ * The ring glyph: the logo's O as the line system's split circle, drawn in the line's one weight. It says "this
+ * turns": the map is loading, the square is ahead, the way to one of LOG's two worlds. It never stands as decoration.
  */
 .ring-glyph .circ { display: block; width: 100%; }
 .ring-glyph .circ path { vector-effect: non-scaling-stroke; stroke-width: var(--line-w); }
@@ -71,8 +71,9 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-label { position: absolute; top: 0; left: 0; font: var(--fw-medium) var(--fs-small) var(--font-display); letter-spacing: .02em; color: var(--legend); white-space: nowrap; translate: -50% -50%; text-shadow: 0 1px 10px color-mix(in srgb, var(--night-deep) 95%, transparent); }
 
 /*
- * Dots: every project is the dot the book sets on a map (07, "זכוכית"): small, filled, orange, in a soft halo of its own
- * colour. Pointed at, it raises its name on a glass label over a thin stem, the same label the book puts on an aerial.
+ * Dots (LOG, 24.12.2026): a small full core, and its own colour fading out round it to the size the dot really has. No
+ * ring, no frame, nothing dark: it lights the place it stands on. Pointed at, the light opens and it raises its name on
+ * a glass label over a thin stem, the same label the book puts on an aerial.
  */
 .hero-pins { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity var(--t-enter) ease; }
 .hero-pins, .hero-labels { clip-path: inset(var(--header-edge) 0 0); }
@@ -83,13 +84,19 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 @keyframes pin-land { from { scale: 0; } }
 .hero-pin { position: absolute; top: 0; left: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
 .hero-pin[hidden] { display: none; }
-.hero-pin__dot {
-  position: absolute; inset: 10px; border-radius: 50%; background: var(--works);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--night) 70%, transparent), 0 0 0 4px color-mix(in srgb, var(--works) 32%, transparent); transition: scale var(--t-touch) var(--ease-out), box-shadow var(--t-touch) var(--ease-out);
-}
-.hero-pin.is-cluster .hero-pin__dot { box-shadow: 0 0 0 1px color-mix(in srgb, var(--night) 70%, transparent), 0 0 0 4px color-mix(in srgb, var(--works) 32%, transparent), 0 0 0 8px color-mix(in srgb, var(--works) 14%, transparent); }
-.hero-pin:is(:hover, :focus-visible, .is-open) .hero-pin__dot { box-shadow: 0 0 0 1px color-mix(in srgb, var(--night) 70%, transparent), 0 0 0 7px color-mix(in srgb, var(--works) 34%, transparent); }
-.hero-pin.is-open .hero-pin__dot { scale: 1.25; }
+@media (pointer: coarse) { .hero-pin::before { content: ''; position: absolute; inset: -8px; } } /* 44px for a finger; map3d.js takes the nearest dot */
+.hero-pin__dot { position: absolute; inset: 0; }
+.hero-pin__dot::before, .hero-pin__dot::after { content: ''; position: absolute; inset: 0; margin: auto; border-radius: 50%; transition: scale var(--t-touch) var(--ease-out), background-color var(--t-touch); }
+.hero-pin__dot::before { width: 28px; height: 28px; scale: .86; background: radial-gradient(circle closest-side, color-mix(in srgb, var(--works) 62%, transparent) 14%, color-mix(in srgb, var(--works) 30%, transparent) 42%, color-mix(in srgb, var(--works) 9%, transparent) 72%, transparent); }
+.hero-pin__dot::after { width: 6px; height: 6px; background: var(--works); }
+/* Several at one place: the same core, a wider light. */
+.hero-pin.is-cluster .hero-pin__dot::before { scale: 1.4; }
+.hero-pin.is-cluster .hero-pin__dot::after { scale: 1.17; }
+.hero-pin:is(:hover, :focus-visible) .hero-pin__dot::before { scale: 1.7; }
+.hero-pin:is(:hover, :focus-visible) .hero-pin__dot::after { scale: 1.34; }
+/* The open project's dot stands on its own orange ground: there the core is white, so it is still the brightest point. */
+.hero-pin.is-open .hero-pin__dot::before { scale: 1.7; }
+.hero-pin.is-open .hero-pin__dot::after { background: var(--night-ink); scale: 1.34; }
 .hero-pin:focus-visible { outline-offset: -2px; border-radius: 50%; }
 .hero-pin__label { position: absolute; bottom: 50%; left: 50%; display: grid; justify-items: center; translate: -50% 0; opacity: 0; pointer-events: none; transition: opacity var(--t-touch); }
 .hero-pin__label i { width: var(--rule-w); height: 34px; margin-bottom: 7px; background: var(--night-ink); transform: scaleY(0); transform-origin: 50% 100%; transition: transform var(--t-touch) var(--ease-out); }

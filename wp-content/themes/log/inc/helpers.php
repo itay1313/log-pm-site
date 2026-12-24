@@ -154,10 +154,26 @@ function log_project_meta_line( int $id ): string {
 }
 
 /**
- * Lower-case haystack for the client-side search on cards and lists: name, city, authority.
+ * Lower-case haystack for the client-side search on cards and lists: name, city, authority, client, plan number.
  */
 function log_project_search_text( int $id ): string {
-	return mb_strtolower( get_the_title( $id ) . ' ' . log_project_place( $id ) );
+	return mb_strtolower( implode( ' ', array_filter( [ get_the_title( $id ), log_project_place( $id ), ( $c = log_project_client( $id ) ) ? get_the_title( $c ) : '', log_field( 'plan_number', $id ) ] ) ) );
+}
+
+/**
+ * What a card or a list row carries for the client-side search and filters (src/filter.js), as data-* attributes.
+ */
+function log_project_data( int $id ): string {
+	$data = [
+		'id'        => (string) $id,
+		'type'      => log_project_plan_type( $id ),
+		'stage'     => log_project_stage( $id )['slug'],
+		'client'    => rawurldecode( log_project_client( $id )?->post_name ?? '' ),
+		'domain'    => log_first_term_slug( $id, 'log_domain' ) ?? '',
+		'authority' => rawurldecode( log_first_term_slug( $id, 'log_authority' ) ?? '' ),
+		'search'    => log_project_search_text( $id ),
+	];
+	return implode( ' ', array_map( static fn( $k, $v ) => sprintf( 'data-%s="%s"', $k, esc_attr( $v ) ), array_keys( $data ), $data ) );
 }
 
 /**
@@ -177,37 +193,38 @@ function log_public_projects(): array {
 }
 
 /**
- * The three filters with their options and counts over the given projects (spec v6 §8–9).
- * Option values are decoded slugs (Hebrew authority slugs are stored encoded).
+ * The three filters with their options and counts over the given projects: plan type, planning status, client
+ * (LOG, 24.12.2026: a visitor looks for a kind of plan and for whom it was done, not for a practice area or an authority).
  *
  * @param WP_Post[] $projects
- * @return array<string, array{label:string, options:array<int, array{value:string, name:string, count:int}>}>
+ * @return array<string, array{label:string, all:string, options:array<int, array{value:string, name:string, count:int}>}>
  */
 function log_project_filters( array $projects ): array {
-	$out = [];
-	foreach ( [ 'domain' => [ 'log_domain', 'תחום' ], 'stage' => [ 'log_stage', 'שלב או סטטוס' ], 'authority' => [ 'log_authority', 'רשות' ] ] as $param => [ $tax, $label ] ) {
-		$counts = [];
-		foreach ( $projects as $p ) {
-			foreach ( wp_get_post_terms( $p->ID, $tax, [ 'fields' => 'slugs' ] ) as $slug ) {
-				$counts[ $slug ] = ( $counts[ $slug ] ?? 0 ) + 1;
-			}
+	$found = [ 'type' => [], 'stage' => [], 'client' => [] ]; // value => [ name, count ]
+	$add   = static function ( string $key, string $value, string $name ) use ( &$found ): void {
+		if ( $value !== '' ) {
+			$found[ $key ][ $value ] = [ $name, ( $found[ $key ][ $value ][1] ?? 0 ) + 1 ];
 		}
-		$terms = $tax === 'log_domain' ? log_ordered_terms( $tax, true ) : get_terms( [ 'taxonomy' => $tax, 'hide_empty' => true ] );
-		if ( ! is_array( $terms ) ) {
-			continue;
-		}
-		if ( $tax === 'log_stage' ) { // 1, 2, 3, 4, then completed
-			$rank = array_flip( array_keys( log_stage_terms() ) );
-			usort( $terms, static fn( $a, $b ) => ( $rank[ $a->slug ] ?? 99 ) <=> ( $rank[ $b->slug ] ?? 99 ) );
-		}
+	};
+	foreach ( $projects as $p ) {
+		$type   = log_project_plan_type( $p->ID );
+		$stage  = log_project_stage( $p->ID );
+		$client = log_project_client( $p->ID );
+		$add( 'type', $type, $type );
+		$add( 'stage', $stage['slug'], $stage['name'] );
+		$add( 'client', rawurldecode( $client?->post_name ?? '' ), $client ? html_entity_decode( get_the_title( $client ), ENT_QUOTES, 'UTF-8' ) : '' );
+	}
+	// Types from the general to the particular, stages in the order they happen, clients by name.
+	$rank  = [ 'type' => array_flip( [ 'מדיניות', 'מתארית', 'מפורטת', 'אחר' ] ), 'stage' => array_flip( array_keys( log_stage_terms() ) ) ];
+	$out   = [];
+	foreach ( [ 'type' => [ 'סוג תכנית', 'כל הסוגים' ], 'stage' => [ 'סטטוס תכנוני', 'כל הסטטוסים' ], 'client' => [ 'לקוח', 'כל הלקוחות' ] ] as $key => [ $label, $all ] ) {
+		uksort( $found[ $key ], static fn( $a, $b ) => isset( $rank[ $key ] ) ? ( $rank[ $key ][ $a ] ?? 99 ) <=> ( $rank[ $key ][ $b ] ?? 99 ) : strcoll( $found[ $key ][ $a ][0], $found[ $key ][ $b ][0] ) );
 		$options = [];
-		foreach ( $terms as $t ) {
-			if ( ! empty( $counts[ $t->slug ] ) ) {
-				$options[] = [ 'value' => rawurldecode( $t->slug ), 'name' => $t->name, 'count' => $counts[ $t->slug ] ];
-			}
+		foreach ( $found[ $key ] as $value => [ $name, $count ] ) {
+			$options[] = [ 'value' => (string) $value, 'name' => $name, 'count' => $count ];
 		}
 		if ( $options ) {
-			$out[ $param ] = [ 'label' => $label, 'options' => $options ];
+			$out[ $key ] = [ 'label' => $label, 'all' => $all, 'options' => $options ];
 		}
 	}
 	return $out;
@@ -328,7 +345,7 @@ function log_own_photo( string $file, string $alt, int $height ): string {
 
 /**
  * The control company's three roles: the rows the editor wrote on the control page, or this fallback copy.
- * The control page lists them in full and the home page's exit into the control company shows the same three,
+ * The control page lists them in full and the home page's way into the control company shows the same three,
  * so both read them from here. tools/sync-text-defaults.py copies this fallback into the page's ACF group.
  *
  * @return array<int, array{name?: string, text?: string}>

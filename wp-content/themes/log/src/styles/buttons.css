@@ -22,7 +22,7 @@
   transition: scale var(--t-touch) var(--ease-out);
 }
 /* On night grounds, and on anything that lies on a photograph, the line and the legend are white. */
-:is(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .road, .bk-night, body.page-template-page-control) .btn,
+:is(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .street, .bk-night, body.page-template-page-control) .btn,
 :is(.menu-toggle, .gantry__close, .hero-area, .hero-zoom, .hero-compass) { --k-line: var(--night-ink); }
 /* Over the map the glass is a touch darker: roads and roofs run under the words. */
 :is(.hero-area, .hero-zoom, .hero-compass) { background: color-mix(in srgb, var(--night) 34%, transparent); }

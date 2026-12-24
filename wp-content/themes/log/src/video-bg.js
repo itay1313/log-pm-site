@@ -29,12 +29,15 @@ export function initVideoBg(nodes) {
     if (it.seen) video.play().catch(() => {}); // autoplay refused (Low Power Mode): the poster stays
     else video.pause();
   };
-  const sync = () => items.forEach((it) => {
-    it.btn.hidden = still.matches || lean;
-    it.btn.setAttribute('aria-pressed', String(stopped));
-    it.el.classList.toggle('is-stopped', stopped);
-    update(it);
-  });
+  const sync = () => {
+    document.documentElement.classList.toggle('films-off', stopped); // the clients' strip rests with them (pages.css)
+    items.forEach((it) => {
+      it.btn.hidden = still.matches || lean;
+      it.btn.setAttribute('aria-pressed', String(stopped));
+      it.el.classList.toggle('is-stopped', stopped);
+      update(it);
+    });
+  };
 
   // Two lines of sight: a screen ahead to fetch, the window itself to play.
   const watch = (key, rootMargin) => new IntersectionObserver((entries) => entries.forEach((e) => {

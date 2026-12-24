@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const LOG_MAP_TRANSIENT = 'log_map_geojson_v8'; // v8: the home map's three groups (area)
+const LOG_MAP_TRANSIENT = 'log_map_geojson_v9'; // v9: plan type and client, which /projects filters by
 
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'log/v1', '/map', [
@@ -61,6 +61,7 @@ function log_build_map_geojson(): array {
 		$stage    = log_project_stage( $id );
 		$domain   = log_first_term( $id, 'log_domain' );
 		$auth     = log_first_term( $id, 'log_authority' );
+		$client   = log_project_client( $id );
 		$num      = static fn( $v ) => ( $v === null || $v === '' ) ? null : (float) $v;
 
 		$props = [
@@ -70,7 +71,9 @@ function log_build_map_geojson(): array {
 			'page'       => $page,
 			'url'        => $page ? get_permalink( $p ) : null,
 			'city'       => log_field( 'city', $id, '' ),
-			'client'     => ( $c = log_field( 'client', $id ) ) ? html_entity_decode( get_the_title( (int) $c ), ENT_QUOTES, 'UTF-8' ) : null,
+			'type'       => log_project_plan_type( $id ) ?: null,
+			'client'     => $client ? rawurldecode( $client->post_name ) : null,
+			'clientName' => $client ? html_entity_decode( get_the_title( $client ), ENT_QUOTES, 'UTF-8' ) : null,
 			'authority'  => $auth ? rawurldecode( $auth->slug ) : null, // Hebrew slugs are stored encoded
 			'authorityName' => $auth ? html_entity_decode( $auth->name, ENT_QUOTES, 'UTF-8' ) : null,
 			'domain'     => $domain?->slug,
