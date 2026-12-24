@@ -741,7 +741,7 @@ body:not(.home) .section--clients { padding-bottom: 0; }
 .site-footer__list a, .site-footer .link-button { font: var(--type-legend); text-decoration: none; }
 .site-footer__list a:hover, .site-footer .link-button:hover { color: var(--works); }
 .site-footer__copy { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0; font-size: var(--fs-small); }
-.site-footer__credit a { color: var(--legend); text-decoration: none; }
+.site-footer__credit a { color: var(--legend); text-decoration: underline var(--rule-w) var(--hair-strong); text-underline-offset: .25em; }
 .site-footer__credit a:hover, .site-footer__credit a:focus-visible { color: var(--works); }
 .site-footer__nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem; }
 
