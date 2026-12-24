@@ -1,8 +1,11 @@
 <?php
 /**
  * The control company (spec v6 §11): LOG's second world, kept apart from project management.
- * Blocks: opening, what it does, three roles, method, team (unit "חברת הבקרה"), numbers (approved
- * control data only), professional items (knowledge marked "קשור לבקרה"), partners. The footer's call is the page's
+ * No photographs and no film: LOG asked for a page of its own, plain and informative, told in drawings (24.12.2026).
+ * One drawing stays beside the words from the opening through what the company does and its three roles, and changes
+ * with them (src/control/control.js); the method is four small drawings of the same dots.
+ * Blocks: opening, what it does, three roles and the bodies round the table, method, team (unit "חברת הבקרה"), numbers
+ * (approved control data only), professional items (knowledge marked "קשור לבקרה"). The footer's call is the page's
  * contact, and carries the control topic to the form.
  * Nothing here comes from the projects data, and control data never reaches the projects map.
  * The way back to project management is the twin button.
@@ -19,6 +22,7 @@ $method = log_rows( 'method', [
 ] );
 $numbers  = array_filter( log_rows( 'numbers', [] ), static fn( $n ) => ! empty( $n['value'] ) && ! empty( $n['approved'] ) ); // approved control data only
 $partners = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', log_text( 'partners', "הרשות הממשלתית להתחדשות עירונית\nמינהלות להתחדשות עירונית\nמוסדות תכנון\nמשרדי ממשלה" ) ) ) );
+$round    = count( $roles ) >= 3 && count( $partners ) >= 2 && count( $partners ) <= 6; // the third role's drawing seats them; otherwise they stand as a list
 
 $unit = get_term_by( 'slug', 'control', 'log_unit' );
 $team = $unit ? new WP_Query( [
@@ -36,63 +40,63 @@ $items = new WP_Query( [
 	'meta_query'     => [ [ 'key' => 'is_control', 'value' => '1' ] ],
 ] );
 ?>
-<section class="control-hero opener-hang">
-	<?php
-	get_template_part( 'template-parts/opener', null, [
-		'tag'   => 'div',
-		'title' => log_title( log_text( 'hero_title', 'חברת הבקרה' ), true ),
-		'media' => static function () {
-			get_template_part( 'template-parts/video-bg', null, [ 'name' => 'control-city' ] );
-		},
-		'body'  => static function () {
-			?><p class="opener__lede"><?php echo esc_html( log_text( 'hero_eyebrow', 'לוג היא חברת הבקרה של הרשות הממשלתית להתחדשות עירונית.' ) ); ?></p><?php
-		},
-	] );
-	?>
-	<figure class="opener-hang__media control-hero__media">
+<div class="control-story is-plain" style="--beats: <?php echo max( 1, count( $roles ) ); ?>">
+	<script>document.currentScript.parentElement.classList.remove('is-plain')</script><?php // without scripts the words stand alone, in order ?>
+
+	<div class="control-story__text">
 		<?php
-		// The page's own picture; until it has one, LOG's aerial photograph; without either, a slot only editors see.
-		$own = has_post_thumbnail() ? '' : log_own_photo( 'aerial.jpg', 'כיכר, כבישים ושכונת מגורים במבט מהאוויר', 875 );
-		if ( has_post_thumbnail() ) :
-			the_post_thumbnail( 'log-wide', [ 'fetchpriority' => 'high' ] );
-		elseif ( $own ) :
-			echo $own; // phpcs:ignore WordPress.Security.EscapeOutput
-		elseif ( current_user_can( 'edit_pages' ) ) :
-			?><span class="placeholder placeholder--media">מקום לתמונת פתיחה (רק עורכים רואים את זה)</span><?php
-		endif;
+		get_template_part( 'template-parts/opener', null, [
+			'title' => log_title( log_text( 'hero_title', 'חברת הבקרה' ), true ),
+			'n'     => '', // the country stands where a page's number does
+			'class' => 'opener--tall',
+			'body'  => static function () {
+				?><p class="opener__lede"><?php echo esc_html( log_text( 'hero_eyebrow', 'לוג היא חברת הבקרה של הרשות הממשלתית להתחדשות עירונית.' ) ); ?></p><?php
+			},
+		] );
 		?>
-	</figure>
-</section>
 
-<section class="section" data-section="what">
-	<div class="container">
-		<h2 class="section__title"><?php echo log_title( log_text( 'what_title', 'מה הפעילות' ) ); ?></h2>
-		<div class="section__prose">
-			<?php if ( get_the_content() ) : the_content(); else : ?>
-				<p>כחברת הבקרה, לוג מלווה את פרויקטי הפינוי-בינוי בכל הארץ ומחזיקה עבור הרשות את תמונת המצב הלאומית.</p>
-				<p>ההחלטות של הרשות נשענות על הנתונים האלה: איפה להשקיע, מה לקדם, ואיפה צריך להתערב.</p>
-			<?php endif; ?>
-		</div>
-	</div>
-</section>
+		<section class="control-what" data-section="what">
+			<h2 class="section__title"><?php echo log_title( log_text( 'what_title', 'מה הפעילות' ) ); ?></h2>
+			<div class="section__prose">
+				<?php if ( get_the_content() ) : the_content(); else : ?>
+					<p>כחברת הבקרה, לוג מלווה את פרויקטי הפינוי-בינוי בכל הארץ ומחזיקה עבור הרשות את תמונת המצב הלאומית.</p>
+					<p>ההחלטות של הרשות נשענות על הנתונים האלה: איפה להשקיע, מה לקדם, ואיפה צריך להתערב.</p>
+				<?php endif; ?>
+			</div>
+		</section>
 
-<section class="section section--roles" data-section="roles">
-	<div class="container">
-		<h2 class="section__title"><?php echo log_title( log_text( 'roles_title', 'שלושה תפקידים' ) ); ?></h2>
-		<ol class="roles">
-			<?php foreach ( $roles as $i => $r ) : ?>
-				<li class="roles__item"><?php echo log_stage_ring( $i + 1 ); ?><h3><?php echo esc_html( $r['name'] ?? '' ); ?></h3><p><?php echo esc_html( $r['text'] ?? '' ); ?></p></li>
-			<?php endforeach; ?>
-		</ol>
+		<section class="control-roles" data-section="roles">
+			<div class="control-roles__panel">
+				<h2 class="section__title"><?php echo log_title( log_text( 'roles_title', 'שלושה תפקידים' ) ); ?></h2>
+				<ol class="control-roles__list">
+					<?php foreach ( array_values( $roles ) as $k => $r ) : ?>
+						<li class="control-role" style="--k: <?php echo (int) $k; ?>"><h3><?php echo esc_html( $r['name'] ?? '' ); ?></h3><p><?php echo esc_html( $r['text'] ?? '' ); ?></p></li>
+					<?php endforeach; ?>
+				</ol>
+			</div>
+		</section>
 	</div>
-</section>
+
+	<?php // The drawing. The bodies are words, so they stand in the page; the canvas only puts them round the table. ?>
+	<div class="control-stage">
+		<canvas class="control-stage__canvas" aria-hidden="true"></canvas>
+		<div class="control-stage__box" aria-hidden="true"></div>
+		<?php if ( $round ) : ?>
+			<div class="control-bodies">
+				<h2 class="screen-reader-text"><?php echo esc_html( log_text( 'partners_title', 'שותפי העבודה' ) ); ?></h2>
+				<ul><?php foreach ( $partners as $p ) : ?><li><?php echo esc_html( $p ); ?></li><?php endforeach; ?></ul>
+			</div>
+		<?php endif; ?>
+		<p class="control-stage__key" aria-hidden="true"><span class="control-stage__on">מתקדם</span><span class="control-stage__off">נתקע</span><span class="control-stage__with"><?php echo esc_html( log_text( 'partners_title', 'שותפי העבודה' ) ); ?></span><span class="control-stage__log">לוג</span><span><i>התרשים</i> להמחשה</span></p>
+	</div>
+</div>
 
 <section class="section section--method section--wide" data-section="method">
 	<div class="container">
 		<h2 class="section__title"><?php echo log_title( log_text( 'method_title', 'שיטת העבודה' ) ); ?></h2>
-		<ol class="process">
+		<ol class="method">
 			<?php foreach ( array_slice( $method, 0, 4 ) as $i => $m ) : ?>
-				<li><?php echo log_stage_ring( $i + 1 ); ?><h3><?php echo esc_html( $m['name'] ?? '' ); ?></h3><p><?php echo esc_html( $m['text'] ?? '' ); ?></p></li>
+				<li class="method__step"><?php get_template_part( 'template-parts/figure-method', null, [ 'step' => $i ] ); ?><h3><?php echo esc_html( $m['name'] ?? '' ); ?></h3><p><?php echo esc_html( $m['text'] ?? '' ); ?></p></li>
 			<?php endforeach; ?>
 		</ol>
 	</div>
@@ -133,7 +137,7 @@ $items = new WP_Query( [
 	</section>
 <?php endif; ?>
 
-<?php if ( $partners ) : ?>
+<?php if ( $partners && ! $round ) : ?>
 	<section class="section section--partners" data-section="partners">
 		<div class="container">
 			<h2 class="section__title"><?php echo log_title( log_text( 'partners_title', 'שותפי העבודה' ) ); ?></h2>
