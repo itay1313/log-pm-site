@@ -137,7 +137,7 @@ while ( have_posts() ) : the_post();
 						<h2>תמונות ותרשימים</h2>
 						<div class="gallery__grid">
 							<?php foreach ( $gallery as $img ) : ?>
-								<figure><img src="<?php echo esc_url( $img['sizes']['log-card'] ?? $img['url'] ); ?>" data-full="<?php echo esc_url( $img['sizes']['log-wide'] ?? $img['url'] ); ?>" alt="<?php echo esc_attr( $img['alt'] ); ?>" loading="lazy"><?php if ( $img['caption'] ) : ?><figcaption><?php echo esc_html( $img['caption'] ); ?></figcaption><?php endif; ?></figure>
+								<figure><?php echo log_gallery_img( $img, '(max-width: 560px) 92vw, 400px', [ 'data-full' => $img['sizes']['log-wide'] ?? $img['url'] ] ); /* phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_gallery_img() */ ?><?php if ( $img['caption'] ) : ?><figcaption><?php echo esc_html( $img['caption'] ); ?></figcaption><?php endif; ?></figure>
 							<?php endforeach; ?>
 						</div>
 					</section>

@@ -133,7 +133,7 @@ if ( ! $galleries ) { // stock, until the page gets LOG's own pictures; one real
 				<?php foreach ( $galleries as $name => $gallery ) : if ( ! is_array( $gallery ) ) { continue; } ?>
 					<figure class="offices__item">
 						<div class="offices__gallery">
-							<?php foreach ( array_slice( $gallery, 0, 6 ) as $img ) : ?><img src="<?php echo esc_url( $img['sizes']['log-card'] ?? $img['url'] ); ?>" alt="<?php echo esc_attr( $img['alt'] ); ?>" loading="lazy"><?php endforeach; ?>
+							<?php foreach ( array_slice( $gallery, 0, 6 ) as $img ) : ?><?php echo log_gallery_img( $img, '(max-width: 900px) 31vw, 340px' ); /* phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_gallery_img() */ ?><?php endforeach; ?>
 						</div>
 						<figcaption><?php echo esc_html( $name ); ?></figcaption>
 					</figure>
