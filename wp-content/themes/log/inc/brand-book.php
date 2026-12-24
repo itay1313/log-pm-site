@@ -57,10 +57,18 @@ function log_bk_open( string $n, string $label, string $class = '', string $grou
  * is orange from the crossing to the edge and runs out into grey through a short smear (LOG, 2.12.2026: "the line to
  * build the whole language on"). Paper sheets carry the same horizontal line as their folio.
  */
-const LOG_BK_CROSS = [ 139, 603 ];
+const LOG_BK_CROSS = [ 139, 588 ];
 
 function log_bk_cross( int $x = LOG_BK_CROSS[0], int $y = LOG_BK_CROSS[1] ): string {
 	return sprintf( '<span class="bk-cross" style="--x: %d; --y: %d" aria-hidden="true"><i class="bk-cross__v"></i><i class="bk-cross__h"></i><i class="bk-cross__dot"></i></span>', $x, $y );
+}
+
+/**
+ * Figures that stand on a line and touch it (LOG, 24.12.2026). A round figure is drawn a hair below the baseline, so a
+ * line at the baseline cuts it: each round one is lifted by that much (.is-round), and all of them touch in one height.
+ */
+function log_bk_figures( string $n ): string {
+	return preg_replace_callback( '/\d/', static fn( array $d ) => '<span' . ( strpos( '035689', $d[0] ) !== false ? ' class="is-round"' : '' ) . '>' . $d[0] . '</span>', esc_html( $n ) );
 }
 
 /**
@@ -75,14 +83,15 @@ function log_bk_opener( string $n ): void {
 	// Two chapters open on the place drawn instead of photographed: the one that sets the grounds, and the one with the map.
 	$drawn    = [ '09' => 5, '12' => 31 ][ $n ] ?? 0;
 	printf(
-		'<section class="bk-page bk-page--night bk-opener" id="ch-%1$s" data-chapter="%1$s" data-name="%2$s" aria-label="פרק %1$s: %2$s" style="--y: %5$d; --focus: %6$d%%">%3$s%4$s<p class="bk-opener__n" aria-hidden="true">%1$s</p><div class="bk-opener__body"><p class="bk-kicker bk-kicker--works">פרק %1$s מתוך %7$d</p>',
+		'<section class="bk-page bk-page--night bk-opener" id="ch-%1$s" data-chapter="%1$s" data-name="%2$s" aria-label="פרק %1$s: %2$s" style="--y: %5$d; --focus: %6$d%%">%3$s%4$s<p class="bk-opener__n" aria-hidden="true">%8$s</p><div class="bk-opener__body"><p class="bk-kicker bk-kicker--works">פרק %1$s מתוך %7$d</p>',
 		esc_attr( $n ),
 		esc_attr( $chapters[ $n ] ?? '' ),
 		$drawn ? log_city( [ 'seed' => $drawn, 'cols' => 15, 'rows' => 9, 'scale' => 0.74, 'theta' => 30 + $drawn % 9, 'cx' => 0.36, 'cy' => 0.62, 'class' => 'bk-opener__city' ] ) : log_bk_photo( $photo, '', 'bk-photo--bleed', 'dark' ), // phpcs:ignore WordPress.Security.EscapeOutput
 		log_bk_cross(), // phpcs:ignore WordPress.Security.EscapeOutput
 		LOG_BK_CROSS[1],
 		[ 30, 62, 46, 78, 20 ][ $i % 5 ],
-		count( $chapters )
+		count( $chapters ),
+		log_bk_figures( $n ) // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_bk_figures()
 	);
 	log_bk_title( $chapters[ $n ] ?? '', 'h2', 'bk-title--opener' );
 	echo '</div>';
@@ -184,11 +193,18 @@ function log_bk_dotted( string $html ): string {
 
 /** A headline. $text comes without its full stop: the stop is added as the page's orange dot. */
 function log_bk_title( string $text, string $tag = 'h2', string $class = '' ): void {
+	// The empty side of each opening letter in Rubik Black, in thousandths of its size. The headline moves out by it, so
+	// its ink and not its box starts on the sheet's edge, under the label and over the sentence (LOG, 24.12.2026).
+	static $bearing = [
+		'א' => 33, 'ב' => 21, 'ג' => 14, 'ד' => 12, 'ה' => 27, 'ו' => 46, 'ז' => 11, 'ח' => 32, 'ט' => 20, 'י' => 42, 'כ' => 21,
+		'ל' => 14, 'מ' => 32, 'נ' => 16, 'ס' => 15, 'ע' => 34, 'פ' => 19, 'צ' => 35, 'ק' => 8, 'ר' => 31, 'ש' => 39, 'ת' => 32,
+	];
 	printf(
-		'<%1$s class="bk-title %2$s">%3$s</%1$s>',
+		'<%1$s class="bk-title %2$s" style="--bearing: %4$d">%3$s</%1$s>',
 		tag_escape( $tag ),
 		esc_attr( $class ),
-		log_bk_dotted( wp_kses( $text, [ 'br' => [] ] ) ) // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above
+		log_bk_dotted( wp_kses( $text, [ 'br' => [] ] ) ), // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above
+		$bearing[ mb_substr( trim( $text ), 0, 1 ) ] ?? 0 // phpcs:ignore WordPress.Security.EscapeOutput -- a number
 	);
 }
 

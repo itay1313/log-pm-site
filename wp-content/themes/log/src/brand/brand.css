@@ -143,20 +143,21 @@ img, svg { display: block; max-width: 100%; }
 
 /* The head: the chapter's label, the headline closed by the page's one orange dot, one sentence. */
 .bk-head { position: relative; z-index: 1; flex: none; }
-.bk-kicker { font: var(--fw-medium) var(--fs-kicker)/1.2 var(--font-display); color: var(--muted); }
+.bk-kicker { margin-inline-start: -.06em; font: var(--fw-medium) var(--fs-kicker)/1.2 var(--font-display); color: var(--muted); }
 .bk-kicker b { font-weight: var(--fw-bold); color: var(--works-deep); font-variant-numeric: tabular-nums; }
 .bk-kicker--works { color: var(--works-deep); }
 .bk-head .bk-kicker { margin-bottom: calc(10 * var(--q)); }
 .bk-title {
   font: var(--fw-headline) var(--fs-title)/.98 var(--font-headline);
   letter-spacing: var(--track-headline);
+  margin-inline-start: calc(var(--bearing, 0) * -.001em); /* the first letter's ink on the edge (log_bk_title) */
   padding-bottom: .06em; /* room for the descenders inside the line mask */
 }
 /* The page's one orange dot is round: Rubik's own period is a soft square. The period stays in the text (it is read),
    inside a small round box that sits on the baseline (overflow: hidden puts an inline-block's baseline at its foot). */
 .bk-end { white-space: nowrap; }
 .bk-dot { display: inline-block; width: .2em; height: .2em; margin-inline-start: .05em; overflow: hidden; border-radius: 50%; background: var(--works); color: transparent; font-style: normal; line-height: 0; vertical-align: baseline; transform-origin: 50% 50%; }
-.bk-lede { max-width: calc(980 * var(--q)); margin-top: calc(8 * var(--q)); font-size: var(--fs-lede); line-height: 1.45; color: var(--muted); text-wrap: balance; }
+.bk-lede { max-width: calc(980 * var(--q)); margin-block-start: calc(8 * var(--q)); margin-inline-start: -.055em; font-size: var(--fs-lede); line-height: 1.45; color: var(--muted); text-wrap: balance; }
 .bk-note { margin-top: auto; padding-top: calc(14 * var(--q)); font-size: var(--fs-p); color: var(--muted); }
 .bk-cap { font: var(--fw-medium) var(--fs-cap)/1.4 var(--font-display); color: var(--muted); }
 /* A number has one style in the whole book (06, "מספרים"): Assistant Light, figures of one width, a little tighter. */
@@ -284,12 +285,20 @@ img, svg { display: block; max-width: 100%; }
 /* The chapter's number in the book's one figure style (Assistant Light), only very large: a tint of the paper colour
    laid over the place, the way the grey layer is. Not an outline: an outlined heavy face was a third style of number. */
 .bk-opener__n {
-  position: absolute; z-index: 0; left: calc(150 * var(--u)); bottom: calc(117 * var(--u)); direction: ltr;
+  position: absolute; z-index: 0; left: calc(150 * var(--u)); direction: ltr;
+  bottom: calc((720 - var(--y)) * var(--u) - .0014em); /* its foot touches the line and doesn't cross it */
   font: var(--fw-light) calc(520 * var(--u))/.74 var(--font-figure); letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--night-ink) 17%, transparent); /* it is read: nothing stands on it */
   user-select: none;
 }
+.bk-opener__n span { display: inline-block; }
+.bk-opener__n .is-round { translate: 0 -.0124em; }
 .bk-opener__body { position: absolute; z-index: 1; inset-inline: var(--m); bottom: calc((720 - var(--y)) * var(--u) + 26 * var(--u)); }
+/* The other way LOG asked to see (24.12.2026): /brand/?titles=top hangs every chapter's name from the head of its number,
+   so one line and three start at one height. Once LOG has chosen, one of the two goes, with its line in main.js. */
+@media screen and (min-width: 1100px) and (min-height: 600px) {
+  .titles-top .bk-opener__body { bottom: auto; top: calc(183.5 * var(--u)); }
+}
 .bk-title--opener { margin-top: calc(14 * var(--u)); max-width: calc(560 * var(--u)); font-size: calc(112 * var(--u)); line-height: .94; letter-spacing: var(--track-headline); text-wrap: balance; }
 
 /* Chapter 08 opens with its grounds to take away: six small pictures under the line, from the start side. */
@@ -342,12 +351,12 @@ img, svg { display: block; max-width: 100%; }
   background: linear-gradient(to right, var(--night) 12%, color-mix(in srgb, var(--night) 70%, transparent) 46%, transparent 64%);
   -webkit-mask-image: linear-gradient(104deg, #000 34%, transparent 63%); mask-image: linear-gradient(104deg, #000 34%, transparent 63%);
 }
-/* Where the window is wider than the sheet, the drawing would stop in a hard edge at the sheet's side: it fades out there instead. */
+/* Where the window is wider or taller than the sheet, the drawing would stop in a hard edge at the sheet's side: it fades out there instead. */
 @media screen and (min-width: 1100px) and (min-height: 600px) {
   .bk-cover__city {
-    -webkit-mask-image: linear-gradient(104deg, #000 34%, transparent 63%), linear-gradient(to right, transparent, #000 calc(min(var(--gx), 1px) * 140));
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(104deg, #000 34%, transparent 63%), linear-gradient(to right, transparent, #000 calc(min(var(--gx), 1px) * 140));
+    -webkit-mask-image: linear-gradient(104deg, #000 34%, transparent 63%), linear-gradient(to right, transparent, #000 calc(min(var(--gx), 1px) * 140)), linear-gradient(to bottom, transparent, #000 calc(min(var(--gy), 1px) * 110), #000 calc(100% - min(var(--gy), 1px) * 70), transparent);
+    -webkit-mask-composite: source-in, source-in;
+    mask-image: linear-gradient(104deg, #000 34%, transparent 63%), linear-gradient(to right, transparent, #000 calc(min(var(--gx), 1px) * 140)), linear-gradient(to bottom, transparent, #000 calc(min(var(--gy), 1px) * 110), #000 calc(100% - min(var(--gy), 1px) * 70), transparent);
     mask-composite: intersect;
   }
 }
@@ -357,12 +366,14 @@ img, svg { display: block; max-width: 100%; }
 .bk-cover .fx-depth__layers span { transform: translateZ(calc(var(--i) * var(--grow) * -1.1 * var(--q))); }
 .bk-cover__body, .bk-cover__logo, .bk-cover__version { z-index: 1; }
 .bk-cover__body { position: relative; }
-.bk-cover__logo { position: absolute; top: calc(52 * var(--u)); inset-inline-start: var(--m); }
-.bk-cover__logo .logo { --logo-w: calc(150 * var(--u)); }
-.bk-cover__body { margin-top: calc(170 * var(--u)); }
-.bk-title--cover { margin-block: calc(14 * var(--u)) calc(4 * var(--u)); font-size: calc(156 * var(--u)); line-height: .9; letter-spacing: var(--track-headline); }
+.bk-cover__logo { position: absolute; top: calc(48 * var(--u)); inset-inline-start: var(--m); }
+.bk-cover__logo .logo { --logo-w: calc(96 * var(--u)); }
+/* The label belongs to the name and stands close over it; the sentence takes more air. Every row starts on the logo's
+   edge by its ink (.bk-title, --bearing; LOG, 24.12.2026). */
+.bk-cover__body { margin-top: calc(196 * var(--u)); }
+.bk-title--cover { margin-block: calc(-10 * var(--u)) calc(10 * var(--u)); font-size: calc(156 * var(--u)); line-height: .9; letter-spacing: var(--track-headline); }
 .bk-cover .bk-lede { font-size: calc(26 * var(--u)); color: var(--night-ink); }
-.bk-cover__version { position: absolute; top: calc(624 * var(--u)); inset-inline-start: var(--m); font: var(--fw-medium) calc(13 * var(--u))/1 var(--font-display); color: var(--night-muted); }
+.bk-cover__version { position: absolute; top: calc(609 * var(--u)); inset-inline-start: var(--m); font: var(--fw-medium) calc(13 * var(--u))/1 var(--font-display); color: var(--night-muted); }
 
 .bk-toc__list { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(7, auto); grid-auto-flow: column; column-gap: calc(80 * var(--u)); margin-top: calc(44 * var(--u)); }
 .bk-toc__list a { display: grid; grid-template-columns: calc(64 * var(--u)) 1fr auto; align-items: baseline; padding: calc(13 * var(--u)) 0; border-bottom: var(--hair) solid var(--rule); }
@@ -622,7 +633,7 @@ img, svg { display: block; max-width: 100%; }
 .m-side--wide { width: 57%; }
 
 /* Opener and cover: the label and the headline sit on the horizontal line; the sentence hangs under it. */
-.mt-opener .m-body, .mt-cover .m-body { top: calc(575 * var(--q)); translate: 0 -100%; color: var(--night-ink); }
+.mt-opener .m-body, .mt-cover .m-body { top: calc(560 * var(--q)); translate: 0 -100%; color: var(--night-ink); }
 .mt-opener .m-sub, .mt-cover .m-sub { position: absolute; top: calc(100% + 56 * var(--q)); margin: 0; color: var(--night-ink); font-size: calc(26 * var(--q)); white-space: nowrap; }
 .mt-cover .m-sub { color: var(--night-ink); }
 .mt-person .m-body--side { inset-inline-end: 43%; top: calc(86 * var(--q)); }
@@ -1085,9 +1096,9 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-remember .bk-rows p { font-size: calc(20 * var(--u)); color: var(--night-ink); }
 
 .bk-end__logo { position: absolute; left: calc(176 * var(--u)); top: calc(476 * var(--u)); }
-.bk-end__logo .logo { --logo-w: calc(150 * var(--u)); }
+.bk-end__logo .logo { --logo-w: calc(96 * var(--u)); } /* the cover's size */
 /* The way back to the cover sits on the line at the start side: LOG's O, the road going up through it, and where it leads. */
-.bk-again { position: absolute; z-index: 1; inset-inline-start: var(--m); bottom: calc(141 * var(--u)); display: flex; align-items: center; gap: calc(22 * var(--u)); color: var(--night-ink); text-decoration: none; outline-offset: calc(8 * var(--u)); }
+.bk-again { position: absolute; z-index: 1; inset-inline-start: var(--m); bottom: calc(156 * var(--u)); display: flex; align-items: center; gap: calc(22 * var(--u)); color: var(--night-ink); text-decoration: none; outline-offset: calc(8 * var(--u)); }
 .bk-again .circ { --circ-n: 92; --circ-u: var(--u); }
 .bk-again .circ__in { display: grid; place-items: center; width: 74%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: none; }
 .bk-again .bk-again__arrow { position: relative; inset: auto; width: calc(30 * var(--u)); height: calc(30 * var(--u)); overflow: visible; }
@@ -1146,7 +1157,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-veil { display: none; }
 .bk-loading .bk-veil {
   --vh: calc(100svh - var(--wp-admin--admin-bar--height, 0px)); --vw: min(100vw, var(--vh) * 1280 / 720); --vu: calc(var(--vw) / 1280);
-  --vx: calc((100vw - var(--vw)) / 2 + 139 * var(--vu)); --vy: calc((var(--vh) - 720 * var(--vu)) / 2 + 603 * var(--vu));
+  --vx: calc((100vw - var(--vw)) / 2 + 139 * var(--vu)); --vy: calc((var(--vh) - 720 * var(--vu)) / 2 + 588 * var(--vu));
   --v-hair: max(1px, var(--vu)); --v-line: max(1px, calc(2 * var(--vu))); --v-dot: max(8px, calc(12 * var(--vu)));
   display: block; position: fixed; inset: var(--wp-admin--admin-bar--height, 0px) 0 0; z-index: 100; overflow: hidden; /* under WordPress's bar, for whoever is signed in */
 }
@@ -1163,8 +1174,8 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-veil__dot { left: var(--vx); top: var(--vy); width: var(--v-dot); height: var(--v-dot); margin: calc(var(--v-dot) / -2); border-radius: 50%; background: var(--works); transform: scale(0); }
 .bk-veil__o { left: var(--vx); top: var(--vy); width: max(44px, calc(64 * var(--vu))); height: max(44px, calc(64 * var(--vu))); margin: calc(max(44px, 64 * var(--vu)) / -2); overflow: visible; }
 /* The logo stands where the cover has it, so it never moves: only the ground behind it opens. */
-.bk-veil__logo { position: absolute; top: calc((var(--vh) - 720 * var(--vu)) / 2 + 52 * var(--vu)); right: calc((100vw - var(--vw)) / 2 + 67 * var(--vu)); animation: bk-veil-in var(--t-enter) var(--ease-out) both; }
-.bk-veil__logo .logo { --logo-w: calc(150 * var(--vu)); }
+.bk-veil__logo { position: absolute; top: calc((var(--vh) - 720 * var(--vu)) / 2 + 48 * var(--vu)); right: calc((100vw - var(--vw)) / 2 + 67 * var(--vu)); animation: bk-veil-in var(--t-enter) var(--ease-out) both; }
+.bk-veil__logo .logo { --logo-w: calc(96 * var(--vu)); }
 @keyframes bk-veil-in { from { opacity: 0; } }
 .bk-veil__o path { fill: none; stroke: var(--logo-grey); stroke-width: 4; opacity: .28; animation: bk-veil-turn 1.4s linear infinite; }
 .bk-veil__o path:nth-child(odd) { stroke: var(--works); }
@@ -1480,7 +1491,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   .bk-title--opener { font-size: 64px; }
   .bk-opener .bk-cross { display: none; }
   .bk-cover__body { margin-top: 22svh; }
-  .bk-title--cover { font-size: 56px; }
+  .bk-title--cover { margin-block: 4px 8px; font-size: 56px; }
   .bk-cover .bk-cross, .bk-remember .bk-cross, .bk-end .bk-cross { display: none; }
   .bk-cover__version { position: static; margin-top: 24px; }
   .bk-end__logo { left: var(--m); top: auto; bottom: 88px; } /* above the chapters button (.bk-jump), which sits in this corner */
@@ -1659,7 +1670,11 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 /* Between a phone and a full sheet (tablets, small windows): the same reflow, in two columns where pieces pair up. */
 @media screen and (min-width: 640px) and (max-width: 1099px) {
   .bk-page { --fs-title: 56px; --fs-lede: 19px; padding-top: 56px; }
-  .bk-title--cover { font-size: 112px; }
+  .bk-title--cover { margin-block: 0 8px; font-size: 112px; }
+  .bk-cover__city { /* its left side stands inside the window here, and fades out instead of stopping */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 16%, #000 52%), linear-gradient(to right, transparent, #000 22%); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, transparent 16%, #000 52%), linear-gradient(to right, transparent, #000 22%); mask-composite: intersect;
+  }
   .bk-title--opener { font-size: 96px; }
   .bk-logo__versions .logo { --logo-w: min(170px, 21cqw); }
   .bk-logo__clear { padding: 24px; }
