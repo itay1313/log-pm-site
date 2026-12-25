@@ -20,11 +20,11 @@ function log_twin_state(): string {
 }
 
 /**
- * A step's number for process steps, roles and the hiring path: a Light figure in a thin full circle, set on the
+ * A step's number for process steps, roles and the hiring path: two Light digits (the book: a count is always two) in a thin full circle, set on the
  * line that runs through the steps (the brand book's timeline). Hidden from screen readers: the <ol> carries the order.
  */
 function log_stage_ring( int $step ): string {
-	return '<span class="stage" aria-hidden="true">' . log_circle( 'full', (string) max( 1, $step ), [ 'draw' => '' ] ) . '</span>';
+	return '<span class="stage" aria-hidden="true">' . log_circle( 'full', sprintf( '%02d', max( 1, $step ) ), [ 'draw' => '' ] ) . '</span>';
 }
 
 /**
@@ -388,7 +388,7 @@ function log_team_standin(): string {
 		$file( 800 ),
 		$file( 1400 ),
 		$file( 2000 ),
-		esc_attr( 'צוות עובד סביב לוח תכנון במשרד מואר' )
+		esc_attr( 'שלושה עובדים על נתונים ותכניות סביב שולחן במשרד מואר' )
 	);
 }
 
@@ -491,8 +491,8 @@ function log_standins( string $set ): array {
 	$sets = [
 		'jlm'     => [ 'הרכבת הקלה ברחוב יפו בירושלים', 'בניין מגורים מאבן ירושלמית עם מרפסות', 'בניין אבן, דקלים והרכבת הקלה ליד החומה' ],
 		'tlv'     => [ 'קשת לבנה של בניין באוהאוס מעל צמרות עצים', 'שדרה בתל אביב עם דקלים, הולכי רגל ורוכבי אופניים', 'נתיבי איילון והמגדלים בלילה' ],
-		'life'    => [ 'שלושה אנשים רכונים מעל תכנית, במבט מלמעלה', 'קבוצה משרטטת על דפים סביב שולחן', 'אדם עובד ליד שולחן עם מודל' ],
-		'careers' => [ 'הצגת עבודה מול לוח תכנון', 'צוות סביב תכנית פרושה על שולחן, במבט מלמעלה', 'מודל של שכונת מגורים', 'שניים ליד שולחן עם לוחות חומרים', 'מפת עיר, עפרונות ויד שמסמנת עליה' ],
+		'life'    => [ 'שלושה אנשים רכונים מעל תכנית, במבט מלמעלה', 'צוות סביב שולחן עם תכניות פרושות', 'אדם עובד ליד שולחן עם מודל' ],
+		'careers' => [ 'שניים עובדים על תכנית ליד מסכי שרטוט', 'צוות סביב תכנית פרושה על שולחן, במבט מלמעלה', 'מודל של שכונת מגורים', 'ידיים מצביעות על תכנית פרושה על שולחן', 'מפת עיר, עפרונות ויד שמסמנת עליה' ],
 	];
 	$out = [];
 	foreach ( $sets[ $set ] ?? [] as $i => $alt ) {
