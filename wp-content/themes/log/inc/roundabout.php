@@ -7,6 +7,9 @@
  * src/home/roundabout.js shrinks it until the ring is the size of the logo's O, the city falls away, the ring turns
  * into the logo, its quarters lock, and thin lines run out of the O to the edges.
  *
+ * On the home page the stage is the first thing in the body (header.php), printed as the moment's own first frame: the
+ * visitor's first sight is the city at night, not a finished logo that the script then takes away.
+ *
  * Colours are the night family and the map's tree green, all from the tokens. No orange: the logo brings it.
  */
 
@@ -17,16 +20,18 @@ defined( 'ABSPATH' ) || exit;
  *
  * @param string $viewbox The window onto the scene, in logo units (the scene spans -1200..1200 both ways).
  * @param string $class   Extra classes.
+ * @param string $fit     How the window fills its box: 'slice' (cover) or 'meet' (the whole window in, and more around it).
  */
-function log_roundabout_svg( string $viewbox = '-1200 -1200 2400 2400', string $class = '' ): string {
+function log_roundabout_svg( string $viewbox = '-1200 -1200 2400 2400', string $class = '', string $fit = 'slice' ): string {
 	static $city = null;
 	if ( $city === null ) {
 		$city = log_roundabout_city();
 	}
 	return sprintf(
-		'<svg class="%s" viewBox="%s" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">%s</svg>',
+		'<svg class="%s" viewBox="%s" preserveAspectRatio="xMidYMid %s" aria-hidden="true" focusable="false">%s</svg>',
 		esc_attr( trim( 'ra__city ' . $class ) ),
 		esc_attr( $viewbox ),
+		esc_attr( $fit ),
 		$city // phpcs:ignore WordPress.Security.EscapeOutput -- generated geometry
 	);
 }
@@ -139,7 +144,7 @@ function log_roundabout_city(): string {
 	$out .= '<g class="ra__traffic">' . $arms . '</g>';
 
 	$out .= '</g>';
-	return '<g class="ra__world">' . $out . '</g>';
+	return '<g class="ra__world" transform="rotate(38)">' . $out . '</g>';
 }
 
 /**
@@ -155,7 +160,8 @@ function log_roundabout( string $context = 'home' ): string {
 	return sprintf(
 		'<div class="ra ra--%1$s" data-ra aria-hidden="true">%2$s<div class="ra__lines">%3$s</div><div class="ra__logo">%4$s</div></div>',
 		esc_attr( $context ),
-		log_roundabout_svg(),
+		// The home's first frame: the ring takes .62 of the window's short side (380 / .62 = 613), as in roundabout.js.
+		$context === 'home' ? log_roundabout_svg( '-306.5 -306.5 613 613', '', 'meet' ) : log_roundabout_svg(),
 		$lines,
 		log_logo( [ 'variant' => 'night', 'label' => '' ] )
 	);

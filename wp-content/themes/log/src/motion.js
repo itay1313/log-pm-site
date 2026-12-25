@@ -59,6 +59,7 @@ function remeasure() {
  */
 export function rise(el, { delay = 0, trigger = null } = {}) {
   if (!el) return null;
+  gsap.set(el, { opacity: 0 }); // until it is split: a headline in the first window doesn't stand there and then go
   return document.fonts.ready.then(() => SplitText.create(el, {
     type: 'lines', mask: 'lines', autoSplit: true,
     onSplit(self) {
@@ -117,6 +118,17 @@ function openers() {
         .fromTo(dot, { scale: 0 }, { scale: 1, duration: T.land, ease: EASE.land }, T.scene); // last: the two lines have met
     }
     rise(q('.opener__title'), { delay: wait + 0.2 });
+  }
+  // What stands under the opener is let go (motion.css); what the first window holds of it follows the headline.
+  const below = [...document.querySelectorAll('.opener ~ :not(.hero, dialog)')];
+  const under = below.filter((el) => getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().top < innerHeight);
+  below.forEach((el) => { el.dataset.in = ''; });
+  if (under.length) gsap.fromTo(under, { opacity: 0 }, { opacity: 1, duration: T.enter, delay: wait + 0.6, ease: 'power1.out', clearProps: 'opacity' });
+  // The picture that hangs from the opener unrolls after the headline has set out, if it is already in the window.
+  const hang = document.querySelector('.opener-hang__media');
+  if (hang) gsap.set(hang, { opacity: 1 }); // motion.css lets go of it
+  if (hang && !document.documentElement.dataset.covered && hang.getBoundingClientRect().top < innerHeight * 0.88) {
+    gsap.fromTo(hang, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: T.scene, delay: wait + 0.5, ease: EASE.out, clearProps: 'clipPath' });
   }
 }
 

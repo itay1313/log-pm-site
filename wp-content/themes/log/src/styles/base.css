@@ -37,7 +37,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--slate) var(--paper); }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--slate) var(--paper); background: var(--night); } /* every page starts and ends on night, so night is what shows past its ends and before it is there */
 /* What runs the whole window is measured in vw, which counts the scrollbar's width too: clipped, so a mouse user's page never slides sideways (clip, so sticky still works). */
 .site-main, .site-footer { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

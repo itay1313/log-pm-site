@@ -1,9 +1,12 @@
 /**
  * Cookie consent and measurement (spec v6 §6, §18, §21).
- * - The choice is kept in localStorage ('yes' | 'no'). No choice yet: the banner shows.
+ * - The choice is kept in localStorage ('yes' | 'no'). No choice yet: the banner shows, once the page has opened: a
+ *   visitor's first sight is the page and not a question about it. Nothing is measured before the answer.
  * - Measurement (GA4, id from settings) loads only after 'yes'. Until then track() is a no-op.
  * - track(name, params) never sends personal details; callers pass ids, topics and places only.
  */
+import { gates, wait, within } from './home/opening.js';
+
 const KEY = 'log-consent';
 let loaded = false;
 
@@ -31,6 +34,14 @@ function loadMeasurement() {
   document.head.appendChild(s);
 }
 
+/** The page has opened: the map has landed, or the opener's line, headline and dot are in their places. */
+async function quiet() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const map = document.getElementById('hero');
+  if (map) await within(gates.landed.passed, 16);
+  await wait(map ? 0.9 : 2.4);
+}
+
 export function initConsent() {
   const banner = document.querySelector('.cookie-banner');
   const show = () => { if (banner) { banner.hidden = false; banner.querySelector('[data-consent]')?.focus({ preventScroll: true }); } };
@@ -45,6 +56,6 @@ export function initConsent() {
   document.querySelectorAll('[data-cookie-settings]').forEach((b) => b.addEventListener('click', show));
   const v = read();
   if (v === 'yes') loadMeasurement();
-  else if (v === null && banner) banner.hidden = false;
+  else if (v === null && banner) quiet().then(() => { if (read() === null) banner.hidden = false; });
   window.logTrack = track;
 }

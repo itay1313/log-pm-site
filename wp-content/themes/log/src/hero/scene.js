@@ -20,7 +20,7 @@ import { gsap } from 'gsap';
 import earcut from 'earcut';
 import { color } from '../tokens/tokens.js';
 import { toLocal, toLngLat, lngLatToTile, tilesInBox, tileBoxLocal, ISRAEL_BOX } from './geo.js';
-import { gather, shapeOf, OPEN, LINE, CUT } from './sign.js';
+import { gather, shapeOf, OPEN, LINE, CUT, HALO } from './sign.js';
 import BORDER from './israel-border.json'; // Israel's land border without Judea, Samaria and Gaza (OpenStreetMap; round Jerusalem, Natural Earth)
 
 const C = {
@@ -348,7 +348,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   // Beacons: the projects' signs over the whole country (sign.js), for the opening and the drive's national chapter, lit in turn as uLit runs 0 → 1.
   const beaconMat = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { uLit: { value: 0 }, uAlpha: { value: 1 }, uPx: { value: 1 }, uWorks: { value: new THREE.Color(C.plan) }, uInk: { value: new THREE.Color(color.nightInk) } },
+    uniforms: { uLit: { value: 0 }, uAlpha: { value: 1 }, uPx: { value: 1 }, uWorks: { value: new THREE.Color(C.plan) }, uInk: { value: new THREE.Color(color.nightInk) }, uNight: { value: new THREE.Color(color.nightDeep) } },
     vertexShader: /* glsl */ `
       attribute float aOrder;
       attribute vec2 aSign; // the O's radius in CSS px, and its orange quarter
@@ -358,12 +358,12 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       void main() {
         vOn = smoothstep(aOrder - 0.09, aOrder, uLit);
         vSign = aSign;
-        vSize = (aSign.x + 3.0) * 2.0; // CSS px
+        vSize = (aSign.x + ${HALO.toFixed(1)}) * 2.0; // CSS px
         gl_PointSize = vSize * uPx;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uWorks, uInk;
+      uniform vec3 uWorks, uInk, uNight;
       uniform float uAlpha, uPx;
       varying float vOn, vSize;
       varying vec2 vSign;
@@ -371,12 +371,20 @@ export async function createScene(container, { reduced = false, home = 'city' } 
         if (vOn < 0.01) discard;
         vec2 p = (gl_PointCoord - 0.5) * vSize;
         float turn = fract(atan(p.x, -p.y) / 6.2831853); // clockwise from the top, 0 → 1
-        if (turn > vOn) discard; // the ring draws itself as it lights
-        float at = floor(turn * 4.0) + 1.0, now = 1.0 - step(0.5, abs(at - vSign.y)), soft = 0.5 / uPx;
+        float far = length(p), at = floor(turn * 4.0) + 1.0, now = 1.0 - step(0.5, abs(at - vSign.y)), soft = 0.5 / uPx;
         float half_ = (${LINE.toFixed(2)} + 0.5 * now) * 0.5;
-        float line = 1.0 - smoothstep(half_ - soft, half_ + soft, abs(length(p) - vSign.x));
+        float line = 1.0 - smoothstep(half_ - soft, half_ + soft, abs(far - vSign.x));
+        line *= step(turn, vOn); // the ring draws itself as it lights
         line *= smoothstep(${(CUT / 2).toFixed(3)} - soft, ${(CUT / 2).toFixed(3)} + soft, min(abs(p.x), abs(p.y)));
-        gl_FragColor = vec4(mix(uInk, uWorks, now), line * uAlpha * (now > 0.5 ? 1.0 : at < vSign.y ? 0.95 : 0.5));
+        line *= now > 0.5 ? 1.0 : at < vSign.y ? 0.95 : 0.5;
+        // The halo: quiet night inside the ring, and round it a warm light that is gone before the next street.
+        float bed = 0.55 * vOn * (1.0 - smoothstep(vSign.x, vSign.x + 4.0, far));
+        float glow = vOn * (far < vSign.x ? mix(0.05, 0.36, far / vSign.x) : 0.36 * pow(max(0.0, 1.0 - (far - vSign.x) / ${HALO.toFixed(1)}), 2.2));
+        ${LIGHT ? '' : 'bed = pow(bed, 0.65); glow = pow(glow, 1.65); // the wide map mixes in linear light: these shares land on the same colours'}
+        vec3 c = mix(mix(uNight * bed, uWorks, glow), mix(uInk, uWorks, now), line); // laid one on the other, premultiplied
+        float a = 1.0 - (1.0 - bed) * (1.0 - glow) * (1.0 - line);
+        if (a < 0.004) discard;
+        gl_FragColor = vec4(c / a, a * uAlpha);
         ${TO_SCREEN}
       }`,
   });
@@ -650,6 +658,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   // Frame loop --------------------------------------------------------------
   let running = true, raf = 0, lastLod = 0;
   let planFade = 1; // the plans step back while the camera is with one project (map3d.js)
+  const planIn = { value: reduced ? 1 : 0 }; // no plan lies in the dark before its land is there: they come in with the opening
   const frameCallbacks = new Set();
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -734,10 +743,11 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     const hotK = planUniforms.uHotK, same = planUniforms.uHot.value === hot;
     hotK.value += ((same && hot >= 0 ? 1 : 0) - hotK.value) * (1 - Math.exp(-dt * 14));
     if (!same && hotK.value < 0.06) planUniforms.uHot.value = hot;
-    setPlanFill(planFade * (0.24 - 0.12 * smooth(60000, 16000, r))); // city level: a breath of orange on the ground; the thin edge and the buildings inside it say the rest
-    setPlanFillLarge(planFade * 0.14 * (1 - smooth(80000, 30000, r))); // regional plans: gone by city level
-    mat.planEdge.uniforms.uOpacity.value = planFade * 0.9;
-    mat.planEdgeLarge.uniforms.uOpacity.value = planFade * (0.9 - 0.65 * smooth(80000, 30000, r)); // among the streets a town's outline reads as one more road
+    const plans = planFade * planIn.value;
+    setPlanFill(plans * (0.24 - 0.12 * smooth(60000, 16000, r))); // city level: a breath of orange on the ground; the thin edge and the buildings inside it say the rest
+    setPlanFillLarge(plans * 0.14 * (1 - smooth(80000, 30000, r))); // regional plans: gone by city level
+    mat.planEdge.uniforms.uOpacity.value = plans * 0.9;
+    mat.planEdgeLarge.uniforms.uOpacity.value = plans * (0.9 - 0.65 * smooth(80000, 30000, r)); // among the streets a town's outline reads as one more road
     const mpp = (2 * r * Math.tan((camera.fov * Math.PI) / 360)) / size.h;
     // A quiet dashed boundary: a thin line in short dashes, the way the book draws one (08, "תכנית על המפה").
     ribbonUniforms.uWidth.value = 2.5 * mpp;
@@ -872,9 +882,10 @@ export async function createScene(container, { reduced = false, home = 'city' } 
      * Opening move: one unbroken flight from high above the country down into Tel Aviv while the map draws itself.
      * The distance is eased in log space and the pan follows it, so the dive never stalls high or rushes the end.
      * On the way every project's sign draws itself, rippling out from Tel Aviv; onLand fires as the camera
-     * settles, when the signs in the page take over from the ones on the canvas.
+     * settles, when the signs in the page take over from the ones on the canvas. `hold`: what the flight waits for, with
+     * the country already standing.
      */
-    async intro({ onLand } = {}) {
+    async intro({ onLand, hold = null } = {}) {
       // Preload Gush Dan, down to the full-detail city, so it is standing when the camera arrives.
       const [hlng, hlat] = toLngLat(HOME.tx, HOME.tz);
       ensureAround(hlng, hlat, 'regional');
@@ -883,7 +894,9 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       if (reduced) { Object.assign(view, HOME); applyView(); introDone = true; onLand?.(); return; }
       Object.assign(view, { ...NATIONAL, radius: 1300000, phi: 0.02 });
       applyView();
+      await hold?.();
       const DUR = 6.8;
+      gsap.to(planIn, { value: 1, duration: 1.8, ease: 'power1.inOut', delay: 1 });
       gsap.to(mat.sea.uniforms.uOpacity, { value: 1, duration: 2.6, ease: 'power2.out', delay: 0.3 });
       gsap.to(revealUniforms.uReveal, { value: 750000, duration: 3.4, ease: 'power2.inOut', delay: 0.1 });
       const bu = beaconMat.uniforms;
@@ -917,6 +930,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       controls.enabled = !held;
       revealUniforms.uReveal.value = 1e9;
       mat.sea.uniforms.uOpacity.value = 1;
+      planIn.value = 1;
       mat.building.userData.grow.value = 1e9;
       mat.building.userData.face.value = 1;
       beacons.visible = false;

@@ -391,7 +391,8 @@ Clear glass (`src/styles/buttons.css`, shared with the brand book's chapter 07).
 Three buttons of the same glass, a touch darker because roads run under the words. Each opens with a small ring that fills with the orange dot when its group is the one on the map; the other two step back. No count on them.
 
 ### Markers
-A project on the map is LOG's O (itay, 24.12.2026, chosen from three: the client doesn't like dots there and asked for something of theirs; `src/hero/sign.js`). A thin ring of four quarters, one for each stage of the work, as on the book's page about the O: the quarter the project stands in is orange, the ones behind it are bright, the ones to come are dim. 12.5px across in a 1.5px line. No glow, no disc, no dot.
+A project on the map is LOG's O (itay, 24.12.2026, chosen from three: the client doesn't like dots there and asked for something of theirs; `src/hero/sign.js`). A thin ring of four quarters, one for each stage of the work, as on the book's page about the O: the quarter the project stands in is orange, the ones behind it are bright, the ones to come are dim. 12.5px across in a 1.5px line. No disc, no dot.
+- **A small halo** (itay, 25.12.2026: "small and fine") lifts it off the roads: warm light that is strongest at the ring and gone 15px past it, with quiet night inside the ring so no road runs through the O. It comes a moment after the O lands and opens a little under the pointer. It is light, never a disc: no edge, and nobody should be able to say where it ends. One fall, written twice (`.hero-pin::after`, the canvas's signs in `scene.js`): change both.
 - **From afar the O stands for the plan; from near it opens into it.** Under 16px on screen a plan isn't drawn and its O stands on its place. From there to 24px the plan's own outline and ground come up, and the O moves out to the outline's corner and stays there as its handle, at the same size at every height. Each plan opens by its own size, in the shader and in the page by the same measure.
 - **Two signs never lie on each other.** The ones that would touch become one O, a little larger (20px at most), with one orange quarter: the stage where most of them stand. An open plan's O takes another corner when its own is taken or out of the window, and keeps it as long as it can.
 - **Pointed at,** the O grows, all its quarters come up, its plan lights and its name rises on a glass label over a thin stem. An open plan is pressed anywhere on its ground; one that takes most of the window only at its O. A finger gets 44px, and the sign nearest to it answers.
@@ -411,7 +412,7 @@ A chip is outlined in grey and fills navy when it is on. A tag is outlined, neve
 The thin ink line closed around the place to write, 8px corners, light paper inside. Focus shows the ring. Errors turn the line danger red.
 
 ### Cookie banner
-A raised night sheet in the start corner, the two answers outlined at the same weight. It is the quietest thing on the page, never the brightest. On a phone's home map it stands above the map's tools, never over them.
+A raised night sheet in the start corner, the two answers outlined at the same weight. It is the quietest thing on the page, never the brightest, and never the first: it waits until the page has come to rest (`src/consent.js`), on the home page until the camera has landed. On the home map it stands above "על לוג", never over it. On a phone it lies at the foot, under the three groups, until it is answered.
 
 ### Navigation
 - **Header:** fixed, transparent over the map, navy once the page scrolls. Logo at the start, the two worlds, "בואו נדבר" as a plain link with the orange arrow, and one outlined control: the menu button, the word and two lanes in the thin line.
@@ -448,7 +449,15 @@ A project's stage is one thin line across four stages: solid orange over the sta
 
 **A pointer gets one answer.** A row that leads somewhere has the thin orange line laid under it from the start side, and its arrow steps on as the line reaches it: practice areas, jobs, articles, the menu and the footer alike. A text link's arrow steps. A picture comes nearer. The fork in the header is driven in orange up the branch you point at. Buttons stand still. Nothing follows the pointer and nothing speeds up with the scroll.
 
-The home page opens on a roundabout that becomes the logo's O (`src/home/roundabout.js`), once per visit, and any key, click or scroll skips it. Lenis smooths the wheel. Reduced motion turns all of it off and shows everything.
+**The first moment of a visit** is judged like any other screen (itay, 25.12.2026). Film it from the first frame, on a fast line and on a slow one, before calling a page done.
+- Every page is night from the first paint, the browser's own bars too. No white flash, no lighter blue before the darker one.
+- **Nothing shows and then goes.** What the script will bring in is held back from the first paint (`motion.css`), and shows by itself after 2.4s if the script never comes.
+- **The headline is first.** Whatever the first window holds under the opener comes after it: a picture, a form, a list.
+- The logo is whole or not there. On the first page of a visit it is put together in the header; until then its place is empty.
+- **The home page opens on the city at night** (`src/home/roundabout.js`), once per visit: traffic goes round a roundabout for as long as the map needs, so there is no loader. The camera rises, the roundabout becomes the logo's O, and the night lifts on a map that is whole. Only then does the map fly, from the country down to Gush Dan, where the visitor can see it. The two take turns through `src/home/opening.js`, and no one waits long for the other. Any key, click or scroll skips it.
+- No plan lies on the dark before its land is drawn.
+
+Lenis smooths the wheel. Reduced motion turns all of it off and shows everything.
 
 What keeps it fast on a slow machine: transforms and opacity only; a piece held back from the first paint (`motion.css`) is released from its safety animation as soon as motion.js sets its opacity, because a finished animation that still fills keeps its element on a layer for the life of the page; a vector drawing that is revealed or moved (`.card__art`) sits on a layer of its own, so it is rastered once. Pieces further down wait by a class (`.waits`, `.waits-rolled`) and not one by one from the script, and the script stops for breath (`src/breathe.js`) between one long piece of work and the next.
 

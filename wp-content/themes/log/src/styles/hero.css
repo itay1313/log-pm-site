@@ -5,7 +5,7 @@
  * end side, stand three buttons that choose what it shows and its handles; a way on down the page stands in the other
  * corner. Words come only when a project is opened, on the start side, over a night that has no edge.
  */
-.hero { touch-action: pan-y; /* one finger scrolls the page, two hold the map (map3d.js) */ position: relative; display: grid; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; color: var(--legend); isolation: isolate; --edge: var(--screen-pad); background: var(--plate); touch-action: pan-y; }
+.hero { touch-action: pan-y; /* one finger scrolls the page, two hold the map (map3d.js) */ position: relative; display: grid; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; overflow: clip; /* clip: signs past the window's edge must not make it scroll sideways, or count as a page that moves */ color: var(--legend); isolation: isolate; --edge: var(--screen-pad); background: var(--plate); touch-action: pan-y; }
 /* A signed-in editor has WordPress's bar over the window and the page starts under it, so the first screen would run
    past the fold by the bar's height. It starts at the window's top instead, behind the bar, where the drive pins it
    anyway; what hangs from its top (the words, the pins' clip) measures from the header's edge. */
@@ -75,8 +75,9 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 
 /*
  * Signs (src/hero/sign.js). A project on the map is LOG's O: a thin ring of four quarters, one for each stage, the
- * quarter it stands in orange, the ones behind it bright and the ones to come dim. No dots and no glow (LOG,
- * 24.12.2026: "something that is theirs"). From near by it opens into the plan's own outline and stays at its corner.
+ * quarter it stands in orange, the ones behind it bright and the ones to come dim. No dots (LOG, 24.12.2026: "something
+ * that is theirs"). Round it a small warm light, and inside it the night is quiet, so no street runs through the O
+ * (itay, 25.12.2026). From near by it opens into the plan's own outline and stays at its corner.
  * Pointed at, a sign raises its name on a glass label over a thin stem, the same label the book puts on an aerial.
  */
 .hero-pins { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity var(--t-enter) ease; }
@@ -94,6 +95,15 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-pin__o path { fill: none; stroke: var(--night-ink); stroke-width: 1.5px; stroke-opacity: .5; transition: stroke-opacity var(--t-touch); }
 .hero-pin__o .is-past { stroke-opacity: .95; }
 .hero-pin__o .is-now { stroke: var(--works); stroke-width: 2px; stroke-opacity: 1; }
+.hero-pin::after { /* the halo: the same fall as in the canvas's signs (scene.js, sign.js) */
+  content: ''; position: absolute; inset: calc(50% - var(--o, 6.25px) - 15px); z-index: -1; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--works) 5%, transparent), color-mix(in srgb, var(--works) 36%, transparent) var(--o, 6.25px), color-mix(in srgb, var(--works) 24%, transparent) calc(var(--o, 6.25px) + 2.5px), color-mix(in srgb, var(--works) 15%, transparent) calc(var(--o, 6.25px) + 5px), color-mix(in srgb, var(--works) 8%, transparent) calc(var(--o, 6.25px) + 7.5px), color-mix(in srgb, var(--works) 3%, transparent) calc(var(--o, 6.25px) + 10px), color-mix(in srgb, var(--works) .8%, transparent) calc(var(--o, 6.25px) + 12.5px), transparent),
+    radial-gradient(closest-side, color-mix(in srgb, var(--night-deep) 55%, transparent) var(--o, 6.25px), transparent calc(var(--o, 6.25px) + 4px));
+  transition: scale var(--t-touch) var(--ease-out); animation: sign-in var(--t-enter) var(--ease-out);
+}
+.hero-pins.is-landing .hero-pin::after { animation: sign-in var(--t-land) var(--ease-out) calc(var(--wait, 0s) + var(--t-land) * .3) backwards; } /* the light comes once the O is there */
+.hero-pin:is(:hover, :focus-visible, .is-lit, .is-open)::after { scale: 1.4; }
 .hero-pin:is(:hover, :focus-visible, .is-lit, .is-open) .hero-pin__o { scale: 1.4; }
 .hero-pin:is(:hover, :focus-visible, .is-lit) .hero-pin__o path { stroke-opacity: 1; }
 .hero.is-over-plan .hero-stage { cursor: pointer; }
@@ -183,7 +193,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
  * elsewhere the map simply fills the window, as before.
  */
 @supports (animation-timeline: scroll()) {
-  html.motion body.home .drive { background: var(--plate-deep); }
+  html.motion body.home .drive, html.motion:has(> body.home) { background: var(--plate-deep); } /* the window too: the header is painted before the map's ground is there */
   html.motion:not(.drive-on) body.home .drive-build { background: var(--paper); } /* no drive (a phone on its side, no WebGL): the chapter stands on its own paper, not on the frame's dark */
   html.motion body.home .hero {
     background: none; /* an opaque ground under a rounded clip leaves black corners in Chromium on a large sharp screen; the drive behind it is dark already */

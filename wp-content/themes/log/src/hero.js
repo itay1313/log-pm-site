@@ -11,6 +11,7 @@
  *
  * Without WebGL, or if the map fails, the list of projects takes its place.
  */
+import { gates, wait, within, LIFT } from './home/opening.js';
 import { track } from './consent.js';
 import { breathe } from './breathe.js';
 
@@ -93,8 +94,10 @@ export async function initHero(hero) {
       <p class="link-row"><a href="${esc(drawer.dataset.projects)}">לכל הפרויקטים</a></p>`;
     drawer.hidden = false;
   }
+  const letIn = () => { for (const g of ['here', 'ready', 'landed']) gates[g].open(); }; // nothing on this page to wait for
   const fallback = (err) => {
     if (err) console.error(err);
+    letIn();
     map = null;
     hero.classList.add('no-webgl');
     renderList();
@@ -107,6 +110,7 @@ export async function initHero(hero) {
     const { mount3D } = await code;
     map = await mount3D(hero, features, {
       pred,
+      onHere: gates.here.open,
       onFocus(slug, { push = false } = {}) {
         if (!slug || slug === open) return; // leaving is leaveProject()'s, which knows about the history
         const step = push && !open;
@@ -124,6 +128,16 @@ export async function initHero(hero) {
     if (e.key !== 'Escape' || !map.hasPanel() || hero.classList.contains('is-driving') || document.querySelector('dialog[open]')) return;
     leaveProject();
   });
+
+  /** On the first page of a visit the stage goes first (home/opening.js). Out of sight behind it, the map draws nothing. */
+  async function turn() {
+    gates.ready.open();
+    await within(gates.soon.passed, 0.4); // long enough for the country to be drawn once
+    map.scene.pause();
+    await gates.soon.passed;
+    map.scene.resume();
+    await wait(LIFT / 2); // the land is already drawing itself as the night lifts
+  }
 
   // Where the camera stood, for whoever comes back to this page.
   const home = map.scene.homeView();
@@ -149,13 +163,15 @@ export async function initHero(hero) {
   if (!still && !matchMedia('(max-height: 480px)').matches) import('./home/drive.js').then((m) => m.initDrive(hero, map, features)).catch((err) => console.error(err));
   if (open) {
     // A project in the address: come straight to it. A visitor who comes back stands there already.
+    letIn();
     map.arrive(home);
     if (!map.focusSlug(open, { fly: !saved })) { open = null; write(); }
   } else if (saved) {
+    letIn();
     map.arrive(saved.view || home);
     if (area && !saved.view) map.refilter({ fit: true, title: name() });
   } else {
-    await map.intro();
+    await map.intro({ hold: document.documentElement.classList.contains('ra-intro') ? turn : null, onLanded: gates.landed.open });
     if (area) map.refilter({ fit: true, title: name() });
   }
 }

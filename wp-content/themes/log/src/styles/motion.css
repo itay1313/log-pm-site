@@ -10,6 +10,11 @@
     .opener__title, .opener__kicker, .opener__text > *, .opener__side > *, .opener__cross, .opener__n) {
     opacity: 0; animation: motion-safety .01s 2.4s forwards;
   }
+  /* What stands under the opener waits for the page's own headline: shown before the script is here, it would come first
+     or, worse, stand there and go again. motion.js brings in what the first window holds of it. */
+  html.motion .opener-hang__media:not([style*="opacity"]), html.motion .opener ~ :not(.hero, dialog, [data-in]) {
+    opacity: 0; animation: motion-safety .01s 2.4s forwards;
+  }
   /* Once motion.js has given a piece its own opacity, the safety animation lets go of it. Left in place it keeps
      filling forwards for the life of the page, and the browser keeps every such piece on a layer of its own: on a
      long page that cost a third of the frame rate, measured, even with the pieces far off screen. */
@@ -57,6 +62,7 @@ html.is-covered body::before {
   :is(.field__hint, .form__error, .form__success, .form__after):not([hidden]) { animation: come-up var(--t-land) var(--ease-out); }
   .form__after:not([hidden]) { animation-delay: .08s; animation-fill-mode: backwards; }
   .lightbox[open] { animation: come-in var(--t-touch) var(--ease-out); }
+  .cookie-banner:not([hidden]) { animation: come-up var(--t-enter) var(--ease-out); }
 }
 @keyframes come-up { from { opacity: 0; translate: 0 10px; } }
 @keyframes come-in { from { opacity: 0; } }
