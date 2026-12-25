@@ -15,11 +15,12 @@ $expertise = log_rows( 'expertise', array_map(
 	static fn( WP_Term $t ) => [ 'name' => $t->name, 'text' => (string) log_field( 'sentence', 'term_' . $t->term_id, '' ) ],
 	log_ordered_terms( 'log_domain' )
 ) );
+// The four written values, in the brand book's own words (template-parts/brand/idea.php).
 $values = log_rows( 'values', [
-	[ 'name' => 'אחריות אישית', 'line' => 'כל אחת ואחד מחזיקים את הפרויקט שלהם מקצה לקצה.', 'practice_1' => 'מנהל הפרויקט הוא הכתובת של הרשות, מהישיבה הראשונה ועד מתן התוקף.' ],
-	[ 'name' => 'שותפות מקצועית', 'line' => 'רשויות, יזמים ומוסדות תכנון הם שותפים, לא צדדים.', 'practice_1' => 'כל החלטה תכנונית נבדקת מול מי שיחיה איתה.' ],
-	[ 'name' => 'הדדיות', 'line' => 'למידת עמיתים היא חלק מהעבודה, לא תוספת לה.', 'practice_1' => 'צוותים מציגים זה לזה פרויקטים פתוחים, לא רק גמורים.' ],
-	[ 'name' => 'חושבים פתרונות', 'line' => 'כל חסם הוא שאלה שעוד לא נענתה.', 'practice_1' => 'מגיעים לישיבה עם שתי דרכים קדימה, לא עם בעיה.' ],
+	[ 'name' => 'אחריות אישית', 'line' => 'כל אתגר מקבל כתובת, וכל הצלחה יש לה שם.', 'practice_1' => 'מנהל הפרויקט הוא הכתובת של הרשות, מהישיבה הראשונה ועד מתן התוקף.' ],
+	[ 'name' => 'שותפות מקצועית והדדיות', 'line' => 'אנחנו פועלים יחד, לא זה לצד זו.', 'practice_1' => 'צוותים מציגים זה לזה פרויקטים פתוחים, לא רק גמורים.' ],
+	[ 'name' => 'מקצועיות', 'line' => 'מדויקים בפרטים, מצטיינים בתוצאה.', 'practice_1' => 'כל החלטה תכנונית נבדקת מול מי שיחיה איתה.' ],
+	[ 'name' => 'חושבים פתרונות', 'line' => 'כל בעיה היא אתגר בתחפושת.', 'practice_1' => 'מגיעים לישיבה עם שתי דרכים קדימה, לא עם בעיה.' ],
 ] );
 $galleries = array_filter( [
 	'ירושלים'       => log_field( 'gallery_jlm' ),
@@ -81,7 +82,7 @@ if ( ! $galleries ) { // stock, until the page gets LOG's own pictures; one real
 <section class="section section--vision" data-section="vision">
 	<div class="container">
 		<h2 class="vision__short"><span class="screen-reader-text"><?php echo esc_html( log_text( 'vision_title', 'החזון' ) ); ?>: </span><?php echo log_title( log_text( 'vision_short', 'מתכננים. מחברים. מובילים.' ) ); ?></h2>
-		<p class="section__lede"><?php echo esc_html( log_text( 'vision_long', 'להוביל תכנון עירוני שמחבר בין צרכי העיר, האנשים שגרים בה והכלים לממש אותו.' ) ); ?></p>
+		<p class="section__lede"><?php echo esc_html( log_text( 'vision_long', 'להוביל את התכנון וההתחדשות העירונית בישראל, מהשכונה ועד המדינה כולה.' ) ); ?></p>
 	</div>
 </section>
 

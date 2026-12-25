@@ -151,8 +151,7 @@ body.is-control {
 .sheet-cross { display: none; }
 .sheet-band { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(2.5rem, 8vw, 9rem); align-items: center; }
 /* The chapter's place in the drive, as the book writes it over a chapter: the number in orange, of how many. */
-.chapter-n { display: flex; justify-content: flex-end; margin: 0 0 .9rem; font: var(--fw-medium) var(--fs-small)/1 var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--slate); direction: ltr; }
-.chapter-n:dir(ltr) { justify-content: flex-start; }
+.chapter-n { display: flex; margin: 0 0 .9rem; font: var(--fw-medium) var(--fs-small)/1 var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--slate); } /* read from the right, as the book's folio: this chapter first, then how many */
 .chapter-n b { font-weight: var(--fw-medium); color: var(--works-deep); } /* a night world swaps it to the bright orange */
 @media (max-width: 900px) { .sheet-band { grid-template-columns: 1fr; row-gap: 3rem; } }
 
@@ -392,8 +391,9 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .gallery__grid figure { margin: 0; cursor: zoom-in; }
 .gallery__grid img { width: 100%; }
 /* The careers pictures are a row of even frames; a project's pictures and diagrams keep their own shape. */
+[data-section=culture] .gallery__grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } /* the row always reaches both edges */
 [data-section=culture] .gallery__grid img { aspect-ratio: 4 / 3; object-fit: cover; }
-@media (max-width: 560px) { .gallery__grid { grid-template-columns: 1fr 1fr; gap: .5rem; } .gallery__grid figure:first-child { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .gallery__grid, [data-section=culture] .gallery__grid { grid-template-columns: 1fr 1fr; gap: .5rem; } .gallery__grid figure:first-child { grid-column: 1 / -1; } }
 .gallery__grid figure:focus-visible { outline: 3px solid var(--works); outline-offset: 3px; }
 .gallery__grid figcaption { font-size: var(--fs-small); color: var(--slate); margin-top: .45rem; }
 /*

@@ -8,7 +8,7 @@
     { "key": "field_lt_featured_title", "label": "פרויקטים נבחרים · כותרת", "name": "featured_title", "type": "text", "instructions": "הפרויקטים עצמם: \"פרויקט נבחר\" בעריכת הפרויקט (4 עד 6). מוצגים רק כשאין חיפוש או סינון.", "default_value": "פרויקטים נבחרים" },
 
     { "key": "field_lt_tab_careers", "label": "קריירה", "name": "", "type": "tab" },
-    { "key": "field_lt_careers_title", "label": "כותרת", "name": "careers_title", "type": "text", "default_value": "בואו לעשות שינוי. בקריירה שלכם ובתכנון פני המדינה." },
+    { "key": "field_lt_careers_title", "label": "כותרת", "name": "careers_title", "type": "text", "default_value": "בואו לעשות שינוי בקריירה שלכם ובתכנון פני המדינה." },
     { "key": "field_lt_careers_lede", "label": "משפט פתיחה", "name": "careers_lede", "type": "textarea", "rows": 2, "instructions": "על מה שמחכה לעובדים בלוג. מתחת: \"למשרות הפתוחות\" ו\"איך מתקבלים\".", "default_value": "בלוג תעבדו לצד מיטב אנשי המקצוע, תקבלו אחריות אמיתית על תהליכים מהותיים ותהיו חלק מארגון שמאמין בצמיחה מקצועית ואישית." },
     { "key": "field_lt_careers_btn_jobs", "label": "כפתור אל המשרות", "name": "careers_btn_jobs", "type": "text", "wrapper": { "width": "50" }, "default_value": "למשרות הפתוחות" },
     { "key": "field_lt_careers_btn_path", "label": "כפתור אל מסלול הגיוס", "name": "careers_btn_path", "type": "text", "wrapper": { "width": "50" }, "default_value": "איך מתקבלים" },

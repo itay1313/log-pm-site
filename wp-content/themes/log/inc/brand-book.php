@@ -328,8 +328,8 @@ function log_bk_chart(): string {
 	$bars   = '';
 	foreach ( $months as $name => $value ) {
 		$bars .= sprintf(
-			'<li%s style="--v:%s"><span class="bk-chart__value">%s</span><i class="bk-chart__bar"></i><span class="bk-chart__month">%s</span></li>',
-			in_array( $name, [ 'יולי', 'אוג', 'ספט' ], true ) ? ' class="is-now"' : '',
+			'<li class="%s" style="--v:%s"><span class="bk-chart__value">%s</span><i class="bk-chart__bar"></i><span class="bk-chart__month">%s</span></li>',
+			[ 'יוני' => 'is-over', 'יולי' => 'is-now', 'אוג' => 'is-now', 'ספט' => 'is-now' ][ $name ] ?? '', // June's bar ends just under an average: its number stands clear over the line
 			esc_attr( round( $value / $max, 4 ) ),
 			esc_html( number_format_i18n( $value ) ),
 			esc_html( $name )
@@ -342,7 +342,7 @@ function log_bk_chart(): string {
 		esc_html( number_format_i18n( $v ) )
 	);
 	return '<figure class="bk-chart"><div class="bk-chart__plot">' . $avg( 2002, 'ממוצע יולי עד ספטמבר' ) . $avg( 546, 'ממוצע אפריל ומאי' )
-		. '<ol class="bk-chart__bars">' . $bars . '</ol></div><figcaption>מקור: דוח תנועת הגולשים באתר לוג. ביקורים, לא מבקרים ייחודיים.</figcaption></figure>';
+		. '<ol class="bk-chart__bars">' . $bars . '</ol></div><figcaption>מקור: דוח תנועת הגולשים באתר לוג. ביקורים, לא מבקרים ייחודיים. יוני הוא חודש המעבר, ולכן לא נכלל בממוצעים.</figcaption></figure>';
 }
 
 /**
@@ -481,7 +481,7 @@ function log_bk_mini( string $type, float $scale = 0.3, array $a = [] ): string 
 			$body = '<div class="m-body">' . $title( 'על מה נדבר', 'm-title--s' ) . '</div><div class="m-agenda">' . '<div class="m-agenda__o">' . log_bk_quarters( 2 ) . log_bk_photo( $small( 'person-6.jpg' ), '', 'm-agenda__face' ) . '</div>' . '<ol class="m-agenda__list">' . $rows . '</ol></div>' . $foot( 2 );
 			break;
 		case 'person':
-			$body = log_bk_photo( $a['photo'] ?? $small( 'person-2.jpg' ), '', 'm-side m-side--cut' ) . '<div class="m-body m-body--side">' . $title( 'מתכננים. מחברים. מובילים', 'm-title--s' ) . $three . '</div>' . $foot( 6 );
+			$body = log_bk_photo( $a['photo'] ?? $small( 'person-2.jpg' ), '', 'm-side m-side--cut' ) . '<div class="m-body m-body--side">' . $title( 'מה אנחנו עושים', 'm-title--s' ) . $three . '</div>' . $foot( 6 );
 			break;
 		case 'quote':
 			// The quote is the slide's star: the book's quote style, large, beside a big photograph cut by the O's quarter.
