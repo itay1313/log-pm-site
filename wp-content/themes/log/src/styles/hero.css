@@ -5,7 +5,7 @@
  * end side, stand three buttons that choose what it shows and its handles; a way on down the page stands in the other
  * corner. Words come only when a project is opened, on the start side, over a night that has no edge.
  */
-.hero { touch-action: pan-y; /* one finger scrolls the page, two hold the map (map3d.js) */ position: relative; display: grid; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; color: var(--legend); isolation: isolate; --edge: var(--screen-pad); background: var(--plate); touch-action: pan-y; }
+.hero { touch-action: pan-y; /* one finger scrolls the page, two hold the map (map3d.js) */ position: relative; display: grid; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; overflow: clip; /* clip: signs past the window's edge must not make it scroll sideways, or count as a page that moves */ color: var(--legend); isolation: isolate; --edge: var(--screen-pad); background: var(--plate); touch-action: pan-y; }
 /* A signed-in editor has WordPress's bar over the window and the page starts under it, so the first screen would run
    past the fold by the bar's height. It starts at the window's top instead, behind the bar, where the drive pins it
    anyway; what hangs from its top (the words, the pins' clip) measures from the header's edge. */
