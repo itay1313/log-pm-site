@@ -252,6 +252,8 @@ html.street-on .street__scene {
   background: linear-gradient(180deg, var(--night-deep) 0%, var(--plate) 60%, var(--night-deep) 100%);
 }
 html.street-on .street__scene :is(picture, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Not fetched while the page opens: street.js asks for it with the visitor's first sign. By html.motion, which the head sets, so it holds from the first layout. */
+@media (min-height: 480.02px) { html.motion .street__scene:not(.is-near) picture { display: none; } }
 html.street-on .street__scene canvas { opacity: 0; transition: opacity var(--t-enter) var(--ease-out); }
 html.street-on .street__scene.is-live canvas { opacity: 1; }
 /* The night thickens a little under the header and at the bottom edge. No more than that: the evening's own light is the scene. */

@@ -102,6 +102,7 @@ add_action( 'wp_head', function () {
 	}
 	$first = log_vite_graph( 'src/motion.js' );
 	if ( is_front_page() ) {
+		echo '<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>' . "\n"; // the map's own tiles
 		log_vite_graph( 'src/hero.js', $first );
 	} elseif ( is_post_type_archive( 'log_project' ) ) {
 		log_vite_graph( 'src/projects.js', $first );
