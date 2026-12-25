@@ -86,6 +86,7 @@ $street = [
 			<h3>יחס בעמוד</h3>
 			<p class="bk-ratio__bar" aria-hidden="true"><i style="--w: 62; --c: var(--paper-2)"></i><i style="--w: 22; --c: var(--night)"></i><i style="--w: 11; --c: var(--rule)"></i><i style="--w: 5; --c: var(--works)"></i></p>
 			<p class="bk-ratio__names" aria-hidden="true"><span style="--w: 62">נייר</span><span style="--w: 22">אספלט</span><span style="--w: 11">אפורים</span><span style="--w: 5">כתום</span></p>
+			<p class="bk-nightfam__text">שני גוני נייר: <span data-token-value="--paper-2"></span> לשקף ולעמוד בספר, <span data-token-value="--paper"></span> לעמודי האתר.</p>
 		</div>
 		<div class="bk-nightfam">
 			<h3>אספלט בלילה</h3>
