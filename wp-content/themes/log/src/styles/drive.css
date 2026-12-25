@@ -39,7 +39,7 @@ html.drive-on .drive-country__inner {
   height: 100vh; height: 100svh; padding-top: var(--header-h);
 }
 /* Above the line: the motto on the start side, standing on it. */
-html.drive-on .sheet-top { position: relative; display: grid; align-items: end; justify-items: start; overflow: hidden; padding-bottom: .55rem; }
+html.drive-on .sheet-top { position: relative; display: grid; align-content: end; align-items: end; justify-items: start; overflow: hidden; padding-bottom: .55rem; }
 html.drive-on .drive-country .section__title {
   position: relative; z-index: 1; max-width: 8ch; margin: 0; font-size: clamp(3.25rem, 6.6vw, 6rem); line-height: .88; letter-spacing: var(--track-headline);
   text-shadow: 0 2px 40px color-mix(in srgb, var(--night-deep) 60%, transparent);

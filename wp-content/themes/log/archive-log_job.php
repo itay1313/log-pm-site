@@ -36,7 +36,7 @@ $jobs = new WP_Query( [
 	<?php
 	get_template_part( 'template-parts/opener', null, [
 		'tag'   => 'div',
-		'title' => log_title( log_text( 'careers_title', 'בואו לעשות שינוי. בקריירה שלכם ובתכנון פני המדינה.', 'option' ), true ),
+		'title' => log_title( log_text( 'careers_title', 'בואו לעשות שינוי בקריירה שלכם ובתכנון פני המדינה.', 'option' ), true ),
 		'media' => static function () {
 			get_template_part( 'template-parts/video-bg', null, [ 'name' => 'careers-build' ] );
 		},

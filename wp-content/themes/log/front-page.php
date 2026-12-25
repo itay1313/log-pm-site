@@ -65,12 +65,12 @@ $chapter  = static fn( int $n ) => sprintf(
 <section class="section section--who section--night drive-country" id="who" data-section="who" aria-labelledby="who-title">
 	<div class="drive-country__inner container">
 		<div class="sheet-top">
+			<?php echo $chapter( 1 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<h2 class="section__title" id="who-title"><?php echo log_title( log_text( 'who_title', 'מתכננים. מחברים. מובילים.' ), true ); ?></h2>
 		</div>
 		<div class="sheet-band">
 			<span class="sheet-cross" aria-hidden="true"><i class="sheet-cross__h"></i><i class="sheet-cross__v"></i><i class="sheet-cross__dot"></i></span>
 			<div class="who__text">
-				<?php echo $chapter( 1 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				<div class="section__prose">
 					<?php echo wpautop( esc_html( log_text( 'who_text', "לוג מנהלת ומקדמת תהליכי תכנון עירוני בכל קנה מידה, מהמתחם ועד תכניות ארציות.\n\nאנחנו עובדים עם רשויות, משרדי ממשלה ויזמים, ומחברים בין התכנון, מוסדות התכנון והשטח.\n\nלצד ניהול הפרויקטים, לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית." ) ) ); ?>
 				</div>
