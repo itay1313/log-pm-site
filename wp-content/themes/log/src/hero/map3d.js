@@ -18,6 +18,7 @@
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { createScene, inRing, HIGHEST, STACKED } from './scene.js';
+import { within } from '../home/opening.js';
 import { SIGN, RING, beside, drawO, gather, openness, shapeOf, stageOf } from './sign.js';
 import { leaveTo } from '../motion.js';
 import { T, EASE, RISE, step } from '../motion-values.js';
@@ -40,7 +41,7 @@ const OVERLAP_M = 60;   // closer than this, projects can't be told apart by zoo
 const NEAR_IN = 1.7, NEAR_OUT = 2; // times a project's own distance: closer than the first it opens, farther than the second it closes
 const GESTURE = 180;    // ms without a wheel event that end one gesture
 
-export async function mount3D(hero, features, { pred, onFocus, home = 'city', covered = null }) {
+export async function mount3D(hero, features, { pred, onFocus, onHere = null, home = 'city', covered = null }) {
   const stage = hero.querySelector('.hero-stage');
   const pinsEl = hero.querySelector('.hero-pins');
   const labelsEl = hero.querySelector('.hero-labels');
@@ -57,7 +58,9 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
     .map((f) => { const [x, z] = toLocal(...f.geometry.coordinates); return { id: f.id, p: f.properties, x, z, ...extent(f.properties.boundary, x, z), ...shapeOf(f.properties.boundary), stage: stageOf(f.properties) }; });
   const shown = () => all.filter((it) => pred(it.p));
   scene.setPlans(features.filter((f) => pred(f.properties)));
-  if (!reduced) await scene.warm(); // shaders compile behind the loader, not during the opening
+  scene.ready.then(() => onHere?.()); // the whole country is on the map
+  // Shaders compile behind the loader, not during the opening, and the country comes in whole, never sheet by sheet.
+  if (!reduced) await Promise.all([scene.warm(), within(scene.ready, 5)]);
 
   hero.classList.add('is-ready');
   window.LOGhero = scene;
@@ -586,12 +589,12 @@ export async function mount3D(hero, features, { pred, onFocus, home = 'city', co
   const land = () => { flying = false; hero.classList.remove('is-intro'); };
   let regroup = null;
   return {
-    async intro() {
+    async intro({ hold = null, onLanded = null } = {}) {
       hero.classList.add('is-intro');
       flying = true;
       const home = scene.homeView();
       scene.setBeacons(all, home.tx, home.tz, 1e6);
-      await scene.intro({ onLand: () => { land(); landDots(); } });
+      await scene.intro({ hold, onLand: () => { land(); landDots(); onLanded?.(); } });
     },
     /** Straight to a view, with no opening: back from a project's page, or a link to one. */
     arrive(view) { scene.arrive(view); land(); },

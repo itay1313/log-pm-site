@@ -3,7 +3,8 @@
  * the city falls away, the ring turns into the logo, the O's four quarters lock (counter-clockwise, the way traffic
  * turns here), the orange sweeps across the grey, and four thin lines run out of the O to the edges.
  *
- * Home: the stage is fixed over the first screen on the first page of a visit. At the end the map shows through,
+ * Home: the stage is fixed over the first screen on the first page of a visit. The page is printed with its first frame
+ * already on it (inc/roundabout.php), and it waits there for the map (home/opening.js). At the end the map shows through,
  * the logo flies into the header, and the page's own opening starts (onOpen). Any input hurries it along.
  * Book: the stage is a sheet; it plays when it comes into view and holds its last frame. replay() runs it again.
  *
@@ -12,6 +13,7 @@
  */
 import { gsap } from 'gsap';
 import { T, EASE } from '../motion-values.js';
+import { gates, within, LIFT } from './opening.js';
 
 const LOGO_W = 1005.832; // the logo's viewBox width
 const O = { x: 504.108, y: 190, R: 190 }; // the O's centre and outer radius, in logo units
@@ -34,7 +36,7 @@ export function roundabout(stage, { mode = 'home', headerLogo = null, onOpen, on
   const on = mark.querySelector('[data-sweep="on"]');
   const off = mark.querySelector('[data-sweep="off"]');
   const traffic = [];
-  let tl = null;
+  let tl = null, hurried = false;
 
   // Cars keep moving under everything: round the ring counter-clockwise, in and out along the arms.
   function drive() {
@@ -59,7 +61,7 @@ export function roundabout(stage, { mode = 'home', headerLogo = null, onOpen, on
     const k = mb.width / LOGO_W; // px per logo unit when the ring has become the O
     const cx = mb.left - box.left + O.x * k; // the O's centre on the stage
     const cy = mb.top - box.top + O.y * k;
-    const s0 = (0.62 * Math.min(W, H)) / (2 * O.R); // at the start the ring fills most of the short side
+    const s0 = (0.62 * Math.min(W, H)) / (2 * O.R); // at the start the ring fills most of the short side: the frame inc/roundabout.php prints
     const sEdge = (Math.max(W, H) / (2 * SCENE)) * 1.15; // below this the drawing's edge would show
     // The city stays whole for most of the rise and goes just before its edge would show. On a wide screen the
     // edge comes early, so the fade starts as late as the edge allows, never at the first frame.
@@ -86,9 +88,10 @@ export function roundabout(stage, { mode = 'home', headerLogo = null, onOpen, on
     frame();
     drive();
 
-    tl = gsap.timeline({ onComplete: () => onDone?.() });
+    const home = mode === 'home';
+    tl = gsap.timeline({ paused: home, onComplete: () => onDone?.() });
     // A moment over the city with the traffic moving before the camera rises, so the place registers.
-    tl.to(cam, { t: 1, rot: 12, duration: 2.3, ease: EASE.travel, onUpdate: frame }, 0.7)
+    tl.to(cam, { t: 1, rot: 12, duration: home ? 2 : 2.3, ease: EASE.travel, onUpdate: frame }, home ? 0.35 : 0.7)
       // The ring is the O now: the logo takes over, its letters come up beside it, its quarters lock.
       .set(logo, { opacity: 1 }, '>')
       .set(svg, { opacity: 0 }, '<')
@@ -104,8 +107,10 @@ export function roundabout(stage, { mode = 'home', headerLogo = null, onOpen, on
       .to(down, { scaleY: 1, duration: T.enter, ease: EASE.line, stagger: 0.06 }, 'locked+=0.31')
       .add(() => traffic.forEach((t) => t.kill()));
 
-    if (mode === 'home') {
-      tl.addLabel('open', '+=0.1')
+    if (home) {
+      tl.add(gates.soon.open, 'locked')
+        .addLabel('open', `locked+=${LIFT}`) // the lines are nearly at the edges: the night lifts as they get there
+        .addPause('open-=0.01', () => within(gates.ready.passed, hurried ? 0 : 4).then(() => tl.play()))
         .add(() => onOpen?.(), 'open')
         .to(stage, { backgroundColor: 'transparent', duration: T.enter, ease: EASE.travel }, 'open')
         .to(lines, { opacity: 0, duration: 0.7, ease: 'power1.in' }, 'open+=0.15');
@@ -125,6 +130,7 @@ export function roundabout(stage, { mode = 'home', headerLogo = null, onOpen, on
       } else {
         tl.to(logo, { opacity: 0, duration: 0.6 }, 'open+=0.3');
       }
+      within(gates.here.passed, hurried ? 0 : 6).then(() => tl.play());
     }
     return tl;
   }
@@ -138,7 +144,7 @@ export function roundabout(stage, { mode = 'home', headerLogo = null, onOpen, on
     if (on && off) { gsap.set(on, { attr: { width: LOGO_W } }); gsap.set(off, { attr: { x: LOGO_W, width: 0 } }); }
   }
 
-  return { play, hurry: () => tl?.timeScale(4), rest: rest_ };
+  return { play, hurry: () => { hurried = true; tl?.timeScale(4).play(); }, rest: rest_ };
 }
 
 /** The home's opening: the first page of a visit, motion allowed (the head script set .ra-intro). */
@@ -159,6 +165,7 @@ export function openHome(stage) {
     document.dispatchEvent(new CustomEvent('log:opened'));
   };
   const finish = () => {
+    gates.soon.open();
     open();
     if (headerLogo) headerLogo.style.opacity = '';
     stage.remove();
@@ -172,7 +179,7 @@ export function openHome(stage) {
   hurry = () => ra.hurry();
   events.forEach((e) => addEventListener(e, hurry, { passive: true }));
 
-  document.fonts.ready.then(() => ra.play());
+  ra.play();
 }
 
 /** A book sheet: play once as it comes into view; the replay button runs it again. */

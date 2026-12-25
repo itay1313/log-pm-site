@@ -193,7 +193,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
  * elsewhere the map simply fills the window, as before.
  */
 @supports (animation-timeline: scroll()) {
-  html.motion body.home .drive { background: var(--plate-deep); }
+  html.motion body.home .drive, html.motion:has(> body.home) { background: var(--plate-deep); } /* the window too: the header is painted before the map's ground is there */
   html.motion:not(.drive-on) body.home .drive-build { background: var(--paper); } /* no drive (a phone on its side, no WebGL): the chapter stands on its own paper, not on the frame's dark */
   html.motion body.home .hero {
     background: none; /* an opaque ground under a rounded clip leaves black corners in Chromium on a large sharp screen; the drive behind it is dark already */

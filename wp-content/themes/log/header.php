@@ -3,11 +3,21 @@
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<?php // Every page opens on night: the window is dark before the CSS arrives, and a phone's own bars take the page's colour (night-deep on the home page, night elsewhere; tokens.json). ?>
+	<meta name="color-scheme" content="dark">
+	<meta name="theme-color" content="<?php echo is_front_page() ? '#0b131b' : '#13212f'; ?>">
 	<script>(function(h){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('motion');if(!sessionStorage.getItem('log-logo'))h.classList.add('logo-intro')<?php echo is_front_page() ? ";if(!sessionStorage.getItem('log-ra'))h.classList.add('ra-intro')" : ''; ?>}var c=sessionStorage.getItem('log-cover');if(c!==null){h.style.setProperty('--cover-title',JSON.stringify(c));h.classList.add('is-covered')}}catch(e){}})(document.documentElement)</script>
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<?php
+// The home's opening (inc/roundabout.php) stands before everything, so no browser paints the header first and covers it
+// a moment later. It shows once per visit, with motion allowed; otherwise it stays hidden markup.
+if ( is_front_page() ) {
+	echo log_roundabout( 'home' ); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_roundabout()
+}
+?>
 <a class="skip-link" href="#main">דילוג לתוכן</a>
 
 <?php
