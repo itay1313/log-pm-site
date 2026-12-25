@@ -411,7 +411,7 @@ A chip is outlined in grey and fills navy when it is on. A tag is outlined, neve
 The thin ink line closed around the place to write, 8px corners, light paper inside. Focus shows the ring. Errors turn the line danger red.
 
 ### Cookie banner
-A raised night sheet in the start corner, the two answers outlined at the same weight. It is the quietest thing on the page, never the brightest. On a phone's home map it stands above the map's tools, never over them.
+A raised night sheet in the start corner, the two answers outlined at the same weight. It is the quietest thing on the page, never the brightest, and never the first: it waits until the page has come to rest (`src/consent.js`), on the home page until the camera has landed. On a phone's home map it stands above the map's tools, never over them.
 
 ### Navigation
 - **Header:** fixed, transparent over the map, navy once the page scrolls. Logo at the start, the two worlds, "בואו נדבר" as a plain link with the orange arrow, and one outlined control: the menu button, the word and two lanes in the thin line.
@@ -448,7 +448,15 @@ A project's stage is one thin line across four stages: solid orange over the sta
 
 **A pointer gets one answer.** A row that leads somewhere has the thin orange line laid under it from the start side, and its arrow steps on as the line reaches it: practice areas, jobs, articles, the menu and the footer alike. A text link's arrow steps. A picture comes nearer. The fork in the header is driven in orange up the branch you point at. Buttons stand still. Nothing follows the pointer and nothing speeds up with the scroll.
 
-The home page opens on a roundabout that becomes the logo's O (`src/home/roundabout.js`), once per visit, and any key, click or scroll skips it. Lenis smooths the wheel. Reduced motion turns all of it off and shows everything.
+**The first moment of a visit** is judged like any other screen (itay, 25.12.2026). Film it from the first frame, on a fast line and on a slow one, before calling a page done.
+- Every page is night from the first paint, the browser's own bars too. No white flash, no lighter blue before the darker one.
+- **Nothing shows and then goes.** What the script will bring in is held back from the first paint (`motion.css`), and shows by itself after 2.4s if the script never comes.
+- **The headline is first.** Whatever the first window holds under the opener comes after it: a picture, a form, a list.
+- The logo is whole or not there. On the first page of a visit it is put together in the header; until then its place is empty.
+- **The home page opens on the city at night** (`src/home/roundabout.js`), once per visit: traffic goes round a roundabout for as long as the map needs, so there is no loader. The camera rises, the roundabout becomes the logo's O, and the night lifts on a map that is whole. Only then does the map fly, from the country down to Gush Dan, where the visitor can see it. The two take turns through `src/home/opening.js`, and no one waits long for the other. Any key, click or scroll skips it.
+- No plan lies on the dark before its land is drawn.
+
+Lenis smooths the wheel. Reduced motion turns all of it off and shows everything.
 
 What keeps it fast on a slow machine: transforms and opacity only; a piece held back from the first paint (`motion.css`) is released from its safety animation as soon as motion.js sets its opacity, because a finished animation that still fills keeps its element on a layer for the life of the page; a vector drawing that is revealed or moved (`.card__art`) sits on a layer of its own, so it is rastered once.
 
