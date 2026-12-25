@@ -24,12 +24,13 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initMotion() {
   if (reduced()) return;
+  const under = [...document.querySelectorAll('.opener ~ :not(.hero, dialog)')].filter((el) => getComputedStyle(el).opacity === '0'); // held by motion.css; read before the class below lets go
   document.documentElement.classList.add('js-motion');
   initSmooth();
   remeasure();
   pageCover();
   heroIntro();
-  openers();
+  openers(under.filter((el) => el.getBoundingClientRect().top < innerHeight));
   sections();
   drawLines();
   footer();
@@ -56,6 +57,7 @@ function remeasure() {
  */
 export function rise(el, { delay = 0, trigger = null } = {}) {
   if (!el) return null;
+  gsap.set(el, { opacity: 0 }); // until it is split: a headline in the first window doesn't stand there and then go
   return document.fonts.ready.then(() => SplitText.create(el, {
     type: 'lines', mask: 'lines', autoSplit: true,
     onSplit(self) {
@@ -95,7 +97,7 @@ function heroIn(hero) {
  * side, the hair down from it between the columns, the dot last with a small overshoot. The title and the page's
  * number rise onto the line from under it, and what stands below settles. Transforms and opacity only.
  */
-function openers() {
+function openers(under) {
   // Under the page cover the sheet is still lifting: the opener starts as its line comes clear.
   const wait = document.documentElement.dataset.covered ? 0.4 : 0.1;
   for (const op of document.querySelectorAll('.opener')) {
@@ -114,6 +116,14 @@ function openers() {
         .fromTo(dot, { scale: 0 }, { scale: 1, duration: T.land, ease: EASE.land }, T.scene); // last: the two lines have met
     }
     rise(q('.opener__title'), { delay: wait + 0.2 });
+  }
+  // What the first window holds under the opener follows its headline.
+  if (under.length) gsap.fromTo(under, { opacity: 0 }, { opacity: 1, duration: T.enter, delay: wait + 0.6, ease: 'power1.out', clearProps: 'opacity' });
+  // The picture that hangs from the opener unrolls after the headline has set out, if it is already in the window.
+  const hang = document.querySelector('.opener-hang__media');
+  if (hang) gsap.set(hang, { opacity: 1 }); // motion.css lets go of it
+  if (hang && !document.documentElement.dataset.covered && hang.getBoundingClientRect().top < innerHeight * 0.88) {
+    gsap.fromTo(hang, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: T.scene, delay: wait + 0.5, ease: EASE.out, clearProps: 'clipPath' });
   }
 }
 

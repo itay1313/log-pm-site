@@ -10,5 +10,6 @@
 .logo--tagline { container-type: inline-size; }
 .logo__tagline { margin-top: calc(var(--logo-w) * .142); font: var(--fw-bold) calc(var(--logo-w) * .124)/1 var(--font-display); text-align: justify; text-align-last: justify; white-space: nowrap; }
 @container (width < 90px) { .logo__tagline { display: none; } }
-/* Held back until src/lines/logo.js takes it, so the first frame isn't the finished logo. */
-html.logo-intro .logo[data-animate] [data-q] { opacity: 0; }
+/* Held back until src/lines/logo.js takes it: the first frame is neither the finished logo nor one with a hole for its O.
+   If the script never comes, the logo does. */
+html.logo-intro .logo[data-animate] .logo__mark { opacity: 0; animation: motion-safety .01s 2.4s forwards; }
