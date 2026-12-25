@@ -1,8 +1,7 @@
 /*
  * The roundabout (inc/roundabout.php, src/home/roundabout.js): LOG's O seen from above.
- * The stage holds the aerial drawing, the four lines that run out of the O, and the logo, centred.
- * Without the script (reduced motion, print, no JS) a sheet of the book shows where the moment ends: the logo, the lines
- * out. The home's stage is only there to be played, so until the script takes it, it shows where the moment starts.
+ * The stage holds the city, the ring as it lights up, the traffic, the four lines that run out of the O, and the logo,
+ * centred. It is only there to be played, so until the script takes it, it shows where the moment starts.
  *
  * --ra-logo-w sizes the logo; the O's outer radius is 190 of the logo's 1005.832 units, and its centre sits
  * on the logo's centre to within half a unit, so the lines can be placed from the stage's centre in CSS.
@@ -12,15 +11,18 @@
   --ra-r: calc(var(--ra-logo-w) * 0.1889);
   position: relative;
   overflow: hidden;
+  overflow: clip; /* what drives past the edge must not count as a page that moves */
   background: var(--night-deep);
   isolation: isolate;
 }
 .ra__city { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* What moves is a picture on a layer of its own: the browser slides it about and never draws it again. */
+.ra :is(.ra__picture, .ra__o, .ra__traffic > *) { position: absolute; will-change: transform, opacity; }
 .ra__blocks { fill: var(--night); }
 .ra__roofs { fill: var(--night-2); }
 .ra__plaza { fill: var(--night); }
 .ra__ring { fill: none; stroke: var(--night-deep); }
-.ra__ring--lit { stroke: var(--night-ink); opacity: 0; }
+.ra__o { aspect-ratio: 1; fill: var(--night-ink); opacity: 0; }
 .ra__arms { fill: var(--night-deep); }
 .ra__island { fill: var(--map-tree); }
 .ra__kerb { fill: none; stroke: var(--map-tree-lit); stroke-width: 3; stroke-dasharray: 6 8; }
@@ -31,7 +33,10 @@
 .ra__marks rect { stroke: none; opacity: .5; }
 .ra__car rect { fill: var(--night-muted); opacity: .75; }
 .ra__lamp { fill: var(--night-ink); }
-.ra__traffic { transition: opacity var(--t-land) ease; }
+/* The traffic stands on the O's centre; --ra-u is a logo unit at the first frame, in px (roundabout.js). */
+.ra__traffic { position: absolute; }
+.ra__turning { inset: calc(-190 * var(--ra-u)) auto auto calc(-190 * var(--ra-u)); width: calc(380 * var(--ra-u)); height: calc(380 * var(--ra-u)); }
+.ra__driving { inset: calc(-24 * var(--ra-u)) auto auto calc(-12 * var(--ra-u)); width: calc(24 * var(--ra-u)); height: calc(48 * var(--ra-u)); }
 
 /* The lines out of the O: they start on the O's outer edge, in its cuts, and run to the stage's edges. */
 .ra__lines { position: absolute; inset: 0; pointer-events: none; }
@@ -46,11 +51,6 @@
 .ra__logo { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .ra__logo .logo { --logo-w: var(--ra-logo-w); }
 
-/* At rest (and before the script takes it) the stage is the end of the moment: no city, the logo, the lines. */
-.ra:not(.is-live) .ra__city { display: none; }
-
-/* ------------------------------------------------------------------ the home's opening */
-
 /* The home prints the stage on every visit; it only shows on the first page of a visit with motion allowed,
    when the head script sets .ra-intro. The header logo waits for the stage's logo to land in it. */
 .ra--home { display: none; }
@@ -64,9 +64,9 @@ html.ra-intro .ra--home {
 }
 html.ra-intro .site-header__logo .logo { opacity: 0; animation: ra-back 0s 9s forwards; }
 /* The first thing a visitor sees: the city comes up out of the night, still, and its traffic sets out with the script. */
-.ra--home:not(.is-live) .ra__city { display: block; }
-.ra--home:not(.is-live) :is(.ra__lines, .ra__logo, .ra__traffic) { opacity: 0; }
-.ra--home .ra__city { animation: ra-dusk var(--t-land) ease-out; }
+.ra--home:not(.is-live) :is(.ra__lines, .ra__logo) { opacity: 0; }
+.ra--home:not(.is-live) .ra__traffic { display: none; }
+.ra__sky { position: absolute; inset: 0; animation: ra-dusk var(--t-land) ease-out; }
 @keyframes ra-dusk { from { opacity: 0; } }
 @keyframes ra-gone { to { visibility: hidden; opacity: 0; } }
 @keyframes ra-back { to { opacity: 1; } }
