@@ -411,7 +411,7 @@ A chip is outlined in grey and fills navy when it is on. A tag is outlined, neve
 The thin ink line closed around the place to write, 8px corners, light paper inside. Focus shows the ring. Errors turn the line danger red.
 
 ### Cookie banner
-A raised night sheet in the start corner, the two answers outlined at the same weight. It is the quietest thing on the page, never the brightest, and never the first: it waits until the page has come to rest (`src/consent.js`), on the home page until the camera has landed. On a phone's home map it stands above the map's tools, never over them.
+A raised night sheet in the start corner, the two answers outlined at the same weight. It is the quietest thing on the page, never the brightest, and never the first: it waits until the page has come to rest (`src/consent.js`), on the home page until the camera has landed. On the home map it stands above "על לוג", never over it. On a phone it lies at the foot, under the three groups, until it is answered.
 
 ### Navigation
 - **Header:** fixed, transparent over the map, navy once the page scrolls. Logo at the start, the two worlds, "בואו נדבר" as a plain link with the orange arrow, and one outlined control: the menu button, the word and two lanes in the thin line.

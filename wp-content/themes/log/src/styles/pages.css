@@ -769,7 +769,9 @@ body:not(.home) .section--clients { padding-bottom: 0; }
 
 /* Cookie banner: low, compact, a raised night sheet (the night tokens come from .sheet--night); accept and decline
    are outlined at the same weight. It is the quietest thing on the page, never the brightest. */
-.cookie-banner { position: fixed; z-index: 90; inset-inline-start: var(--gutter); bottom: var(--gutter); width: min(28rem, calc(100% - 2 * var(--gutter))); display: grid; gap: 1rem; padding: 1.35rem 1.5rem 1.5rem; background-color: var(--plate-2); box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--night-deep) 70%, transparent), 0 2px 8px color-mix(in srgb, var(--night-deep) 30%, transparent); }
+.cookie-banner { position: fixed; z-index: 90; inset-inline-start: var(--edge-x); bottom: var(--gutter); width: min(28rem, calc(100% - 2 * var(--gutter))); display: grid; gap: 1rem; padding: 1.35rem 1.5rem 1.5rem; background-color: var(--plate-2); box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--night-deep) 70%, transparent), 0 2px 8px color-mix(in srgb, var(--night-deep) 30%, transparent); }
+/* Over the map it stands clear of the way on (.hero-next, 44px at the window's foot), and comes down when the map is left. */
+@media (min-width: 901px) { .cookie-banner { transition: translate var(--t-land) var(--ease-out); } body.at-map .cookie-banner { translate: 0 calc(var(--gutter) - var(--screen-pad) - 44px - .75rem); } }
 .cookie-banner__text { margin: 0; font-size: var(--fs-small); }
 .cookie-banner__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .cookie-banner__actions .btn { padding: .85em 1em; }
