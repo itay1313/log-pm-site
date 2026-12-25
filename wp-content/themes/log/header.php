@@ -15,7 +15,7 @@
 // The home's opening (inc/roundabout.php) stands before everything, so no browser paints the header first and covers it
 // a moment later. It shows once per visit, with motion allowed; otherwise it stays hidden markup.
 if ( is_front_page() ) {
-	echo log_roundabout( 'home' ); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_roundabout()
+	echo log_roundabout(); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_roundabout()
 }
 ?>
 <a class="skip-link" href="#main">דילוג לתוכן</a>
