@@ -210,6 +210,10 @@ if (mapStage) {
 }
 if (hero) import('./hero.js').then((m) => m.initHero(hero)).catch((err) => { console.error(err); hero.classList.add('no-webgl'); });
 
+// The clients' strip runs only while it is seen: a strip that moves out of the window still costs every frame of the page.
+const strips = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-away', !e.isIntersecting)), { rootMargin: '10% 0px' });
+document.querySelectorAll('.logo-run').forEach((el) => strips.observe(el));
+
 // The street below the map: a street sign for each practice area, then the square and the control company.
 const street = document.getElementById('street');
 if (street && !matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches) {

@@ -80,9 +80,9 @@ while ( have_posts() ) : the_post();
 			?>
 			<a class="plan" href="<?php echo esc_url( log_project_map_url( $pid ) ); ?>" aria-label="לראות במפה הגדולה: מיקום הפרויקט">
 				<span class="plan__stage" aria-hidden="true"></span>
-				<span class="plan__dot hero-pin is-open" aria-hidden="true" hidden><span class="hero-pin__dot"></span></span>
+				<span class="plan__sign hero-pin is-open" aria-hidden="true" hidden></span>
 				<span class="plan__cta">לראות במפה הגדולה</span>
-				<script type="application/json"><?php echo wp_json_encode( [ 'lng' => (float) log_field( 'lng', $pid ), 'lat' => (float) log_field( 'lat', $pid ), 'boundary' => isset( $boundary['type'], $boundary['coordinates'] ) ? $boundary : null ], JSON_HEX_TAG ); ?></script>
+				<script type="application/json"><?php echo wp_json_encode( [ 'lng' => (float) log_field( 'lng', $pid ), 'lat' => (float) log_field( 'lat', $pid ), 'boundary' => isset( $boundary['type'], $boundary['coordinates'] ) ? $boundary : null, 'stage' => $stage['completed'] ? 4 : $stage['number'] ], JSON_HEX_TAG ); ?></script>
 			</a>
 		<?php endif; ?>
 

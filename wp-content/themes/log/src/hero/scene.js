@@ -19,6 +19,7 @@ import { gsap } from 'gsap';
 import earcut from 'earcut';
 import { color } from '../tokens/tokens.js';
 import { toLocal, toLngLat, lngLatToTile, tilesInBox, tileBoxLocal, ISRAEL_BOX } from './geo.js';
+import { gather, shapeOf, OPEN, LINE, CUT } from './sign.js';
 import BORDER from './israel-border.json'; // Israel's land border without Judea, Samaria and Gaza (OpenStreetMap; round Jerusalem, Natural Earth)
 
 const C = {
@@ -132,6 +133,11 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     planEdge: lineMaterial(C.plan, 1.0, fogUniforms),
     planEdgeLarge: lineMaterial(C.plan, 1.0, fogUniforms),
   };
+
+  // A plan is drawn once it is large enough to be seen; until then its sign stands for it (sign.js). One plan at a time lights under the pointer.
+  const planUniforms = { uFocal: { value: 1000 }, uHot: { value: -1 }, uHotK: { value: 0 } };
+  for (const line of [mat.planEdge, mat.planEdgeLarge]) { line.defines.PLAN = 1; Object.assign(line.uniforms, planUniforms); }
+  for (const fill of [mat.planFill, mat.planFillLarge]) opensInto(fill, planUniforms);
 
   // Where there is water the stencil says so: a plan's ground is drawn on land only, and its line runs on over the sea, faint.
   Object.assign(mat.sea, { stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp });
@@ -299,6 +305,12 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       const b = f.properties.boundary;
       if (!b) continue;
       const polys = b.type === 'Polygon' ? [b.coordinates] : b.type === 'MultiPolygon' ? b.coordinates : [];
+      const { size } = shapeOf(b), own = (o) => { // its size and who it is, on every corner, so each plan opens and lights on its own
+        const n = o.geometry.getAttribute('position').count, a = new Float32Array(n * 2);
+        for (let i = 0; i < n; i++) { a[i * 2] = size; a[i * 2 + 1] = f.id; }
+        o.geometry.setAttribute('aOwn', new THREE.BufferAttribute(a, 2));
+        return o;
+      };
       for (const poly of polys) {
         const rings = poly.map((r) => r.map(([lng, lat]) => toLocal(lng, lat)));
         const flat = [], holes = [];
@@ -317,42 +329,49 @@ export async function createScene(container, { reduced = false, home = 'city' } 
           const xs = rings[0].map((q) => q[0]), zs = rings[0].map((q) => q[1]);
           sites.push({ ring: rings[0], x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
         }
-        const fill = mesh(pos, null, area > 6e6 ? mat.planFillLarge : mat.planFill, 1);
+        const fill = own(mesh(pos, null, area > 6e6 ? mat.planFillLarge : mat.planFill, 1));
         fill.userData.id = f.id;
         groups.plans.add(fill);
         const edge = [];
         for (const r of rings) for (let i = 0; i < r.length - 1; i++) edge.push(r[i][0], 6, r[i][1], r[i + 1][0], 6, r[i + 1][1]);
-        groups.plans.add(segments(new Float32Array(edge), area > 6e6 ? mat.planEdgeLarge : mat.planEdge));
+        groups.plans.add(own(segments(new Float32Array(edge), area > 6e6 ? mat.planEdgeLarge : mat.planEdge)));
       }
     }
     for (const g of [groups.mid, groups.detail]) g.traverse((o) => { if (o.userData.buildings) lightPlans(o); });
   }
 
-  // Beacons: one point per project for the drive's national chapter, lit in turn as uLit runs 0 → 1.
+  // Beacons: the projects' signs over the whole country (sign.js), for the opening and the drive's national chapter, lit in turn as uLit runs 0 → 1.
   const beaconMat = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { uLit: { value: 0 }, uAlpha: { value: 1 }, uSize: { value: 11 }, uWorks: { value: new THREE.Color(C.plan) }, uDeep: { value: new THREE.Color(color.logoOrangeDeep) } },
+    uniforms: { uLit: { value: 0 }, uAlpha: { value: 1 }, uPx: { value: 1 }, uWorks: { value: new THREE.Color(C.plan) }, uInk: { value: new THREE.Color(color.nightInk) } },
     vertexShader: /* glsl */ `
       attribute float aOrder;
-      uniform float uLit, uSize;
-      varying float vOn;
+      attribute vec2 aSign; // the O's radius in CSS px, and its orange quarter
+      uniform float uLit, uPx;
+      varying float vOn, vSize;
+      varying vec2 vSign;
       void main() {
-        vOn = smoothstep(aOrder - 0.05, aOrder, uLit);
-        float pop = 1.0 + 1.6 * vOn * (1.0 - vOn); // a beat bigger while it lights
-        gl_PointSize = uSize * pop;
+        vOn = smoothstep(aOrder - 0.09, aOrder, uLit);
+        vSign = aSign;
+        vSize = (aSign.x + 3.0) * 2.0; // CSS px
+        gl_PointSize = vSize * uPx;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uWorks, uDeep;
-      uniform float uAlpha;
-      varying float vOn;
+      uniform vec3 uWorks, uInk;
+      uniform float uAlpha, uPx;
+      varying float vOn, vSize;
+      varying vec2 vSign;
       void main() {
-        float d = length(gl_PointCoord - 0.5);
-        if (d > 0.5 || vOn < 0.01) discard;
-        // The marker in miniature (hero.css, .hero-pin__dot): a small full core, and its light falling off at once.
-        // Fainter than there: over the whole country a city's projects lie on each other and their light adds up.
-        float core = 1.0 - smoothstep(0.13, 0.19, d), far = clamp((d - 0.13) / 0.37, 0.0, 1.0);
-        gl_FragColor = vec4(mix(uWorks, uDeep, min(1.0, far * 2.0)), vOn * uAlpha * max(core, 0.45 * (1.0 - far) * (1.0 - far)));
+        if (vOn < 0.01) discard;
+        vec2 p = (gl_PointCoord - 0.5) * vSize;
+        float turn = fract(atan(p.x, -p.y) / 6.2831853); // clockwise from the top, 0 → 1
+        if (turn > vOn) discard; // the ring draws itself as it lights
+        float at = floor(turn * 4.0) + 1.0, now = 1.0 - step(0.5, abs(at - vSign.y)), soft = 0.5 / uPx;
+        float half_ = (${LINE.toFixed(2)} + 0.5 * now) * 0.5;
+        float line = 1.0 - smoothstep(half_ - soft, half_ + soft, abs(length(p) - vSign.x));
+        line *= smoothstep(${(CUT / 2).toFixed(3)} - soft, ${(CUT / 2).toFixed(3)} + soft, min(abs(p.x), abs(p.y)));
+        gl_FragColor = vec4(mix(uInk, uWorks, now), line * uAlpha * (now > 0.5 ? 1.0 : at < vSign.y ? 0.95 : 0.5));
         ${TO_SCREEN}
       }`,
   });
@@ -361,13 +380,19 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   beacons.frustumCulled = false;
   beacons.visible = false;
   scene.add(beacons);
-  /** Points in local x/z, lit in order of distance from (ox, oz): a ripple out from where the camera stood. */
-  function setBeacons(points, ox, oz) {
-    const ranked = points.map(([x, z]) => [x, z, Math.hypot(x - ox, z - oz)]).sort((a, b) => a[2] - b[2]);
-    const pos = new Float32Array(ranked.length * 3), order = new Float32Array(ranked.length);
-    ranked.forEach(([x, z], i) => { pos.set([x, 20, z], i * 3); order[i] = 0.05 + 0.95 * (i / Math.max(1, ranked.length - 1)); });
-    beacons.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    beacons.geometry.setAttribute('aOrder', new THREE.BufferAttribute(order, 1));
+  let marked = null; // what setBeacons() was given: where the signs would touch depends on the window
+  /** Signs { x, z, stage } on the ground, as they stand apart from `radius` up, lit in order of distance from (ox, oz): a ripple out from where the camera stood. */
+  function setBeacons(points, ox, oz, radius) { marked = { points, ox, oz, radius }; layBeacons(); }
+  function layBeacons() {
+    if (!marked) return;
+    const { points, ox, oz, radius } = marked, mpp = radius / planUniforms.uFocal.value;
+    const signs = gather(points.map(({ x, z, stage }) => ({ x: x / mpp, y: z / mpp, stage })))
+      .map((s) => ({ ...s, x: s.x * mpp, z: s.y * mpp })).sort((a, b) => Math.hypot(a.x - ox, a.z - oz) - Math.hypot(b.x - ox, b.z - oz));
+    const put = (name, size, of) => beacons.geometry.setAttribute(name, new THREE.BufferAttribute(new Float32Array(signs.flatMap(of)), size));
+    beacons.geometry.dispose(); // the count changes with the window
+    put('position', 3, (s) => [s.x, 20, s.z]);
+    put('aOrder', 1, (s, i) => [0.09 + 0.91 * (i / Math.max(1, signs.length - 1))]);
+    put('aSign', 2, (s) => [s.r, s.stage]);
   }
 
   // The build site (home/drive.js, chapter 2) --------------------------------
@@ -582,7 +607,6 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   // The canvas size, read once per resize. Reading clientWidth/Height inside a frame, after the markers have
   // moved, forces a layout every time; this was the biggest cost of the opening.
   const size = { w: container.clientWidth || 1, h: container.clientHeight || 1 };
-  const beaconSize = () => (size.w < 700 ? 10 : 13) * renderer.getPixelRatio();
   const easeZoom = gsap.parseEase('power2.inOut'), easeTilt = gsap.parseEase('sine.inOut');
   /** The opening's flight to a view: radius in log space, the pan tied to the zoom, the tilt held back. */
   function flight(to, duration) {
@@ -701,7 +725,11 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     mat.rail.uniforms.uOpacity.value = 0.16 * smooth(DETAIL_AT, DETAIL_AT * 0.45, r);
     mat.roadMajor.uniforms.uOpacity.value = 0.3 * smooth(DETAIL_AT, DETAIL_AT * 0.45, r);
     mat.national.uniforms.uOpacity.value = 0.42 * (1 - 0.6 * smooth(DETAIL_AT * 1.5, DETAIL_AT * 0.4, r));
-    setPlanFill(planFade * (0.7 - 0.58 * smooth(60000, 16000, r))); // city level: a breath of orange on the ground; the thin edge and the buildings inside it say the rest
+    // The light goes from one plan to the next through none.
+    const hotK = planUniforms.uHotK, same = planUniforms.uHot.value === hot;
+    hotK.value += ((same && hot >= 0 ? 1 : 0) - hotK.value) * (1 - Math.exp(-dt * 14));
+    if (!same && hotK.value < 0.06) planUniforms.uHot.value = hot;
+    setPlanFill(planFade * (0.24 - 0.12 * smooth(60000, 16000, r))); // city level: a breath of orange on the ground; the thin edge and the buildings inside it say the rest
     setPlanFillLarge(planFade * 0.14 * (1 - smooth(80000, 30000, r))); // regional plans: gone by city level
     mat.planEdge.uniforms.uOpacity.value = planFade * 0.9;
     mat.planEdgeLarge.uniforms.uOpacity.value = planFade * (0.9 - 0.65 * smooth(80000, 30000, r)); // among the streets a town's outline reads as one more road
@@ -730,6 +758,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     frameCallbacks.forEach((cb) => { try { cb(r); } catch (err) { console.error(err); } });
   }
 
+  let hot = -1; // the plan under the pointer
   let shift = 0; // fraction of the width the picture slides towards the end side, clear of what stands on the start side
   let lift = 0; // the same upwards, as a fraction of the height: a phone's words stand under the picture
   /**
@@ -758,7 +787,9 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     camera.aspect = w / h;
     applyShift();
     rehome(w, h);
-    beaconMat.uniforms.uSize.value = beaconSize() * (introBeacons ? 1.6 : 1);
+    planUniforms.uFocal.value = h / (2 * Math.tan((camera.fov * Math.PI) / 360));
+    beaconMat.uniforms.uPx.value = renderer.getPixelRatio();
+    layBeacons();
   }
   let rehoming = null; // the flight a resize started: while it is in the air, the next resize may redirect it
   /** A tablet turned on its side, a window dragged narrower: home moves, and a camera resting there goes with it. */
@@ -791,11 +822,12 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     theta: () => new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)).theta,
     get national() { return HOME; },
 
-    /** Screen position (CSS px within the container) for a local x/z; null when behind the camera. */
+    /** Screen position (CSS px within the container) for a local x/z, and how many px a metre is there; null when behind the camera. */
     toScreen(x, z, y = 0) {
-      v3.set(x, y, z).project(camera);
-      if (v3.z > 1) return null;
-      return { x: (v3.x * 0.5 + 0.5) * size.w, y: (-v3.y * 0.5 + 0.5) * size.h };
+      const far = -v3.set(x, y, z).applyMatrix4(camera.matrixWorldInverse).z;
+      if (far <= camera.near) return null;
+      v3.applyMatrix4(camera.projectionMatrix);
+      return { x: (v3.x * 0.5 + 0.5) * size.w, y: (-v3.y * 0.5 + 0.5) * size.h, k: planUniforms.uFocal.value / far };
     },
 
     /**
@@ -834,8 +866,8 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     /**
      * Opening move: one unbroken flight from high above the country down into Tel Aviv while the map draws itself.
      * The distance is eased in log space and the pan follows it, so the dive never stalls high or rushes the end.
-     * On the way every project lights up as a beacon, rippling out from Tel Aviv; onLand fires as the camera
-     * settles, when the markers take over from the beacons.
+     * On the way every project's sign draws itself, rippling out from Tel Aviv; onLand fires as the camera
+     * settles, when the signs in the page take over from the ones on the canvas.
      */
     async intro({ onLand } = {}) {
       // Preload Gush Dan, down to the full-detail city, so it is standing when the camera arrives.
@@ -851,11 +883,11 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       gsap.to(revealUniforms.uReveal, { value: 750000, duration: 3.4, ease: 'power2.inOut', delay: 0.1 });
       const bu = beaconMat.uniforms;
       if (beacons.geometry.getAttribute('position')) {
-        bu.uLit.value = 0; bu.uAlpha.value = 1; bu.uSize.value = beaconSize() * 1.6; beacons.visible = true; // larger over the whole country
+        bu.uLit.value = 0; bu.uAlpha.value = 1; beacons.visible = true;
         introBeacons = gsap.timeline()
           .to(bu.uLit, { value: 1, duration: 2, ease: 'power1.inOut', delay: 0.3 }) // while the whole country is in view
           .to(bu.uAlpha, { value: 0, duration: 1.4, ease: 'power1.in' }, DUR * 0.62)
-          .add(() => { introBeacons = null; beacons.visible = false; bu.uLit.value = 0; bu.uAlpha.value = 1; bu.uSize.value = beaconSize(); });
+          .add(() => { introBeacons = null; beacons.visible = false; bu.uLit.value = 0; bu.uAlpha.value = 1; });
       }
       // The city rises out of the ground in a wave from central Tel Aviv, floor by floor, as a wireframe; its volumes
       // dissolve in as the camera settles over it.
@@ -997,6 +1029,10 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     moving: () => held || !!tween?.isActive(),
     isHeld: () => held,
     restRadius: () => restRadius,
+    /** The plan under the pointer lights: its own id, or null. */
+    lightPlan(id) { hot = id ?? -1; },
+    /** The ground under a point of the window (CSS px), as local x/z. */
+    groundAt,
     /** 1: every plan is drawn; 0: they have stepped back and only the site stands. */
     fadePlans(v) { planFade = v; },
 
@@ -1039,7 +1075,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       // The opening owns the beacons until the scroll takes the camera.
       if (introBeacons) {
         if (!held) return;
-        introBeacons.kill(); introBeacons = null; beaconMat.uniforms.uAlpha.value = 1; beaconMat.uniforms.uSize.value = beaconSize();
+        introBeacons.kill(); introBeacons = null; beaconMat.uniforms.uAlpha.value = 1;
       }
       beaconMat.uniforms.uLit.value = v; beacons.visible = v > 0;
     },
@@ -1184,7 +1220,7 @@ function siteBuildings(material, line, face = 1) {
         float far = smoothstep(0.05, 0.6, ff) * (1.0 - uSiteOn);
         float ours = max(vSite * uTint, vPlan);
         vec3 lineColor = mix(mix(uLine, uQuiet, uFace), uSiteColor, ours);
-        // From afar a plan's lines pack into a slab of plain orange: they sink into its walls, and the project's dot stays the brightest thing on it.
+        // From afar a plan's lines pack into a slab of plain orange: they sink into its walls, and the project's sign stays the brightest thing on it.
         float lineOn = lines * (1.0 - far * mix(0.4, 0.78, ours * uFace)) * (1.0 - (1.0 - vSite) * uDim * uSiteOn * 0.55);
         // Over one plan from far up (a whole city) a wall is a few pixels wide: its lines step back and the light on its faces draws it.
         lineOn *= 1.0 - 0.82 * uSiteOn * smoothstep(0.1, 0.42, fe.x);
@@ -1215,6 +1251,24 @@ function glassFill(material, ground) {
     last = a;
     const ch = (k) => (enc(a * face[k] + (1 - a) * under[k]) - (1 - a) * enc(under[k])) / a;
     material.color.copy(out.setRGB(ch('r'), ch('g'), ch('b'), THREE.SRGBColorSpace));
+  };
+}
+
+/** For a plan's own vertices: how far its sign has opened into it from where the camera stands (sign.js), and whether it is the one under the pointer. */
+const PLAN_V = /* glsl */ `
+  attribute vec2 aOwn; // the plan's size in metres, and its id
+  uniform float uFocal, uHot, uHotK;
+  varying float vOpen, vHot;
+  void own(float far) {
+    vOpen = smoothstep(${OPEN[0].toFixed(1)}, ${OPEN[1].toFixed(1)}, aOwn.x * uFocal / max(far, 1.0));
+    vHot = uHotK * (1.0 - step(0.5, abs(aOwn.y - uHot)));
+  }`;
+/** A plan's ground comes up as its sign opens, and lights under the pointer. */
+function opensInto(material, uniforms) {
+  material.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader.replace('void main() {', `${PLAN_V}\nvoid main() {`).replace('#include <project_vertex>', '#include <project_vertex>\n  own(-mvPosition.z);');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying float vOpen, vHot;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.a = mix(diffuseColor.a, max(diffuseColor.a, 0.3 * step(0.002, diffuseColor.a)), vHot) * vOpen;');
   };
 }
 
@@ -1314,7 +1368,7 @@ function countryMask() {
 }
 
 /** Is a point inside a closed ring of [x, z]? Even-odd. */
-function inRing(x, z, ring) {
+export function inRing(x, z, ring) {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [xi, zi] = ring[i], [xj, zj] = ring[j];
@@ -1390,14 +1444,23 @@ function lineMaterial(color, opacity, fog, reveal = null) {
     },
     vertexShader: /* glsl */ `
       varying vec2 vXZ; varying float vDepth;
+      #ifdef PLAN
+        ${PLAN_V}
+      #endif
       void main() {
         vec4 wp = modelMatrix * vec4(position, 1.0);
         vXZ = wp.xz;
         vec4 mv = viewMatrix * wp;
         vDepth = -mv.z;
+        #ifdef PLAN
+          own(vDepth);
+        #endif
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
+      #ifdef PLAN
+        varying float vOpen, vHot;
+      #endif
       uniform vec3 uColor; uniform float uOpacity; uniform float uReveal; uniform vec2 uCenter;
       uniform float uFogNear; uniform float uFogFar; uniform vec4 uBox;
       varying vec2 vXZ; varying float vDepth;
@@ -1412,7 +1475,11 @@ function lineMaterial(color, opacity, fog, reveal = null) {
         #ifdef LAND
           land = mix(uOut, 1.0, texture2D(uLand, (vXZ - uLandBox.xy) / (uLandBox.zw - uLandBox.xy)).r);
         #endif
-        gl_FragColor = vec4(uColor, uOpacity * land * reveal * fog * boxFade(vXZ, uBox, 60000.0));
+        float strong = uOpacity;
+        #ifdef PLAN
+          strong = mix(uOpacity, max(uOpacity, step(0.01, uOpacity)), vHot) * vOpen;
+        #endif
+        gl_FragColor = vec4(uColor, strong * land * reveal * fog * boxFade(vXZ, uBox, 60000.0));
         ${TO_SCREEN}
       }`,
   });
