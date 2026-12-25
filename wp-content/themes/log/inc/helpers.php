@@ -43,7 +43,7 @@ function log_stage_row( array $stage, string $class = '' ): string {
 }
 
 /**
- * The route number of the current page: its place in the header's order (01 פרויקטים … 06 צור קשר), the same
+ * The route number of the current page: its place in the header's order (01 פרויקטים … 06 צרו קשר), the same
  * number its row carries in the menu. Item pages take their area's number; home is 00; anything else has none.
  */
 function log_route_number(): ?int {
@@ -283,7 +283,7 @@ function log_nav_items(): array {
 		[ 'אודות', $page( 'about' ), is_page( 'about' ), 'about' ],
 		[ 'מרכז ידע', get_post_type_archive_link( 'log_knowledge' ), is_post_type_archive( 'log_knowledge' ) || is_singular( 'log_knowledge' ), 'knowledge' ],
 		[ 'קריירה', get_post_type_archive_link( 'log_job' ), is_post_type_archive( 'log_job' ) || is_singular( 'log_job' ), 'careers' ],
-		[ 'צור קשר', $page( 'contact' ), is_page( 'contact' ), 'contact' ],
+		[ 'צרו קשר', $page( 'contact' ), is_page( 'contact' ), 'contact' ],
 	];
 	return log_nav_open( $items );
 }
