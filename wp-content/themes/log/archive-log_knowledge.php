@@ -66,7 +66,7 @@ rsort( $years );
 			<ul class="link-row">
 				<li><a href="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>">הפרויקטים</a></li>
 				<li><a href="<?php echo esc_url( home_url( '/about/' ) ); ?>">אודות</a></li>
-				<li><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">צור קשר</a></li>
+				<li><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">צרו קשר</a></li>
 			</ul>
 		</div>
 	<?php endif; ?>

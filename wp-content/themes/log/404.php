@@ -15,7 +15,7 @@ get_template_part( 'template-parts/opener', null, [
 			<li><a class="btn btn--primary" href="<?php echo esc_url( home_url( '/' ) ); ?>">לעמוד הבית</a></li>
 			<li><a class="btn" href="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>">הפרויקטים</a></li>
 			<li><a class="btn" href="<?php echo esc_url( get_post_type_archive_link( 'log_job' ) ); ?>">קריירה</a></li>
-			<li><a class="btn" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">צור קשר</a></li>
+			<li><a class="btn" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">צרו קשר</a></li>
 		</ul>
 		<?php
 	},

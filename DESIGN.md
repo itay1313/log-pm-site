@@ -342,7 +342,7 @@ The book's thin line (chapter 07; `inc/lines.php`, `src/styles/lines.css`). Ever
 - **Solid** (`log_line()`): what exists or was approved. Page structure, axes, a finished stage.
 - **Dashed** (`log_line( 'dashed' )`): only what doesn't exist yet, or a reference line such as an average. Never decoration, never on a photo, never around a person.
 - **Switch** (`log_line( 'switch', [ 'at' => 40 ] )`): grey until the point where LOG comes in, orange from there. Once per line, and only when it means something.
-- **Dot** (`log_line( 'dot' )`, `log_dot()`): the line ends in a filled orange dot, `--dot` 10px, no ring. One orange dot on a page; the headline's orange period is it. A second dot belongs only where two lines cross on a new screen (the footer), and on a chart, where every dot is data. On the map a project is the O and not a dot (Markers).
+- **Dot** (`log_line( 'dot' )`, `log_dot()`): the line ends in a filled orange dot, `--dot` 10px, no ring. One orange dot on a page; the headline's orange period is it. A second dot belongs only where two lines cross on a new screen (the footer), and on a chart, where every dot is data. On the map a project is the O and not a dot (Markers). So it is in the book: the drawn city's projects (`log_city()`, `pins` and `sign`), the pin on a photograph and the rule on sheet 35.
 - **Cross** (`log_line( 'cross' )`): a second line cuts straight through, the dot on the crossing.
 
 **The hair.** Between the rows of a list or a table the book draws a 1px grey rule (`--rule-w`, in `rule` or `hair`). It is never ink and never a frame. Everything else is `--line-w`.

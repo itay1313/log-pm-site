@@ -84,7 +84,7 @@ while ( have_posts() ) : the_post();
 					};
 					$block( 'על התפקיד', wpautop( esc_html( (string) log_field( 'about', $jid, '' ) ) ) );
 					$block( 'מה תעשו', log_lines_to_list( log_field( 'what_you_do', $jid ) ) );
-					$with = array_filter( [ 'צוות' => $team, 'גודל הצוות' => log_field( 'team_size', $jid ), 'כפיפות' => log_field( 'reports_to', $jid ) ] );
+					$with = array_filter( [ 'גודל הצוות' => log_field( 'team_size', $jid ), 'כפיפות' => log_field( 'reports_to', $jid ) ] );
 					$with_html = '';
 					if ( $with ) {
 						$with_html .= '<dl class="facts facts--inline">';

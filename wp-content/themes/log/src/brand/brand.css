@@ -331,7 +331,10 @@ img, svg { display: block; max-width: 100%; }
 /* A label on the map: a glass chip on a thin stem down to the place's dot (the dot on a map is a pin, 08 "מתי מה"). */
 .bk-glass-pin { position: absolute; left: var(--x); top: var(--y); display: grid; justify-items: center; translate: -50% -100%; }
 .bk-glass-pin i { width: var(--hair); height: calc(34 * var(--u)); background: var(--night-ink); }
-.bk-glass-pin i::after { content: ''; position: absolute; bottom: calc(-4 * var(--u)); left: 50%; width: calc(9 * var(--u)); height: calc(9 * var(--u)); margin-left: calc(-4.5 * var(--u)); border-radius: 50%; background: var(--works); box-shadow: 0 0 0 calc(3 * var(--u)) color-mix(in srgb, var(--works) 30%, transparent); }
+.bk-glass-pin .bk-quarters { width: calc(22 * var(--u)); height: calc(22 * var(--u)); margin-top: calc(3 * var(--u)); border-radius: 50%; background: color-mix(in srgb, var(--night) 66%, transparent); --quarters-n: 15; }
+.bk-glass-pin .bk-quarters .q { stroke: color-mix(in srgb, var(--night-ink) 55%, transparent); }
+.bk-glass-pin .bk-quarters .q.is-done { stroke: var(--night-ink); }
+.bk-glass-pin .bk-quarters .q.is-on { stroke: var(--works); }
 .bk-glass-chip { display: inline-flex; align-items: baseline; gap: .3em; padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: 99px; font: var(--fw-medium) calc(14 * var(--u))/1 var(--font-display); white-space: nowrap; }
 .bk-glass-chip b { font: var(--fw-light) calc(22 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); }
 .bk-glass-card { --on-photo: 76%; position: absolute; inset-inline-end: calc(26 * var(--u)); top: calc(26 * var(--u)); display: grid; gap: calc(4 * var(--u)); padding: calc(14 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)); border-radius: calc(18 * var(--u)); font-size: calc(13 * var(--u)); }
@@ -924,8 +927,8 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-when__axis i::after { inset-inline-start: 80%; }
 .bk-when__axis b { position: absolute; top: 50%; inset-inline-start: 50%; width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2 + var(--line-w) / 2) calc(var(--dot) / -2); border-radius: 50%; background: var(--works); }
 .bk-when__pin b { position: absolute; left: 50%; top: 0; width: calc(26 * var(--u)); height: calc(9 * var(--u)); translate: -50% 0; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); box-shadow: inset 0 0 0 var(--hair) color-mix(in srgb, var(--ink) 20%, transparent); }
-.bk-when__pin i { position: absolute; left: 50%; top: calc(9 * var(--u)); bottom: calc(6 * var(--u)); width: var(--hair); background: var(--ink); }
-.bk-when__pin i::after { content: ''; position: absolute; bottom: calc(var(--dot) / -2); left: 50%; width: var(--dot); height: var(--dot); margin-left: calc(var(--dot) / -2); border-radius: 50%; background: var(--works); box-shadow: 0 0 0 calc(4 * var(--u)) color-mix(in srgb, var(--works) 25%, transparent); }
+.bk-when__pin i { position: absolute; left: 50%; top: calc(9 * var(--u)); bottom: calc(17 * var(--u)); width: var(--hair); background: var(--ink); }
+.bk-when__pin .bk-quarters { position: absolute; left: 50%; bottom: 0; width: calc(15 * var(--u)); height: calc(15 * var(--u)); translate: -50% 0; --quarters-n: 15; }
 .bk-when__table td { padding-inline-end: calc(24 * var(--u)); }
 .bk-when__sample { display: inline-flex; align-items: center; justify-content: center; width: calc(96 * var(--u)); height: calc(38 * var(--u)); margin-inline-end: calc(20 * var(--u)); vertical-align: middle; }
 @media screen and (min-width: 1100px) and (min-height: 600px), print {
@@ -1446,7 +1449,6 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-build__ico * { fill: none; stroke: var(--night-ink); stroke-width: max(1.5px, 1.5 * var(--u)); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .bk-build__ico .o { stroke: var(--works); }
 .bk-build__ico .d { stroke-dasharray: 9 9; }
-.bk-page .cty__pin-ring { display: none; } /* no ring round a dot (14) */
 .bk-build__key circle { fill: var(--night); stroke: var(--night-ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .bk-build__key text { fill: var(--night-ink); font: var(--fw-bold) 14px/1 var(--font-display); text-anchor: middle; dominant-baseline: central; }
 .bk-build__legend { margin-top: calc(26 * var(--u)); }
