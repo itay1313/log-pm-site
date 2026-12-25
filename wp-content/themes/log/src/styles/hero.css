@@ -26,11 +26,11 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 /* While the map loads: the brand's ring draws itself in the middle of the window. */
 .hero__loading {
   position: absolute; z-index: 2; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.1rem;
-  margin: 0; font: var(--type-label); color: var(--legend-muted); pointer-events: none; transition: opacity var(--t-land) ease, scale var(--t-enter) var(--ease-out);
+  margin: 0; font: var(--type-label); color: var(--legend-muted); pointer-events: none; transition: opacity var(--t-land) ease, scale var(--t-enter) var(--ease-out), visibility 0s var(--t-land);
 }
 .hero__loading .ring-glyph { width: 56px; height: 56px; margin: 0; }
 .hero__loading .ring-glyph .circ svg { animation: ring-turn 2.4s var(--ease-in-out) infinite; }
-.hero.is-ready .hero__loading, .hero.no-webgl .hero__loading { opacity: 0; scale: .8; }
+.hero.is-ready .hero__loading, .hero.no-webgl .hero__loading { opacity: 0; scale: .8; visibility: hidden; } /* hidden and not only clear: a ring that turns unseen costs every frame of the page */
 /*
  * The ring glyph: the logo's O as the line system's split circle, drawn in the line's one weight. It says "this
  * turns": the map is loading, the square is ahead, the way to one of LOG's two worlds. It never stands as decoration.
