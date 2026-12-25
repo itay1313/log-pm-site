@@ -5,14 +5,19 @@
  */
 import { createScene } from './scene.js';
 import { REST, extent, layOut, show } from './plan.js';
+import { SIGN, RING, beside, drawO, shapeOf } from './sign.js';
 import { toLocal } from './geo.js';
 
 export async function mountPlan(el) {
-  const stage = el.querySelector('.plan__stage'), dot = el.querySelector('.plan__dot');
-  const { lng, lat, boundary } = JSON.parse(el.querySelector('script').textContent);
+  const stage = el.querySelector('.plan__stage'), sign = el.querySelector('.plan__sign');
+  const { lng, lat, boundary, stage: step } = JSON.parse(el.querySelector('script').textContent);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [x, z] = toLocal(lng, lat);
   const plan = extent(boundary, x, z);
+  // The same sign as on the big map: the O at the plan's corner, or on its place where there is no outline to draw.
+  const corner = shapeOf(boundary).corners[0];
+  sign.innerHTML = SIGN;
+  drawO(sign, RING, step);
 
   const scene = await createScene(stage, { reduced });
   const view = () => scene.planView(plan.ring, innerWidth <= 760 ? { halfW: 0.4, halfH: 0.3 } : { halfW: 0.3, halfH: 0.34 });
@@ -24,9 +29,9 @@ export async function mountPlan(el) {
   const tall = boundary && scene.coverSite(plan.box, at.radius) ? scene.tall(at.radius) : 1;
   if (!reduced) await scene.warm();
   scene.onFrame(() => {
-    const s = scene.toScreen(x, z);
-    dot.hidden = !s;
-    if (s) dot.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y)}px)`;
+    const at = scene.toScreen(...(corner || [x, z])), s = at && corner ? beside(at, 0) : at;
+    sign.hidden = !s;
+    if (s) sign.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y)}px)`;
   });
   el.classList.add('is-ready');
 
