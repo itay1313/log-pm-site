@@ -12,6 +12,7 @@ import { toLocal } from './geo.js';
 
 export const RING = 6.25, LINE = 1.5; // px: the O's radius and its line
 export const CUT = LINE * 1.1;        // px: the straight cut between two quarters
+export const HALO = 15;               // px: how far past the ring its light reaches (hero.css draws the same one in the page)
 export const OPEN = [16, 24];         // px: how large a plan is when its O starts to open, and when it has
 const APART = 4;                      // px: two signs nearer than this become one
 
@@ -80,6 +81,7 @@ export function drawO(node, r, stage) {
   const key = `${r.toFixed(2)}|${stage}`;
   if (node._o === key) return;
   node._o = key;
+  node.style.setProperty('--o', `${r.toFixed(2)}px`); // the halo starts at the ring
   const gap = CUT / r / 2, at = (a) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
   node.querySelectorAll('.hero-pin__o path').forEach((path, i) => {
     const a = (i - 1) * (Math.PI / 2) + gap;

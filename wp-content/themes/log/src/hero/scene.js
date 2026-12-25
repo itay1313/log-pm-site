@@ -19,7 +19,7 @@ import { gsap } from 'gsap';
 import earcut from 'earcut';
 import { color } from '../tokens/tokens.js';
 import { toLocal, toLngLat, lngLatToTile, tilesInBox, tileBoxLocal, ISRAEL_BOX } from './geo.js';
-import { gather, shapeOf, OPEN, LINE, CUT } from './sign.js';
+import { gather, shapeOf, OPEN, LINE, CUT, HALO } from './sign.js';
 import BORDER from './israel-border.json'; // Israel's land border without Judea, Samaria and Gaza (OpenStreetMap; round Jerusalem, Natural Earth)
 
 const C = {
@@ -343,7 +343,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   // Beacons: the projects' signs over the whole country (sign.js), for the opening and the drive's national chapter, lit in turn as uLit runs 0 → 1.
   const beaconMat = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { uLit: { value: 0 }, uAlpha: { value: 1 }, uPx: { value: 1 }, uWorks: { value: new THREE.Color(C.plan) }, uInk: { value: new THREE.Color(color.nightInk) } },
+    uniforms: { uLit: { value: 0 }, uAlpha: { value: 1 }, uPx: { value: 1 }, uWorks: { value: new THREE.Color(C.plan) }, uInk: { value: new THREE.Color(color.nightInk) }, uNight: { value: new THREE.Color(color.nightDeep) } },
     vertexShader: /* glsl */ `
       attribute float aOrder;
       attribute vec2 aSign; // the O's radius in CSS px, and its orange quarter
@@ -353,12 +353,12 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       void main() {
         vOn = smoothstep(aOrder - 0.09, aOrder, uLit);
         vSign = aSign;
-        vSize = (aSign.x + 3.0) * 2.0; // CSS px
+        vSize = (aSign.x + ${HALO.toFixed(1)}) * 2.0; // CSS px
         gl_PointSize = vSize * uPx;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uWorks, uInk;
+      uniform vec3 uWorks, uInk, uNight;
       uniform float uAlpha, uPx;
       varying float vOn, vSize;
       varying vec2 vSign;
@@ -366,12 +366,20 @@ export async function createScene(container, { reduced = false, home = 'city' } 
         if (vOn < 0.01) discard;
         vec2 p = (gl_PointCoord - 0.5) * vSize;
         float turn = fract(atan(p.x, -p.y) / 6.2831853); // clockwise from the top, 0 → 1
-        if (turn > vOn) discard; // the ring draws itself as it lights
-        float at = floor(turn * 4.0) + 1.0, now = 1.0 - step(0.5, abs(at - vSign.y)), soft = 0.5 / uPx;
+        float far = length(p), at = floor(turn * 4.0) + 1.0, now = 1.0 - step(0.5, abs(at - vSign.y)), soft = 0.5 / uPx;
         float half_ = (${LINE.toFixed(2)} + 0.5 * now) * 0.5;
-        float line = 1.0 - smoothstep(half_ - soft, half_ + soft, abs(length(p) - vSign.x));
+        float line = 1.0 - smoothstep(half_ - soft, half_ + soft, abs(far - vSign.x));
+        line *= step(turn, vOn); // the ring draws itself as it lights
         line *= smoothstep(${(CUT / 2).toFixed(3)} - soft, ${(CUT / 2).toFixed(3)} + soft, min(abs(p.x), abs(p.y)));
-        gl_FragColor = vec4(mix(uInk, uWorks, now), line * uAlpha * (now > 0.5 ? 1.0 : at < vSign.y ? 0.95 : 0.5));
+        line *= now > 0.5 ? 1.0 : at < vSign.y ? 0.95 : 0.5;
+        // The halo: quiet night inside the ring, and round it a warm light that is gone before the next street.
+        float bed = 0.55 * vOn * (1.0 - smoothstep(vSign.x, vSign.x + 4.0, far));
+        float glow = vOn * (far < vSign.x ? mix(0.05, 0.36, far / vSign.x) : 0.36 * pow(max(0.0, 1.0 - (far - vSign.x) / ${HALO.toFixed(1)}), 2.2));
+        ${LIGHT ? '' : 'bed = pow(bed, 0.65); glow = pow(glow, 1.65); // the wide map mixes in linear light: these shares land on the same colours'}
+        vec3 c = mix(mix(uNight * bed, uWorks, glow), mix(uInk, uWorks, now), line); // laid one on the other, premultiplied
+        float a = 1.0 - (1.0 - bed) * (1.0 - glow) * (1.0 - line);
+        if (a < 0.004) discard;
+        gl_FragColor = vec4(c / a, a * uAlpha);
         ${TO_SCREEN}
       }`,
   });
