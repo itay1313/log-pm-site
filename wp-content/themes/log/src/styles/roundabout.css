@@ -11,6 +11,7 @@
   --ra-r: calc(var(--ra-logo-w) * 0.1889);
   position: relative;
   overflow: hidden;
+  overflow: clip; /* what drives past the edge must not count as a page that moves */
   background: var(--night-deep);
   isolation: isolate;
 }
