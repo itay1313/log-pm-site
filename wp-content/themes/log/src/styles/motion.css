@@ -21,6 +21,12 @@
   html.motion :is(.hero-area, .hero-bar > *, .hero-next,
     .opener__title, .opener__kicker, .opener__text > *, .opener__side > *, .opener__cross, .opener__n)[style*="opacity"] { animation: none; }
 }
+/* What waits further down for its turn (motion.js, sections()): words a little low, pictures still rolled up. */
+.js-motion .waits { opacity: 0; transform: translateY(20px); } /* RISE, motion-values.js */
+.js-motion .waits-rolled { clip-path: inset(0% 0% 100% 0%); }
+/* The list of projects opens on its first 24. Until projects.js has counted them, the rest aren't laid out. */
+html.motion #projects-grid:not(.is-ready) > :nth-child(n + 25) { display: none; }
+
 @keyframes motion-safety { to { opacity: 1; } }
 
 .site-main { position: relative; }

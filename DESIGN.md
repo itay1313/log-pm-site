@@ -262,7 +262,7 @@ The night family is `night-*`; the older `plate-*` and `legend-*` names are alia
 
 ## Typography
 
-**Two families, as LOG approved them in the brand book (v3).** Rubik for the headline, Assistant for everything else. Both are open-source (OFL) variable fonts, self-hosted in `assets/fonts/`, a Hebrew and a Latin file each.
+**Two families, as LOG approved them in the brand book (v3).** Rubik for the headline, Assistant for everything else. Both are open-source (OFL) variable fonts, self-hosted in `assets/fonts/`, a Hebrew and a Latin file each. The figures and punctuation every Hebrew page writes stand in a small third file (`*-core.woff2`, cut by `tools/font-core.py`), so the full Latin file is fetched only for a page that needs it.
 
 Five voices, each with one job:
 - **Rubik Black 900** (`--font-headline`, `--fw-headline`): headlines only. Two to four words, closed by the orange period, which is drawn round (Rubik's own period is a soft square).
@@ -368,6 +368,7 @@ Real pictures only: LOG's people and LOG's projects. A project without a photogr
 - The stand-ins are one series: `tools/project-photos.py` brings every frame to the same evening (one middle tone, black on the night, colour leaning to navy and amber). A new one goes through the tool and into `SOURCES.md`. No religious or national landmark, no place across the Green Line, and no developer's or contractor's sign in the frame.
 - A project gets a picture of its own city when there is one, and otherwise the one shown longest ago (`log_project_standin()`): neighbours never match, and the tile and the project's page show the same picture.
 - They are not LOG's projects, so one quiet line says so wherever they show: "התמונות להמחשה" (`log_standin_note()`). It leaves with the last stand-in.
+- The theme's own pictures are WebP in two or three widths (`tools/webp-sizes.py`), and the browser takes the one that fits (`log_gallery_img()`, `log_standins()`).
 - A project's opening keeps the picture's colour. Its words stand at the foot, so the layer is night under them and under the header, and nearly clear between. Small words there are white, and everything holds 4.5:1 over all 26 pictures (measured 24.12.2026).
 
 ## Icons
@@ -458,7 +459,7 @@ A project's stage is one thin line across four stages: solid orange over the sta
 
 Lenis smooths the wheel. Reduced motion turns all of it off and shows everything.
 
-What keeps it fast on a slow machine: transforms and opacity only; a piece held back from the first paint (`motion.css`) is released from its safety animation as soon as motion.js sets its opacity, because a finished animation that still fills keeps its element on a layer for the life of the page; a vector drawing that is revealed or moved (`.card__art`) sits on a layer of its own, so it is rastered once.
+What keeps it fast on a slow machine: transforms and opacity only; a piece held back from the first paint (`motion.css`) is released from its safety animation as soon as motion.js sets its opacity, because a finished animation that still fills keeps its element on a layer for the life of the page; a vector drawing that is revealed or moved (`.card__art`) sits on a layer of its own, so it is rastered once. Pieces further down wait by a class (`.waits`, `.waits-rolled`) and not one by one from the script, and the script stops for breath (`src/breathe.js`) between one long piece of work and the next.
 
 ## Do's and Don'ts
 

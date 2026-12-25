@@ -22,6 +22,7 @@ import { SplitText } from 'gsap/SplitText';
 import { toLocal } from '../hero/geo.js';
 import { FILL } from '../hero/plan.js';
 import { initSmooth } from '../smooth.js';
+import { breathe } from '../breathe.js';
 import { T, EASE } from '../motion-values.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -83,7 +84,7 @@ function fly(a, b, t) {
   return { tx: lerp(a.tx, b.tx, k), tz: lerp(a.tz, b.tz, k), radius, phi: lerp(a.phi, b.phi, t), theta: a.theta + turn(a.theta, b.theta) * t };
 }
 
-export function initDrive(hero, map, features) {
+export async function initDrive(hero, map, features) {
   const { scene, points } = map;
   const drive = document.getElementById('drive');
   const chapter = drive?.querySelector('.drive-country');
@@ -148,6 +149,7 @@ export function initDrive(hero, map, features) {
   // The map's city names step out from under the legend while it reads (map3d.js fades the ones under it).
   const mapLabels = hero.querySelector('.hero-labels');
 
+  await breathe(); // two chapters, two pieces of work
   const build = buildChapter(drive.querySelector('.drive-build'), scene, features, hero);
 
   dispatchEvent(new Event('resize')); // the chapters just grew: the lane line and the triggers measure again

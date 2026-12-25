@@ -21,6 +21,7 @@ import { createScene, inRing, HIGHEST, STACKED } from './scene.js';
 import { within } from '../home/opening.js';
 import { SIGN, RING, beside, drawO, gather, openness, shapeOf, stageOf } from './sign.js';
 import { leaveTo } from '../motion.js';
+import { breathe } from '../breathe.js';
 import { T, EASE, RISE, step } from '../motion-values.js';
 import { toLocal } from './geo.js';
 import { REST as PLAN, extent, layOut, show as lay } from './plan.js';
@@ -57,11 +58,13 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     .filter((f) => f.geometry && !f.properties.national)
     .map((f) => { const [x, z] = toLocal(...f.geometry.coordinates); return { id: f.id, p: f.properties, x, z, ...extent(f.properties.boundary, x, z), ...shapeOf(f.properties.boundary), stage: stageOf(f.properties) }; });
   const shown = () => all.filter((it) => pred(it.p));
+  await breathe();
   scene.setPlans(features.filter((f) => pred(f.properties)));
   scene.ready.then(() => onHere?.()); // the whole country is on the map
   // Shaders compile behind the loader, not during the opening, and the country comes in whole, never sheet by sheet.
   if (!reduced) await Promise.all([scene.warm(), within(scene.ready, 5)]);
 
+  await breathe();
   hero.classList.add('is-ready');
   window.LOGhero = scene;
 
