@@ -196,7 +196,24 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     const sphere = tileSphere(key);
     holder.traverse((o) => { if (o.geometry && !o.geometry.boundingSphere) o.geometry.boundingSphere = sphere; });
     groups[mode].add(holder);
+    holder.traverse((o) => { if (o.geometry) coming.push(o); });
     return holder;
+  }
+
+  // A tile goes to the graphics card when it is first drawn. A whole city drawn for the first time stopped the camera for
+  // a moment just before it landed, so tiles go ahead of time, one piece a frame: each is "drawn" once with a material
+  // that shows nothing. This goes on while the map waits behind the opening.
+  const coming = [], early = new THREE.Scene(), unseen = new THREE.MeshBasicMaterial({ visible: false });
+  function sendAhead() {
+    const { geometry } = coming.shift();
+    if (geometry.userData.gone) return; // let go before its turn
+    const stand = new THREE.Mesh(geometry, unseen);
+    stand.frustumCulled = false;
+    early.add(stand);
+    renderer.autoClear = false;
+    renderer.render(early, camera);
+    renderer.autoClear = true;
+    early.clear();
   }
 
   /**
@@ -271,7 +288,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     const far = [...map.entries()].filter(([key, g]) => g && !kept.has(key)).sort((a, b) => tileCentre(b[0]).distanceTo(t) - tileCentre(a[0]).distanceTo(t));
     while (map.size > max && far.length) {
       const [key, g] = far.shift();
-      g.traverse((o) => o.geometry?.dispose());
+      g.traverse((o) => { if (o.geometry) { o.geometry.dispose(); o.geometry.userData.gone = true; } });
       groups[mode].remove(g);
       map.delete(key);
     }
@@ -707,6 +724,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   controls.addEventListener('end', () => (lastInput = performance.now()));
   function frame(now) {
     raf = requestAnimationFrame(frame);
+    if (coming.length && !warming) sendAhead();
     if (!running || warming) return;
     // A phone resting on the swaying map draws every other frame: the sway is 0.05 rad over 16 s, the battery
     // and the heat matter more. Any flight, scroll or touch gets every frame.
