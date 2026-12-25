@@ -26,7 +26,9 @@ defined( 'ABSPATH' ) || exit;
  *             cards draw a plan not yet built: see-through orange volumes with a floor line on every storey.
  *   bound_dot false: the boundary without its dot (the cover, where the crossing already has the page's dot).
  *   dims      Dimension lines along the plan's two near sides. area: its size, written on it.
- *   pins      Projects: [col,row] is one dot, [col,row,n] is n projects at one place.
+ *   pins      Projects, each LOG's O as on the site's map: [col,row,stage], the orange quarter is the stage (1 to 4).
+ *             [col,row,stage,n] is n projects at one place: one O, a little larger.
+ *   sign      [corner, stage]: the plan's own O, on that corner of its boundary (0 is the first). It takes the dot's place.
  *   fade      [from, to] in sheet pixels from the top: the roads come out of the ground between the two, so words can stand above.
  *   label     For screen readers; without it the drawing is decoration.
  *   class     Extra classes.
@@ -36,7 +38,7 @@ function log_city( array $o = [] ): string {
 	$o += [
 		'w' => 1280, 'h' => 720, 'seed' => 7, 'cols' => 12, 'rows' => 9, 'block' => 84, 'street' => 18,
 		'scale' => 0.62, 'theta' => 34, 'tilt' => 0.56, 'cx' => 0.5, 'cy' => 0.55, 'density' => 0.9,
-		'plan' => [], 'ghosts' => false, 'dims' => true, 'area' => true, 'pins' => [], 'fade' => [], 'label' => '', 'class' => '', 'bound_dot' => true,
+		'plan' => [], 'ghosts' => false, 'dims' => true, 'area' => true, 'pins' => [], 'sign' => [], 'fade' => [], 'label' => '', 'class' => '', 'bound_dot' => true,
 	];
 	static $uid = 0;
 	$uid++;
@@ -194,7 +196,7 @@ function log_city( array $o = [] ): string {
 		}
 		$site = '<g class="cty__site"><path class="cty__plate" d="' . $ring . '"/><path class="cty__streets" d="' . $streets . '"/><g class="cty__rounds">' . $rounds . '</g></g>';
 		$first = $pt( ...$grid( ...$plan[0] ) );
-		$over  = '<path class="cty__bound" d="' . $ring . '"/>' . ( $o['bound_dot'] ? '<circle class="cty__bound-dot" cx="' . $n( $first[0] ) . '" cy="' . $n( $first[1] ) . '" r="4.5"/>' : '' );
+		$over  = '<path class="cty__bound" d="' . $ring . '"/>' . ( $o['bound_dot'] && ! $o['sign'] ? '<circle class="cty__bound-dot" cx="' . $n( $first[0] ) . '" cy="' . $n( $first[1] ) . '" r="4.5"/>' : '' );
 
 		// Measured from the drawing: the lengths of the two near sides, and the area inside the boundary.
 		if ( $o['dims'] ) {
@@ -250,14 +252,18 @@ function log_city( array $o = [] ): string {
 	}
 
 	// ---------------------------------------------------------------- projects: a dot, or a number where several share a place
+	if ( $o['sign'] && isset( $o['plan'][ $o['sign'][0] ] ) ) {
+		$at          = $o['plan'][ $o['sign'][0] ];
+		$o['pins'][] = [ $at[0], $at[1], $o['sign'][1] ?? 1 ];
+	}
 	foreach ( $o['pins'] as $pin ) {
 		$p     = $pt( ...$grid( (float) $pin[0], (float) $pin[1] ) );
-		$count = (int) ( $pin[2] ?? 1 );
+		$size  = (int) ( $pin[3] ?? 1 ) > 1 ? 34 : 26;
 		$over .= sprintf(
-			'<g transform="translate(%s)"><g class="cty__pin%s">%s</g></g>',
+			'<g transform="translate(%1$s)"><g class="cty__pin"><circle r="%2$s"/>%3$s</g></g>',
 			$xy( $p ),
-			$count > 1 ? ' cty__pin--many' : '',
-			$count > 1 ? '<circle r="17"/><text y="5">' . $count . '</text>' : '<circle class="cty__pin-ring" r="12.5"/><circle r="8"/>'
+			$n( $size / 2 ),
+			str_replace( '<svg ', sprintf( '<svg x="%1$s" y="%1$s" width="%2$d" height="%2$d" ', $n( -$size / 2 ), $size ), log_o_quarters( (int) ( $pin[2] ?? 1 ), 'cty__o' ) )
 		);
 	}
 

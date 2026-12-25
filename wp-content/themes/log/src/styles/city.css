@@ -57,8 +57,10 @@
 .cty__area .cty__area-n { letter-spacing: var(--track-figure); } /* on the figure only: Safari writes spaced Hebrew in an SVG backwards */
 .cty__area .cty__area-cap { font: var(--fw-medium) 13px/1 var(--font-display); letter-spacing: 0; fill-opacity: .85; }
 
-/* A project is the dot. Several at one place: a dark disc with their number. */
-.cty__pin circle { fill: var(--works); stroke: var(--night); stroke-width: 2; }
-.cty__pin .cty__pin-ring { fill: none; stroke: var(--night-ink); stroke-opacity: .4; stroke-width: 1; }
-.cty__pin--many circle { fill: var(--night); stroke: var(--night-ink); stroke-width: 1; }
-.cty__pin text { fill: var(--night-ink); font-size: 14px; font-weight: var(--fw-bold); text-anchor: middle; font-variant-numeric: tabular-nums; }
+/* A project is LOG's O, as on the site's map (DESIGN.md, Markers): the quarter of its stage in orange, on quiet night so
+   no road runs through it. */
+.cty__pin circle { fill: var(--night); fill-opacity: .85; }
+.cty__o { overflow: visible; fill: none; }
+.cty__o .q { stroke: var(--night-ink); stroke-opacity: .45; stroke-width: 8; }
+.cty__o .q.is-done { stroke-opacity: 1; }
+.cty__o .q.is-on { stroke: var(--works); stroke-opacity: 1; }

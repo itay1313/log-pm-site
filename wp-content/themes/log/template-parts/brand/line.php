@@ -26,7 +26,7 @@ $when = [
 	[ log_line( 'dashed', [ 'draw' => '' ] ), 'קו מקווקו', 'תכנון שעוד לא נבנה, או קו ייחוס. באתר: השלבים שעוד לפני הפרויקט.', 'לא כקישוט, לא על צילום, לא סביב אנשים.' ],
 	[ log_line( 'switch', [ 'at' => 50, 'draw' => '' ] ), 'קו מחליף צבע', 'הרגע שבו תכנית יוצאת מהנייר לשטח. באתר: קו השלבים בעמוד הבית, כתום עד השלב שאליו הגיעה העבודה.', 'פעם אחת בקו, ורק כשיש לזה משמעות.' ],
 	[ '<span class="bk-when__axis"><i></i><b></b></span>', 'נקודה על ציר', 'עכשיו: על הקו, בשנתה של החודש או השלב שבו אנחנו. אחת בציר.', 'לא מעל הקו ולא לידו. לא על כל שנתה.' ],
-	[ '<span class="bk-when__pin"><b></b><i></i></span>', 'נקודה על מפה', 'מקום: נעץ, נקודה על גבעול דק שעולה אל התווית. סביב הנקודה הילה כתומה שקופה.', 'בלי טיפת מיקום, בלי אייקון. תווית בזכוכית, לא בקופסה.' ],
+	[ '<span class="bk-when__pin"><b></b><i></i>' . log_bk_quarters( 3 ) . '</span>', 'ה־O על מפה', 'פרויקט: ה־O של לוג, והרבע הכתום הוא השלב שלו. התווית עולה ממנו על גבעול דק.', 'בלי נקודה, בלי טיפת מיקום. תווית בזכוכית, לא בקופסה.' ],
 	[ log_circle( 'full', '7', [ 'draw' => '' ] ), 'עיגול מלא', 'מספר שסופרים, והמילה שלו בתוכו.', 'לא סביב תמונה. לא עיגול בתוך עיגול.' ],
 	[ log_bk_person( 'person-3.jpg' ), 'עיגול מפוצל', 'אדם: מסגרת לתמונה, או מספור בעמוד הצוות.', 'בלי תג מספר על התמונה. בלי עיגול נוסף סביבו.' ],
 	[ log_bk_quarters( 2 ), 'רבעי ה־O', 'שלב, פרק, איפה אנחנו (05, "ה־O ככלי"). רבע כתום אחד.', 'לא הלוגו עצמו: הלוגו רק בשער, בסגירה ובפוטר.' ],
@@ -82,8 +82,8 @@ $when = [
 	<div class="bk-buttons__stage" aria-hidden="true">
 		<div class="bk-buttons__ground bk-buttons__ground--place">
 			<?php echo log_bk_photo( 'aerial.jpg', '', 'bk-photo--bleed' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<span class="bk-glass-pin" style="--x: 64%; --y: 34%"><span class="glass glass--dark bk-glass-chip"><b>323</b> דונם</span><i></i></span>
-			<span class="glass glass--dark bk-glass-card"><small>גובה המגדל</small><b>710</b><span>מ' מעל פני הים</span></span>
+			<span class="bk-glass-pin" style="--x: 64%; --y: 34%"><span class="glass glass--dark bk-glass-chip"><b>323</b> דונם</span><i></i><?php echo log_bk_quarters( 3 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+			<span class="glass glass--dark bk-glass-card"><small>אורך התכנית</small><b>710</b><span>מטר</span></span>
 			<span class="bk-buttons__pair"><span class="btn btn--primary">בואו נדבר</span><span class="btn">לכל הפרויקטים</span></span>
 		</div>
 		<div class="bk-buttons__ground bk-buttons__ground--person">

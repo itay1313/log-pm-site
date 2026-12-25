@@ -12,6 +12,7 @@ function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function number_format_i18n( $n ) { return number_format( $n ); }
 
 require $argv[1] . '/inc/city.php';
+require $argv[1] . '/inc/lines.php';
 require $argv[1] . '/inc/brand-book.php';
 
 $all = [];

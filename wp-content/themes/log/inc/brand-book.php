@@ -111,12 +111,12 @@ function log_bk_opener( string $n ): void {
  */
 function log_bk_backgrounds(): array {
 	return [
-		'west'    => [ 'עיר משמאל', [ 'seed' => 5, 'cols' => 18, 'rows' => 12, 'scale' => 0.96, 'theta' => 35, 'cx' => 0.3, 'cy' => 0.7 ] ],
-		'east'    => [ 'עיר מימין', [ 'seed' => 29, 'cols' => 18, 'rows' => 12, 'scale' => 0.92, 'theta' => 52, 'cx' => 0.74, 'cy' => 0.66 ] ],
+		'west'    => [ 'עיר משמאל', [ 'seed' => 5, 'cols' => 18, 'rows' => 12, 'scale' => 0.96, 'theta' => 35, 'cx' => 0.3, 'cy' => 0.7, 'dims' => false, 'area' => false, 'ghosts' => true, 'bound_dot' => false, 'plan' => [ [ 7, 5 ], [ 10, 5 ], [ 10, 7 ], [ 7, 7 ] ] ] ],
+		'east'    => [ 'עיר מימין', [ 'seed' => 29, 'cols' => 18, 'rows' => 12, 'scale' => 0.92, 'theta' => 52, 'cx' => 0.74, 'cy' => 0.66, 'dims' => false, 'area' => false, 'ghosts' => true, 'bound_dot' => false, 'plan' => [ [ 8, 5 ], [ 10, 5 ], [ 10, 8 ], [ 8, 8 ] ] ] ],
 		'horizon' => [ 'קו רקיע', [ 'seed' => 11, 'cols' => 26, 'rows' => 9, 'scale' => 0.82, 'theta' => 31, 'cx' => 0.5, 'cy' => 0.9, 'fade' => [ 120, 420 ] ] ],
 		'centre'  => [ 'מרכז העיר', [ 'seed' => 3, 'cols' => 10, 'rows' => 9, 'scale' => 1.7, 'theta' => 42, 'cx' => 0.5, 'cy' => 0.62, 'density' => 1 ] ],
-		'far'     => [ 'מבט מרחוק', [ 'seed' => 17, 'cols' => 30, 'rows' => 24, 'scale' => 0.54, 'theta' => 28, 'cx' => 0.5, 'cy' => 0.5 ] ],
-		'plan'    => [ 'תכנית', [ 'seed' => 23, 'cols' => 20, 'rows' => 16, 'scale' => 0.92, 'theta' => 38, 'cx' => 0.5, 'cy' => 0.5, 'dims' => false, 'area' => false, 'ghosts' => true, 'plan' => [ [ 7, 6 ], [ 12, 6 ], [ 12, 8 ], [ 13, 8 ], [ 13, 10 ], [ 9, 10 ], [ 9, 9 ], [ 7, 9 ] ], 'pins' => [ [ 5, 5 ], [ 15, 11.5 ] ] ] ],
+		'far'     => [ 'מבט מרחוק', [ 'seed' => 17, 'cols' => 30, 'rows' => 24, 'scale' => 0.54, 'theta' => 28, 'cx' => 0.5, 'cy' => 0.5, 'dims' => false, 'area' => false, 'ghosts' => true, 'bound_dot' => false, 'plan' => [ [ 17, 9 ], [ 21, 9 ], [ 21, 12 ], [ 17, 12 ] ] ] ],
+		'plan'    => [ 'תכנית', [ 'seed' => 23, 'cols' => 20, 'rows' => 16, 'scale' => 0.92, 'theta' => 38, 'cx' => 0.5, 'cy' => 0.5, 'dims' => false, 'area' => false, 'ghosts' => true, 'plan' => [ [ 7, 6 ], [ 12, 6 ], [ 12, 8 ], [ 13, 8 ], [ 13, 10 ], [ 9, 10 ], [ 9, 9 ], [ 7, 9 ] ], 'sign' => [ 1, 2 ], 'pins' => [ [ 5, 5, 2 ], [ 15, 11.5, 3 ] ] ] ],
 	];
 }
 
@@ -342,7 +342,7 @@ function log_bk_chart(): string {
 		esc_html( number_format_i18n( $v ) )
 	);
 	return '<figure class="bk-chart"><div class="bk-chart__plot">' . $avg( 2002, 'ממוצע יולי עד ספטמבר' ) . $avg( 546, 'ממוצע אפריל ומאי' )
-		. '<ol class="bk-chart__bars">' . $bars . '</ol></div><figcaption>מקור: דוח תנועת הגולשים באתר לוג. ביקורים, לא מבקרים ייחודיים. יוני הוא חודש המעבר, ולכן לא נכלל בממוצעים.</figcaption></figure>';
+		. '<ol class="bk-chart__bars">' . $bars . '</ol></div><figcaption>מקור: דוח תנועת הגולשים באתר לוג. ביקורים, לא מבקרים ייחודיים. יוני לא נכלל בממוצעים.</figcaption></figure>';
 }
 
 /**
@@ -466,7 +466,7 @@ function log_bk_mini( string $type, float $scale = 0.3, array $a = [] ): string 
 		case 'title':
 			// The summary opens with what it sums up: the period, and the three numbers the deck will prove.
 			$nums = '';
-			foreach ( [ [ '4', 'חודשים' ], [ '22', 'מועדים' ], [ '3.7', 'פי, ביקורים באתר' ] ] as [ $n, $l ] ) {
+			foreach ( [ [ '4', 'חודשים' ], [ '22', 'מועדים' ], [ '3.7', 'פי כמה גדלו הביקורים' ] ] as [ $n, $l ] ) {
 				$nums .= '<li><span>' . esc_html( $n ) . '</span><small>' . esc_html( $l ) . '</small></li>';
 			}
 			$body = '<div class="m-body"><p class="m-kicker">לוג · דוח רבעוני</p>' . $title( $a['title'] ?? 'סיכום פעילות', 'm-title--xl' ) . '<p class="m-period">יולי עד אוקטובר 2026</p></div><ol class="m-nums">' . $nums . '</ol>' . $foot( 1 );
