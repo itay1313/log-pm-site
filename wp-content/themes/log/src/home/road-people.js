@@ -10,7 +10,7 @@
 export const WALK = 132; // metres of road the walkers fill, round and round, from a little behind the drive
 
 /** What a card shows. WALKER to CYCLIST move along the road; the rest stay where they are. */
-export const WALKER = 0, COAT = 1, DOG = 2, CYCLIST = 3, STANDING = 4, WINDOW = 5, TABLE = 6;
+export const WALKER = 0, COAT = 1, DOG = 2, CYCLIST = 3, STANDING = 4, WINDOW = 5, TABLE = 6, WAVER = 7;
 
 export const PEOPLE_V = /* glsl */ `
   attribute vec4 aWho;  // what it is, where in its step, metres a second (away from the drive is under zero), height against 1.7 m
@@ -39,7 +39,7 @@ export const peopleShader = (AIR) => /* glsl */ `
   /** A round stroke from a to b, ra thick at one end and rb at the other. */
   float rod(vec2 p, vec2 a, vec2 b, float ra, float rb) { vec2 d = b - a; float h = clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0); return length(p - a - d * h) - mix(ra, rb, h); }
   float egg(vec2 p, vec2 c, vec2 r) { vec2 q = (p - c) / r; return (length(q) - 1.0) * min(r.x, r.y); }
-  float px; vec3 ink; float cover;
+  float px; vec3 ink; float cover, hail = 0.0; // hail: a hand that is up, and waves
   /** Lay one shape of the figure over what is there. */
   void put(float d, vec3 c) { float a = clamp(0.5 - d / px, 0.0, 1.0); ink = mix(ink, c, a); cover = max(cover, a); }
 
@@ -57,10 +57,11 @@ export const peopleShader = (AIR) => /* glsl */ `
       put(egg(p, foot + vec2(k * 0.012, -0.008), vec2(0.056, 0.05)), uShoe);
     }
     for (float k = -1.0; k < 2.0; k += 2.0) { // the arms, a little behind the body's own edge
-      float swing = -s * k;
-      put(rod(q, vec2(k * 0.185, 1.33), vec2(k * 0.232, 1.09), 0.052, 0.044), vTop * 0.84);
-      put(rod(q, vec2(k * 0.232, 1.09), vec2(k * 0.212, 0.87 + 0.05 * swing), 0.043, 0.032), vTop * 0.84);
-      put(egg(q, vec2(k * 0.21, 0.82 + 0.05 * swing), vec2(0.033, 0.045)), uSkin * 0.9);
+      float swing = -s * k, up = k > 0.0 ? hail : 0.0, wag = 0.13 * sin(uTime * 7.5);
+      vec2 elbow = mix(vec2(k * 0.232, 1.09), vec2(0.36, 1.47), up), hand = mix(vec2(k * 0.212, 0.87 + 0.05 * swing), vec2(0.4 + wag, 1.74), up);
+      put(rod(q, vec2(k * 0.185, 1.33), elbow, 0.052, 0.044), vTop * 0.84);
+      put(rod(q, elbow, hand, 0.043, 0.032), vTop * 0.84);
+      put(egg(q, hand + mix(vec2(-k * 0.002, -0.05), vec2(0.03 * wag, 0.055), up), vec2(0.036, 0.05)), uSkin * 0.9);
     }
     // The body: shoulders, waist, and a coat or a skirt that falls to the knee.
     float hem = coat ? 0.52 : 0.84, y = q.y;
@@ -148,12 +149,13 @@ export const peopleShader = (AIR) => /* glsl */ `
     else if (kind < 3.5) { cyclist(p, uTime * 7.0 + id * 6.283, back, id); float r = length(p - vec2(0.0, back ? 0.78 : 0.94)); shine = (back ? uTail : uLamp) * (smoothstep(0.034, 0.026, r) + 0.5 * exp(-r * r * 160.0)); }
     else if (kind < 4.5) walker(p, 0.7, back, fract(id * 6.1) > 0.6, id, 0.0);
     else if (kind < 5.5) aside(vec2(p.x * vSide, p.y), id);
+    else if (kind > 6.5) { hail = smoothstep(50.0, 42.0, d) * smoothstep(4.0, 8.0, d); walker(p, 0.7 + 0.25 * sin(uTime * 7.5), false, false, id, 0.5 * hail); }
     else { table(p, id); float r = length(p - vec2(0.0, 0.79)); shine = uLamp * (smoothstep(0.03, 0.02, r) + 0.42 * exp(-r * r * 26.0)); }
     float a = max(cover, clamp(max(shine.r, shine.g), 0.0, 1.0)) * vFade;
     if (a < 0.02) discard;
     // The shops light the side that is to them, the lamps the head and the shoulders, and the sky is behind it all.
-    float half_ = kind > 5.5 ? 0.9 : 0.24, to = clamp(0.5 + 0.5 * p.x / half_ * vSide, 0.0, 1.0);
-    vec3 c = ink * (0.3 + 0.16 * smoothstep(0.6, 1.7, p.y)) + uWarm * ink * (0.95 * to * to + 1.05 * lamps(vP) * (0.45 + 0.55 * smoothstep(0.5, 1.6, p.y)));
+    float half_ = kind > 5.5 && kind < 6.5 ? 0.9 : 0.24, to = clamp(0.5 + 0.5 * p.x / half_ * vSide, 0.0, 1.0);
+    vec3 c = uDay * ink * (0.3 + 0.16 * smoothstep(0.6, 1.7, p.y)) + uWarm * ink * (0.95 * to * to * min(1.0, lit(vP.z)) + 1.05 * lamps(vP) * (0.45 + 0.55 * smoothstep(0.5, 1.6, p.y)));
     c = haze(c, vP - cameraPosition) + shine * exp(-d * 0.012);
     gl_FragColor = vec4(c, a);
   }

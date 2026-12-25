@@ -507,7 +507,7 @@ body:not(.home) .section--clients { padding-bottom: 0; }
   -webkit-mask: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 2px), #000 0); mask: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 2px), #000 0);
 }
 .logo-run__track { display: flex; width: max-content; animation: logo-run calc(var(--count) * 3.2s) linear infinite; }
-.logo-run:hover .logo-run__track, .films-off .logo-run__track { animation-play-state: paused; }
+.logo-run:hover .logo-run__track, .films-off .logo-run__track, .logo-run.is-away .logo-run__track { animation-play-state: paused; } /* is-away: out of the window (main.js) */
 .logo-run__list { display: flex; align-items: center; }
 .logo-run__list li { flex: none; display: grid; place-items: center; height: calc(var(--logo-h) * 1.3); padding-inline-start: clamp(2.5rem, 4.6vw, 4.5rem); }
 .logo-run__list img { grid-area: 1 / 1; height: calc(var(--logo-h) * var(--size, 1)); width: auto; max-width: none; filter: grayscale(1) contrast(1.1) opacity(.65); transition: filter var(--t-touch) var(--ease-out), opacity var(--t-touch) var(--ease-out); }
