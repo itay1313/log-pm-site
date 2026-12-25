@@ -24,13 +24,12 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initMotion() {
   if (reduced()) return;
-  const under = [...document.querySelectorAll('.opener ~ :not(.hero, dialog)')].filter((el) => getComputedStyle(el).opacity === '0'); // held by motion.css; read before the class below lets go
   document.documentElement.classList.add('js-motion');
   initSmooth();
   remeasure();
   pageCover();
   heroIntro();
-  openers(under.filter((el) => el.getBoundingClientRect().top < innerHeight));
+  openers();
   sections();
   drawLines();
   footer();
@@ -97,7 +96,7 @@ function heroIn(hero) {
  * side, the hair down from it between the columns, the dot last with a small overshoot. The title and the page's
  * number rise onto the line from under it, and what stands below settles. Transforms and opacity only.
  */
-function openers(under) {
+function openers() {
   // Under the page cover the sheet is still lifting: the opener starts as its line comes clear.
   const wait = document.documentElement.dataset.covered ? 0.4 : 0.1;
   for (const op of document.querySelectorAll('.opener')) {
@@ -117,7 +116,10 @@ function openers(under) {
     }
     rise(q('.opener__title'), { delay: wait + 0.2 });
   }
-  // What the first window holds under the opener follows its headline.
+  // What stands under the opener is let go (motion.css); what the first window holds of it follows the headline.
+  const below = [...document.querySelectorAll('.opener ~ :not(.hero, dialog)')];
+  const under = below.filter((el) => getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().top < innerHeight);
+  below.forEach((el) => { el.dataset.in = ''; });
   if (under.length) gsap.fromTo(under, { opacity: 0 }, { opacity: 1, duration: T.enter, delay: wait + 0.6, ease: 'power1.out', clearProps: 'opacity' });
   // The picture that hangs from the opener unrolls after the headline has set out, if it is already in the window.
   const hang = document.querySelector('.opener-hang__media');

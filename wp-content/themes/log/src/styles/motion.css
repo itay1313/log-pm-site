@@ -12,7 +12,7 @@
   }
   /* What stands under the opener waits for the page's own headline: shown before the script is here, it would come first
      or, worse, stand there and go again. motion.js brings in what the first window holds of it. */
-  html.motion .opener-hang__media:not([style*="opacity"]), html.motion:not(.js-motion) .opener ~ :not(.hero, dialog) {
+  html.motion .opener-hang__media:not([style*="opacity"]), html.motion .opener ~ :not(.hero, dialog, [data-in]) {
     opacity: 0; animation: motion-safety .01s 2.4s forwards;
   }
   /* Once motion.js has given a piece its own opacity, the safety animation lets go of it. Left in place it keeps

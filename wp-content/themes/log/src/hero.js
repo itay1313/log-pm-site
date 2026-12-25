@@ -11,8 +11,8 @@
  *
  * Without WebGL, or if the map fails, the list of projects takes its place.
  */
-import { track } from './consent.js';
 import { gates, wait, within, LIFT } from './home/opening.js';
+import { track } from './consent.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const placeOf = (p) => [...new Set([p.city, p.authorityName].filter(Boolean))].join(' · ');
