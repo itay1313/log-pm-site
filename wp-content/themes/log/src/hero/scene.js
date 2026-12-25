@@ -9,6 +9,7 @@
  *
  * The scene knows nothing about the DOM UI; hero.js asks it for screen positions every frame.
  */
+import { breathe } from '../breathe.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -69,13 +70,14 @@ const TO_SCREEN = '#include <colorspace_fragment>';
 /** `home`: where the camera rests: over Gush Dan ('city'), or over the whole country ('country'). */
 export async function createScene(container, { reduced = false, home = 'city' } = {}) {
   const homeOf = (w, h) => (home === 'country' ? restFrame?.() || NATIONAL : homeFor(w, h));
-  const tpl = await tileTemplate();
+  const tiles = tileTemplate(); // the scene is built while the map server answers
 
   // Where the composer draws (a desktop), the canvas only takes its finished picture: smoothing that again costs a small GPU
   // half its time for nothing.
   const renderer = new THREE.WebGLRenderer({ antialias: LIGHT, stencil: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, LIGHT ? 1.5 : 1.75));
   container.appendChild(renderer.domElement);
+  await breathe(); // the graphics card has answered; the scene is the next piece of work
 
   const scene = new THREE.Scene();
   scene.background = skyTexture();
@@ -156,7 +158,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   const fetchTile = (z, x, y, mode) => new Promise((resolve) => {
     const id = ++seq;
     waiting.set(id, resolve);
-    pool[rr++ % pool.length].postMessage({ id, url: tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y), z, x, y, mode: mode === 'mid' ? 'detail' : mode });
+    tiles.then((tpl) => pool[rr++ % pool.length].postMessage({ id, url: tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y), z, x, y, mode: mode === 'mid' ? 'detail' : mode }));
   });
 
   const loaded = { regional: new Map(), mid: new Map(), detail: new Map() };
@@ -289,36 +291,36 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     for (let i = 0; i < n; i++) { const x = spot[i * 2], z = spot[i * 2 + 1]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     for (const s of sites) {
       if (s.x1 < x0 || s.x0 > x1 || s.z1 < z0 || s.z0 > z1) continue;
+      // A building's corners follow one another and share its middle, so each building is asked about once.
+      let bx = NaN, bz = NaN, inside = false;
       for (let i = 0; i < n; i++) {
         const x = spot[i * 2], z = spot[i * 2 + 1];
-        if (!on[i] && x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1 && inRing(x, z, s.ring)) on[i] = 1;
+        if (x !== bx || z !== bz) { bx = x; bz = z; inside = x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1 && inRing(x, z, s.ring); }
+        if (inside) on[i] = 1;
       }
     }
     if (b.geometry.attributes.aPlan) b.geometry.attributes.aPlan.needsUpdate = true;
     else b.geometry.setAttribute('aPlan', new THREE.BufferAttribute(on, 1));
   }
 
+  /** Every plan of one kind is one mesh, so a hundred plans cost four draws a frame and not two hundred; each corner says whose it is (aOwn). */
   function setPlans(features) {
+    groups.plans.traverse((o) => o.geometry?.dispose());
     groups.plans.clear();
     sites.length = 0;
+    const kinds = new Map([mat.planFillLarge, mat.planFill, mat.planEdgeLarge, mat.planEdge].map((m) => [m, { pos: [], own: [] }]));
     for (const f of features) {
       const b = f.properties.boundary;
       if (!b) continue;
       const polys = b.type === 'Polygon' ? [b.coordinates] : b.type === 'MultiPolygon' ? b.coordinates : [];
-      const { size } = shapeOf(b), own = (o) => { // its size and who it is, on every corner, so each plan opens and lights on its own
-        const n = o.geometry.getAttribute('position').count, a = new Float32Array(n * 2);
-        for (let i = 0; i < n; i++) { a[i * 2] = size; a[i * 2 + 1] = f.id; }
-        o.geometry.setAttribute('aOwn', new THREE.BufferAttribute(a, 2));
-        return o;
-      };
+      const { size } = shapeOf(b);
+      const put = (kind, x, y, z) => { const to = kinds.get(kind); to.pos.push(x, y, z); to.own.push(size, f.id); }; // its size and who it is, on every corner, so each plan opens and lights on its own
       for (const poly of polys) {
         const rings = poly.map((r) => r.map(([lng, lat]) => toLocal(lng, lat)));
         const flat = [], holes = [];
         let n = 0;
         rings.forEach((r, i) => { if (i) holes.push(n); for (const [x, z] of r) { flat.push(x, z); n++; } });
         const tri = earcut(flat, holes, 2);
-        const pos = new Float32Array(tri.length * 3);
-        tri.forEach((k, i) => { pos[i * 3] = flat[k * 2]; pos[i * 3 + 1] = 4; pos[i * 3 + 2] = flat[k * 2 + 1]; });
         // Plans the size of a town (over 6 km²) would swamp the map: faint fill, keep the edge.
         let area = 0;
         for (let i = 0; i < tri.length; i += 3) {
@@ -329,13 +331,16 @@ export async function createScene(container, { reduced = false, home = 'city' } 
           const xs = rings[0].map((q) => q[0]), zs = rings[0].map((q) => q[1]);
           sites.push({ ring: rings[0], x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
         }
-        const fill = own(mesh(pos, null, area > 6e6 ? mat.planFillLarge : mat.planFill, 1));
-        fill.userData.id = f.id;
-        groups.plans.add(fill);
-        const edge = [];
-        for (const r of rings) for (let i = 0; i < r.length - 1; i++) edge.push(r[i][0], 6, r[i][1], r[i + 1][0], 6, r[i + 1][1]);
-        groups.plans.add(own(segments(new Float32Array(edge), area > 6e6 ? mat.planEdgeLarge : mat.planEdge)));
+        const [fill, edge] = area > 6e6 ? [mat.planFillLarge, mat.planEdgeLarge] : [mat.planFill, mat.planEdge];
+        for (const k of tri) put(fill, flat[k * 2], 4, flat[k * 2 + 1]);
+        for (const r of rings) for (let i = 0; i < r.length - 1; i++) { put(edge, r[i][0], 6, r[i][1]); put(edge, r[i + 1][0], 6, r[i + 1][1]); }
       }
+    }
+    for (const [kind, { pos, own }] of kinds) {
+      if (!pos.length) continue;
+      const at = new Float32Array(pos), o = kind === mat.planFill || kind === mat.planFillLarge ? mesh(at, null, kind, 1) : segments(at, kind);
+      o.geometry.setAttribute('aOwn', new THREE.BufferAttribute(new Float32Array(own), 2));
+      groups.plans.add(o);
     }
     for (const g of [groups.mid, groups.detail]) g.traverse((o) => { if (o.userData.buildings) lightPlans(o); });
   }
