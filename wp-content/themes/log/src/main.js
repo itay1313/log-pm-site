@@ -1,8 +1,15 @@
 import './styles/main.css';
 import { initConsent, track } from './consent.js';
+import { breathe } from './breathe.js';
 
+// A page that opens on its map says so before anything stands on that edge of the screen: the cookie bar would jump.
+if (document.getElementById('hero') && scrollY < innerHeight * 0.4) document.body.classList.add('at-map');
 initConsent();
-import('./motion.js').then((m) => m.initMotion()).catch(() => document.documentElement.classList.remove('js-motion'));
+// Projects archive: search and filters, gallery ↔ map, URL state. The map itself loads the first time it is asked for.
+// It says which cards the page starts with, so the motion waits for it and prepares only those.
+const list = document.getElementById('projects')
+  && import('./projects.js').then((m) => m.initProjects()).catch((err) => console.error(err)).then(() => document.getElementById('projects-grid')?.classList.add('is-ready'));
+import('./motion.js').then(async (m) => { await list; return m.initMotion(); }).catch(() => document.documentElement.classList.remove('js-motion'));
 
 // Measurement events that belong to a page load (spec v6 §21). Nothing personal is sent.
 {
@@ -175,11 +182,6 @@ if (teamGrid) {
   );
 }
 
-// Projects archive: search and filters, gallery ↔ map, URL state. The map itself loads the first time it is asked for.
-if (document.getElementById('projects')) {
-  import('./projects.js').then((m) => m.initProjects());
-}
-
 // Knowledge center: type tabs, search, year, load more
 if (document.getElementById('knowledge-grid')) {
   import('./knowledge.js').then((m) => m.initKnowledge());
@@ -216,7 +218,10 @@ document.querySelectorAll('.logo-run').forEach((el) => strips.observe(el));
 // The street below the map: a street sign for each practice area, then the square and the control company.
 const street = document.getElementById('street');
 if (street && !matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches) {
-  import('./home/street.js').then((m) => m.initStreet(street)).catch((err) => console.error(err));
+  // The chapters take their height now, with the page's first layout, and not in a second one when the script arrives.
+  const html = document.documentElement, scene = street.querySelector('.street__scene');
+  if (street.querySelector('.square') && scene?.querySelector('canvas')) html.classList.add('street-on'); else scene?.classList.add('is-near'); // is-near: its still may be fetched
+  import('./home/street.js').then(async (m) => { await breathe(); m.initStreet(street); }).catch((err) => { console.error(err); html.classList.remove('street-on'); scene?.classList.add('is-near'); });
 } else if (street) {
   import('./control/scan.js').then((m) => m.initScan(street.querySelector('.square'))?.to(1)).catch(() => {}); // the same drawing, standing lit
 }

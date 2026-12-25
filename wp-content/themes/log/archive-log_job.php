@@ -56,7 +56,8 @@ $jobs = new WP_Query( [
 	?>
 	<figure class="opener-hang__media careers-hero__media">
 		<?php if ( is_array( $image ) && ! empty( $image['url'] ) ) : ?>
-			<img src="<?php echo esc_url( $image['sizes']['log-wide'] ?? $image['url'] ); ?>" alt="<?php echo esc_attr( $image['alt'] ?? '' ); ?>" fetchpriority="high">
+			<?php $srcset = empty( $image['ID'] ) ? '' : (string) wp_get_attachment_image_srcset( (int) $image['ID'], 'log-wide' ); ?>
+			<img src="<?php echo esc_url( $image['sizes']['log-wide'] ?? $image['url'] ); ?>"<?php if ( $srcset ) : ?> srcset="<?php echo esc_attr( $srcset ); ?>" sizes="92vw"<?php endif; ?> alt="<?php echo esc_attr( $image['alt'] ?? '' ); ?>" fetchpriority="high" decoding="async">
 		<?php else : // stock, until the settings page gets a picture; LOG's own team photograph opens the About page ?>
 			<?php echo log_team_standin(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<?php endif; ?>
@@ -69,7 +70,7 @@ $jobs = new WP_Query( [
 		<h2 class="section__title"><?php echo log_title( log_text( 'careers_culture_title', 'איך זה נראה', 'option' ) ); ?></h2>
 		<?php if ( is_array( $gallery ) && $gallery ) : ?>
 			<div class="gallery__grid">
-				<?php foreach ( $gallery as $img ) : ?><figure><img src="<?php echo esc_url( $img['sizes']['log-card'] ?? $img['url'] ); ?>" alt="<?php echo esc_attr( $img['alt'] ); ?>" loading="lazy"></figure><?php endforeach; ?>
+				<?php foreach ( array_values( $gallery ) as $i => $img ) : ?><figure><?php echo log_gallery_img( $img, $i ? '(max-width: 560px) 46vw, 400px' : '(max-width: 560px) 92vw, 400px' ); /* phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_gallery_img() */ ?></figure><?php endforeach; ?>
 			</div>
 		<?php endif; ?>
 		<?php if ( $videos ) : ?>

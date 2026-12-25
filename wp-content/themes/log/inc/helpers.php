@@ -381,11 +381,29 @@ function log_control_roles(): array {
  * the About page wherever LOG's own team photograph isn't on the server.
  */
 function log_team_standin(): string {
+	$file = static fn( int $w ): string => esc_url( LOG_THEME_URI . "/assets/img/about-team-$w.webp" );
 	return sprintf(
-		'<img src="%s" alt="%s" width="2000" height="1334" fetchpriority="high" decoding="async">',
-		esc_url( LOG_THEME_URI . '/assets/img/about-team.jpg' ),
+		'<img src="%s" srcset="%s 800w, %s 1400w, %s 2000w" sizes="(min-width: 700px) 92vw, max(92vw, 372px)" alt="%s" width="2000" height="1334" fetchpriority="high" decoding="async">',
+		$file( 1400 ),
+		$file( 800 ),
+		$file( 1400 ),
+		$file( 2000 ),
 		esc_attr( 'צוות עובד סביב לוח תכנון במשרד מואר' )
 	);
+}
+
+/**
+ * One picture of a gallery, as an ACF image or a stand-in (log_standins()), in the size the place needs. $sizes is the
+ * width it stands at, as in the sizes attribute; $attr adds attributes. An uploaded picture brings WordPress's own list.
+ */
+function log_gallery_img( array $img, string $sizes, array $attr = [] ): string {
+	$srcset = $img['srcset'] ?? ( empty( $img['ID'] ) ? '' : (string) wp_get_attachment_image_srcset( (int) $img['ID'], 'log-card' ) );
+	$attr   = [ 'src' => $img['sizes']['log-card'] ?? $img['url'], 'alt' => $img['alt'] ?? '', 'loading' => 'lazy', 'decoding' => 'async' ] + ( $srcset ? [ 'srcset' => $srcset, 'sizes' => $sizes ] : [] ) + $attr;
+	$html   = '';
+	foreach ( $attr as $k => $v ) {
+		$html .= sprintf( ' %s="%s"', $k, esc_attr( (string) $v ) );
+	}
+	return "<img$html>";
 }
 
 /**
@@ -478,8 +496,9 @@ function log_standins( string $set ): array {
 	];
 	$out = [];
 	foreach ( $sets[ $set ] ?? [] as $i => $alt ) {
-		$url   = LOG_THEME_URI . '/assets/img/standin/' . $set . '-' . ( $i + 1 ) . '.jpg';
-		$out[] = [ 'url' => $url, 'sizes' => [ 'log-card' => $url, 'log-wide' => $url ], 'alt' => $alt ];
+		$stem  = LOG_THEME_URI . '/assets/img/standin/' . $set . '-' . ( $i + 1 );
+		$url   = "$stem.webp";
+		$out[] = [ 'url' => $url, 'srcset' => $set === 'careers' ? "$stem-s.webp 520w, $url 1000w" : "$stem-s.webp 320w, $url 640w", 'sizes' => [ 'log-card' => $url, 'log-wide' => $url ], 'alt' => $alt ];
 	}
 	return $out;
 }

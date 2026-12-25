@@ -48,7 +48,7 @@ export function initStreet(street) {
   if (!square || !canvas) return;
   let road = null;  // the live scene, once it is loaded; until then, and where there is no WebGL, its still
   let clock = 0;    // the traffic's time: it stops with the button
-  html.classList.add('street-on');
+  html.classList.add('street-on'); // main.js has usually done it already
 
   const signs = areas ? [...areas.querySelectorAll('.domain')] : [];
   const n = signs.length;
@@ -226,7 +226,8 @@ export function initStreet(street) {
   // Not while the page opens: with a visitor's first sign (a pointer, a finger, a key, the wheel), and in an idle moment
   // after it, so neither the opening nor the first scroll waits for the road to be built.
   const hints = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'];
-  const come = () => { hints.forEach((type) => removeEventListener(type, come)); (window.requestIdleCallback || setTimeout)(() => near.observe(street), window.requestIdleCallback ? { timeout: 600 } : 60); };
+  // The still under it is fetched with the same sign: on a phone it is 100 KB the map would wait for (drive.css).
+  const come = () => { stage.classList.add('is-near'); hints.forEach((type) => removeEventListener(type, come)); (window.requestIdleCallback || setTimeout)(() => near.observe(street), window.requestIdleCallback ? { timeout: 600 } : 60); };
   if (scrollY > 0 || location.hash) come(); else hints.forEach((type) => addEventListener(type, come, { passive: true }));
 
   /* ---------------------------------------------------------------- the scroll */
