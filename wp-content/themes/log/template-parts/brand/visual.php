@@ -23,12 +23,12 @@
 <?php log_bk_close(); ?>
 
 <?php log_bk_open( '09', 'עיר בקווים', 'bk-city', 'night' ); ?>
-	<?php echo log_city( [ 'seed' => 11, 'cols' => 17, 'rows' => 7, 'scale' => 0.7, 'cx' => 0.47, 'cy' => 0.73, 'fade' => [ 200, 360 ], 'plan' => [ [ 9, 2 ], [ 12, 2 ], [ 12, 5 ], [ 9, 5 ] ], 'ghosts' => true, 'dims' => false, 'area' => false ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_city() ?>
+	<?php echo log_city( [ 'seed' => 11, 'cols' => 17, 'rows' => 7, 'scale' => 0.7, 'cx' => 0.47, 'cy' => 0.73, 'fade' => [ 200, 360 ], 'plan' => [ [ 9, 2 ], [ 12, 2 ], [ 12, 5 ], [ 9, 5 ] ], 'ghosts' => true, 'dims' => false, 'area' => false, 'sign' => [ 1, 1 ] ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_city() ?>
 	<?php log_bk_head( '09', 'עיר בקווים', 'כשאין צילום של המקום, מציירים אותו כמו במפה שבאתר: מה שקיים כהה ושקט, ורק מה שמתוכנן בכתום.' ); ?>
 	<?php
 	log_bk_rules( [
 		[ 'קיים', 'נפח כהה ושקט, בלי כתום. רק קצה הגג תופס מעט אור. רחוק מהמרכז הוא נבלע בלילה.' ],
-		[ 'מתוכנן', 'זכוכית כתומה, קו על כל קומה, בתוך גבול מקווקו עדין עם נקודה אחת.' ],
+		[ 'מתוכנן', 'זכוכית כתומה, קו על כל קומה, בתוך גבול מקווקו עדין. על פינה שלו יושב ה־O.' ],
 		[ 'איפה', 'רקע לשער, לפתיחת פרק ולמפה. לא מאחורי טקסט רץ.' ],
 	], 'bk-rules--3' );
 	?>
