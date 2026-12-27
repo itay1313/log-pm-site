@@ -39,7 +39,7 @@ async function quiet() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const map = document.getElementById('hero');
   if (map) await within(gates.landed.passed, 16);
-  await wait(map ? 0.9 : 2.4);
+  await wait(2.4); // the camera has come to rest too, two seconds after the signs land
 }
 
 export function initConsent() {

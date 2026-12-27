@@ -505,8 +505,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     const far = [...pins.values()].filter((b) => !b.hidden).sort((a, b) => Math.hypot(a._at.x - W / 2, a._at.y - H / 2) - Math.hypot(b._at.x - W / 2, b._at.y - H / 2));
     const gap = Math.min(0.05, 0.7 / Math.max(1, far.length));
     far.forEach((b, n) => b.style.setProperty('--wait', `${(n * gap).toFixed(3)}s`));
-    pinsEl.classList.remove('is-landing');
-    void pinsEl.offsetWidth; // start again if the last ripple is still running
+    if (pinsEl.classList.contains('is-landing')) { pinsEl.classList.remove('is-landing'); void pinsEl.offsetWidth; } // start again if the last ripple is still running
     pinsEl.classList.add('is-landing');
     pinsEl.style.opacity = '';
     gsap.delayedCall(T.land + 0.75, () => pinsEl.classList.remove('is-landing'));
@@ -597,6 +596,8 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
       flying = true;
       const home = scene.homeView();
       scene.setBeacons(all, home.tx, home.tz, 1e6);
+      // The signs the camera will come down to are made and laid out now, unseen: made as it landed, they stopped it for a moment.
+      if (!reduced) for (const it of shown()) if (Math.hypot(it.x - home.tx, it.z - home.tz) < home.radius * 0.6) pinNode(it.id);
       await scene.intro({ hold, onLand: () => { land(); landDots(); onLanded?.(); } });
     },
     /** Straight to a view, with no opening: back from a project's page, or a link to one. */

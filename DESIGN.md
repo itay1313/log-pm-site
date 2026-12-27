@@ -456,6 +456,7 @@ A project's stage is one thin line across four stages: solid orange over the sta
 - The logo is whole or not there. On the first page of a visit it is put together in the header; until then its place is empty.
 - **The home page opens on the city at night** (`src/home/roundabout.js`), once per visit: traffic goes round a roundabout for as long as the map needs, so there is no loader. The camera rises, the roundabout lights up and becomes the logo's O while the city goes, so the night is never empty, and it lifts on a map that is whole. Only then does the map fly, from the country down to Gush Dan, where the visitor can see it. The two take turns through `src/home/opening.js`, and no one waits long for the other. Any key, click or scroll skips it.
 - No plan lies on the dark before its land is drawn.
+- **The flight has nothing left to prepare.** The shaders are made ahead for the buffer they really draw to (the glow's, not the screen's: they are different programs), the city's tiles are sent off screen, and the signs near home are made unseen. The flight is drawn on fewer pixels and the map sharpens once the camera stands. The signs land once. The cookie notice waits until after that. Measure it on a dense screen (ratio 2): on an ordinary one the same Mac hides all of it.
 
 Lenis smooths the wheel. Reduced motion turns all of it off and shows everything.
 

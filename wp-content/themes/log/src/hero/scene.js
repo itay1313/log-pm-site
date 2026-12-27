@@ -203,16 +203,17 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   // A tile goes to the graphics card when it is first drawn. A whole city drawn for the first time stopped the camera for
   // a moment just before it landed, so tiles go ahead of time, one piece a frame: each is "drawn" once with a material
   // that shows nothing. This goes on while the map waits behind the opening.
-  const coming = [], early = new THREE.Scene(), unseen = new THREE.MeshBasicMaterial({ visible: false });
+  // It is drawn beside the canvas: a canvas that was drawn on, even with nothing, is put on the screen again, whole.
+  const coming = [], early = new THREE.Scene(), unseen = new THREE.MeshBasicMaterial({ visible: false }), aside = new THREE.WebGLRenderTarget(1, 1);
   function sendAhead() {
     const { geometry } = coming.shift();
     if (geometry.userData.gone) return; // let go before its turn
     const stand = new THREE.Mesh(geometry, unseen);
     stand.frustumCulled = false;
     early.add(stand);
-    renderer.autoClear = false;
+    renderer.setRenderTarget(aside);
     renderer.render(early, camera);
-    renderer.autoClear = true;
+    renderer.setRenderTarget(null);
     early.clear();
   }
 
@@ -614,6 +615,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     readView();
     zoom = null;
     righting = false;
+    opening = false;
     tween?.kill();
     sway?.kill();
     controls.enabled = false;
@@ -722,9 +724,11 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   /*
    * While the scroll drives the camera, a machine that can't keep up gets fewer pixels, never fewer frames, as the road does
    * (road-scene.js). It is never less than one pixel for one of the page's, and as soon as the page rests the map is whole again.
+   * The opening's flight is too short to find out in, and on a retina screen a small graphics card can't hold it: it sets out
+   * on fewer pixels, and the map sharpens once the camera stands.
    */
   const FULL = renderer.getPixelRatio(), LEAST = Math.min(FULL, Math.max(1, FULL * 0.6));
-  let moving = FULL, moved = -1e9, settled = FULL <= LEAST, seen = 0, sum = 0, slow = 0, before = 0;
+  let moving = FULL, moved = -1e9, opening = false, settled = FULL <= LEAST, seen = 0, sum = 0, slow = 0, before = 0;
   function sharpen(ratio) {
     if (renderer.getPixelRatio() === ratio) return;
     renderer.setPixelRatio(ratio);
@@ -733,14 +737,15 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     seen = sum = slow = 0; // the frame that changes size is no measure
   }
   function pace(now, dt) {
+    if (opening) moved = now;
     const rest = now - moved;
-    if (!held || rest > 600) return sharpen(FULL);
+    if (!(held || opening) || rest > 600) return sharpen(FULL);
     if (rest > 120) return; // between two turns of the wheel: neither measured nor changed
     sharpen(moving);
     if (settled || dt > 0.2) return;
     seen++; sum += dt; slow += dt > 0.021 ? 1 : 0;
-    if (seen < 45) return;
-    const mean = sum / seen, short = slow > 16, helped = !before || mean < before * 0.92;
+    if (seen < (opening ? 20 : 45)) return;
+    const mean = sum / seen, short = slow > seen / 3, helped = !before || mean < before * 0.92;
     seen = sum = slow = before = 0;
     if (!helped) { settled = true; if (mean > 0.021) moving = FULL; return; } // the pixels weren't the reason: they come back
     if (!short) return;
@@ -912,7 +917,13 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       const hidden = [];
       scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
       warming = true;
-      try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 2500))]); } catch { /* compiled on first use instead */ }
+      // A shader is made for where it draws: with the glow that is the composer's buffer and not the canvas. Made for the
+      // canvas, all of them were made again on first use, two in the middle of the flight.
+      if (bloom.enabled) renderer.setRenderTarget(composer.readBuffer);
+      let made;
+      try { made = renderer.compileAsync(scene, camera); } catch { /* compiled on first use instead */ }
+      renderer.setRenderTarget(null);
+      try { await Promise.race([made, new Promise((r) => setTimeout(r, 2500))]); } catch { /* the same */ }
       hidden.forEach((o) => (o.visible = false));
       probes.forEach((p) => scene.remove(p));
       geo.dispose();
@@ -964,9 +975,16 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       ud.grow.value = 0;
       introGrow = gsap.to(ud.grow, { value: 24000, duration: 3.6, delay: DUR * 0.44, ease: 'power2.out', onComplete: () => { ud.grow.value = 1e9; introGrow = null; } });
       gsap.to(ud.face, { value: 1, duration: 2.6, delay: DUR * 0.58, ease: 'power1.inOut' });
-      const landing = gsap.delayedCall(DUR * 0.7, () => onLand?.());
+      let landed = false;
+      const landOnce = () => { if (!landed) { landed = true; onLand?.(); } }; // it was called again as the flight ended, and every sign drew itself twice
+      gsap.delayedCall(DUR * 0.7, landOnce);
+      opening = true;
+      moving = Math.max(LEAST, FULL * 0.72);
       await flight(HOME, DUR);
-      landing.progress(1);
+      landOnce();
+      opening = false;
+      before = 0;
+      if (!settled) moving = Math.min(FULL, moving / 0.72); // the scroll starts from what the flight could hold
       if (!held) introDone = true;
       startSway();
     },
