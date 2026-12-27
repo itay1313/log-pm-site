@@ -17,7 +17,7 @@ $lead     = ! empty( $args['lead'] );
 	<a class="card__link" href="<?php echo esc_url( $external ?: get_permalink() ); ?>"<?php echo $external ? ' target="_blank" rel="noopener"' : ''; ?>>
 		<?php if ( has_post_thumbnail() ) : ?><figure class="card__media"><?php the_post_thumbnail( $lead ? 'log-wide' : 'log-card', [ 'loading' => $lead ? 'eager' : 'lazy' ] ); ?></figure><?php endif; ?>
 		<div class="card__body">
-			<p class="card__meta"><?php echo esc_html( implode( ' · ', array_filter( [ $type?->name, log_field( 'outlet', $kid ), get_the_date() ] ) ) ); ?></p>
+			<p class="card__meta"><?php echo esc_html( implode( ' · ', array_filter( [ $type?->name, log_field( 'outlet', $kid ), get_the_date( 'j.n.Y' ) ] ) ) ); ?></p>
 			<h3 class="card__title"><?php the_title(); ?></h3>
 			<?php if ( has_excerpt() ) : ?><p class="card__excerpt"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
 		</div>

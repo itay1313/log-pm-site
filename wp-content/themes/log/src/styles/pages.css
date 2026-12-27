@@ -536,8 +536,6 @@ body:not(.home) .section--clients { padding-bottom: 0; }
 .careers-video { margin: 0; }
 .careers-video video { width: 100%; aspect-ratio: 16 / 9; background: var(--plate); }
 .careers-video figcaption { margin-top: .5rem; color: var(--slate); font-size: var(--fs-small); }
-.job__tags { display: flex; flex-wrap: wrap; gap: .5rem; }
-.job__tags li { font: var(--type-legend); padding: .45em .95em; border-radius: var(--r-control); color: var(--legend); box-shadow: inset 0 0 0 var(--line-w) var(--hair-strong); }
 .job__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .job__side { padding: 1.5rem 0 0; border-top: var(--line-w) solid var(--ink); }
 .job__side-title { font: var(--type-title); margin-bottom: 1rem; }
@@ -595,6 +593,7 @@ body:not(.home) .section--clients { padding-bottom: 0; }
 @media (min-width: 861px) { .article__side { position: sticky; top: calc(var(--header-edge) + 32px); align-self: start; } }
 .article__side-title { margin: 2rem 0 .75rem; font: var(--type-title); }
 .article__actions { display: grid; gap: .75rem; margin-top: 1.5rem; }
+.article__actions:first-child { justify-items: start; margin-top: 0; } /* nothing over it to be as wide as */
 .knowledge-item__excerpt { font: var(--fw-light) var(--fs-h4)/1.35 var(--font-figure); letter-spacing: var(--track-heading); max-width: 46ch; margin: 0 0 2.25rem; }
 .knowledge-item__media { margin: 0 0 2.25rem; }
 .knowledge-item__media img { width: 100%; }
@@ -709,6 +708,7 @@ body:not(.home) .section--clients { padding-bottom: 0; }
 /* The contact page is the talk itself: no call, so no line over nothing. */
 .site-footer:not(:has(.site-footer__lead)) .site-footer__inner { padding-top: var(--gap-section); }
 .site-footer:not(:has(.site-footer__lead)) .site-footer__board::after { display: none; }
+.site-footer:not(:has(.site-footer__lead)) .site-footer__side { align-self: start; }
 
 /* The destinations: six rows between hairs under one thin line */
 .site-footer__board { position: relative; align-self: start; }
@@ -729,7 +729,7 @@ body:not(.home) .section--clients { padding-bottom: 0; }
 .site-footer__side { display: grid; align-self: end; align-content: end; gap: 2rem; }
 .site-footer .logo { --logo-w: 8.5rem; }
 .site-footer__line { margin: .9rem 0 0; font: var(--type-name); color: var(--legend-muted); max-width: 22ch; }
-.site-footer__offices { display: grid; gap: .75rem; }
+.site-footer__offices { display: grid; gap: 1.25rem; } /* the same air over the line between them as under it */
 .site-footer .office { border-top-color: var(--hair-strong); color: var(--legend); }
 .site-footer .office__address, .site-footer__copy { color: var(--legend-muted); }
 .site-footer__contact { display: grid; gap: .5rem; font: var(--type-name); }
@@ -760,6 +760,7 @@ body:not(.home) .section--clients { padding-bottom: 0; }
   :is(.office a, .results__title, .site-footer__list a, .site-footer .link-button, .site-header__logo) { display: inline-flex; align-items: center; }
   .check { align-items: center; }
   .office { gap: 0; }
+  .site-footer__offices { gap: .6rem; }
   .office__address { margin-bottom: .35rem; }
   .office__nav { margin-top: 0; }
   .link-row { row-gap: 0; }

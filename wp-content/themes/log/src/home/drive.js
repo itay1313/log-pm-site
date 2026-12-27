@@ -24,6 +24,7 @@ import { FILL } from '../hero/plan.js';
 import { initSmooth } from '../smooth.js';
 import { breathe } from '../breathe.js';
 import { T, EASE } from '../motion-values.js';
+import { night } from './night.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -65,6 +66,8 @@ const ease = (t) => t * t * (3 - 2 * t);
 const back = (t) => { const c = 1.7, x = t - 1; return t <= 0 ? 0 : t >= 1 ? 1 : 1 + (c + 1) * x * x * x + c * x * x; };
 /** Write a style only when it changes: most frames of a scroll leave most of the page as it was. */
 const put = (el, prop, value) => { if (el && el[`_${prop}`] !== value) { el[`_${prop}`] = value; el.style[prop] = value; } };
+/** The same for a custom property. */
+const mark = (el, name, value) => { if (el[`_${name}`] !== value) { el[`_${name}`] = value; el.style.setProperty(name, value); } };
 /** The same for a piece of text: replacing a text node lays its line out again, even with the same words. */
 const say = (el, text) => { if (el._text !== text) { el._text = text; el.textContent = text; } };
 const turn = (from, to) => { const d = to - from; return Math.atan2(Math.sin(d), Math.cos(d)); };
@@ -189,7 +192,8 @@ export async function initDrive(hero, map, features) {
     if (p1 > 0.001 && !from) take();
     else if (p1 <= 0.001 && from) giveBack();
 
-    gsap.set(tools, { opacity: 1 - span(AT.ui, p1) });
+    const shown = (1 - span(AT.ui, p1)).toFixed(3);
+    tools.forEach((el) => put(el, 'opacity', shown));
 
     if (from) {
       const v = build && p2 > 0 ? build.view(countryView(1), p2) : countryView(p1);
@@ -393,13 +397,17 @@ function buildChapter(el, scene, features, hero) {
       tint: span([BUILD.rise[0], BUILD.rise[0] + 0.05], q),
     });
 
-    innerEl.style.setProperty('--scrim', span([0.08, 0.2], q).toFixed(3));
+    mark(innerEl, '--scrim', span([0.08, 0.2], q).toFixed(3));
     // Night falls over the site as the chapter ends, so the map hands over to the street at night without a cut.
     const fall = ease(span([0.93, 1], q));
-    innerEl.style.setProperty('--fall', fall.toFixed(3));
+    mark(innerEl, '--fall', fall.toFixed(3));
     // The street waits under this chapter's last screen and shows only once the night is whole (drive.css): when the
     // chapter lifts, the street is already at its edge.
-    document.documentElement.classList.toggle('night-fallen', fall > 0.995);
+    const whole = fall > 0.995;
+    if (whole !== night.whole) { night.whole = whole; document.documentElement.classList.toggle('night-fallen', whole); }
+    // One scene is drawn at a time: the map stops under the whole night, and the road starts a little before it (street.js).
+    scene.cover(live && whole);
+    night.near = fall > 0.6;
 
     // One step at a time, under the title: it comes up into place and leaves upwards before the next arrives, the
     // way the paragraphs of the chapter before it do. Nothing of the other three steps is on screen.
@@ -408,19 +416,19 @@ function buildChapter(el, scene, features, hero) {
       const inn = ease(span([a, a + 0.035], q));
       const out = i < steps.length - 1 ? ease(span([b - 0.03, b], q)) : 0;
       const o = inn * (1 - out);
-      li.style.opacity = o.toFixed(3);
-      li.style.visibility = o > 0.001 ? 'visible' : 'hidden';
-      li.style.transform = `translateY(${((1 - inn) * 22 - out * 16).toFixed(1)}px)`;
+      put(li, 'opacity', o.toFixed(3));
+      put(li, 'visibility', o > 0.001 ? 'visible' : 'hidden');
+      put(li, 'transform', `translateY(${((1 - inn) * 22 - out * 16).toFixed(1)}px)`);
     });
-    if (lede) lede.style.opacity = span(BUILD.lede, q).toFixed(3);
+    put(lede, 'opacity', span(BUILD.lede, q).toFixed(3));
     // The rail: the line leaving each step turns orange across that step's stretch of the scroll.
     stops.forEach((s, i) => {
       const [a, b] = BUILD.steps[i];
-      s.stop.style.setProperty('--f', span([a, b], q).toFixed(3));
+      mark(s.stop, '--f', span([a, b], q).toFixed(3));
       const state = q >= b ? 'is-done' : q >= a ? 'is-now' : '';
       if (state !== s.state) { s.stop.className = state; s.state = state; }
     });
-    rail.style.opacity = (span([0.1, 0.2], q)).toFixed(3);
+    put(rail, 'opacity', span([0.1, 0.2], q).toFixed(3));
   }
 
   return { el, view, render, preload };

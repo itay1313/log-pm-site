@@ -14,24 +14,26 @@ body:is(.post-type-archive-log_project, .single-log_project) {
 .projects-list { padding-top: calc(var(--finder-h) + var(--gap-page)); padding-bottom: var(--gap-section); min-height: 70svh; }
 
 /*
- * The bar floats: no frame and no plate, only the ground behind it, blurred. It stands where the list begins, and stays
- * under the header while the page goes by beneath it. Its dock takes no height, so the map lies under the bar whole.
+ * The bar floats: no frame and no plate. It stands where the list begins, and stays under the header while the page goes
+ * by beneath it. Its dock takes no height, so the map lies under the bar whole. In the gallery the page's own night stands
+ * behind it up to the header, so the cards leave under one edge and no slice of a picture shows round the bar.
  */
 .finder-dock { position: sticky; z-index: 20; top: var(--finder-top); height: 0; padding-inline: var(--edge-x); }
+.projects:not(.is-map) .finder-dock::before {
+  content: ''; position: absolute; z-index: -1; inset-inline: 0; top: calc(var(--header-edge) - var(--finder-top)); height: calc(var(--finder-top) - var(--header-edge) + var(--finder-h) + 20px); pointer-events: none;
+  background: linear-gradient(var(--plate) calc(100% - 20px), transparent);
+}
 .finder {
   position: relative; display: flex; align-items: center; gap: .25rem; min-height: var(--finder-h); padding: 6px; border-radius: 30px; color: var(--legend);
   --veil: color-mix(in srgb, var(--night) 40%, transparent);
   box-shadow: 0 24px 48px -28px var(--night-deep);
 }
-/* The glass is a layer of its own: a blur on the bar itself would hold the lists that open from it inside it. */
-.finder::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--veil); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
-/* In the gallery it passes over the night, where it has to be one shade up to be seen, and over photographs, where its
-   quiet words have to hold 4.5:1 on a white roof: more tint than on the map, and a lighter grey. */
+.finder::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--veil); }
+/* In the gallery it stands on the night, where it has to be one shade up to be seen. */
 .projects:not(.is-map) .finder { --veil: color-mix(in srgb, color-mix(in srgb, var(--night-line) 34%, var(--night-2)) 76%, transparent); --legend-muted: color-mix(in srgb, var(--night-muted) 45%, var(--night-ink)); }
 /* Over the live map: more night in the bar and no blur, for the same reason as the map's buttons (buttons.css). */
 .projects.is-map .finder { --veil: color-mix(in srgb, var(--night) 82%, transparent); }
-.projects.is-map .finder::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
-@media (prefers-reduced-transparency: reduce) { .finder { --veil: var(--night-2) !important; } .finder::before { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-transparency: reduce) { .finder { --veil: var(--night-2) !important; } }
 
 .finder :is(input, select, button) { height: 48px; margin: 0; border: 0; border-radius: 24px; background: none; color: inherit; font: var(--type-legend); line-height: 1.2; }
 .finder :is(input, select, button):focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; box-shadow: none; }

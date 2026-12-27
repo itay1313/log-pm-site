@@ -244,7 +244,7 @@ html:not(.street-on) .street__areas {
 html.drive-on.street-on .drive:has(.drive-build.is-live) + .street { margin-top: -40vh; }
 /* The first sign waits until that chapter has left the top of the screen: a little more street before it (street.js). */
 html.drive-on.street-on .drive:has(.drive-build.is-live) + .street .street__areas { --lead: .45; }
-html.drive-on.street-on:not(.night-fallen) .drive:has(.drive-build.is-live) + .street :is(.street__scene, .street__areas) { visibility: hidden; }
+html.drive-on.street-on:not(.night-fallen) .drive:has(.drive-build.is-live) + .street :is(.street__scene, .street__areas, .street__toggle) { visibility: hidden; }
 html.street-on .street { overflow: clip; } /* clip, so sticky still works */
 
 html.street-on .street__scene {
