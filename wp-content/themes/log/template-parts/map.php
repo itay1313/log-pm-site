@@ -20,7 +20,7 @@
 		<p class="screen-reader-text hero-said" role="status"></p>
 	<?php endif; ?>
 	<div class="hero-bar">
-		<button type="button" class="hero-compass" aria-label="צפון למעלה: חזרה לתצוגת הפתיחה"><svg viewBox="0 0 28 36" aria-hidden="true"><text x="14" y="11" text-anchor="middle">צ</text><path d="M14 16 L20 34 L14 30.5 L8 34 Z"/></svg></button>
+		<button type="button" class="hero-compass" aria-label="צפון למעלה: חזרה לתצוגת הפתיחה"><svg viewBox="0 0 28 36" aria-hidden="true"><text x="14" y="11" text-anchor="middle">צ</text><path d="M14 20 V36"/><circle cx="14" cy="19" r="3"/></svg></button>
 		<div class="hero-zoom" role="group" aria-label="זום">
 			<button type="button" class="hero-zoom__in" aria-label="התקרבות"><i class="icon icon--plus" aria-hidden="true"></i></button>
 			<button type="button" class="hero-zoom__out" aria-label="התרחקות"><i class="icon icon--minus" aria-hidden="true"></i></button>

@@ -110,14 +110,6 @@ dd, .num, [data-count], .tnum { font-variant-numeric: tabular-nums; }
 /* Title bands, the menu and the home map are navy without being night worlds: they take the bright orange. */
 :is(.hero, .page-header, .about-hero, .careers-hero, .gantry) .shield { color: var(--works); }
 
-/* The arrow, for every link that goes somewhere: one thin line, as long as its box is wide. It travels on hover. */
-.arrow {
-  display: inline-block; flex: none; width: 1.3em; height: .9em; min-height: 12px; background: currentColor; vertical-align: middle;
-  -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat;
-  transition: translate var(--t-touch) var(--ease-out);
-}
-a:hover > .arrow, a:focus-visible > .arrow, button:hover > .arrow { translate: -6px 0; }
-
 .icon { display: inline-block; width: 12px; height: 12px; background: currentColor; vertical-align: middle; }
 .icon--close { -webkit-mask: var(--icon-close) center / contain no-repeat; mask: var(--icon-close) center / contain no-repeat; }
 .icon--plus { -webkit-mask: var(--icon-plus) center / contain no-repeat; mask: var(--icon-plus) center / contain no-repeat; }
@@ -126,27 +118,18 @@ a:hover > .arrow, a:focus-visible > .arrow, button:hover > .arrow { translate: -
 
 /* ------------------------------------------------------------------ links */
 
-.link-more, .link-row a, .back-link {
-  display: inline-flex; align-items: center; gap: .55em; font-family: var(--font-display); font-weight: var(--fw-medium);
-  color: inherit; text-decoration: none;
+/* A link says so with the thin line under its words, faint at rest and orange when you point at it. There are no arrows
+   anywhere on the site (LOG, 27.12.2026: "not in our language"). A row that leads somewhere has its own hairs (pages.css). */
+.link-more, .link-row a, .back-link, .office__nav, .card__map, .plan__cta {
+  display: inline-flex; align-items: center; font-family: var(--font-display); font-weight: var(--fw-medium); color: inherit;
+  text-decoration: underline; text-decoration-thickness: var(--line-w); text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); text-underline-offset: .38em; transition: text-decoration-color var(--t-touch);
 }
-.link-more::after, .link-row a::after {
-  content: ''; width: 1.3em; height: .9em; background: currentColor; flex: none;
-  -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat;
-  transition: translate var(--t-touch) var(--ease-out);
-}
-.link-more:hover::after, .link-row a:hover::after, .link-more:focus-visible::after, .link-row a:focus-visible::after { translate: -6px 0; }
+:is(.link-more, .link-row a, .back-link, .office__nav, .card__map):is(:hover, :focus-visible), .plan:is(:hover, :focus-visible) .plan__cta { text-decoration-color: var(--works); }
 .link-more { margin-top: 1.75rem; font-size: var(--fs-lead); }
 .link-row { display: flex; flex-wrap: wrap; gap: .9rem 2.5rem; margin: 2.25rem 0 0; }
 .link-row a { font-size: var(--fs-lead); }
 .link-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .24em; }
 .back-link { font-size: var(--fs-base); color: var(--legend-muted); margin-bottom: 1.5rem; }
-.back-link::before {
-  content: ''; width: 1.3em; height: .9em; background: currentColor; scale: -1 1;
-  -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat;
-  transition: translate var(--t-touch) var(--ease-out);
-}
-.back-link:hover::before { translate: 6px 0; }
 .back-link--light { color: var(--legend-muted); }
 
 /* ------------------------------------------------------------------ fields */

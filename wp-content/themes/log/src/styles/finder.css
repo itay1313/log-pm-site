@@ -56,7 +56,7 @@ body:is(.post-type-archive-log_project, .single-log_project) {
 
 .finder__picks { flex: none; display: flex; align-items: center; }
 .finder select { appearance: none; width: auto; max-width: 13.5rem; padding: 0 1.1rem 0 2.5rem !important; field-sizing: content; text-overflow: ellipsis; white-space: nowrap; }
-@supports not (appearance: base-select) { .finder select { background: var(--icon-caret-night) left 1.1rem center / 11px 8px no-repeat; } }
+@supports not (appearance: base-select) { .finder select { background: var(--icon-plus-night) left 1.1rem center / 12px 12px no-repeat; } }
 .finder select.is-set, .finder__tag { color: var(--works); }
 .finder__tag { display: flex; align-items: center; gap: .7rem; padding: 0 1.1rem; white-space: nowrap; }
 .finder__tag .icon { width: 10px; height: 10px; }
@@ -76,8 +76,8 @@ body:is(.post-type-archive-log_project, .single-log_project) {
 @supports (appearance: base-select) {
   .finder select, .finder select::picker(select) { appearance: base-select; }
   .finder select { display: inline-flex; align-items: center; gap: .7rem; padding: 0 1.1rem !important; }
-  .finder select::picker-icon { content: ''; flex: none; width: 11px; height: 8px; background: currentColor; -webkit-mask: var(--icon-caret) center / contain no-repeat; mask: var(--icon-caret) center / contain no-repeat; opacity: .7; transition: rotate var(--t-touch) var(--ease-out); }
-  .finder select:open::picker-icon { rotate: 180deg; }
+  .finder select::picker-icon { content: ''; flex: none; width: 12px; height: 12px; background: currentColor; -webkit-mask: var(--icon-plus) center / contain no-repeat; mask: var(--icon-plus) center / contain no-repeat; opacity: .7; transition: rotate var(--t-touch) var(--ease-out); }
+  .finder select:open::picker-icon { rotate: 45deg; }
   .finder select::picker(select) {
     min-width: max(anchor-size(width), 16rem); max-height: min(60svh, 27rem); margin-block-start: 14px; padding: 8px; border: 0; border-radius: 26px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--night-line) transparent;
     background: color-mix(in srgb, var(--night) 78%, transparent); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); color: var(--legend); box-shadow: 0 32px 64px -28px var(--night-deep);

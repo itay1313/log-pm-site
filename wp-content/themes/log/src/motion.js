@@ -5,7 +5,7 @@
  * order they are read, and what the window has already passed simply stands there.
  * - A headline rises line by line inside masks. Lines and circles draw from the start side (lines/draw.js).
  * - Pictures unroll from their top edge, rows and words come up a little, a stage's line runs as far as it has got.
- * - A pointer gets one answer, in CSS: a line draws, an arrow steps, a picture comes nearer. Buttons stand still.
+ * - A pointer gets one answer, in CSS: a line draws, a link's own line lights, a picture comes nearer. Buttons stand still.
  * - One way between pages: a navy sheet rises with the next page's name on the thin line and lifts off its opener.
  *   From the map to a project it is the same sheet, over a camera that goes on down (leaveTo).
  * Reduced motion: this module never initialises, nothing moves and nothing is hidden (the menu opens without tweens).

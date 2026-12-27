@@ -22,29 +22,22 @@ if ( is_front_page() ) {
 
 <?php
 /**
- * The gantry (spec v6 §6): logo, the two worlds as a lane split, and the menu. The header hangs over every
- * page: transparent over the map and the title band, a solid navy bar once the page moves. One outlined
- * control in it, the menu; "talk to us" is a plain link with the arrow.
- * On phones the lane split leaves the header and rides the bottom edge of the screen.
+ * The gantry (spec v6 §6): the menu and the logo on the start side, the two worlds round LOG's O on the end side (LOG,
+ * 27.12.2026). The header hangs over every page: transparent over the map and the title band, a solid navy bar once the
+ * page moves. On phones the two worlds leave the header and ride the bottom edge of the screen.
  */
 $nav       = log_nav_items();
 $distances = log_nav_distances();
 ?>
 <header class="site-header" id="top">
 	<div class="site-header__inner">
+		<button class="menu-toggle" type="button" aria-label="תפריט" aria-expanded="false" aria-controls="site-menu" aria-haspopup="dialog"><span class="menu-toggle__lines" aria-hidden="true"><i></i><i></i><i></i></span></button>
 		<a class="site-header__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="לוג ניהול פרויקטים – לעמוד הבית">
 			<?php get_template_part( 'template-parts/logo', null, [ 'variant' => 'night', 'animate' => true, 'label' => '' ] ); ?>
 		</a>
 
 		<?php get_template_part( 'template-parts/twin-nav' ); ?>
 
-		<div class="site-header__tools">
-			<a class="site-header__talk" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>"><?php echo esc_html( log_text( 'header_cta', 'בואו נדבר', 'option' ) ); ?><i class="arrow" aria-hidden="true"></i></a>
-			<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-haspopup="dialog">
-				<span class="menu-toggle__label">תפריט</span>
-				<span class="menu-toggle__lanes" aria-hidden="true"><i></i><i></i></span>
-			</button>
-		</div>
 	</div>
 </header>
 
@@ -58,8 +51,8 @@ $distances = log_nav_distances();
 		<div class="gantry__sheet">
 			<canvas class="gantry__field" aria-hidden="true" data-points="<?php echo esc_attr( wp_json_encode( log_project_points() ) ); ?>"></canvas>
 			<div class="gantry__top">
+				<button class="gantry__close" type="button" aria-label="סגירת התפריט" autofocus><span class="menu-toggle__lines" aria-hidden="true"><i></i><i></i></span></button>
 				<a class="site-header__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="לוג ניהול פרויקטים – לעמוד הבית"><?php get_template_part( 'template-parts/logo', null, [ 'variant' => 'night', 'label' => '' ] ); ?></a>
-				<button class="gantry__close" type="button" autofocus><span>סגירה</span><i class="icon icon--close" aria-hidden="true"></i></button>
 			</div>
 
 			<nav class="gantry__nav" aria-label="ניווט ראשי">
