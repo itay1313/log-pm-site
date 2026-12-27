@@ -103,7 +103,7 @@ $drive_project = (int) log_field( 'drive_project' );
 		</div>
 		<ol class="process">
 			<?php foreach ( array_slice( $process, 0, 4 ) as $i => $step ) : ?>
-				<li><?php echo log_stage_ring( $i + 1 ); ?><h3><?php echo esc_html( $step['name'] ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
+				<li><?php echo log_step_number( $i + 1 ); ?><h3><?php echo esc_html( $step['name'] ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
 			<?php endforeach; ?>
 		</ol>
 		<p class="section__lede"><?php echo esc_html( log_text( 'process_tagline', 'נתונים, GIS, כלי עבודה ושיתוף בין אנשי מקצוע הם חלק מהעבודה, לא תוספת לה.' ) ); ?></p>
@@ -112,44 +112,38 @@ $drive_project = (int) log_field( 'drive_project' );
 </div>
 
 <?php
-// The road (src/home/street.js): a drive down a straight city road, drawn live (road-scene.js), with a practice area's sign
-// before every side street and an index of all of them in the corner of the window (built by street.js from this list); then
-// the last sign opens into the control company: its drawing, its legend and its three roles. Without motion both are
-// ordinary sections. The scene is decoration only; the picture under it is a still of the same road (tools/road-still.mjs).
-$still = static fn( string $cut ): string => esc_url( LOG_THEME_URI . "/assets/img/road-$cut.jpg?v=" . filemtime( LOG_THEME_DIR . "/assets/img/road-$cut.jpg" ) );
-?>
-<div class="street" id="street">
-<div class="street__scene" aria-hidden="true"><picture><source media="(max-aspect-ratio: 4/5)" srcset="<?php echo $still( 'tall' ); ?>" width="810" height="1440"><img src="<?php echo $still( 'wide' ); ?>" width="1920" height="1080" alt="" loading="lazy" decoding="async"></picture><canvas></canvas></div>
-<button type="button" class="vbg__toggle street__toggle" aria-pressed="false" hidden><span class="screen-reader-text">עצירת התנועה בכביש</span></button>
-<?php
+// The practice areas (src/home/areas.js, areas.css): the rows on the start third, and on the other two a town in the thin
+// line with a plan in it for every area (inc/planned-city.php). The plan of the row at hand is the orange one.
 if ( $domains ) : ?>
-	<section class="section section--domains street__areas" data-section="domains" aria-labelledby="domains-title">
-		<div class="container street__inner">
+<section class="section section--domains areas" data-section="domains" aria-labelledby="domains-title">
+	<div class="container areas__inner">
+		<div class="areas__words">
 			<?php echo $chapter( 3 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<h2 class="section__title" id="domains-title"><?php echo log_title( log_text( 'domains_title', 'תחומי פעילות' ), true ); ?></h2>
-			<ul class="domains">
-				<?php foreach ( $domains as $d ) : ?>
-					<li class="domain" data-area="<?php echo esc_attr( $d->slug ); ?>" data-count="<?php echo (int) $domain_counts[ $d->slug ]; ?>">
-						<a class="domain__link" href="<?php echo esc_url( add_query_arg( 'domain', $d->slug, $projects_url ) ); ?>">
-							<h3 class="domain__name"><?php echo esc_html( $d->name ); ?></h3>
-							<?php if ( $line = log_field( 'sentence', 'term_' . $d->term_id ) ) : ?><p class="domain__line"><?php echo esc_html( $line ); ?></p><?php endif; ?>
-							<p class="domain__count"><?php echo $domain_counts[ $d->slug ] === 1 ? 'פרויקט אחד' : esc_html( sprintf( '%s פרויקטים', number_format_i18n( $domain_counts[ $d->slug ] ) ) ); ?></p>
-						</a>
-					</li>
-				<?php endforeach; ?>
-			</ul>
 		</div>
-	</section>
+		<div class="areas__city"><?php echo log_planned_city(); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_planned_city() ?></div>
+		<ul class="domains">
+			<?php foreach ( $domains as $d ) : ?>
+				<li class="domain" data-area="<?php echo esc_attr( $d->slug ); ?>">
+					<a class="domain__link" href="<?php echo esc_url( add_query_arg( 'domain', $d->slug, $projects_url ) ); ?>">
+						<h3 class="domain__name"><?php echo esc_html( $d->name ); ?></h3>
+						<?php if ( $line = log_field( 'sentence', 'term_' . $d->term_id ) ) : ?><p class="domain__line"><?php echo esc_html( $line ); ?></p><?php endif; ?>
+						<p class="domain__count"><?php echo $domain_counts[ $d->slug ] === 1 ? 'פרויקט אחד' : esc_html( sprintf( '%s פרויקטים', number_format_i18n( $domain_counts[ $d->slug ] ) ) ); ?></p>
+					</a>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	</div>
+</section>
 <?php endif; ?>
 
 <?php
-// The square opens onto the control company's own drawing: the country in dots, and the orange line that goes down over
+// The control company's chapter stands on its own drawing: the country in dots, and the orange line that goes down over
 // it and lights it (src/control/scan.js). Over plain night, with the legend and the company's three roles on one line.
 $roles = log_control_roles();
 ?>
 <section class="section section--control square" data-section="control" aria-labelledby="control-title">
 	<div class="container square__inner">
-		<p class="square-sign" aria-hidden="true"><span class="square-sign__name"><?php echo esc_html( log_text( 'control_title', 'חברת הבקרה' ) ); ?></span><?php echo log_ring_glyph(); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 		<div class="square-world">
 			<canvas class="square-world__land" aria-hidden="true"></canvas>
 			<div class="square-world__body">
@@ -164,7 +158,7 @@ $roles = log_control_roles();
 				<?php if ( $roles ) : ?>
 					<ol class="square-roles">
 						<?php foreach ( $roles as $i => $r ) : ?>
-							<li style="--i: <?php echo (int) $i; ?>"><?php echo log_stage_ring( $i + 1 ); ?><h3><?php echo esc_html( $r['name'] ?? '' ); ?></h3><?php if ( ! empty( $r['text'] ) ) : ?><p><?php echo esc_html( $r['text'] ); ?></p><?php endif; ?></li>
+							<li style="--i: <?php echo (int) $i; ?>"><?php echo log_step_number( $i + 1 ); ?><h3><?php echo esc_html( $r['name'] ?? '' ); ?></h3><?php if ( ! empty( $r['text'] ) ) : ?><p><?php echo esc_html( $r['text'] ); ?></p><?php endif; ?></li>
 						<?php endforeach; ?>
 					</ol>
 				<?php endif; ?>
@@ -172,7 +166,6 @@ $roles = log_control_roles();
 		</div>
 	</div>
 </section>
-</div>
 
 <?php if ( log_has_clients() || log_show_empty() ) : ?>
 <section class="section section--clients section--night" data-section="clients" aria-labelledby="clients-title">

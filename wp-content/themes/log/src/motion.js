@@ -157,7 +157,7 @@ function sections() {
   const covered = !!document.documentElement.dataset.covered;
   const seen = (el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight * 0.88 && r.bottom > 0; };
   const pieces = gsap.utils.toArray(`${PICTURES}, ${ROWS}, ${WORDS}`)
-    .filter((el) => !el.closest('[hidden], .hero, .gantry, .drive-country, .drive-build, .street') && !el.parentElement.closest(`${PICTURES}, ${ROWS}`) && (covered || !seen(el)));
+    .filter((el) => !el.closest('[hidden], .hero, .gantry, .drive-country, .drive-build, .square') && !el.parentElement.closest(`${PICTURES}, ${ROWS}`) && (covered || !seen(el)));
   if (!pieces.length) return;
   // Held back by a class (motion.css) and not piece by piece from here: on a page of a hundred projects that is one
   // style pass and not hundreds.
