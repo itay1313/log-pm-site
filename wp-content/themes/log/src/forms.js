@@ -64,9 +64,8 @@ export function initForms() {
 
       fillSource();
       button.disabled = true;
-      const legend = button.querySelector('span') || button; // beside an arrow the word has its own span
-      const label = legend.textContent;
-      legend.textContent = 'שולחים…';
+      const label = button.textContent;
+      button.textContent = 'שולחים…';
 
       try {
         const isMultipart = form.enctype === 'multipart/form-data';
@@ -101,7 +100,7 @@ export function initForms() {
         errorBox.hidden = false;
       } finally {
         button.disabled = false;
-        legend.textContent = label;
+        button.textContent = label;
       }
     });
 

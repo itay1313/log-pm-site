@@ -20,6 +20,6 @@ $privacy = get_privacy_policy_url();
 	<label class="check"><input type="checkbox" name="consent" value="1" required><span>קראתי את <a href="<?php echo esc_url( $privacy ); ?>" target="_blank" rel="noopener">מדיניות הפרטיות</a> ומאשר.ת שימוש בפרטים לצורך הגיוס.</span></label>
 	<label class="check"><input type="checkbox" name="keep" value="1"><span>אפשר לשמור את קורות החיים שלי למשרות עתידיות.</span></label>
 	<p class="form__error" role="alert" hidden></p>
-	<button class="btn btn--primary" type="submit"><span>שליחת מועמדות</span><i class="arrow" aria-hidden="true"></i></button>
+	<button class="btn btn--primary" type="submit">שליחת מועמדות</button>
 	<p class="form__success" hidden></p>
 </form>

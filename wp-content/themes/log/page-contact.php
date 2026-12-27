@@ -45,7 +45,7 @@ get_template_part( 'template-parts/opener', null, [
 			</div>
 			<div class="form__foot">
 				<label class="check"><input type="checkbox" name="consent" value="1" required><span>קראתי את <a href="<?php echo esc_url( $privacy ); ?>" target="_blank" rel="noopener">מדיניות הפרטיות</a> ומאשר.ת שתחזרו אליי.</span></label>
-				<button class="btn btn--primary" type="submit"><span>שליחה</span><i class="arrow" aria-hidden="true"></i></button>
+				<button class="btn btn--primary" type="submit">שליחה</button>
 			</div>
 			<p class="form__error" role="alert" hidden></p>
 			<p class="form__success" hidden></p>
