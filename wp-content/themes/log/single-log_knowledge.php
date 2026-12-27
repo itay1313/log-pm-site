@@ -13,23 +13,18 @@ while ( have_posts() ) : the_post();
 	?>
 	<article class="knowledge-item">
 		<?php get_template_part( 'template-parts/page-header', null, [
-			'meta'  => implode( ' · ', array_filter( [ $type?->name, $outlet, get_the_date() ] ) ),
+			'meta'  => implode( ' · ', array_filter( [ $type?->name, $outlet, get_the_date( 'j.n.Y' ) ] ) ),
 			'title' => get_the_title(),
 			'back'  => [ get_post_type_archive_link( 'log_knowledge' ), 'למרכז הידע' ],
 		] ); ?>
-		<?php // The piece reads in one column from the start line; what it is, where it ran and what to take away stand beside it. ?>
+		<?php // The piece reads in one column from the start line; what to take away stands beside it. What it is and when it ran are said once, under the title. ?>
 		<div class="container article__layout">
 			<div class="article__body">
 				<?php if ( has_excerpt() ) : ?><p class="knowledge-item__excerpt"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
 				<?php if ( has_post_thumbnail() ) : ?><figure class="knowledge-item__media"><?php the_post_thumbnail( 'log-wide' ); ?></figure><?php endif; ?>
 				<div class="prose"><?php the_content(); ?></div>
 			</div>
-			<aside class="article__side" aria-label="פרטי הפריט">
-				<dl class="facts">
-					<?php foreach ( array_filter( [ 'סוג' => $type?->name, 'פורסם ב' => $outlet, 'תאריך' => get_the_date() ] ) as $k => $v ) : ?>
-						<div><dt><?php echo esc_html( $k ); ?></dt><dd><?php echo esc_html( $v ); ?></dd></div>
-					<?php endforeach; ?>
-				</dl>
+			<aside class="article__side" aria-label="להורדה ולשיתוף">
 				<?php if ( $files = log_field( 'files', $kid ) ) : ?>
 					<h2 class="article__side-title">להורדה</h2>
 					<ul class="downloads">
@@ -60,7 +55,7 @@ while ( have_posts() ) : the_post();
 					<h2 class="section__title"><?php echo log_title( 'פריטים נוספים' ); ?></h2>
 					<ul class="knowledge-list">
 						<?php while ( $others->have_posts() ) : $others->the_post(); ?>
-							<li><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a> <span class="meta"><?php echo esc_html( get_the_date() ); ?></span></li>
+							<li><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a> <span class="meta"><?php echo esc_html( get_the_date( 'j.n.Y' ) ); ?></span></li>
 						<?php endwhile; wp_reset_postdata(); ?>
 					</ul>
 				</div>

@@ -94,6 +94,9 @@
 /* A name is not a headline: a long job or article title steps down a size and may run wider. */
 .opener__title--name { max-width: 20ch; font-size: var(--fs-h2); line-height: .96; letter-spacing: var(--track-headline); }
 
+/* Nothing follows it on its window, so it stands in the middle of it. */
+.not-found { grid-template-rows: minmax(0, 1fr) auto minmax(58px, .5fr); } /* 58px: a phone's lane bar */
+@media (max-width: 900px) { .not-found .opener__top { grid-template-rows: auto auto; align-content: end; } }
 .not-found .opener__n { font-size: min(calc(var(--side-w) / 2.15), 24svh, 11rem); } /* three figures in the same column */
 
 @media (max-width: 900px) {

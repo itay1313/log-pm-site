@@ -41,6 +41,7 @@ $legal = array_filter( [
 				<?php get_template_part( 'template-parts/logo', null, [ 'variant' => 'night' ] ); ?>
 				<p class="site-footer__line"><?php echo esc_html( log_text( 'footer_line', 'מתכננים. מחברים. מובילים.', 'option' ) ); ?></p>
 			</div>
+			<?php if ( ! is_page( 'contact' ) ) : // that page has just said all of this ?>
 			<?php if ( $offices = log_offices() ) : ?>
 				<div class="site-footer__offices">
 					<?php foreach ( $offices as $office ) { get_template_part( 'template-parts/office', null, $office ); } ?>
@@ -50,6 +51,7 @@ $legal = array_filter( [
 				<?php if ( $email = log_option( 'email' ) ) : ?><a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a><?php endif; ?>
 				<?php get_template_part( 'template-parts/social' ); ?>
 			</div>
+			<?php endif; ?>
 		</div>
 
 		<?php echo log_line( 'solid', [ 'class' => 'site-footer__end' ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_line() ?>
