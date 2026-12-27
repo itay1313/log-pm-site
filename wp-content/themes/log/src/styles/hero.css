@@ -73,6 +73,10 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .map-credit p { position: absolute; inset: 0 auto auto 0; display: flex; align-items: center; gap: 0 .75rem; min-height: 44px; margin: 0; padding: 0 1.1rem 0 46px; border-radius: 22px; background: color-mix(in srgb, var(--night) 88%, transparent); white-space: nowrap; }
 .map-credit a { color: inherit; text-decoration: none; }
 .map-credit a:is(:hover, :focus-visible) { color: var(--legend); text-decoration: underline; text-underline-offset: .25em; }
+/* Blocks drawn on a plan's open ground illustrate it (src/hero/massing.js): the word for it stands on the same foot line. */
+.map-note { position: absolute; z-index: 5; inset: auto auto 0 calc(100% + 8px + 44px + .25rem); display: flex; align-items: center; min-height: 44px; margin: 0; color: var(--legend-muted); font: var(--type-legend); white-space: nowrap; animation: map-note var(--t-enter) both; }
+.map-note[hidden], .map-credit[open] + .map-note { display: none; }
+@keyframes map-note { from { opacity: 0; } }
 @media (max-width: 760px) { .map-credit p { flex-direction: column; align-items: start; justify-content: center; inset-block: auto 0; padding-block: .3rem; } .map-credit[open] summary { translate: 0 -5px; } } /* the way on stands on the same line */
 
 /* The way on, for whoever doesn't know that scrolling down leaves the map: a word and a short upright line that runs on down. */

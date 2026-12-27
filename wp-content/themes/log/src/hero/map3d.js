@@ -24,7 +24,8 @@ import { leaveTo } from '../motion.js';
 import { breathe } from '../breathe.js';
 import { T, EASE, RISE, step } from '../motion-values.js';
 import { toLocal } from './geo.js';
-import { REST as PLAN, extent, layOut, show as lay } from './plan.js';
+import { REST as PLAN, extent, layOut, show as lay, staysOpen } from './plan.js';
+import { showNote } from './credit.js';
 
 const fmt = new Intl.NumberFormat('he-IL');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -131,6 +132,8 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     if (it.p.boundary && scene.siteOf() !== it.p.boundary) scene.setSite(it.p.boundary);
     Object.assign(now, { on: !!it.p.boundary, draw: 0, fill: 0, tint: 0, rise: PLAN.rise, tall: 1 });
     const houses = !!it.p.boundary && scene.coverSite(it.box, r);
+    showNote(hero, false);
+    if (houses && !staysOpen(it.p)) scene.planOpenGround().then((any) => { if (focus === it) showNote(hero, any); });
     // The line is drawn round the plan while the camera is still coming down to it.
     const slow = fly ? 1 : 0.7;
     const wait = fly ? 0.7 : 0;
@@ -157,6 +160,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     if (!focus) return closePanel();
     const it = focus;
     focus = null;
+    showNote(hero, false);
     hero.classList.remove('is-focused');
     scene.letGo();
     show?.kill();
@@ -390,6 +394,17 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     const it = planAt(at);
     if (it) openProject(it, { push: true });
   });
+  // A drag that starts on a sign is still a drag of the map: past a few pixels the sign lets go, and the map has the hand.
+  let onSign = null;
+  pinsEl.addEventListener('pointerdown', (e) => { onSign = e.pointerType !== 'touch' && !e.button ? e : null; });
+  pinsEl.addEventListener('pointermove', (e) => {
+    if (!onSign || !e.buttons || Math.hypot(e.clientX - onSign.clientX, e.clientY - onSign.clientY) < 6) return;
+    const { clientX, clientY, pointerId, pointerType, button, buttons } = onSign;
+    onSign = null;
+    scene.stopDrift();
+    scene.controls.domElement.dispatchEvent(new PointerEvent('pointerdown', { clientX, clientY, pointerId, pointerType, button, buttons, bubbles: true, cancelable: true }));
+  });
+  addEventListener('pointerup', () => { onSign = null; });
   let pointed = null; // the sign under the pointer or the keyboard's focus: its plan lights with it
   pinsEl.addEventListener('pointerover', (e) => { pointed = e.target.closest('.hero-pin'); });
   pinsEl.addEventListener('pointerout', () => { pointed = null; });

@@ -27,3 +27,9 @@ export function showCredit(map) {
   map.addEventListener('pointerdown', touched);
   map.addEventListener('wheel', fold, { passive: true });
 }
+
+/** The word that the blocks on the open plan are an illustration: there only while they are. */
+export function showNote(map, on) {
+  const el = map.querySelector('.map-note') || map.parentElement.querySelector('.map-note');
+  if (el) el.hidden = !on;
+}

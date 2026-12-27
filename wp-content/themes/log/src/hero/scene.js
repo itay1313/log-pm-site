@@ -20,6 +20,8 @@ import { gsap } from 'gsap';
 import earcut from 'earcut';
 import { color } from '../tokens/tokens.js';
 import { toLocal, toLngLat, lngLatToTile, tilesInBox, tileBoxLocal, ISRAEL_BOX } from './geo.js';
+import { massing } from './massing.js';
+import { T, EASE } from '../motion-values.js';
 import { gather, shapeOf, OPEN, LINE, CUT, HALO } from './sign.js';
 import BORDER from './israel-border.json'; // Israel's land border without Judea, Samaria and Gaza (OpenStreetMap; round Jerusalem, Natural Earth)
 
@@ -239,21 +241,25 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     return new THREE.Vector2(lx, lz);
   }
 
+  /** Ask for a tile once; `onWay` keeps the promise, for whoever has to know when it has landed. */
+  const onWay = new Map();
+  function bring(z, x, y, mode) {
+    const map = loaded[mode], key = `${z}/${x}/${y}`;
+    if (map.has(key)) return;
+    map.set(key, null);
+    onWay.set(key, fetchTile(z, x, y, mode).then((d) => {
+      onWay.delete(key);
+      if (!map.has(key)) return; // evicted while loading
+      map.set(key, addTile(d, mode, key));
+      evict(mode);
+    }));
+  }
+
   function ensureAround(lng, lat, mode) {
     const z = mode === 'detail' ? 14 : mode === 'mid' ? 13 : 11;
-    const map = loaded[mode];
     const [cx, cy] = lngLatToTile(lng, lat, z);
     const ring = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
-    for (const [dx, dy] of ring) {
-      const key = `${z}/${cx + dx}/${cy + dy}`;
-      if (map.has(key)) continue;
-      map.set(key, null);
-      fetchTile(z, cx + dx, cy + dy, mode).then((d) => {
-        if (!map.has(key)) return; // evicted while loading
-        map.set(key, addTile(d, mode, key));
-        evict(mode);
-      });
-    }
+    for (const [dx, dy] of ring) bring(z, cx + dx, cy + dy, mode);
   }
 
   // The city under the plan the camera is with: every tile of it, whatever the distance from the middle of the picture.
@@ -263,7 +269,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   function coverSite([x0, z0, x1, z1], radius) {
     kept.clear();
     siteCity = false;
-    const z = radius < MID_AT ? 14 : 13, mode = z === 14 ? 'detail' : 'mid', map = loaded[mode];
+    const z = radius < MID_AT ? 14 : 13, mode = z === 14 ? 'detail' : 'mid';
     const [w, n] = toLngLat(x0, z0), [e, s] = toLngLat(x1, z1);
     const [tx0, ty0] = lngLatToTile(w, n, z), [tx1, ty1] = lngLatToTile(e, s, z);
     if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > MAX_SITE_TILES) return false;
@@ -271,13 +277,38 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     for (let x = tx0; x <= tx1; x++) for (let y = ty0; y <= ty1; y++) want.push([x, y]);
     want.sort((a, b) => Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(b[0] - mx, b[1] - my)); // the middle first
     for (const [x, y] of want) {
-      const key = `${z}/${x}/${y}`;
-      kept.add(key);
-      if (map.has(key)) continue;
-      map.set(key, null);
-      fetchTile(z, x, y, mode).then((d) => { if (map.has(key)) { map.set(key, addTile(d, mode, key)); evict(mode); } });
+      kept.add(`${z}/${x}/${y}`);
+      bring(z, x, y, mode);
     }
     siteCity = true;
+    return true;
+  }
+
+  /** Raise blocks in thin lines where the plan's ground is open. Once every tile under it is here, so none stands on a house. Resolves true when there are any. */
+  async function planOpenGround() {
+    const { of, local, box } = site, keys = [...kept];
+    if (!keys.length || !local) return false;
+    await Promise.all(keys.map((k) => onWay.get(k)));
+    await breathe();
+    if (site.of !== of) return false; // another plan was opened meanwhile
+    const houses = [], roads = [], water = [];
+    for (const k of keys) {
+      const tile = loaded.detail.get(k) || loaded.mid.get(k);
+      if (!tile) return false; // a tile that failed may hide a whole quarter: better no block than one on a house
+      tile.traverse((o) => {
+        const p = o.geometry?.attributes.position?.array;
+        if (p) (o.userData.buildings ? houses : o.material === mat.sea ? water : o.isLineSegments ? roads : []).push(p);
+      });
+    }
+    if (site.planned) return true;
+    const made = massing({ box, polys: local, houses, roads, water });
+    if (!made) return false;
+    const m = mesh(made.position, made.normal, plannedMat, 2);
+    m.geometry.setAttribute('aEdge', new THREE.BufferAttribute(made.edge, 2));
+    m.frustumCulled = false;
+    site.planned = m;
+    site.group.add(m);
+    gsap.fromTo(plannedMat.uniforms.uGrow, { value: 0 }, { value: 1, duration: reduced ? 0 : T.scene, ease: EASE.travel });
     return true;
   }
 
@@ -429,7 +460,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   // The build site (home/drive.js, chapter 2) --------------------------------
   // One plan drawn on its own: a dashed boundary that draws itself, its own fill, and a mask that lets
   // the building shader flatten what stands inside and raise it again floor by floor.
-  const site = { group: new THREE.Group(), ribbon: null, fill: null, mask: null, soft: null, of: null };
+  const site = { group: new THREE.Group(), ribbon: null, fill: null, mask: null, soft: null, of: null, planned: null };
   site.group.renderOrder = 11;
   site.group.visible = false;
   scene.add(site.group);
@@ -493,10 +524,52 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       }`,
   });
 
+  /**
+   * What a plan may build on open ground (massing.js): drawn, not built. The night's own faces, barely warm, and every edge and
+   * storey a thin orange line, so beside the houses that stand today it reads as a drawing.
+   */
+  const plannedMat = new THREE.ShaderMaterial({
+    uniforms: { uRise: { value: 0 }, uTall: { value: 1 }, uTint: { value: 0 }, uGrow: { value: 0 }, uColor: { value: new THREE.Color(color.works) }, uFace: { value: new THREE.Color(C.buildingFace) } },
+    vertexShader: /* glsl */ `
+      attribute vec2 aEdge;
+      uniform float uRise, uTall, uGrow;
+      varying vec2 vEdge;
+      varying float vY, vUp, vLight;
+      void main() {
+        vec3 p = position;
+        vY = min(p.y * uGrow, uRise);
+        p.y = vY * (1.0 + (uTall - 1.0) * exp(-vY / 140.0)); // as the houses round it
+        vEdge = aEdge;
+        vUp = normal.y;
+        vLight = 0.5 + 0.5 * dot(normal, normalize(vec3(-0.55, 1.0, 0.35)));
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uTint;
+      uniform vec3 uColor, uFace;
+      varying vec2 vEdge;
+      varying float vY, vUp, vLight;
+      void main() {
+        if (uTint < 0.01 || vY < 0.0) discard;
+        vec2 fe = max(fwidth(vEdge), vec2(1e-5));
+        vec2 near = min(vEdge, 1.0 - vEdge) / (fe * 1.3);
+        float side = 1.0 - clamp(min(near.x, near.y), 0.0, 1.0);
+        float fy = vY / 5.9, ff = max(fwidth(fy), 1e-5);
+        float floors = (1.0 - clamp(abs(fract(fy - 0.5) - 0.5) / ff, 0.0, 1.0)) * 0.4 * (1.0 - smoothstep(0.07, 0.2, ff)) * step(vUp, 0.5);
+        // From far up a face is a few pixels wide: the lines would fill it, so they step back and the light on it draws it.
+        float far = smoothstep(0.08, 0.4, max(fe.x, fe.y));
+        vec3 face = mix(uFace, uColor, mix(0.05 + 0.1 * vLight, 0.12 + 0.4 * vLight, far));
+        gl_FragColor = vec4(mix(face, uColor, max(side, floors) * mix(0.95, 0.35, far)), 1.0);
+        ${TO_SCREEN}
+      }`,
+  });
+
   /** Rings of one plan (local x/z, outer first) become the site. Returns its centre, size and rings. */
   function setSite(boundary) {
     site.of = boundary;
     site.group.clear();
+    site.planned?.geometry.dispose();
+    site.planned = null;
     const polys = boundary.type === 'Polygon' ? [boundary.coordinates] : boundary.type === 'MultiPolygon' ? boundary.coordinates : [];
     const local = polys.map((poly) => poly.map((r) => r.map(([lng, lat]) => toLocal(lng, lat))));
     const outer = local.flatMap((poly) => poly[0]);
@@ -505,6 +578,9 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     for (const [x, z] of outer) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
     const pad = Math.max(maxX - minX, maxZ - minZ) * 0.04 + 10;
     minX -= pad; minZ -= pad; maxX += pad; maxZ += pad;
+
+    site.local = local;
+    site.box = [minX, minZ, maxX, maxZ];
 
     // Mask: the plan painted white on black over its bounding box (even-odd keeps the holes).
     const N = 1024, cv = document.createElement('canvas');
@@ -722,8 +798,8 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   }
 
   /*
-   * While the scroll drives the camera, a machine that can't keep up gets fewer pixels, never fewer frames, as the road does
-   * (road-scene.js). It is never less than one pixel for one of the page's, and as soon as the page rests the map is whole again.
+   * While the scroll drives the camera, a machine that can't keep up gets fewer pixels, never fewer frames.
+   * It is never less than one pixel for one of the page's, and as soon as the page rests the map is whole again.
    * The opening's flight is too short to find out in, and on a retina screen a small graphics card can't hold it: it sets out
    * on fewer pixels, and the map sharpens once the camera stands.
    */
@@ -1175,6 +1251,9 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     lift: () => lift,
 
     setSite,
+    planOpenGround,
+    /** The drive is done with its plan: the city thins out with the camera again. A project open on the map keeps its own. */
+    leaveSite() { if (!leaning) { kept.clear(); siteCity = false; } },
     siteOf: () => site.of,
     /** The site's state: on (flatten inside), draw (boundary 0 → 1), fill, rise (metres), dim (the city around), tint. */
     site({ on = false, draw = 0, fill = 0, rise = 0, dim = 0, tint = 0, tall = 1 } = {}) {
@@ -1185,6 +1264,10 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       site.group.visible = on;
       ribbonUniforms.uDraw.value = draw;
       siteFillMat.uniforms.uFill.value = fill;
+      plannedMat.uniforms.uRise.value = rise;
+      plannedMat.uniforms.uTall.value = tall;
+      plannedMat.uniforms.uTint.value = tint;
+      if (site.planned) site.planned.visible = tint > 0 && rise > 0;
     },
     /** All the other plans on or off (the build site draws its own). */
     showPlans(v) { groups.plans.visible = v; },

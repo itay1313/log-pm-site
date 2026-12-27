@@ -7,11 +7,11 @@ import { createScene } from './scene.js';
 import { REST, extent, layOut, show } from './plan.js';
 import { SIGN, RING, beside, drawO, shapeOf } from './sign.js';
 import { toLocal } from './geo.js';
-import { showCredit } from './credit.js';
+import { showCredit, showNote } from './credit.js';
 
 export async function mountPlan(el) {
   const stage = el.querySelector('.plan__stage'), sign = el.querySelector('.plan__sign');
-  const { lng, lat, boundary, stage: step } = JSON.parse(el.querySelector('script').textContent);
+  const { lng, lat, boundary, stage: step, open } = JSON.parse(el.querySelector('script').textContent);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [x, z] = toLocal(lng, lat);
   const plan = extent(boundary, x, z);
@@ -28,6 +28,7 @@ export async function mountPlan(el) {
   show(scene, state);
   scene.arrive(reduced ? at : { ...at, radius: at.radius * 1.5, phi: at.phi * 0.7, theta: 0 });
   const tall = boundary && scene.coverSite(plan.box, at.radius) ? scene.tall(at.radius) : 1;
+  if (boundary && !open) scene.planOpenGround().then((any) => showNote(el, any));
   if (!reduced) await scene.warm();
   scene.onFrame(() => {
     const at = scene.toScreen(...(corner || [x, z])), s = at && corner ? beside(at, 0) : at;
