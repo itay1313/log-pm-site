@@ -43,7 +43,7 @@ $wrong = [
 <?php log_bk_close(); ?>
 
 <?php log_bk_open( '05', 'ה־O ככלי', 'bk-otool' ); ?>
-	<?php log_bk_head( '05', 'ה־O ככלי', 'ארבעה רבעים הם ארבעה שלבים. ה־O הופך לכלי שאומר איפה אנחנו. רבע אחד כתום לכל היותר, והלוגו עצמו נשאר שלם, בפינה שלו.' ); ?>
+	<?php log_bk_head( '05', 'ה־O ככלי', 'ארבעה רבעים הם ארבעה שלבים. ה־O אומר איפה אנחנו, ולכן רק רבע אחד בו כתום. הלוגו עצמו נשאר שלם, בפינה שלו.' ); ?>
 	<ol class="bk-otool__row">
 		<li>
 			<div class="bk-otool__spec bk-otool__spec--steps" aria-hidden="true">
@@ -68,8 +68,8 @@ $wrong = [
 	</ol>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '05', 'שימוש נכון בלוגו', 'bk-wrong' ); ?>
-	<?php log_bk_head( '05', 'שימוש נכון בלוגו', 'מה לא עושים. המרווח והגודל המינימלי בעמוד הלוגו.' ); ?>
+<?php log_bk_open( '05', 'הלוגו לא משתנה', 'bk-wrong' ); ?>
+	<?php log_bk_head( '05', 'הלוגו לא משתנה', 'ארבעה דברים שלא עושים לו. המרווח סביבו והגודל המינימלי בעמוד 16.' ); ?>
 	<ul class="bk-wrong__grid">
 		<?php foreach ( $wrong as [ $how, $name, $text ] ) : ?>
 			<li>
