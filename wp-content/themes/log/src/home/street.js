@@ -21,6 +21,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { EYE, STEP, POST } from './road-plan.js';
 import { initScan } from '../control/scan.js';
+import { night } from './night.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -128,7 +129,7 @@ export function initStreet(street) {
   const view = (at, on = 0) => ({ z: stand - STEP * (at + on * 0.22), story: felt, lamps: n ? span([-first - 0.05, -first + 0.44], felt) : 1, wide, time: clock });
   function paint() {
     const at = drive(felt), open = ease(span([0.42, 0.74], r));
-    if (!covered()) road?.draw(view(at, open)); // and on past the last sign as its window opens
+    if (drawn()) road?.draw(view(at, open)); // and on past the last sign as its window opens
     signs.forEach((li, i) => {
       const o = hang(li, i, at);
       li.style.zIndex = String(100 - i); // nearer signs in front
@@ -184,6 +185,7 @@ export function initStreet(street) {
   let seen = false, last = 0, running = false;
   const life = pauseButton(street, () => wake()); // the traffic going on by itself; the drive is the scroll's
   const covered = () => r > 0.8; // the control company's world lies over all of it
+  const drawn = () => night.near && !covered(); // before the night the map is still on, and the road waits unseen under it
   function frameOf(time) {
     const real = last ? (time - last) / 1000 : 0, dt = Math.min(0.05, real || 0.016), target = aim();
     last = time;
@@ -196,7 +198,7 @@ export function initStreet(street) {
     }
     const at = drive(felt), pace = was === null ? 0 : Math.min(1, Math.abs(at - was) / dt / 0.9);
     was = at; wide += (1 + 0.07 * pace - wide) * (1 - Math.exp(-dt * 4)); if (pace === 0 && wide < 1.0005) wide = 1;
-    if (road && real) road.pace(real);
+    if (road && real && drawn()) road.pace(real);
     paint();
     // At rest, with the traffic stopped or out of sight, there is nothing to draw until the page moves again.
     if (!seen || document.hidden || (felt === target && wide === 1 && (!life.on || !road || covered()))) { running = false; last = 0; } else requestAnimationFrame(frameOf);

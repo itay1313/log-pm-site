@@ -719,17 +719,47 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     return { radius: zoom.goal, tx: zoom.x + (view.tx - zoom.x) * k, tz: zoom.z + (view.tz - zoom.z) * k, phi: restTilt(zoom.goal), theta: leaning ? view.theta : 0 };
   }
 
-  let halfStep = false, lastInput = 0, warming = false, lastFrame = 0;
+  /*
+   * While the scroll drives the camera, a machine that can't keep up gets fewer pixels, never fewer frames, as the road does
+   * (road-scene.js). It is never less than one pixel for one of the page's, and as soon as the page rests the map is whole again.
+   */
+  const FULL = renderer.getPixelRatio(), LEAST = Math.min(FULL, Math.max(1, FULL * 0.6));
+  let moving = FULL, moved = -1e9, settled = FULL <= LEAST, seen = 0, sum = 0, slow = 0, before = 0;
+  function sharpen(ratio) {
+    if (renderer.getPixelRatio() === ratio) return;
+    renderer.setPixelRatio(ratio);
+    composer.setPixelRatio(ratio);
+    beaconMat.uniforms.uPx.value = ratio;
+    seen = sum = slow = 0; // the frame that changes size is no measure
+  }
+  function pace(now, dt) {
+    const rest = now - moved;
+    if (!held || rest > 600) return sharpen(FULL);
+    if (rest > 120) return; // between two turns of the wheel: neither measured nor changed
+    sharpen(moving);
+    if (settled || dt > 0.2) return;
+    seen++; sum += dt; slow += dt > 0.021 ? 1 : 0;
+    if (seen < 45) return;
+    const mean = sum / seen, short = slow > 16, helped = !before || mean < before * 0.92;
+    seen = sum = slow = before = 0;
+    if (!helped) { settled = true; if (mean > 0.021) moving = FULL; return; } // the pixels weren't the reason: they come back
+    if (!short) return;
+    if (moving <= LEAST) { settled = true; return; }
+    before = mean; moving = Math.max(LEAST, moving * 0.72);
+  }
+
+  let halfStep = false, lastInput = 0, warming = false, lastFrame = 0, covered = false;
   controls.addEventListener('start', () => { lastInput = performance.now(); zoom = null; });
   controls.addEventListener('end', () => (lastInput = performance.now()));
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (coming.length && !warming) sendAhead();
-    if (!running || warming) return;
+    if (!running || warming || covered) { lastFrame = 0; return; }
     // A phone resting on the swaying map draws every other frame: the sway is 0.05 rad over 16 s, the battery
     // and the heat matter more. Any flight, scroll or touch gets every frame.
     if (LIGHT && sway?.isActive() && !held && !zoom && !tween?.isActive() && now - lastInput > 1500 && (halfStep = !halfStep)) return;
-    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    const real = lastFrame ? (now - lastFrame) / 1000 : 1, dt = Math.min(0.05, real);
+    pace(now, real);
     lastFrame = now;
     if (zoom && !held && !tween?.isActive()) stepZoom(dt);
     if (righting && !held && !tween?.isActive()) {
@@ -851,6 +881,8 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     onFrame: (cb) => frameCallbacks.add(cb),
     pause: () => { running = false; },
     resume: () => { running = true; },
+    /** Something opaque lies over all of the map: it isn't drawn until that lifts. */
+    cover: (on) => { covered = on; },
     radius: () => camera.position.distanceTo(controls.target),
     theta: () => new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)).theta,
     get national() { return HOME; },
@@ -1092,7 +1124,10 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       return { ...view };
     },
     /** Set the view outright (the scroll calls this every frame it moves). */
-    setView(v) { Object.assign(view, v); applyView(); },
+    setView(v) {
+      if (Object.keys(v).some((k) => Math.abs(v[k] - view[k]) > 1e-6 * Math.max(1, Math.abs(view[k])))) moved = performance.now();
+      Object.assign(view, v); applyView();
+    },
     /**
      * Hand the camera back. An interrupted opening finishes its flight home; a resting camera sways again. A zoom or a
      * flight the scroll cut short is returned, for the map to finish(): it is where the visitor was going.

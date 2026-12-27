@@ -1,7 +1,7 @@
 <?php
 /**
  * Job page (spec v6 §14): also made to be sent directly as a link.
- * Header: back to all jobs, team, title, tags, apply, copy link. Then: about the role, what you'll do,
+ * Header: back to all jobs, title, one line (team, place, scope, as in the list of jobs), apply, copy link. Then: about the role, what you'll do,
  * who you'll work with, what matters (requirements and advantages), what awaits you, how hiring works,
  * job details (sticky beside the text on desktop), more open jobs.
  * Applying opens a dialog over the page. A closed job keeps its address: it says so and lists the open
@@ -48,8 +48,7 @@ while ( have_posts() ) : the_post();
 			},
 			'body'   => static function () use ( $team, $loc, $scope, $open ) {
 				?>
-				<?php if ( $team ) : ?><p class="opener__meta"><?php echo esc_html( $team ); ?></p><?php endif; ?>
-				<ul class="job__tags"><?php foreach ( array_filter( [ $loc, $scope ] ) as $tag ) : ?><li><?php echo esc_html( $tag ); ?></li><?php endforeach; ?></ul>
+				<p class="opener__meta"><?php echo esc_html( implode( ' · ', array_filter( [ $team, $loc, $scope ] ) ) ); ?></p>
 				<div class="job__actions">
 					<?php if ( $open ) : ?><button type="button" class="btn btn--primary" data-apply>הגשת מועמדות</button><?php endif; ?>
 					<button type="button" class="btn btn--ghost" data-copy-link>העתקת קישור למשרה</button>
