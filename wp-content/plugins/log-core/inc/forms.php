@@ -18,13 +18,38 @@ const LOG_CV_MAX_BYTES = 5 * MB_IN_BYTES;
 
 function log_contact_topics(): array {
 	return [
-		'business' => [ 'פיתוח עסקי ושיתופי פעולה', 'email_business' ],
-		'control'  => [ 'חברת הבקרה', 'email_control' ],
-		'jobs'     => [ 'גיוס', 'email_jobs' ],
-		'finance'  => [ 'הנהלת חשבונות', 'email_finance' ],
-		'press'    => [ 'תקשורת', 'email_press' ],
-		'other'    => [ 'אחר', 'email' ],
+		'business' => 'פיתוח עסקי ושיתופי פעולה',
+		'control'  => 'חברת הבקרה',
+		'jobs'     => 'גיוס',
+		'finance'  => 'הנהלת חשבונות',
+		'press'    => 'תקשורת',
+		'other'    => 'אחר',
 	];
+}
+
+/**
+ * Who gets a contact message: the people in the table "מי מקבל את הפניות" (הגדרות לוג → פרטי קשר → מיילים).
+ * A person with no topic ticked gets everything. A topic nobody took goes to everyone in the table, so a message is
+ * never lost, and an empty table sends to the general address.
+ *
+ * @return string[]
+ */
+function log_contact_recipients( string $topic ): array {
+	$all  = [];
+	$mine = [];
+	$rows = log_option( 'form_recipients', [] );
+	foreach ( is_array( $rows ) ? $rows : [] as $row ) {
+		$email = sanitize_email( (string) ( $row['email'] ?? '' ) );
+		if ( ! is_email( $email ) ) {
+			continue;
+		}
+		$all[]  = $email;
+		$topics = array_filter( (array) ( $row['topics'] ?? [] ) );
+		if ( ! $topics || in_array( $topic, $topics, true ) ) {
+			$mine[] = $email;
+		}
+	}
+	return array_values( array_unique( $mine ?: $all ?: [ log_option( 'email' ) ?: get_option( 'admin_email' ) ] ) );
 }
 
 add_action( 'init', function () {
@@ -142,7 +167,13 @@ function log_store_lead( string $type, string $title, array $data, array $source
 	return $id;
 }
 
-function log_send_lead_mail( string $to, string $subject, array $rows, ?string $attachment_path = null ): bool {
+/**
+ * Mails a lead and writes on it who it was sent to and whether the server took it, so a mail that never left shows in
+ * the list of leads and not only in a missing answer.
+ *
+ * @param string|string[] $to
+ */
+function log_send_lead_mail( int $lead, $to, string $subject, array $rows, ?string $attachment_path = null ): bool {
 	$lines = [];
 	foreach ( $rows as $label => $value ) {
 		if ( $value === '' || $value === null ) {
@@ -155,7 +186,15 @@ function log_send_lead_mail( string $to, string $subject, array $rows, ?string $
 	if ( ! empty( $rows['מייל'] ) && is_email( $rows['מייל'] ) ) {
 		$headers[] = 'Reply-To: ' . $rows['מייל'];
 	}
-	return wp_mail( $to, $subject, $body, $headers, $attachment_path ? [ $attachment_path ] : [] );
+	$error  = '';
+	$listen = static function ( WP_Error $e ) use ( &$error ) { $error = $e->get_error_message(); };
+	add_action( 'wp_mail_failed', $listen );
+	$sent = wp_mail( $to, $subject, $body, $headers, $attachment_path ? [ $attachment_path ] : [] );
+	remove_action( 'wp_mail_failed', $listen );
+	if ( $lead ) {
+		update_post_meta( $lead, '_lead_mail', [ 'to' => implode( ', ', (array) $to ), 'sent' => $sent, 'error' => $error ] );
+	}
+	return $sent;
 }
 
 function log_rest_contact( WP_REST_Request $r ) {
@@ -187,11 +226,11 @@ function log_rest_contact( WP_REST_Request $r ) {
 		'project' => log_project_from_param( $r['project'] ?? '' ),
 	];
 	$source = log_form_source( $r );
-	$lead   = log_store_lead( 'contact', $data['name'] . ' · ' . $topics[ $topic ][0], $data, $source );
+	$lead   = log_store_lead( 'contact', $data['name'] . ' · ' . $topics[ $topic ], $data, $source );
 
-	$to = log_option( $topics[ $topic ][1] ) ?: log_option( 'email' ) ?: get_option( 'admin_email' );
+	$to   = log_contact_recipients( $topic );
 	$rows = [
-		'נושא'    => $topics[ $topic ][0],
+		'נושא'    => $topics[ $topic ],
 		'שם'      => $data['name'],
 		'ארגון'   => $data['org'],
 		'טלפון'   => $data['phone'],
@@ -201,7 +240,7 @@ function log_rest_contact( WP_REST_Request $r ) {
 		'מקור'    => $source ? wp_json_encode( $source, JSON_UNESCAPED_UNICODE ) : '',
 		'נשלח'    => wp_date( 'd/m/Y H:i' ),
 	];
-	log_send_lead_mail( $to, 'פנייה מהאתר: ' . $topics[ $topic ][0] . ' · ' . $data['name'], $rows );
+	log_send_lead_mail( $lead, $to, 'פנייה מהאתר: ' . $topics[ $topic ] . ' · ' . $data['name'], $rows );
 
 	return rest_ensure_response( [ 'ok' => true, 'lead' => $lead, 'message' => 'תודה, קיבלנו. נחזור אליכם בהקדם.' ] );
 }
@@ -283,7 +322,7 @@ function log_rest_apply( WP_REST_Request $r ) {
 		'מקור'          => $source ? wp_json_encode( $source, JSON_UNESCAPED_UNICODE ) : '',
 		'נשלח'          => wp_date( 'd/m/Y H:i' ),
 	];
-	log_send_lead_mail( $to, 'מועמדות: ' . $title, $rows, get_attached_file( $attachment ) );
+	log_send_lead_mail( $lead, $to, 'מועמדות: ' . $title, $rows, get_attached_file( $attachment ) );
 
 	// Confirmation to the candidate.
 	wp_mail(
@@ -314,7 +353,7 @@ add_action( 'add_meta_boxes_log_lead', function () {
 		echo '<table class="widefat striped"><tbody>';
 		foreach ( $data as $k => $v ) {
 			if ( $k === 'topic' ) {
-				$v = log_contact_topics()[ $v ][0] ?? $v;
+				$v = log_contact_topics()[ $v ] ?? $v;
 			} elseif ( in_array( $k, [ 'project', 'job' ], true ) ) {
 				$v = $v ? get_the_title( (int) $v ) : '—';
 			} elseif ( $k === 'keep' ) {
@@ -328,13 +367,25 @@ add_action( 'add_meta_boxes_log_lead', function () {
 		if ( $source ) {
 			printf( '<tr><th>מקור הגעה</th><td><code>%s</code></td></tr>', esc_html( wp_json_encode( $source, JSON_UNESCAPED_UNICODE ) ) );
 		}
+		if ( $mail = log_lead_mail_status( $post->ID ) ) {
+			printf( '<tr><th>נשלח במייל</th><td>%s</td></tr>', esc_html( $mail ) );
+		}
 		printf( '<tr><th>תאריך</th><td>%s</td></tr>', esc_html( get_the_date( 'd/m/Y H:i', $post ) ) );
 		echo '</tbody></table>';
 	}, 'log_lead', 'normal', 'high' );
 } );
 
+/** In words: who the lead was mailed to, or why it wasn't. Empty for a lead older than this record. */
+function log_lead_mail_status( int $id ): string {
+	$mail = get_post_meta( $id, '_lead_mail', true );
+	if ( ! is_array( $mail ) ) {
+		return '';
+	}
+	return $mail['sent'] ? 'אל ' . $mail['to'] : 'לא נשלח אל ' . $mail['to'] . ( $mail['error'] ? ' (' . $mail['error'] . ')' : '' );
+}
+
 add_filter( 'manage_log_lead_posts_columns', function ( array $cols ): array {
-	return [ 'cb' => $cols['cb'], 'title' => 'פנייה', 'lead_type' => 'סוג', 'lead_email' => 'מייל', 'date' => 'תאריך' ];
+	return [ 'cb' => $cols['cb'], 'title' => 'פנייה', 'lead_type' => 'סוג', 'lead_email' => 'מייל', 'lead_mail' => 'נשלח במייל', 'date' => 'תאריך' ];
 } );
 add_action( 'manage_log_lead_posts_custom_column', function ( string $col, int $id ) {
 	$data = (array) get_post_meta( $id, '_lead_data', true );
@@ -342,5 +393,7 @@ add_action( 'manage_log_lead_posts_custom_column', function ( string $col, int $
 		echo get_post_meta( $id, '_lead_type', true ) === 'apply' ? 'מועמדות' : 'צור קשר';
 	} elseif ( $col === 'lead_email' ) {
 		echo esc_html( $data['email'] ?? '' );
+	} elseif ( $col === 'lead_mail' ) {
+		echo esc_html( log_lead_mail_status( $id ) ?: '—' );
 	}
 }, 10, 2 );

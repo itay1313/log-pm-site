@@ -19,11 +19,13 @@
  *    opens with LOG's real roles. A job whose title already exists is left alone.
  *
  * 6: the brand book page (/brand, page-brand.php), created locked with a random password.
+ *
+ * 7: the contact form's one-address-per-topic fields → the table of recipients, each with their topics.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const LOG_SCHEMA_VERSION = 6;
+const LOG_SCHEMA_VERSION = 7;
 
 add_action( 'init', function () {
 	if ( (int) get_option( 'log_schema_version', 1 ) >= LOG_SCHEMA_VERSION || wp_installing() ) {
@@ -49,6 +51,9 @@ add_action( 'init', function () {
 	}
 	if ( $from < 6 ) {
 		log_migrate_v6();
+	}
+	if ( $from < 7 ) {
+		log_migrate_v7();
 	}
 	update_option( 'log_schema_version', LOG_SCHEMA_VERSION, true );
 	delete_transient( 'log_migrating' );
@@ -334,5 +339,40 @@ function log_migrate_v6(): void {
 	}
 	if ( $id && get_page_template_slug( $id ) !== 'page-brand.php' ) {
 		update_post_meta( $id, '_wp_page_template', 'page-brand.php' );
+	}
+}
+
+/**
+ * Every message keeps going where it went. With no address of its own for any topic the table stays empty, and the
+ * general address goes on getting everything.
+ */
+function log_migrate_v7(): void {
+	if ( log_option( 'form_recipients' ) ) {
+		return;
+	}
+	$own = [];
+	foreach ( [ 'business', 'control', 'jobs', 'finance', 'press' ] as $topic ) {
+		$email = (string) get_option( "options_email_$topic", '' );
+		if ( is_email( $email ) ) {
+			$own[ $topic ] = $email;
+		}
+	}
+	if ( ! $own ) {
+		return;
+	}
+	$general = (string) ( log_option( 'email' ) ?: get_option( 'admin_email' ) );
+	$people  = [];
+	foreach ( array_keys( log_contact_topics() ) as $topic ) {
+		$people[ $own[ $topic ] ?? $general ][] = $topic;
+	}
+	$rows = [];
+	foreach ( $people as $email => $topics ) {
+		$rows[] = [ 'email' => $email, 'topics' => count( $people ) > 1 ? $topics : [] ];
+	}
+	// By its key: a name alone means nothing to ACF before the first save.
+	if ( function_exists( 'update_field' ) ) {
+		update_field( 'field_ls_recipients', $rows, 'option' );
+	} else {
+		log_set_field( 'form_recipients', $rows, 'option' );
 	}
 }

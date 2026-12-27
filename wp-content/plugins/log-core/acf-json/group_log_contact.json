@@ -13,12 +13,12 @@
     { "key": "field_ls_jlm_email", "label": "ירושלים · מייל", "name": "jlm_email", "type": "email", "wrapper": { "width": "50" } },
 
     { "key": "field_ls_tab_mail", "label": "מיילים", "name": "", "type": "tab" },
-    { "key": "field_ls_email", "label": "מייל כללי", "name": "email", "type": "email", "default_value": "info@log-pm.co.il", "wrapper": { "width": "33" }, "instructions": "מקבל את נושא \"אחר\", וכל נושא שאין לו מייל משלו." },
-    { "key": "field_ls_email_jobs", "label": "מועמדויות וגיוס", "name": "email_jobs", "type": "email", "instructions": "קורות חיים ופניות בנושא גיוס.", "wrapper": { "width": "33" } },
-    { "key": "field_ls_email_control", "label": "נושא: חברת הבקרה", "name": "email_control", "type": "email", "wrapper": { "width": "34" } },
-    { "key": "field_ls_email_business", "label": "נושא: פיתוח עסקי ושיתופי פעולה", "name": "email_business", "type": "email" },
-    { "key": "field_ls_email_finance", "label": "נושא: הנהלת חשבונות", "name": "email_finance", "type": "email" },
-    { "key": "field_ls_email_press", "label": "נושא: תקשורת", "name": "email_press", "type": "email" },
+    { "key": "field_ls_recipients", "label": "מי מקבל את הפניות מטופס צור קשר", "name": "form_recipients", "type": "repeater", "layout": "table", "button_label": "הוספת נמען", "instructions": "שורה לכל אדם, כמה שרוצים. בלי נושא מסומן: מקבל את כל הפניות. עם נושאים: רק אותם. נושא שאף אחד לא סימן מגיע לכל מי שבטבלה. טבלה ריקה: הפניות מגיעות למייל הכללי. הכתובות כאן לא מוצגות באתר.", "sub_fields": [
+      { "key": "field_ls_recipient_email", "label": "מייל", "name": "email", "type": "email", "required": 1, "wrapper": { "width": "40" } },
+      { "key": "field_ls_recipient_topics", "label": "נושאים (ריק: הכול)", "name": "topics", "type": "checkbox", "layout": "horizontal", "return_format": "value", "choices": { "business": "פיתוח עסקי ושיתופי פעולה", "control": "חברת הבקרה", "jobs": "גיוס", "finance": "הנהלת חשבונות", "press": "תקשורת", "other": "אחר" }, "wrapper": { "width": "60" } }
+    ] },
+    { "key": "field_ls_email", "label": "מייל כללי", "name": "email", "type": "email", "default_value": "info@log-pm.co.il", "wrapper": { "width": "50" }, "instructions": "מוצג באתר, בתפריט ובתחתית העמוד." },
+    { "key": "field_ls_email_jobs", "label": "קורות חיים", "name": "email_jobs", "type": "email", "instructions": "מקבל את המועמדויות שנשלחות מעמוד משרה. ריק: המייל הכללי.", "wrapper": { "width": "50" } },
 
     { "key": "field_ls_tab_networks", "label": "רשתות", "name": "", "type": "tab" },
     { "key": "field_ls_instagram", "label": "Instagram", "name": "instagram", "type": "url", "default_value": "https://www.instagram.com/log_projectmanagement/", "wrapper": { "width": "33" } },
