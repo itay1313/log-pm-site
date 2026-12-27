@@ -129,3 +129,14 @@
 .ico * { vector-effect: non-scaling-stroke; }
 .ico .o { stroke: var(--works); }
 .ico .d { stroke-dasharray: 3 4; }
+
+/*
+ * The line under a title: thin and grey from edge to edge, with one small orange gradient on its left side that ends at the
+ * dot (--x, from the window's left edge). The steps between are eased, so it glows into the dot and shows no band.
+ */
+.opener__h, .sheet-cross__h, .site-footer__junction {
+  --line-ink: linear-gradient(to right, var(--hair-strong) var(--x), var(--works) 0,
+    color-mix(in srgb, var(--works) 62%, var(--hair-strong)) calc(var(--x) + var(--line-fade) * .3),
+    color-mix(in srgb, var(--works) 20%, var(--hair-strong)) calc(var(--x) + var(--line-fade) * .62),
+    var(--hair-strong) calc(var(--x) + var(--line-fade)));
+}

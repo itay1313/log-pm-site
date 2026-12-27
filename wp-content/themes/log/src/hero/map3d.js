@@ -195,7 +195,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
         ${facts.map(([n, k, unit]) => `<div><dt>${k}</dt><dd>${fmt.format(n)}${unit}</dd></div>`).join('')}
         <div class="stage-row${p.completed ? ' stage-row--done' : ''}"><dt>${esc(count)}</dt><dd>${esc(stage)}<span class="stage-row__track" aria-hidden="true" style="--now:${st}"><span class="stage-row__fill"></span></span></dd></div>
       </dl>
-      ${p.page ? `<a class="btn btn--go hero-focus__go" href="${esc(p.url)}">לעמוד הפרויקט<i class="arrow" aria-hidden="true"></i></a>` : ''}`;
+      ${p.page ? `<a class="btn btn--go hero-focus__go" href="${esc(p.url)}">לעמוד הפרויקט</a>` : ''}`;
   }
   /** Projects with no sign of their own to press: several on one spot, or plans of the whole country. */
   function list(title, items) {

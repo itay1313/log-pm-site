@@ -40,19 +40,18 @@
   --type-meta: var(--fw-regular) var(--fs-small) var(--font-text);
 
   /*
-   * Small marks, drawn in the thin line like the icons (inc/icons.php). The arrow points forward: left in RTL.
-   * It is a mask at its own size (64 by 12, never scaled), anchored at its head: the shaft is as long as the box
-   * is wide and the line keeps its 2px at every length.
-   */
-  --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='12' viewBox='0 0 64 12'%3E%3Cpath d='M7 1 2 6l5 5M2 6h62' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+   * Small marks, drawn in the thin line like the icons (inc/icons.php). No arrows (LOG, 27.12.2026). */
   --icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 1.5l9 9M10.5 1.5l-9 9' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
   --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1v10M1 6h10' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
   --icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 6h10' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
   --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M14 8.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0zM12.6 12.6 17.5 17.5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
-  --icon-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
 
-  /* The same caret in white, for a select on night that the system draws (a mask can't reach it). */
-  --icon-caret-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a3b3bf' stroke-width='2'/%3E%3C/svg%3E");
+  /* The same plus where a mask can't reach: a select the system draws, on night and on paper. */
+  --icon-plus-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1v10M1 6h10' fill='none' stroke='%23a3b3bf' stroke-width='1.5'/%3E%3C/svg%3E");
+  --icon-plus-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1v10M1 6h10' fill='none' stroke='%2315202b' stroke-width='1.5'/%3E%3C/svg%3E");
+
+  /* The small gradient at the end of a title's line: how long the grey takes to turn orange before the dot (LOG, 27.12.2026). */
+  --line-fade: clamp(6rem, 18vw, 18rem);
 
   color-scheme: light;
   accent-color: var(--works);
