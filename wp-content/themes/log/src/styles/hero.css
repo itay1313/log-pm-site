@@ -84,6 +84,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-pins, .hero-labels { clip-path: inset(var(--header-edge) 0 0); }
 .hero.is-intro .hero-pins { opacity: 0; }
 .hero.is-intro .hero-pin { pointer-events: none; }
+.hero.is-intro .hero-pins:not(.is-landing) .hero-pin::after { animation: none; } /* the signs are made ahead, unseen: the halo's one animation has to be still to come when they land */
 /* The signs land one after another, from the middle of the picture out (map3d.js): each O draws itself, quarter after quarter. */
 .hero-pins.is-landing .hero-pin__o path { animation: o-draw calc(var(--t-land) * .5) var(--ease-out) calc(var(--wait, 0s) + var(--i) * var(--t-land) * .17) backwards; }
 @keyframes o-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
@@ -108,11 +109,11 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-pin:is(:hover, :focus-visible, .is-lit) .hero-pin__o path { stroke-opacity: 1; }
 .hero.is-over-plan .hero-stage { cursor: pointer; }
 .hero-pin:focus-visible { outline-offset: -2px; border-radius: 50%; }
-.hero-pin__label { position: absolute; bottom: 50%; left: 50%; display: grid; justify-items: center; translate: -50% 0; opacity: 0; pointer-events: none; transition: opacity var(--t-touch); }
+.hero-pin__label { position: absolute; bottom: 50%; left: 50%; display: grid; justify-items: center; translate: -50% 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--t-touch), visibility var(--t-touch); } /* hidden and not only clear: every one of them is glass, over a live map */
 .hero-pin__label i { width: var(--rule-w); height: 34px; margin-bottom: 13px; background: var(--night-ink); transform: scaleY(0); transform-origin: 50% 100%; transition: transform var(--t-touch) var(--ease-out); }
 .hero-pin__say { padding: .5rem 1rem .55rem; border-radius: 99px; font: var(--type-label); line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hero-pin:is(:hover, :focus-visible, .is-open, .is-lit) { z-index: 2; }
-.hero-pin:is(:hover, :focus-visible, .is-lit) .hero-pin__label:not(:has(.hero-pin__say:empty)) { opacity: 1; }
+.hero-pin:is(:hover, :focus-visible, .is-lit) .hero-pin__label:not(:has(.hero-pin__say:empty)) { opacity: 1; visibility: visible; }
 .hero-pin:is(:hover, :focus-visible, .is-lit) .hero-pin__label i { transform: none; }
 .hero-pin[data-lean=start] .hero-pin__say { translate: calc(50% - 18px) 0; }
 .hero-pin[data-lean=end] .hero-pin__say { translate: calc(-50% + 18px) 0; }
