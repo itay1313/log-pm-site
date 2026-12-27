@@ -221,6 +221,9 @@ The book's chapters, and where each lives on the site:
 - Nothing that is read is under 13px on a phone. A drawing may shrink with the screen, its words don't.
 - What covers the page stands where Hebrew lines end, not where they begin, and steps aside while you read on (the chapters button).
 - Specimens that are compared stay in one row or in even rows: never three and a fourth alone.
+- Specimens in one row fill their columns: a photograph is as wide as the line beside it, so every column has the same two edges. A name stands clearly nearer to its own specimen than to the one under it.
+- A word inside a sheet never outgrows the sheet's title. Yes and no on sheet 10 have the size of the values' names.
+- A drawing behind a sheet fades before the footer. The footer's words never stand on roofs.
 - Safari paints a sheet only inside its own box: the space round the drawing is the sheet's border, never its margin. Safari also writes letter-spaced Hebrew in an SVG backwards: only figures are spaced there.
 
 **The site on a phone and in Safari (23.12.2026).**
@@ -342,8 +345,8 @@ The book's thin line (chapter 07; `inc/lines.php`, `src/styles/lines.css`). Ever
 - **Solid** (`log_line()`): what exists or was approved. Page structure, axes, a finished stage.
 - **Dashed** (`log_line( 'dashed' )`): only what doesn't exist yet, or a reference line such as an average. Never decoration, never on a photo, never around a person.
 - **Switch** (`log_line( 'switch', [ 'at' => 40 ] )`): grey until the point where LOG comes in, orange from there. Once per line, and only when it means something.
-- **Dot** (`log_line( 'dot' )`, `log_dot()`): the line ends in a filled orange dot, `--dot` 10px, no ring. One orange dot on a page; the headline's orange period is it. A second dot belongs only where two lines cross on a new screen (the footer), and on a chart, where every dot is data. On the map a project is the O and not a dot (Markers). So it is in the book: the drawn city's projects (`log_city()`, `pins` and `sign`), the pin on a photograph and the rule on sheet 35.
-- **Cross** (`log_line( 'cross' )`): a second line cuts straight through, the dot on the crossing.
+- **Dot** (`log_line( 'dot' )`, `log_dot()`): the line ends in a filled orange dot, `--dot` 10px, no ring. One orange dot on a page; the headline's orange period is it. A second dot belongs only where two lines cross on a new screen (the footer), and on a chart, where every dot is data. On the map a project is the O and not a dot (Markers). So it is in the book: the drawn city's projects (`log_city()`, `pins` and `sign`), the pin on a photograph and the rules on sheets 35 and 39.
+- **Cross** (`log_line( 'cross' )`): a second line cuts straight through, the dot on the crossing. In the book the orange runs from the left edge to the dot and the grey goes on to the right, on the specimen of sheet 33 as on every opener.
 
 **The hair.** Between the rows of a list or a table the book draws a 1px grey rule (`--rule-w`, in `rule` or `hair`). It is never ink and never a frame. Everything else is `--line-w`.
 

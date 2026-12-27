@@ -435,7 +435,7 @@ img, svg { display: block; max-width: 100%; }
    Sizes are in --q, so the same quote works on a sheet and inside a slide. */
 .bk-q { position: relative; }
 .bk-q .bk-kicker { margin-bottom: calc(8 * var(--q)); }
-.bk-q__text { font: 300 calc(var(--q-size, 30) * var(--q))/1.22 var(--font-headline); letter-spacing: -0.01em; color: var(--ink); text-wrap: pretty; }
+.bk-q__text { font: 300 calc(var(--q-size, 30) * var(--q))/1.22 var(--font-headline); letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
 .bk-q footer { margin-top: calc(12 * var(--q)); font-size: var(--fs-cap); color: var(--muted); }
 .bk-q footer b { color: var(--ink); font-family: var(--font-display); }
 .bk-quote--writing { --q-size: 34; margin-top: auto; }
@@ -450,7 +450,7 @@ img, svg { display: block; max-width: 100%; }
 .bk-values .bk-rows__n { font-size: calc(48 * var(--u)); }
 .bk-values .bk-rows h3 { font: var(--fw-headline) calc(36 * var(--u))/1 var(--font-headline); letter-spacing: var(--track-headline); }
 .bk-values .bk-rows p { font-size: calc(20 * var(--u)); }
-.bk-tone__cols h3 { margin-bottom: calc(2 * var(--u)); font: var(--fw-headline) calc(112 * var(--u))/.9 var(--font-headline); letter-spacing: var(--track-headline); }
+.bk-tone__cols h3 { margin-bottom: calc(2 * var(--u)); font: var(--fw-headline) calc(36 * var(--u))/1 var(--font-headline); letter-spacing: var(--track-headline); }
 .bk-tone__no h3 { color: var(--muted); }
 .bk-tone__cols .bk-rules { font-size: calc(20 * var(--u)); }
 .bk-toc__list { flex: 1; align-content: space-evenly; margin-top: calc(18 * var(--u)); }
@@ -489,7 +489,7 @@ img, svg { display: block; max-width: 100%; }
 .bk-wrong__x::before, .bk-wrong__x::after { content: ''; position: absolute; top: 50%; left: -15%; width: 130%; height: var(--line-w); background: var(--ink); rotate: 45deg; }
 .bk-wrong__x::after { rotate: -45deg; }
 .bk-wrong__case--recolor .logo { filter: hue-rotate(165deg) saturate(1.3); }
-.bk-wrong__case--stretch .logo { scale: 1.3 .76; }
+.bk-wrong__case--stretch .logo { scale: 1.16 .68; } /* as far from the frame as its neighbours' */
 .bk-wrong__case--rotate .logo { rotate: -14deg; }
 .bk-wrong__case--busy .bk-photo { z-index: 0; }
 .bk-wrong__case--busy .bk-wrong__x { filter: invert(1); }
@@ -583,9 +583,9 @@ img, svg { display: block; max-width: 100%; }
 .bk-grid__sheet > .bk-grid__content { top: 26.5%; bottom: 11.5%; display: grid; place-items: center; background: color-mix(in srgb, var(--rule) 34%, transparent); color: var(--muted); }
 .bk-grid__sheet > .bk-grid__foot { height: var(--hair); background: var(--ink); }
 .bk-grid__margin { position: absolute; inset-block: 0; width: 0; border-inline-start: var(--hair) dashed var(--works-deep); }
-/* Just outside the margin, so the words begin on the line and not under it. */
-.bk-grid__margin--start { inset-inline-start: calc(5.23% - 4 * var(--u)); }
-.bk-grid__margin--end { inset-inline-end: calc(5.23% - 4 * var(--u)); }
+/* On the margin itself, the hair just outside it: the words and the content begin on the line. */
+.bk-grid__margin--start { inset-inline-start: calc(5.23% - var(--hair)); }
+.bk-grid__margin--end { inset-inline-end: calc(5.23% - var(--hair)); }
 .bk-grid__sheet > .bk-grid__m { top: calc(100% + 8 * var(--u)); inset-inline: auto; width: 5.23%; font: var(--fw-medium) calc(14 * var(--u))/1 var(--font-display); text-align: center; }
 .bk-grid__sheet > .bk-grid__m--start { inset-inline-start: 0; }
 .bk-grid__sheet > .bk-grid__m--end { inset-inline-end: 0; }
@@ -813,7 +813,7 @@ img, svg { display: block; max-width: 100%; }
 .bk-otool__spec--chapter b { font: var(--fw-light) calc(56 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); color: var(--ink); }
 .bk-otool__spec--chapter span { font: var(--fw-bold) calc(14 * var(--u))/1 var(--font-display); }
 .bk-otool__spec--crop { border-bottom: 0; }
-.bk-otool__photo { position: absolute; inset: 0 0 0 calc(30 * var(--u)); border-start-start-radius: calc(150 * var(--u)); }
+.bk-otool__photo { position: absolute; inset: 0; border-start-start-radius: calc(150 * var(--u)); }
 .bk-otool__photo:dir(rtl) { border-radius: 0 calc(150 * var(--u)) 0 0; }
 .bk-otool__photo img { object-position: 50% 25%; }
 .bk-otool__spec--here { gap: calc(10 * var(--u)); padding-top: calc(44 * var(--u)); }
@@ -904,7 +904,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-spec--dot > .ln { inset-inline-end: calc(var(--dot) / 2); width: auto; } /* the dot ends on the column's edge */
 .bk-spec--dot .ln { --ln-c: transparent; background: linear-gradient(to left, var(--rule) 30%, var(--works)); }
 .bk-spec--dot .ln:dir(ltr) { background: linear-gradient(to right, var(--rule) 30%, var(--works)); }
-.bk-spec--cross .ln { background: linear-gradient(to left, var(--works) 50%, var(--rule) calc(50% + var(--switch-blend))); }
+.bk-spec--cross .ln { background: linear-gradient(to right, var(--works) 50%, var(--rule) calc(50% + var(--switch-blend))); } /* orange from the left edge to the dot, as on every opener */
 .bk-lines__kinds h3, .bk-circles__kinds h3 { margin-bottom: calc(4 * var(--u)); }
 
 .bk-circles__kinds { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: calc(40 * var(--u)); margin-top: calc(26 * var(--u)); text-align: center; }
@@ -1311,10 +1311,13 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   .bk-page > .bk-vision__cols { margin-top: calc(44 * var(--u)); }
   .bk-vision__lead { margin-bottom: var(--gap-head); }
   .bk-vision__lead .bk-line { margin-bottom: calc(43 * var(--u)); } /* as much under the line as over it */
-  .bk-tone__cols > div { display: flex; flex-direction: column; }
+  .bk-anatomy__stage { padding-top: var(--gap-head); } /* as much over the logo as under it, so it stands in the middle of what is left */
+  .bk-tone__cols > div { display: flex; flex-direction: column; padding-top: calc(14 * var(--u)); } /* the two words stand as far from the sentence over them as from their first row */
   .bk-tone__cols .bk-rules { flex: 1; grid-auto-rows: 1fr; align-content: stretch; }
   .bk-tone__cols .bk-rules li { display: grid; align-items: center; }
-  .bk-minis--tight { align-content: space-between; }
+  .bk-minis--tight { align-content: space-between; } /* a name is nearer to its own slide than to the one under it */
+  /* The drawing fades before the folio, so its words never stand on roofs. */
+  .bk-city::after { content: ''; position: absolute; inset: auto calc(-1 * var(--gx)) calc(-1 * var(--gy)); z-index: 0; height: calc(var(--gy) + 88 * var(--u)); background: linear-gradient(to bottom, transparent, var(--night) calc(44 * var(--u))); pointer-events: none; }
   /* Lines stand between rows only (LOG, 14.12.2026): none over the first, where the head's gap parts already, and none after
      the last, where the folio's own line closes the sheet. */
   .bk-icons__grid { grid-auto-rows: 1fr; align-content: stretch; } /* each row in the middle between its two lines */
@@ -1561,7 +1564,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   .bk-statement { font-size: 28px; }
   .bk-statement--big { font-size: 56px; }
   .bk-vision__cols > div { border: 0; padding: 0; }
-  .bk-tone__cols h3 { font-size: 72px; }
+  .bk-tone__cols h3 { font-size: 30px; }
   .bk-toc__list b { font-size: 21px; }
   .bk-donts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bk-dont__colours { gap: 10px; }
