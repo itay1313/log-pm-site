@@ -1,7 +1,7 @@
 <?php
 /**
  * Contact (spec v6 §15): a title only, one form, and beside it the two offices with LinkedIn and Instagram.
- * The form's topic field sends each message to its own inbox.
+ * The form's topic decides who gets the message (log_contact_recipients()).
  * Topic and project arrive prefilled from the address (?topic=control, ?project={slug}) and stay editable.
  * After sending, a success message replaces the form, with a way back home or to the project.
  */
@@ -33,19 +33,21 @@ get_template_part( 'template-parts/opener', null, [
 				<label class="field"><span>ארגון <small>(לא חובה)</small></span><input type="text" name="org" autocomplete="organization"></label>
 				<label class="field"><span>טלפון</span><input type="tel" name="phone" required autocomplete="tel" inputmode="tel"></label>
 				<label class="field"><span>מייל</span><input type="email" name="email" required autocomplete="email"></label>
-				<label class="field field--wide"><span>נושא</span>
-					<select name="topic" required>
-						<option value="" disabled<?php selected( $topic ?: ( $project ? 'business' : '' ), '' ); ?>>בחרו נושא</option>
-						<?php foreach ( $topics as $key => [ $label ] ) : ?>
-							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $topic ?: ( $project ? 'business' : '' ), $key ); ?>><?php echo esc_html( $label ); ?></option>
+				<div class="field field--wide" role="radiogroup" aria-labelledby="contact-topic" aria-required="true">
+					<span id="contact-topic">נושא</span>
+					<div class="choices">
+						<?php foreach ( $topics as $key => $label ) : ?>
+							<label class="choice"><input type="radio" name="topic" value="<?php echo esc_attr( $key ); ?>" required<?php checked( $topic ?: ( $project ? 'business' : '' ), $key ); ?>><span><?php echo esc_html( $label ); ?></span></label>
 						<?php endforeach; ?>
-					</select>
-				</label>
-				<label class="field field--wide"><span>הודעה <small>(לא חובה)</small></span><textarea name="message" rows="5"></textarea></label>
+					</div>
+				</div>
+				<label class="field field--wide"><span>הודעה <small>(לא חובה)</small></span><textarea name="message" rows="3"></textarea></label>
 			</div>
-			<label class="check"><input type="checkbox" name="consent" value="1" required><span>קראתי את <a href="<?php echo esc_url( $privacy ); ?>" target="_blank" rel="noopener">מדיניות הפרטיות</a> ומאשר.ת שתחזרו אליי.</span></label>
+			<div class="form__foot">
+				<label class="check"><input type="checkbox" name="consent" value="1" required><span>קראתי את <a href="<?php echo esc_url( $privacy ); ?>" target="_blank" rel="noopener">מדיניות הפרטיות</a> ומאשר.ת שתחזרו אליי.</span></label>
+				<button class="btn btn--primary" type="submit"><span>שליחה</span><i class="arrow" aria-hidden="true"></i></button>
+			</div>
 			<p class="form__error" role="alert" hidden></p>
-			<button class="btn btn--primary" type="submit">שליחה</button>
 			<p class="form__success" hidden></p>
 			<p class="form__after" hidden>
 				<?php if ( $project && log_project_has_page( $project ) ) : ?>

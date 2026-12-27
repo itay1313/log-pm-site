@@ -412,7 +412,9 @@ A label over a Light number, each pair under a thin line: the home figures, a pr
 A chip is outlined in grey and fills navy when it is on. A tag is outlined, never filled.
 
 ### Fields
-The thin ink line closed around the place to write, 8px corners, light paper inside. Focus shows the ring. Errors turn the line danger red.
+A field in a row of its own (search, filters) is the thin ink line closed around the place to write, 8px corners, light paper inside.
+
+**A form is one light sheet ruled into places to write** (itay, 27.12.2026: the row of separate dark boxes looked dated; `base.css`, both forms). Grey hairs between the fields, 8px on the sheet's own corners, the label inside each field over what is written, never a placeholder in its place. The thin ink line closes only round the field you are in, and the thin orange line is laid under it from where Hebrew starts. An error turns that line danger red and is said inside the field, for an address or a number already on the way out of it. A choice of a few is all in view (`.choices`): outlined in grey, night when chosen, 44px tall. The message grows with what is written. Consent and button stand on one line under the sheet. The recipients of the contact form are a table in פרטי קשר, never in the code.
 
 ### Cookie banner
 A raised night sheet in the start corner, the two answers outlined at the same weight. It is the quietest thing on the page, never the brightest, and never the first: it waits until the page has come to rest (`src/consent.js`), on the home page until the camera has landed. On the home map it stands above "על לוג", never over it. On a phone it lies at the foot, under the three groups, until it is answered.
