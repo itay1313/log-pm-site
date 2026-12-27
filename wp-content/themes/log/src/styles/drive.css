@@ -55,7 +55,7 @@ html.drive-on .sheet-cross { display: block; position: absolute; inset: 0; point
 html.drive-on .sheet-cross__h {
   --x: calc(50vw - var(--band-w) / 2 + var(--cross)); /* the crossing, from the window's left edge */
   position: absolute; top: 0; inset-inline: calc(50% - 50vw); height: var(--line-w);
-  background: linear-gradient(to right, var(--works) calc(var(--x) - var(--switch-blend) / 2), var(--hair-strong) calc(var(--x) + var(--switch-blend) / 2));
+  background: var(--line-ink);
   transform-origin: 100% 50%;
 }
 html.drive-on .sheet-cross__v { position: absolute; left: var(--cross); top: 0; bottom: var(--screen-pad); width: var(--rule-w); background: var(--hair-strong); transform-origin: 50% 0; }
@@ -67,7 +67,7 @@ html.drive-on .drive-country .section__prose { display: grid; max-width: 34rem; 
 html.drive-on .drive-country .section__prose p { grid-area: 1 / 1; margin: 0; will-change: opacity, transform; }
 html.drive-on .drive-country .link-row { margin-top: 1.6rem; gap: .75rem 2.25rem; }
 html.drive-on .drive-country .link-row a { font-size: var(--fs-base); }
-/* The figures stand under the orange of the line, which is their line: no rule of their own. */
+/* The figures stand under the line past its dot: no rule of their own. */
 html.drive-on .drive-figures { display: flex; justify-content: flex-start; align-items: flex-start; gap: clamp(1.5rem, 3vw, 3rem); align-self: start; }
 html.drive-on .drive-figures > div { min-width: 0; padding-top: .2rem; border-top: 0; gap: .5rem; }
 html.drive-on .drive-figures dd { text-shadow: 0 2px 24px color-mix(in srgb, var(--night-deep) 60%, transparent); }
@@ -98,7 +98,7 @@ html.drive-on .drive-country__inner::before {
      under the legend reaches up past the sentence. */
   html.drive-on .drive-country.is-beats .section__title { font-size: clamp(3rem, 16.5vw, 6.5rem); }
   html.drive-on .sheet-band { grid-template-columns: minmax(0, 1fr); row-gap: 1.1rem; padding: 1.1rem 0 var(--screen-foot); }
-  html.drive-on .sheet-cross__h { --x: 38vw; }
+  html.drive-on .sheet-cross__h { --x: 0px; --line-fade: 46vw; }
   html.drive-on .sheet-cross__v, html.drive-on .sheet-cross__dot { display: none; }
   html.drive-on .drive-country .section__prose { font-size: var(--fs-base); }
   html.drive-on .drive-country .link-row { margin-top: 1rem; gap: .5rem 1.5rem; }

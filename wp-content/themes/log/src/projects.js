@@ -13,6 +13,7 @@ import { gsap } from 'gsap';
 import { PICKS, TAGS, FILTERS, bringIn, matches as match, mergeQuery, setOptionCounts } from './filter.js';
 import { track } from './consent.js';
 import { T, EASE } from './motion-values.js';
+import { showCredit } from './hero/credit.js';
 
 export function initProjects() {
   const page = document.getElementById('projects');
@@ -128,6 +129,7 @@ export function initProjects() {
       stage.addEventListener('log:map-back', () => leaveProject());
       stage.addEventListener('log:map-out', () => leaveProject({ fly: false }));
       mapHas = JSON.stringify(state);
+      showCredit(stage);
       const wanted = open;
       if (wanted) { map.arrive(map.scene.homeView()); if (!map.focusSlug(wanted)) { open = null; writeUrl(); } return; }
       await map.settle();

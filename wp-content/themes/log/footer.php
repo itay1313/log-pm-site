@@ -21,7 +21,7 @@ $legal = array_filter( [
 		?>
 		<?php if ( ! is_page( 'contact' ) ) : ?>
 			<div class="site-footer__lead">
-				<a class="site-footer__cta" href="<?php echo esc_url( home_url( is_page( 'control' ) ? '/contact/?topic=control' : '/contact/' ) ); ?>"><span class="site-footer__cta-text"><?php echo log_title( log_text( 'header_cta', 'בואו נדבר', 'option' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_title() ?></span><i class="arrow" aria-hidden="true"></i></a>
+				<a class="site-footer__cta" href="<?php echo esc_url( home_url( is_page( 'control' ) ? '/contact/?topic=control' : '/contact/' ) ); ?>"><span class="site-footer__cta-text"><?php echo log_title( log_text( 'header_cta', 'בואו נדבר', 'option' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_title() ?></span></a>
 				<?php echo log_line( 'cross', [ 'class' => 'site-footer__junction' ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_line() ?>
 			</div>
 		<?php endif; ?>
@@ -31,7 +31,7 @@ $legal = array_filter( [
 			<p class="site-footer__ask" id="footer-board-label">לאן עכשיו?</p>
 			<ul>
 				<?php $distances = log_nav_distances(); foreach ( log_nav_items() as $i => [ $label, $url ] ) : ?>
-					<li><a href="<?php echo esc_url( $url ); ?>"><?php echo log_route_shield( $i + 1 ); ?><span class="site-footer__dest"><?php echo esc_html( $label ); ?></span><span class="site-footer__dist"><?php echo esc_html( $distances[ $i ] ?? '' ); ?></span><i class="arrow" aria-hidden="true"></i></a></li>
+					<li><a href="<?php echo esc_url( $url ); ?>"><?php echo log_route_shield( $i + 1 ); ?><span class="site-footer__dest"><?php echo esc_html( $label ); ?></span><span class="site-footer__dist"><?php echo esc_html( $distances[ $i ] ?? '' ); ?></span></a></li>
 				<?php endforeach; ?>
 			</ul>
 		</nav>
@@ -60,7 +60,7 @@ $legal = array_filter( [
 				<?php foreach ( $legal as $label => $p ) : ?><li><a href="<?php echo esc_url( get_permalink( $p ) ); ?>"><?php echo esc_html( $label ); ?></a></li><?php endforeach; ?>
 				<li><button type="button" class="link-button" data-cookie-settings>הגדרות עוגיות</button></li>
 			</ul>
-			<p class="site-footer__copy">© <?php echo esc_html( date_i18n( 'Y' ) ); ?> לוג ניהול פרויקטים בע"מ<span class="site-footer__credit">נתוני המפה: <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a></span><span class="site-footer__credit" dir="ltr">created by <a href="https://itaycode.com" rel="noopener" target="_blank">com-mando</a></span></p>
+			<p class="site-footer__copy">© <?php echo esc_html( date_i18n( 'Y' ) ); ?> לוג ניהול פרויקטים בע"מ<span class="site-footer__credit" dir="ltr">created by <a href="https://itaycode.com" rel="noopener" target="_blank">com-mando</a></span></p>
 		</nav>
 	</div>
 </footer>

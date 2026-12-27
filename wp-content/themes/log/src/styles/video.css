@@ -44,6 +44,6 @@
 .site-footer__inner { position: relative; z-index: 1; }
 
 @media (max-width: 700px) {
-  /* Phones: "let's talk" and its arrow fill the width, so the pause button gets its own row above them */
+  /* Phones: "let's talk" fills the width, so the pause button gets its own row above them */
   .site-footer:has(> .vbg) .site-footer__lead { padding-top: calc(var(--header-h) + 76px); }
 }

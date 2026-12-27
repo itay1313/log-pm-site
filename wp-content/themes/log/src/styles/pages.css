@@ -2,7 +2,7 @@
 
 /*
  * Reading pages are road paper; every page opens under a navy title band that continues the gantry.
- * Rows are destinations (name, line, distance, arrow), figures sit on distance signs, stages are lane dashes.
+ * Rows are destinations (name, line, distance), figures sit on distance signs, stages are lane dashes.
  * A night section swaps the tokens, never paints components one by one.
  */
 
@@ -157,14 +157,14 @@ body.is-control {
 
 /*
  * Every row that leads somewhere answers a pointer the same way, here and in the menu (.dest__row): the thin orange line
- * is laid under it from the start side, and the arrow steps on as the line reaches it. The words stand still.
+ * is laid under it from the start side. The words stand still.
  */
-:is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .site-footer__board a) { position: relative; }
-:is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .site-footer__board a)::before {
+:is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .site-footer__board a, .site-footer__cta) { position: relative; }
+:is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .site-footer__board a, .site-footer__cta)::before {
   content: ''; position: absolute; inset-inline: 0; bottom: calc(-1 * var(--rule-w)); height: var(--line-w); background: var(--works); pointer-events: none;
   transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--t-land) var(--ease-out);
 }
-:is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .site-footer__board a):is(:hover, :focus-visible)::before { transform: none; }
+:is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .site-footer__board a, .site-footer__cta):is(:hover, :focus-visible)::before { transform: none; }
 
 /* Destination rows: practice areas, jobs. */
 .domains, .jobs { margin-top: 2.5rem; border-top: var(--line-w) solid var(--ink); }
@@ -173,19 +173,14 @@ body.is-control {
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) auto; align-items: center; column-gap: clamp(1.25rem, 3vw, 3rem);
   padding: clamp(1.25rem, 2.2vw, 1.9rem) 0; color: var(--ink); text-decoration: none;
 }
+.jobs__item a { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr); }
 .domain__name, .jobs__title { margin: 0; font: var(--type-h3); letter-spacing: var(--track-heading); }
 .domain__line, .jobs__meta { margin: 0; color: var(--slate); font-size: var(--fs-base); }
 .domain__count { display: inline-flex; align-items: center; gap: .75em; justify-self: end; margin: 0; grid-column: -2; font: var(--type-legend); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.domain__count::after, .jobs__item a::after {
-  content: ''; width: 1.6rem; height: 1.1rem; background: currentColor; flex: none;
-  -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat; transition: translate var(--t-touch) var(--ease-out);
-}
-.jobs__item a::after { grid-column: 3; justify-self: end; }
-.domain__link:hover .domain__count::after, .jobs__item a:hover::after, .domain__link:focus-visible .domain__count::after, .jobs__item a:focus-visible::after { translate: -8px 0; }
 @media (max-width: 760px) {
   .domain__link, .jobs__item a { grid-template-columns: 1fr auto; row-gap: .35rem; }
   .domain__line, .jobs__meta { grid-column: 1; grid-row: 2; font-size: var(--fs-small); }
-  .domain__count, .jobs__item a::after { grid-row: 1 / span 2; grid-column: 2; }
+  .domain__count { grid-row: 1 / span 2; grid-column: 2; }
 }
 
 /*
@@ -254,9 +249,7 @@ body.is-control {
 .card--project .card__figure { grid-column: 2; align-self: baseline; font: var(--type-label); color: var(--slate); margin: 0; white-space: nowrap; }
 .card__figure strong { color: var(--ink); font: var(--type-name); font-variant-numeric: tabular-nums; }
 .card--nopage .card__link { cursor: default; }
-.card__map { display: inline-flex; align-items: center; gap: .45em; margin-top: .7rem; font: var(--type-legend); color: var(--ink); text-decoration: none; }
-.card__map::after { content: ''; width: 1.3em; height: 12px; background: currentColor; -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat; }
-.card__map:hover { color: var(--works-deep); }
+.card__map { display: inline-flex; align-items: center; gap: .45em; margin-top: .7rem; font: var(--type-legend); color: var(--ink); }
 .card--lead { grid-column: 1 / -1; }
 @media (max-width: 560px) {
   .grid--projects { gap: 0; border-top: var(--line-w) solid var(--ink); }
@@ -275,6 +268,8 @@ body.is-control {
 .filters { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; align-items: flex-end; padding-block: 2rem 2rem; margin-bottom: 2.75rem; border-bottom: var(--line-w) solid var(--ink); }
 .filters__group { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color: var(--slate); }
+/* What opens a list is the site's plus, on paper and on the forms (base.css draws the field). */
+:is(.field, .filters) select { background-image: var(--icon-plus-ink); background-size: 12px 12px; }
 .filters select { min-width: 12rem; font-family: var(--font-text); font-weight: var(--fw-regular); }
 .filters__search { flex: 1 1 18rem; }
 .filters select, .filters__search input { height: 3.5rem; padding-block: 0; } /* one height along the row */
@@ -396,6 +391,11 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 @media (max-width: 560px) { .gallery__grid, [data-section=culture] .gallery__grid { grid-template-columns: 1fr 1fr; gap: .5rem; } .gallery__grid figure:first-child { grid-column: 1 / -1; } }
 .gallery__grid figure:focus-visible { outline: 3px solid var(--works); outline-offset: 3px; }
 .gallery__grid figcaption { font-size: var(--fs-small); color: var(--slate); margin-top: .45rem; }
+/* The map stands with its credit beside it: the map itself is one link. */
+.plan-on { position: relative; }
+.plan-on .map-credit { inset: auto auto clamp(1.5rem, 5vh, 3rem) calc(var(--edge-x) - 10px); } /* the ring on the page's edge, not its finger room */
+.plan.no-webgl + .map-credit { display: none; }
+@media (max-width: 760px) { .plan-on .map-credit { bottom: calc(.75rem + 48px + .5rem); } } /* over the way to the big map, not on it */
 /*
  * The plan on its city (src/hero/project-map.js): the whole width of the window and no frame, the night of the page
  * thinning into it above and below.
@@ -408,14 +408,12 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .plan__cta {
   position: absolute; inset-inline-start: var(--edge-x); bottom: clamp(1.5rem, 5vh, 3rem); z-index: 2; display: inline-flex; align-items: center; gap: .8em; min-height: 48px; font: var(--type-legend);
 }
-.plan__cta::after { content: ''; width: 1.6em; height: .8em; background: var(--works); -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat; transition: translate var(--t-touch) var(--ease-out); }
-.plan:is(:hover, :focus-visible) .plan__cta::after { translate: -8px 0; }
 .plan:focus-visible { outline-offset: -3px; }
 .plan.no-webgl { height: auto; padding-inline: var(--edge-x); }
 .plan.no-webgl .plan__stage { display: none; }
 .plan.no-webgl .plan__cta { position: static; }
 @media (max-width: 760px) { .plan { height: clamp(380px, 62svh, 560px); } .plan__stage { -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); } .plan__cta { bottom: .75rem; } } /* colour-ok: a mask */
-.plan + .project__layout { padding-top: calc(var(--gap-page) / 2); }
+.plan-on + .project__layout { padding-top: calc(var(--gap-page) / 2); }
 .project__facts .btn { margin-top: .75rem; width: 100%; }
 
 /* Lightbox */
@@ -426,7 +424,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .lightbox__figure figcaption { color: var(--legend-muted); font-size: var(--fs-base); margin-top: 1rem; text-align: center; }
 .lightbox__close, .lightbox__nav { position: absolute; z-index: 2; display: grid; place-items: center; width: 50px; height: 50px; border: 0; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1px var(--hair-strong); color: var(--legend); font-size: var(--fs-h4); line-height: 1; cursor: pointer; }
 .lightbox__close { top: 1rem; inset-inline-start: 1rem; }
-.lightbox__nav { top: 50%; transform: translateY(-50%); }
+.lightbox__nav { bottom: 1rem; width: auto; padding: 0 1.4rem; border-radius: var(--r-button); font: var(--type-legend); }
 .lightbox__nav--prev { right: 1rem; }
 .lightbox__nav--next { left: 1rem; }
 .lightbox__count { position: absolute; top: 1.5rem; inset-inline-end: 1.5rem; color: var(--legend-muted); font-family: var(--font-display); margin: 0; font-variant-numeric: tabular-nums; }
@@ -469,7 +467,6 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .values__item h3 { margin: 0; font: var(--type-h4); letter-spacing: var(--track-heading); }
 .values__item p { color: var(--slate); margin: 0; font-size: var(--fs-base); }
 .values__practice { display: flex; gap: .55rem; align-items: baseline; color: var(--ink) !important; font-size: var(--fs-base); }
-.values__practice::before { content: ''; flex: none; width: 1.1em; height: 12px; align-self: center; background: var(--slate); -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat; }
 @media (max-width: 760px) { .values__item { grid-template-columns: 1fr; row-gap: .5rem; } .values__practice { margin-top: .25rem !important; } }
 .offices { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
 .offices__item { display: grid; margin: 0; padding-top: 1.1rem; border-top: var(--rule-w) solid var(--rule); }
@@ -555,12 +552,12 @@ body:not(.home) .section--clients { padding-bottom: 0; }
 
 .filters--knowledge { align-items: center; }
 /* The featured item leads; every other item is a row between hairs: what it is and when, its title and a line,
-   its picture when it has one, and the arrow. Items with and without a picture then sit in one even list. */
+   its picture when it has one. Items with and without a picture then sit in one even list. */
 .knowledge-featured { margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 .grid--knowledge { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: var(--line-w) solid var(--ink); }
 .grid--knowledge .card { border-bottom: var(--rule-w) solid var(--rule); }
 .grid--knowledge .card__link {
-  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) 9.5rem 1.75rem; grid-template-rows: auto auto; column-gap: clamp(1.25rem, 3vw, 3rem); align-items: center;
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) 9.5rem; grid-template-rows: auto auto; column-gap: clamp(1.25rem, 3vw, 3rem); align-items: center;
   padding: clamp(1.1rem, 2vw, 1.6rem) 0;
 }
 .grid--knowledge .card__body { display: contents; }
@@ -569,11 +566,6 @@ body:not(.home) .section--clients { padding-bottom: 0; }
 .grid--knowledge .card__title:last-child { grid-row: 1 / span 2; align-self: center; }
 .grid--knowledge .card__excerpt { grid-column: 2; grid-row: 2; align-self: start; max-width: 52ch; -webkit-line-clamp: 2; }
 .grid--knowledge .card__media { grid-column: 3; grid-row: 1 / span 2; margin: 0; aspect-ratio: 4 / 3; }
-.grid--knowledge .card__link::after {
-  content: ''; grid-column: 4; grid-row: 1 / span 2; justify-self: end; width: 1.6rem; height: 1.1rem; background: currentColor;
-  -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat; transition: translate var(--t-touch) var(--ease-out);
-}
-.grid--knowledge .card__link:hover::after, .grid--knowledge .card__link:focus-visible::after { translate: -8px 0; }
 @media (max-width: 760px) {
   .grid--knowledge .card__link { grid-template-columns: minmax(0, 1fr) 5.5rem; grid-template-rows: auto auto auto; column-gap: 1rem; row-gap: .3rem; align-items: start; }
   .grid--knowledge .card__meta { grid-column: 1; grid-row: 1; padding: 0; }
@@ -581,7 +573,6 @@ body:not(.home) .section--clients { padding-bottom: 0; }
   .grid--knowledge .card__title:last-child { grid-row: 2; align-self: start; }
   .grid--knowledge .card__excerpt { grid-column: 1; grid-row: 3; font-size: var(--fs-small); }
   .grid--knowledge .card__media { grid-column: 2; grid-row: 1 / span 3; aspect-ratio: 1; }
-  .grid--knowledge .card__link::after { display: none; }
 }
 .card--knowledge .card__excerpt { color: var(--slate); font-size: var(--fs-base); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: .3rem 0 0; }
 .card--lead .card__link { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.75rem; align-items: center; }
@@ -655,10 +646,9 @@ body:not(.home) .section--clients { padding-bottom: 0; }
 .contact__side { display: grid; gap: 2rem; align-content: start; }
 .office { font-style: normal; display: grid; gap: .35rem; padding: 1.25rem 0 0; border-top: var(--line-w) solid var(--ink); }
 .office__name { font: var(--type-title); }
-.office a { text-decoration: none; }
-.office a:hover { text-decoration: underline; text-decoration-color: var(--works); text-decoration-thickness: 2px; }
+.office a:not(.office__nav) { text-decoration: none; }
+.office a:not(.office__nav):hover { text-decoration: underline; text-decoration-color: var(--works); text-decoration-thickness: 2px; }
 .office__nav { display: inline-flex; align-items: center; gap: .5em; margin-top: .4rem; font-family: var(--font-display); font-weight: var(--fw-medium); }
-.office__nav::after { content: ''; width: 1.3em; height: 12px; background: currentColor; -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat; }
 .office__email { display: block; }
 /* The networks, in the book's thin line. The drawing starts on the column's edge; its target is larger than it. */
 .social { display: flex; gap: .5rem; margin: .5rem 0 0; margin-inline-start: -8px; }
@@ -677,7 +667,7 @@ body:not(.home) .section--clients { padding-bottom: 0; }
 /*
  * The end of the road, set like the openers. "Let's talk" stands on a thin line that runs from one edge of the window
  * to the other. Under it, on the page's own two columns, the level-2 pages as rows between hairs (number, name, what
- * lies down that road, arrow), asked "לאן עכשיו?" the way the home map asks "לאן?", and LOG's offices beside them. The
+ * lies down that road), asked "לאן עכשיו?" the way the home map asks "לאן?", and LOG's offices beside them. The
  * page's last orange dot sits where the hair between the columns meets the line.
  */
 .site-footer { position: relative; overflow: clip; padding-block: 0 calc(clamp(3rem, 6vw, 5rem) - 2rem); } /* the small print has the same air under it as over it */
@@ -694,12 +684,10 @@ body:not(.home) .section--clients { padding-bottom: 0; }
   color: var(--legend); text-decoration: none;
 }
 .site-footer__cta-text { font: var(--fw-headline) var(--fs-h1)/var(--lh-display) var(--font-headline); letter-spacing: var(--track-headline); transition: color var(--t-touch) var(--ease-out); }
-.site-footer__cta .arrow { width: clamp(3rem, 9vw, 8rem); margin-bottom: .5em; color: var(--legend-muted); transition: translate var(--t-land) var(--ease-out); }
-.site-footer__cta:hover .arrow, .site-footer__cta:focus-visible .arrow { translate: -14px 0; }
 .site-footer__cta:focus-visible { outline-offset: 8px; }
 /* The junction: the line bleeds to both edges of the window; the dot stands over the hair between the columns. */
 .site-footer__junction {
-  --ln-c: var(--hair-strong); --band-w: min(100vw - 2 * var(--gutter), var(--container));
+  --band-w: min(100vw - 2 * var(--gutter), var(--container)); --x: calc(100% - var(--at)); background: var(--line-ink); /* --at counts from the start side */
   --at: calc(50vw - var(--band-w) / 2 + (var(--band-w) - var(--g)) * 2 / 3 + var(--g) / 2) !important;
   width: 100vw; margin-inline: calc(50% - 50vw);
 }
@@ -716,14 +704,12 @@ body:not(.home) .section--clients { padding-bottom: 0; }
 .site-footer__board ul { display: grid; border-top: var(--line-w) solid var(--hair-strong); }
 .site-footer__board li { border-bottom: var(--rule-w) solid var(--hair); }
 .site-footer__board a {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: 1rem;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 1rem;
   padding: clamp(.8rem, 1.4vw, 1.1rem) 0; text-decoration: none;
 }
 .site-footer__board .shield { margin: 0; color: var(--legend-muted); } /* grey, as in the menu: the footer's orange is the junction's dot */
 .site-footer__dest { font: var(--type-h4); letter-spacing: var(--track-heading); }
 .site-footer__dist { font: var(--type-label); color: var(--legend-muted); font-variant-numeric: tabular-nums; text-align: end; }
-.site-footer__board .arrow { width: 1.75rem; color: var(--legend-muted); transition: translate var(--t-touch) var(--ease-out); }
-.site-footer__board a:hover .arrow, .site-footer__board a:focus-visible .arrow { translate: -8px 0; }
 
 /* Beside the board */
 .site-footer__side { display: grid; align-self: end; align-content: end; gap: 2rem; }
@@ -749,9 +735,9 @@ body:not(.home) .section--clients { padding-bottom: 0; }
   .site-footer { padding-bottom: calc(2.25rem + 58px + env(safe-area-inset-bottom)); } /* room for the lane bar */
   .site-footer__inner { grid-template-columns: minmax(0, 1fr); }
   .site-footer__junction .ln__dot, .site-footer__board::after { display: none; }
-  .site-footer__board a { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: .2rem; }
+  .site-footer__junction { --x: 0px; --line-fade: 46vw; }
+  .site-footer__board a { grid-template-columns: auto minmax(0, 1fr); row-gap: .2rem; }
   .site-footer__dist { grid-column: 2; grid-row: 2; text-align: start; }
-  .site-footer__board .arrow { grid-column: 3; grid-row: 1 / span 2; }
 }
 
 /* A finger needs 44px. On a touch screen the small links get it as room round the word; the word itself stays. */

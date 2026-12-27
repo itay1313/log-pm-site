@@ -38,7 +38,7 @@
 .opener__h {
   --x: calc(50vw - var(--band-w) / 2 + var(--cross)); /* the crossing, from the window's left edge */
   position: absolute; top: 0; inset-inline: calc(50% - 50vw); height: var(--line-w);
-  background: linear-gradient(to right, var(--works) calc(var(--x) - var(--switch-blend) / 2), var(--hair-strong) calc(var(--x) + var(--switch-blend) / 2));
+  background: var(--line-ink);
   transform-origin: 100% 50%;
 }
 .opener__v { position: absolute; left: var(--cross); top: 0; bottom: clamp(36px, 5vw, 72px); width: var(--rule-w); background: var(--hair-strong); transform-origin: 50% 0; }
@@ -114,7 +114,7 @@
   .opener--place .opener__n { display: none; } /* a picture fills this sheet, and its stop button has that corner */
   .opener__band { grid-template-columns: minmax(0, 1fr); row-gap: 1.6rem; padding-block: 1.2rem 2.25rem; }
   .opener__side { grid-column: 1; }
-  .opener__h { --x: 34vw; }
+  .opener__h { --x: 0px; --line-fade: 46vw; } /* no dot here: the gradient is the line's own end */
   .opener__v, .opener__dot { display: none; }
   .opener__side { grid-auto-flow: column; justify-content: start; column-gap: 2.25rem; }
 }

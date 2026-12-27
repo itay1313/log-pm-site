@@ -1,6 +1,6 @@
 /**
  * Project page (spec v6 §10): the plan lit on its city (hero/project-map.js), a press on it → the project on the big map;
- * gallery lightbox (Esc closes, arrows move, alt text kept), hero video that plays only while on screen.
+ * gallery lightbox (Esc closes, arrow keys move, alt text kept), hero video that plays only while on screen.
  */
 export function initProject() {
   // The plan on its city: loaded as the page nears it, drawn as it comes into view.
@@ -34,9 +34,9 @@ export function initProject() {
   dialog.className = 'lightbox';
   dialog.innerHTML = `
     <button class="lightbox__close" type="button" aria-label="סגירה"><i class="icon icon--close" aria-hidden="true"></i></button>
-    <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="הקודם">‹</button>
+    <button class="lightbox__nav lightbox__nav--prev" type="button">הקודם</button>
     <figure class="lightbox__figure"><img alt=""><figcaption></figcaption></figure>
-    <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="הבא">›</button>
+    <button class="lightbox__nav lightbox__nav--next" type="button">הבא</button>
     <p class="lightbox__count" aria-live="polite"></p>`;
   document.body.appendChild(dialog);
   const img = dialog.querySelector('img'), cap = dialog.querySelector('figcaption'), count = dialog.querySelector('.lightbox__count');

@@ -192,7 +192,6 @@ function log_gate_page( string $error = '' ): void {
 :root {
   --ground: var(--night-deep); /* behind the sign */
   --plate: var(--night); --plate-line: var(--night-line); --legend: var(--night-ink); --legend-muted: var(--night-muted);
-  --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 18'%3E%3Cpath d='M0 9 10.5 0v5.6H26v6.8H10.5V18z'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -267,7 +266,7 @@ h1 > span { display: inline-block; }
   font: 600 .9375rem var(--font-display); color: var(--legend-muted); font-variant-numeric: tabular-nums;
 }
 /* The way in is the site's button (buttons.css): a capsule of smoked glass with a bright rim on top and light at its
-   foot. Hover turns it white with an ink legend and the arrow steps forward. No script here, so no pointer highlight. */
+   foot. Hover turns it white with an ink legend. No script here, so no pointer highlight. */
 .go {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .7em; padding: 0 1.65em; border: 0; border-radius: var(--r-button);
   color: var(--legend); text-decoration: none; font: 600 1.0625rem/1.2 var(--font-display); cursor: pointer;
@@ -280,12 +279,6 @@ button.go { flex: none; }
 .go:active { scale: .97; }
 .foot a { color: inherit; text-underline-offset: .3em; text-decoration-thickness: 1px; transition: color .3s var(--ease-out); }
 .foot a:hover, .foot a:focus-visible { color: var(--legend); }
-.arrow {
-  display: inline-block; flex: none; width: 1.3em; height: .9em; background: currentColor;
-  -webkit-mask: var(--icon-arrow) center / contain no-repeat; mask: var(--icon-arrow) center / contain no-repeat;
-  transition: translate .45s var(--ease-out);
-}
-.go:hover .arrow, .go:focus-visible .arrow { translate: -6px 0; }
 
 @media (max-width: 760px) {
   .lane i { background-size: 30px 100%; background-image: linear-gradient(to left, var(--works) 16px, transparent 0); }
@@ -341,7 +334,7 @@ button.go { flex: none; }
 			<label for="log-gate-password">סיסמה</label>
 			<div class="key__row">
 				<input type="password" id="log-gate-password" name="log_gate_password" required autofocus autocomplete="current-password" autocapitalize="none" spellcheck="false"<?php echo $error ? ' aria-invalid="true" aria-describedby="log-gate-error"' : ''; ?>>
-				<button class="go" type="submit">כניסה<i class="arrow" aria-hidden="true"></i></button>
+				<button class="go" type="submit">כניסה</button>
 			</div>
 			<?php if ( $error ) : ?>
 				<p class="key__error" id="log-gate-error" role="alert"><?php echo $error === 'wait' ? 'יותר מדי ניסיונות. חכו עשר דקות ונסו שוב.' : 'זו לא הסיסמה. בדקו אותיות גדולות וקטנות ונסו שוב.'; ?></p>

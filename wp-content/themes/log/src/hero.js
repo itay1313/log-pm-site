@@ -14,6 +14,7 @@
 import { gates, wait, within, LIFT } from './home/opening.js';
 import { track } from './consent.js';
 import { breathe } from './breathe.js';
+import { showCredit } from './hero/credit.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const placeOf = (p) => [...new Set([p.city, p.authorityName].filter(Boolean))].join(' · ');
@@ -122,6 +123,7 @@ export async function initHero(hero) {
   } catch (err) {
     return fallback(err);
   }
+  gates.landed.passed.then(() => showCredit(hero));
   hero.addEventListener('log:map-back', () => leaveProject());
   hero.addEventListener('log:map-out', () => leaveProject({ fly: false }));
   addEventListener('keydown', (e) => {

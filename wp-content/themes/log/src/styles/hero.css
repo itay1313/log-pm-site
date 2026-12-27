@@ -17,7 +17,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
 .hero::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 62%, transparent) 0%, transparent 18%); /* the header's strip only */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 86%, transparent) 0%, color-mix(in srgb, var(--night-deep) 58%, transparent) 9%, transparent 20%); /* the header's strip only: small words stand there, over streets */
 }
 
 /* The headline is for search engines and screen readers; it shows where there is no map to show. */
@@ -60,13 +60,25 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-zoom button:focus-visible { outline-offset: -4px; border-radius: 22px; }
 .hero-compass { width: 44px; height: 52px; padding: 9px 9px 8px; cursor: pointer; }
 .hero-compass svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(var(--rot, 0deg)); }
-.hero-compass path { fill: none; stroke: var(--works); stroke-width: var(--line-w); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.hero-compass path { fill: none; stroke: currentColor; stroke-width: var(--line-w); vector-effect: non-scaling-stroke; }
+.hero-compass circle { fill: var(--works); }
 .hero-compass text { fill: currentColor; font: var(--fw-medium) 16px var(--font-display); }
 
-/* The way on, for whoever doesn't know that scrolling down leaves the map: a word over a short line that points down. */
-.hero-next { position: absolute; z-index: 5; inset-inline-start: var(--edge-x); bottom: var(--edge); display: inline-flex; align-items: center; gap: .8rem; min-height: 44px; color: var(--legend); font: var(--type-legend); text-decoration: none; transition: opacity var(--t-touch); }
-.hero-next i { width: 1.3em; height: .9em; background: var(--works); rotate: -90deg; -webkit-mask: var(--icon-arrow) left center / auto no-repeat; mask: var(--icon-arrow) left center / auto no-repeat; transition: translate var(--t-touch) var(--ease-out); }
-.hero-next:hover i { translate: 0 4px; }
+/* Whose data the map is (src/hero/credit.js): a quiet i beside the handles, on their foot line, and the words come out of it. */
+.map-credit { position: absolute; z-index: 5; inset: auto auto 0 calc(100% + 8px); color: var(--legend-muted); font: var(--type-legend); }
+.map-credit summary { display: grid; place-items: center; width: 44px; height: 44px; position: relative; z-index: 1; list-style: none; cursor: pointer; }
+.map-credit summary::-webkit-details-marker { display: none; }
+.map-credit summary span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--legend-muted); line-height: 1; transition: color var(--t-touch); }
+.map-credit summary:hover span, .map-credit[open] summary span { color: var(--legend); }
+.map-credit p { position: absolute; inset: 0 auto auto 0; display: flex; align-items: center; gap: 0 .75rem; min-height: 44px; margin: 0; padding: 0 1.1rem 0 46px; border-radius: 22px; background: color-mix(in srgb, var(--night) 88%, transparent); white-space: nowrap; }
+.map-credit a { color: inherit; text-decoration: none; }
+.map-credit a:is(:hover, :focus-visible) { color: var(--legend); text-decoration: underline; text-underline-offset: .25em; }
+@media (max-width: 760px) { .map-credit p { flex-direction: column; align-items: start; justify-content: center; inset-block: auto 0; padding-block: .3rem; } .map-credit[open] summary { translate: 0 -5px; } } /* the way on stands on the same line */
+
+/* The way on, for whoever doesn't know that scrolling down leaves the map: a word and a short upright line that runs on down. */
+.hero-next { position: absolute; z-index: 5; inset-inline-start: var(--edge-x); bottom: 0; display: inline-flex; flex-direction: column; align-items: center; justify-content: end; gap: .6rem; min-height: 44px; color: var(--legend); font: var(--type-legend); text-decoration: none; transition: opacity var(--t-touch); }
+.hero-next i { width: var(--line-w); height: calc(var(--edge) + .25rem); background: var(--works); transform-origin: 50% 100%; transition: transform var(--t-land) var(--ease-out); } /* down to the window's foot, where the page goes on */
+.hero-next:hover i { transform: scaleY(.6); }
 .hero.has-words .hero-next { opacity: 0; visibility: hidden; }
 
 /* City names at the national level */
@@ -207,7 +219,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 @supports (animation-timeline: scroll()) {
   /* The parts and not the row they stand in: a moved row would carry off the phone's lane bar, which is fixed to the
      window's foot. On a phone the two worlds are that bar, so they stay. */
-  html.motion body.home :is(.site-header__logo, .site-header__tools, .gantry__close) { animation: header-settle linear both; animation-timeline: scroll(root); animation-range: 0 160px; }
+  html.motion body.home :is(.site-header__logo, .menu-toggle, .gantry__close) { animation: header-settle linear both; animation-timeline: scroll(root); animation-range: 0 160px; }
   @media (min-width: 901px) { html.motion body.home .site-header .twin-nav { animation: header-settle linear both; animation-timeline: scroll(root); animation-range: 0 160px; } }
 }
 @keyframes header-settle { from { translate: 0 calc(var(--frame) * .75); } }

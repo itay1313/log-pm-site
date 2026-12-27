@@ -78,12 +78,15 @@ while ( have_posts() ) : the_post();
 		if ( ! log_field( 'is_national', $pid ) && log_field( 'lat', $pid ) && log_field( 'lng', $pid ) ) :
 			$boundary = json_decode( (string) log_field( 'boundary', $pid, '' ), true );
 			?>
+			<div class="plan-on">
 			<a class="plan" href="<?php echo esc_url( log_project_map_url( $pid ) ); ?>" aria-label="לראות במפה הגדולה: מיקום הפרויקט">
 				<span class="plan__stage" aria-hidden="true"></span>
 				<span class="plan__sign hero-pin is-open" aria-hidden="true" hidden></span>
 				<span class="plan__cta">לראות במפה הגדולה</span>
 				<script type="application/json"><?php echo wp_json_encode( [ 'lng' => (float) log_field( 'lng', $pid ), 'lat' => (float) log_field( 'lat', $pid ), 'boundary' => isset( $boundary['type'], $boundary['coordinates'] ) ? $boundary : null, 'stage' => $stage['completed'] ? 4 : $stage['number'] ], JSON_HEX_TAG ); ?></script>
 			</a>
+			<?php get_template_part( 'template-parts/map-credit' ); ?>
+			</div>
 		<?php endif; ?>
 
 		<?php

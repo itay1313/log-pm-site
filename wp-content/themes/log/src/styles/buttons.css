@@ -4,14 +4,14 @@
  *
  * A button is transparent and it stands still (LOG, 23.12.2026): the ground shows through it, on paper, on night and on
  * a photograph, and nothing about it changes colour under the pointer. What says "press me" is the capsule, its line and
- * the legend; what says "this one first" is the line's weight, not a fill. Only an arrow, where there is one, steps
- * forward, and a press sinks the button a hair.
+ * the legend; what says "this one first" is the line's weight, not a fill. A press
+ * sinks the button a hair.
  *
  * --k-line is the legend and the line, ink on paper and white on night. The glass itself is a breath of light at the top
  * edge and a small blur, which a photograph behind it needs and a plain ground never shows. For a visitor who asked for
  * less transparency, or with no backdrop filter, it is as readable: the legend stands on the ground itself.
  */
-:is(.btn, .menu-toggle, .gantry__close, .hero-area, .hero-zoom, .hero-compass) {
+:is(.btn, .hero-area, .hero-zoom, .hero-compass) {
   --k-line: var(--ink);
   --k-edge: color-mix(in srgb, var(--k-line) 34%, transparent);
   --k-edge-w: 1px;
@@ -23,16 +23,15 @@
 }
 /* On night grounds, and on anything that lies on a photograph, the line and the legend are white. */
 :is(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .street, .bk-night, body.is-control) .btn,
-:is(.menu-toggle, .gantry__close, .hero-area, .hero-zoom, .hero-compass) { --k-line: var(--night-ink); }
+:is(.hero-area, .hero-zoom, .hero-compass) { --k-line: var(--night-ink); }
 /* Over the map the glass is a touch darker: roads and roofs run under the words. */
 :is(.hero-area, .hero-zoom, .hero-compass) { background: color-mix(in srgb, var(--night) 46%, transparent); }
 /* Over a picture that moves (the home page's map and road, the projects map) the glass has a tint and no blur: a blur is
    worked out again for every frame, and on a small GPU the few buttons took as long as the whole map. */
-:is(.home .menu-toggle, .hero-area, .hero-zoom, .hero-compass, .hero .btn, .street .btn) { -webkit-backdrop-filter: none; backdrop-filter: none; }
-.home .menu-toggle { background: color-mix(in srgb, var(--night) 46%, transparent); }
-:is(.btn, .menu-toggle, .gantry__close, .hero-area):active { scale: .98; }
+:is(.hero-area, .hero-zoom, .hero-compass, .hero .btn, .street .btn) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:is(.btn, .hero-area):active { scale: .98; }
 @media (prefers-reduced-transparency: reduce) {
-  :is(.btn, .menu-toggle, .gantry__close) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .btn { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   :is(.hero-area, .hero-zoom, .hero-compass) { background: var(--night); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
@@ -46,7 +45,6 @@
   min-height: 3.25rem; padding: .8em 1.65em; border: 0; text-decoration: none; cursor: pointer;
   font: var(--fw-medium) var(--fs-base)/1.2 var(--font-display);
 }
-.btn .arrow { width: 1.15em; height: .8em; }
 .btn--primary, .btn--works { --k-edge: var(--k-line); --k-edge-w: var(--line-w); }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
 
@@ -54,11 +52,11 @@
  *   .btn--go                     the way from a picture into its page: the project panel on the map
  *
  * It keeps the family's rule: clear glass, and neither its fill nor its word changes colour. What answers the pointer is
- * its line. At rest it is a hair; pointed at, a point of orange light runs along it from the arrow, once round the capsule,
- * and leaves the thin line whole behind it, while the arrow's own line grows forward.
+ * its line. At rest it is a hair; pointed at, a point of orange light runs along it once round the capsule,
+ * and leaves the thin line whole behind it.
  */
 @property --run { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
-.btn--go { --run: 0deg; --k-edge: color-mix(in srgb, var(--k-line) 44%, transparent); padding-inline: 1.9em 1.35em; transition: scale var(--t-touch) var(--ease-out), --run var(--t-enter) var(--ease-in-out); }
+.btn--go { --run: 0deg; --k-edge: color-mix(in srgb, var(--k-line) 44%, transparent); transition: scale var(--t-touch) var(--ease-out), --run var(--t-enter) var(--ease-in-out); }
 .btn--go::before {
   content: ''; position: absolute; inset: 0; border: var(--line-w) solid transparent; border-radius: inherit; pointer-events: none;
   background:
@@ -66,7 +64,5 @@
     conic-gradient(from 270deg, var(--k-line) var(--run), transparent 0) border-box;
   -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box;
 }
-.btn--go .arrow { width: 2em; clip-path: inset(0 .55em 0 0); translate: .55em 0; transition: translate var(--t-land) var(--ease-out), clip-path var(--t-land) var(--ease-out); }
 /* .is-lit: the same, once, where there is no pointer to answer (map3d.js). */
 .btn--go:is(:hover, :focus-visible, .is-lit) { --run: 440deg; }
-.btn--go:is(:hover, :focus-visible, .is-lit) > .arrow { translate: 0 0; clip-path: inset(0); }
