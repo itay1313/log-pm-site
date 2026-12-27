@@ -396,6 +396,11 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 @media (max-width: 560px) { .gallery__grid, [data-section=culture] .gallery__grid { grid-template-columns: 1fr 1fr; gap: .5rem; } .gallery__grid figure:first-child { grid-column: 1 / -1; } }
 .gallery__grid figure:focus-visible { outline: 3px solid var(--works); outline-offset: 3px; }
 .gallery__grid figcaption { font-size: var(--fs-small); color: var(--slate); margin-top: .45rem; }
+/* The map stands with its credit beside it: the map itself is one link. */
+.plan-on { position: relative; }
+.plan-on .map-credit { inset: auto auto clamp(1.5rem, 5vh, 3rem) calc(var(--edge-x) - 10px); } /* the ring on the page's edge, not its finger room */
+.plan.no-webgl + .map-credit { display: none; }
+@media (max-width: 760px) { .plan-on .map-credit { bottom: calc(.75rem + 48px + .5rem); } } /* over the way to the big map, not on it */
 /*
  * The plan on its city (src/hero/project-map.js): the whole width of the window and no frame, the night of the page
  * thinning into it above and below.
@@ -415,7 +420,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .plan.no-webgl .plan__stage { display: none; }
 .plan.no-webgl .plan__cta { position: static; }
 @media (max-width: 760px) { .plan { height: clamp(380px, 62svh, 560px); } .plan__stage { -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); } .plan__cta { bottom: .75rem; } } /* colour-ok: a mask */
-.plan + .project__layout { padding-top: calc(var(--gap-page) / 2); }
+.plan-on + .project__layout { padding-top: calc(var(--gap-page) / 2); }
 .project__facts .btn { margin-top: .75rem; width: 100%; }
 
 /* Lightbox */
