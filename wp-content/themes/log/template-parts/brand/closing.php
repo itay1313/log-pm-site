@@ -49,9 +49,9 @@ $donts = [
 	<?php echo log_bk_photo( 'night-city.jpg', '', 'bk-photo--bleed', 'dark' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 	<?php echo log_bk_cross(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 	<div class="bk-end__logo"><?php echo log_logo( [ 'variant' => 'night' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
-	<?php // The way back to the cover: LOG's O with the road going up through it. src/brand/main.js drives there. ?>
+	<?php // The way back to the cover: LOG's O with a line going up through it to its dot. src/brand/main.js drives there. ?>
 	<a class="bk-again" href="#start">
-		<?php echo log_circle( 'split', '<svg class="bk-again__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/></svg>', [ 'draw' => '' ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_circle() ?>
+		<?php echo log_circle( 'split', '<svg class="bk-again__road" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21V6"/><circle cx="12" cy="5" r="2.5"/></svg>', [ 'draw' => '' ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_circle() ?>
 		<span class="bk-again__text"><b>חזרה להתחלה</b><small>אל השער של הספר</small></span>
 	</a>
 </section>
