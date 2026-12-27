@@ -7,6 +7,7 @@ import { createScene } from './scene.js';
 import { REST, extent, layOut, show } from './plan.js';
 import { SIGN, RING, beside, drawO, shapeOf } from './sign.js';
 import { toLocal } from './geo.js';
+import { showCredit } from './credit.js';
 
 export async function mountPlan(el) {
   const stage = el.querySelector('.plan__stage'), sign = el.querySelector('.plan__sign');
@@ -38,6 +39,7 @@ export async function mountPlan(el) {
   let laid = false;
   const lay = () => {
     laid = true;
+    showCredit(el);
     const tl = layOut(state, { wait: 0.7, tall }).eventCallback('onUpdate', () => show(scene, state));
     if (reduced) { tl.progress(1); show(scene, state); } else scene.goTo(at, { duration: 2.6 });
   };

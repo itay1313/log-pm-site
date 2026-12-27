@@ -25,6 +25,7 @@
 			<button type="button" class="hero-zoom__in" aria-label="התקרבות"><i class="icon icon--plus" aria-hidden="true"></i></button>
 			<button type="button" class="hero-zoom__out" aria-label="התרחקות"><i class="icon icon--minus" aria-hidden="true"></i></button>
 		</div>
+		<?php get_template_part( 'template-parts/map-credit' ); ?>
 	</div>
 	<?php echo $args['next'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped by the caller ?>
 	<div class="hero-pins"></div>
