@@ -15,6 +15,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { country, lamp } from './country.js';
 import { color, alpha } from '../tokens/tokens.js';
 import { EASE, SCRUB, T } from '../motion-values.js';
+import { lineW } from '../lines/weight.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,6 +39,7 @@ const chance = (i) => { const v = Math.sin((i + 1) * 127.1) * 43758.5453; return
 export function initControl(root) {
   const canvas = root.querySelector('.control-stage__canvas');
   const ctx = canvas?.getContext('2d');
+  let weight = 1; // the page's one weight, read again with the size
   if (!ctx) return;
   const stage = root.querySelector('.control-stage');
   const box = root.querySelector('.control-stage__box');
@@ -90,6 +92,7 @@ export function initControl(root) {
     canvas.width = Math.round(st.width * dpr);
     canvas.height = Math.round(st.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    weight = lineW();
     const b = { x: bx.left - st.left, y: bx.top - st.top, w: bx.width, h: bx.height };
     b.cx = b.x + b.w / 2; b.cy = b.y + b.h / 2;
     const s = Math.min(b.h / ROWS, b.w / cols);
@@ -195,7 +198,7 @@ export function initControl(root) {
     const laid = smooth(0.25, 1, S.lanes) * (1 - smooth(0, 0.35, S.ring));
     if (laid > 0) {
       const x1 = b.x + b.w, len = b.w * laid, hole = 15 * (1 - S.join);
-      ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.beginPath();
+      ctx.strokeStyle = LINE; ctx.lineWidth = weight; ctx.beginPath();
       for (let l = 0; l < LANES; l++) {
         const y = laneY(l);
         if (l !== STUCK) { ctx.moveTo(x1, y); ctx.lineTo(x1 - len, y); continue; }
@@ -209,7 +212,7 @@ export function initControl(root) {
 
     // The table.
     if (S.table > 0) {
-      ctx.strokeStyle = alpha(color.nightInk, 0.38); ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.strokeStyle = alpha(color.nightInk, 0.38); ctx.lineWidth = weight; ctx.beginPath();
       ctx.arc(b.cx, b.cy, g.R * 0.42, -Math.PI / 2, -Math.PI / 2 - TAU * Math.min(0.9999, ease(S.table)), true);
       ctx.stroke();
     }
@@ -260,7 +263,7 @@ export function initControl(root) {
     const y = lerp(lerp(lerp(scanY, y0 + found.r * s, toFound), jamY, toGap), b.cy, toTable);
     const reach = g.beside ? g.end : g.end - b.x;
     const left = reach * S.intro * (1 - back);
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = weight;
     if (left > 1) {
       ctx.strokeStyle = ORANGE; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - left, y); ctx.stroke();
     }

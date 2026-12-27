@@ -92,7 +92,7 @@ if ( ! $galleries ) { // stock, until the page gets LOG's own pictures; one real
 		<ol class="values">
 			<?php foreach ( array_slice( $values, 0, 4 ) as $i => $v ) : ?>
 				<li class="values__item">
-					<span class="values__n"><?php echo $i + 1; ?></span>
+					<span class="values__n" aria-hidden="true"><?php printf( '%02d', $i + 1 ); ?></span>
 					<h3><?php echo esc_html( $v['name'] ?? '' ); ?></h3>
 					<?php if ( ! empty( $v['line'] ) ) : ?><p><?php echo esc_html( $v['line'] ); ?></p><?php endif; ?>
 					<?php if ( ! empty( $v['practice_1'] ) ) : ?><p class="values__practice"><?php echo esc_html( $v['practice_1'] ); ?></p><?php endif; ?>

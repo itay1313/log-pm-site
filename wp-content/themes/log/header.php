@@ -6,7 +6,7 @@
 	<?php // Every page opens on night: the window is dark before the CSS arrives, and a phone's own bars take the page's colour (night-deep on the home page, night elsewhere; tokens.json). ?>
 	<meta name="color-scheme" content="dark">
 	<meta name="theme-color" content="<?php echo is_front_page() ? '#0b131b' : '#13212f'; ?>">
-	<script>(function(h){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('motion');if(!sessionStorage.getItem('log-logo'))h.classList.add('logo-intro')<?php echo is_front_page() ? ";if(!sessionStorage.getItem('log-ra'))h.classList.add('ra-intro')" : ''; ?>}var c=sessionStorage.getItem('log-cover');if(c!==null){h.style.setProperty('--cover-title',JSON.stringify(c));h.classList.add('is-covered')}}catch(e){}})(document.documentElement)</script>
+	<script>(function(h){function w(){var d=devicePixelRatio||1,l=Math.max(1,Math.round(1.4*d))/d;h.style.setProperty('--line-w',l+'px');h.style.setProperty('--circ-w',100*l)}w();addEventListener('resize',w);try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('motion');if(!sessionStorage.getItem('log-logo'))h.classList.add('logo-intro')<?php echo is_front_page() ? ";if(!sessionStorage.getItem('log-ra'))h.classList.add('ra-intro')" : ''; ?>}var c=sessionStorage.getItem('log-cover');if(c!==null){h.style.setProperty('--cover-title',JSON.stringify(c));h.classList.add('is-covered')}}catch(e){}})(document.documentElement)</script>
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>

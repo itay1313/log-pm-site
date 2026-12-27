@@ -17,6 +17,9 @@ import { country } from './control/country.js';
 import { toLocal } from './hero/geo.js';
 import { color, alpha, mix } from './tokens/tokens.js';
 import { EASE, T } from './motion-values.js';
+import { lineW } from './lines/weight.js';
+
+let weight = 1; // the page's one line weight, read again with the canvas's size
 
 const ROWS = 54; // the country, as on the control company's page
 const CUT = 0.36; // radians between two arcs, the cuts of the logo's O
@@ -51,7 +54,7 @@ const drawings = {
     const s = (R * 0.92) / Math.max(...land.dots.map((d) => Math.hypot(d.r - own.r, d.c - own.c))), r = Math.max(0.9, s * 0.28); // all of it inside the circle
     return {
       at: (i) => { const d = land.dots[i], on = lit.has(d); return [cx + (d.c - own.c) * s, y + (d.r - own.r) * s, on ? r * 1.25 : r, on ? 1 : 0.55, +on]; },
-      under(ctx, a) { ctx.strokeStyle = alpha(color.nightInk, 0.38 * a); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, y, R, 0, TAU); ctx.stroke(); },
+      under(ctx, a) { ctx.strokeStyle = alpha(color.nightInk, 0.38 * a); ctx.lineWidth = weight; ctx.beginPath(); ctx.arc(cx, y, R, 0, TAU); ctx.stroke(); },
     };
   },
 
@@ -73,7 +76,7 @@ const drawings = {
         return [x, ly, r, Math.min(smooth(0, 0.08, u), smooth(0, 0.08, 1 - u)) * lerp(own ? 0 : 0.32, 0.95, past), 0];
       },
       under(ctx, a) {
-        ctx.strokeStyle = alpha(color.nightInk, 0.38 * a); ctx.lineWidth = 1;
+        ctx.strokeStyle = alpha(color.nightInk, 0.38 * a); ctx.lineWidth = weight;
         ctx.beginPath(); ctx.moveTo(Math.round(cx) + 0.5, y - R); ctx.lineTo(Math.round(cx) + 0.5, y + R); ctx.stroke();
       },
     };
@@ -174,6 +177,7 @@ export function initMenu(menu) {
     const dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = Math.round(at.width * dpr); canvas.height = Math.round(at.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    weight = lineW();
     let left = b.left - at.left, right = b.right - at.left;
     // On a narrow window the drawing stands beside the names, in what the longest of them leaves.
     const ends = rows.map((el) => el.querySelector('.dest__name > span').getBoundingClientRect().left - at.left);
@@ -245,7 +249,7 @@ export function initMenu(menu) {
     if (S.line > 0) {
       const ink = ctx.createLinearGradient(L.x, 0, L.x + g.fade, 0), grey = color.nightInk; // a small gradient at the line's end
       for (const [at, k] of [[0, 1], [0.3, 0.62], [0.62, 0.2], [1, 0]]) ink.addColorStop(at, alpha(mix(grey, color.works, k), lerp(0.38, 1, k)));
-      ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(g.w, L.y); ctx.lineTo(end, L.y); ctx.stroke();
+      ctx.strokeStyle = ink; ctx.lineWidth = weight; ctx.beginPath(); ctx.moveTo(g.w, L.y); ctx.lineTo(end, L.y); ctx.stroke();
     }
     if (S.land > 0) { ctx.fillStyle = color.works; ctx.beginPath(); ctx.arc(L.x, L.y, g.dot * S.land, 0, TAU); ctx.fill(); }
   }

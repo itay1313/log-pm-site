@@ -6,12 +6,7 @@
  * Texts live on "הגדרות לוג → טקסטים"; values come from the about page so they're written once.
  */
 get_header();
-$path = log_rows( 'careers_path', [
-	[ 'name' => 'קורות חיים', 'text' => 'שולחים מתוך עמוד המשרה.' ],
-	[ 'name' => 'שיחת היכרות', 'text' => 'שיחה קצרה עם מי שמגייס לצוות.' ],
-	[ 'name' => 'משימת בית וראיון מקצועי', 'text' => 'משימה קצרה מהעבודה עצמה, ושיחה עליה.' ],
-	[ 'name' => 'ברוכים הבאים', 'text' => 'חפיפה מסודרת ואדם שמלווה אתכם בהתחלה.' ],
-], 'option' );
+$path = log_careers_path();
 $gallery = log_field( 'careers_gallery', 'option' );
 if ( ! is_array( $gallery ) || ! $gallery ) {
 	$gallery = log_standins( 'careers' ); // stock, until the settings page gets LOG's own pictures
@@ -103,8 +98,8 @@ $jobs = new WP_Query( [
 	<div class="container">
 		<h2 class="section__title"><?php echo log_title( log_text( 'careers_path_title', 'מסלול הגיוס', 'option' ) ); ?></h2>
 		<ol class="process">
-			<?php foreach ( array_slice( $path, 0, 4 ) as $i => $step ) : ?>
-				<li><?php echo log_stage_ring( $i + 1 ); ?><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
+			<?php foreach ( $path as $i => $step ) : ?>
+				<li><?php echo log_step_number( $i + 1 ); ?><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
 			<?php endforeach; ?>
 		</ol>
 	</div>

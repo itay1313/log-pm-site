@@ -21,8 +21,15 @@
   --gap-section: clamp(72px, 9vw, 144px);                        /* between any two sections, and under a picture */
   --screen-pad: clamp(28px, 6vh, 64px);                          /* a full-screen chapter's air: under the header and over the window's foot, the same in all of them */
   --screen-foot: var(--screen-pad);                              /* the same over the foot; a narrow window adds the lane bar */
-  --step-d: 36px;                                                /* a numbered step's circle, wherever steps stand on a line */
   --gap-page: clamp(48px, 5.5vw, 88px);                          /* from the opener's edge to what the page starts with */
+  /* One division: three columns, the same on every page. A sheet divides at a third and never in the middle (the book). */
+  --band-w: min(100vw - 2 * var(--gutter), var(--container));
+  --col-g: clamp(2rem, 5vw, 5rem);
+  --third: calc((var(--band-w) - 2 * var(--col-g)) / 3);
+  /* One weight: the hair between two rows is the same line. header.php sets --line-w to whole pixels of the screen, so it is
+     never one pixel in one place and two in the next. */
+  --rule-w: var(--line-w);
+  --axis-y: 3.1rem;                                              /* from a step's number to the line it stands over */
   --fs-headline: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
   --fs-subhead: clamp(1.5rem, 1.35rem + .4vw, 1.75rem);
   --fs-text: clamp(1.125rem, 1.05rem + .3vw, 1.25rem);
@@ -57,7 +64,7 @@ input, textarea { caret-color: var(--works); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 /* The focus ring: deep orange holds 3.5:1 on paper and on navy; navy grounds get the bright orange. */
 :root { --focus: var(--works-deep); }
-:is(.site-header, .gantry, .hero, .drive, .street, .opener, .section--night, .section--control, .site-footer) { --focus: var(--works); }
+:is(.site-header, .gantry, .hero, .drive, .areas, .opener, .section--night, .section--control, .site-footer) { --focus: var(--works); }
 ::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: var(--paper); }
 ::-webkit-scrollbar-thumb { background: var(--slate); border: 3px solid var(--paper); border-radius: var(--r-control); }
@@ -78,7 +85,7 @@ h3 { font-size: var(--fs-title); font-weight: var(--fw-medium); letter-spacing: 
 b, strong { font-weight: var(--fw-medium); }
 small, sub, sup { font-size: var(--fs-small); }
 p { margin: 0 0 1em; text-wrap: pretty; }
-a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .24em; }
+a { color: inherit; text-decoration-thickness: var(--line-w); text-underline-offset: .24em; }
 a:hover { text-decoration-color: var(--works); }
 img, video { max-width: 100%; height: auto; display: block; }
 dl, ul, ol { margin: 0; padding: 0; }
@@ -128,7 +135,7 @@ dd, .num, [data-count], .tnum { font-variant-numeric: tabular-nums; }
 .link-more { margin-top: 1.75rem; font-size: var(--fs-lead); }
 .link-row { display: flex; flex-wrap: wrap; gap: .9rem 2.5rem; margin: 2.25rem 0 0; }
 .link-row a { font-size: var(--fs-lead); }
-.link-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .24em; }
+.link-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: var(--line-w); text-underline-offset: .24em; }
 .back-link { font-size: var(--fs-base); color: var(--legend-muted); margin-bottom: 1.5rem; }
 .back-link--light { color: var(--legend-muted); }
 
@@ -233,11 +240,11 @@ html:dir(ltr) .field::after { transform-origin: 0 50%; }
 .form__foot .check { flex: 1 1 20rem; margin: 0; }
 .form__foot .btn { flex: none; }
 .form__error { color: var(--danger); margin: .75rem 0; }
-.form__success { font: var(--type-title); padding: 1.25rem 0; border-top: var(--line-w) solid var(--ink); }
+.form__success { font: var(--type-title); padding: 1.25rem 0; border-top: var(--line-w) solid var(--rule); }
 .form__context { color: var(--slate); margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: var(--rule-w) solid var(--rule); }
 .form__context-clear { font: inherit; font-size: var(--fs-small); color: var(--slate); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; margin-inline-start: .5rem; }
 .form > button[type=submit] { margin-top: .75rem; }
-.notice { padding: 1.1rem 0; border-top: var(--line-w) solid var(--ink); font: var(--type-title); }
+.notice { padding: 1.1rem 0; border-top: var(--line-w) solid var(--rule); font: var(--type-title); }
 
 .search-form { display: flex; gap: .5rem; max-width: 680px; }
 .search-form input { height: 3.25rem; padding-block: 0; }

@@ -22,12 +22,7 @@ while ( have_posts() ) : the_post();
 		'תחילת עבודה' => log_field( 'start_date', $jid ),
 		'מספר משרה'   => log_field( 'job_number', $jid ),
 	] );
-	$path = log_rows( 'careers_path', [
-		[ 'name' => 'קורות חיים', 'text' => '' ],
-		[ 'name' => 'שיחת היכרות', 'text' => '' ],
-		[ 'name' => 'משימת בית וראיון מקצועי', 'text' => '' ],
-		[ 'name' => 'ברוכים הבאים', 'text' => '' ],
-	], 'option' );
+	$path = log_careers_path();
 	$others = new WP_Query( [
 		'post_type'      => 'log_job',
 		'posts_per_page' => -1,
@@ -103,8 +98,8 @@ while ( have_posts() ) : the_post();
 					<section class="story-block">
 						<h2>איך מתקבלים</h2>
 						<ol class="process process--compact">
-							<?php foreach ( array_slice( $path, 0, 4 ) as $i => $step ) : ?>
-								<li><?php echo log_stage_ring( $i + 1 ); ?><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
+							<?php foreach ( $path as $i => $step ) : ?>
+								<li><?php echo log_step_number( $i + 1 ); ?><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
 							<?php endforeach; ?>
 						</ol>
 					</section>
