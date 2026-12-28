@@ -6,7 +6,7 @@
  *    raises its name on a glass label over a thin stem, and an open plan lights and is pressed anywhere on its ground.
  *    Projects too close to tell apart share one O, which opens on a click.
  *  - A project up close: the camera comes down to it and it is shown the way "how we work" shows its plan. The boundary
- *    draws itself dashed, the ground fills, the buildings inside rise in orange, the city round it goes quiet, and its
+ *    draws itself in one whole line, the ground fills, the buildings inside rise in orange, the city round it goes quiet, and its
  *    name and facts stand on the start side. The O at its corner stays, and a press on it goes on to the project's page. Zooming in
  *    on a project by hand ends in the same place; zooming out, Escape, the browser's Back or "חזרה למפה" leaves it.
  *  - The wheel zooms, with no key to hold, and the browser never zooms the page under it. Scrolling up comes nearer;

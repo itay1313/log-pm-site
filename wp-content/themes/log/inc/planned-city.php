@@ -2,8 +2,8 @@
 /**
  * The planned city: one calm drawing beside the practice areas on the home page (front-page.php, src/home/areas.js). The
  * brand book's city (inc/city.php) with everything but its line taken away: a town in the thin line, and in it one plan
- * for each practice area. The plans are part of the drawing, quiet and dashed like everything that isn't built yet; the
- * one whose row is at hand turns orange.
+ * for each practice area. A plan's boundary is a whole line, never dashes: that is how
+ * planners draw it (LOG, 28.12.2026). At rest the plans are quiet; the one whose row is at hand turns orange.
  *
  * It is made up, from a seed, so it is the same town on every load, and it says nothing about a real place: it is hidden
  * from screen readers. Styled in src/styles/areas.css.
@@ -131,6 +131,18 @@ function log_planned_city(): string {
 		$way .= $line( $pt( $x, $y - 7 ), $pt( $x, $y + 7 ) );
 	}
 	$under .= '<path class="pc-plan pc-way" data-plan="national-plans" d="' . $way . '"/>';
+	// A strategic plan decides where the town goes before there is a plan for any block: its main ways, and where they meet.
+	[ $x, $y ] = $corner( 7, 7 );
+	[ $e, $o ] = [ 7, 24 ]; // half the width of a way; how far from the crossing it stops, for the ring
+	$axes      = '';
+	foreach ( [ -$e, $e ] as $side ) {
+		$axes .= $line( $pt( -$far, $y + $side ), $pt( $x - $o, $y + $side ) ) . $line( $pt( $x + $o, $y + $side ), $pt( $far, $y + $side ) );
+		$axes .= $line( $pt( $x + $side, -$far ), $pt( $x + $side, $y - $o ) ) . $line( $pt( $x + $side, $y + $o ), $pt( $x + $side, $far ) );
+	}
+	foreach ( [ $o + 1, 10 ] as $radius ) {
+		$axes .= $line( ...array_map( static fn( $i ) => $pt( $x + $radius * cos( $i * M_PI / 24 ), $y + $radius * sin( $i * M_PI / 24 ) ), range( 0, 47 ) ) ) . 'Z';
+	}
+	$under .= '<path class="pc-plan pc-axes" data-plan="strategic" d="' . $axes . '"/>';
 
 	return sprintf(
 		'<svg class="pc" viewBox="0 0 %d %d" aria-hidden="true" focusable="false"><path class="pc-roads" d="%s"/>%s<g class="pc-town">%s</g>%s</svg>',

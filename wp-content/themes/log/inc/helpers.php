@@ -193,6 +193,7 @@ function log_project_data( int $id ): string {
 		'client'    => rawurldecode( log_project_client( $id )?->post_name ?? '' ),
 		'domain'    => log_first_term_slug( $id, 'log_domain' ) ?? '',
 		'authority' => rawurldecode( log_first_term_slug( $id, 'log_authority' ) ?? '' ),
+		'area'      => log_project_map_area( $id, log_first_term( $id, 'log_domain' ) ) ?? '',
 		'search'    => log_project_search_text( $id ),
 	];
 	return implode( ' ', array_map( static fn( $k, $v ) => sprintf( 'data-%s="%s"', $k, esc_attr( $v ) ), array_keys( $data ), $data ) );

@@ -25,9 +25,10 @@
 .pc-house { --c: color-mix(in srgb, var(--night-ink) 34%, var(--night)); fill: var(--night); stroke: var(--c); stroke-linejoin: round; }
 .pc-floors { stroke: var(--works); opacity: 0; }
 circle.pc-house, circle.pc-house + * { stroke-linecap: round; }
-.pc-ground, .pc-bound { stroke: color-mix(in srgb, var(--night-ink) 30%, var(--night)); stroke-dasharray: var(--dash) var(--dash-gap); }
+.pc-ground, .pc-bound { stroke: color-mix(in srgb, var(--night-ink) 30%, var(--night)); }
+.pc-axes { stroke: transparent; }
 .pc-way { stroke: color-mix(in srgb, var(--night-ink) 20%, var(--night)); }
-.pc-plan .pc-house, .pc-ground, .pc-bound, .pc-way { transition: stroke var(--t-land) var(--ease-out), fill var(--t-land) var(--ease-out); }
+.pc-plan .pc-house, .pc-ground, .pc-bound, .pc-way, .pc-axes { transition: stroke var(--t-land) var(--ease-out), fill var(--t-land) var(--ease-out); }
 .pc-floors { transition: opacity var(--t-land) var(--ease-out); }
 .pc-plan.is-on, .pc-plan.is-on .pc-house { stroke: var(--works); }
 .pc-plan.is-on .pc-house { fill: color-mix(in srgb, var(--works) 9%, var(--night)); }

@@ -26,35 +26,64 @@ $legal = array_filter( [
 			</div>
 		<?php endif; ?>
 
-		<?php // The destination board: every level-2 page as a row of the last guide sign, with what lies down each road. ?>
-		<nav class="site-footer__board" aria-labelledby="footer-board-label">
-			<p class="site-footer__ask" id="footer-board-label">לאן עכשיו?</p>
-			<ul>
-				<?php $distances = log_nav_distances(); foreach ( log_nav_items() as $i => [ $label, $url ] ) : ?>
-					<li><a href="<?php echo esc_url( $url ); ?>"><?php echo log_route_shield( $i + 1 ); ?><span class="site-footer__dest"><?php echo esc_html( $label ); ?></span><span class="site-footer__dist"><?php echo esc_html( $distances[ $i ] ?? '' ); ?></span></a></li>
-				<?php endforeach; ?>
-			</ul>
-		</nav>
-
-		<div class="site-footer__side">
-			<div class="site-footer__brand">
-				<?php get_template_part( 'template-parts/logo', null, [ 'variant' => 'night' ] ); ?>
-				<p class="site-footer__line"><?php echo esc_html( log_text( 'footer_line', 'מתכננים. מחברים. מובילים.', 'option' ) ); ?></p>
-			</div>
-			<?php if ( ! is_page( 'contact' ) ) : // that page has just said all of this ?>
-			<?php if ( $offices = log_offices() ) : ?>
-				<div class="site-footer__offices">
-					<?php foreach ( $offices as $office ) { get_template_part( 'template-parts/office', null, $office ); } ?>
+		<?php
+		// One board in two columns, on one set of rows (pages.css), so every hair on the start side goes on, on the same
+		// height, on the end side: where the site goes, and where LOG is. A row says one thing, and what it is at its end.
+		$nav     = log_nav_items();
+		$reach   = [];
+		$contact = is_page( 'contact' ); // that page has just said all of this
+		if ( ! $contact ) {
+			$offices = log_offices();
+			foreach ( $offices as $o ) {
+				$map = $o['nav'] ?: ( $o['address'] ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $o['address'] ) : '' );
+				if ( $o['address'] ) { // the city is part of an address; where LOG wrote only a street, it is added
+					$city    = str_contains( $o['address'], $o['name'] ) ? $o['address'] : $o['address'] . ', ' . $o['name'];
+					$reach[] = [ '<span>' . esc_html( $city ) . '</span>', $map ? '<a class="office__nav" href="' . esc_url( $map ) . '" rel="noopener" target="_blank" aria-label="' . esc_attr( 'ניווט אל ' . $city . ', נפתח בחלון חדש' ) . '">ניווט</a>' : '' ];
+				}
+				if ( $o['phone'] ) {
+					$reach[] = [ '<a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $o['phone'] ) ) . '"><bdi>' . esc_html( $o['phone'] ) . '</bdi></a>', 'טלפון' ];
+				}
+			}
+			ob_start();
+			get_template_part( 'template-parts/social' );
+			$social = trim( ob_get_clean() );
+			$email  = log_option( 'email' );
+			$mail   = $email ? '<a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a>' : '';
+			if ( $mail && $social && count( $offices ) > 1 ) { // two offices fill the board: the mail and the networks share a row
+				$reach[] = [ $mail, $social ];
+			} else {
+				if ( $mail ) { $reach[] = [ $mail, 'מייל' ]; }
+				if ( $social ) { $reach[] = [ $social, 'ברשתות' ]; }
+			}
+		}
+		?>
+		<div class="site-footer__board" style="--rows:<?php echo count( $nav ); ?>;--used:<?php echo count( $reach ); ?>">
+			<nav class="site-footer__col" aria-labelledby="footer-board-label">
+				<p class="site-footer__ask" id="footer-board-label">לאן עכשיו?</p>
+				<ul>
+					<?php $distances = log_nav_distances(); foreach ( $nav as $i => [ $label, $url ] ) : ?>
+						<li><a class="site-footer__row" href="<?php echo esc_url( $url ); ?>"><?php echo log_route_shield( $i + 1 ); ?><span class="site-footer__dest"><?php echo esc_html( $label ); ?></span><span class="site-footer__what"><?php echo esc_html( $distances[ $i ] ?? '' ); ?></span></a></li>
+					<?php endforeach; ?>
+				</ul>
+			</nav>
+			<div class="site-footer__col site-footer__col--us">
+				<?php if ( $reach ) : ?>
+					<p class="site-footer__ask">איפה אנחנו?</p>
+					<ul>
+						<?php foreach ( $reach as [ $say, $what ] ) : // escaped above ?>
+							<li class="site-footer__row"><?php echo $say; ?><?php echo str_starts_with( $what, '<' ) ? $what : '<span class="site-footer__what">' . $what . '</span>'; ?></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+				<div class="site-footer__brand">
+					<?php get_template_part( 'template-parts/logo', null, [ 'variant' => 'night' ] ); ?>
+					<p class="site-footer__line"><?php echo esc_html( log_text( 'footer_line', 'מתכננים. מחברים. מובילים.', 'option' ) ); ?></p>
 				</div>
-			<?php endif; ?>
-			<div class="site-footer__contact">
-				<?php if ( $email = log_option( 'email' ) ) : ?><a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a><?php endif; ?>
-				<?php get_template_part( 'template-parts/social' ); ?>
 			</div>
-			<?php endif; ?>
 		</div>
 
-		<?php echo log_line( 'solid', [ 'class' => 'site-footer__end' ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_line() ?>
+		<?php // It stands still: at the very foot of the page there may be no scroll left to draw it with. ?>
+		<?php echo log_line( 'solid', [ 'class' => 'site-footer__end', 'draw' => '' ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_line() ?>
 		<nav class="site-footer__nav" aria-label="מדיניות ונגישות">
 			<ul class="site-footer__list">
 				<?php foreach ( $legal as $label => $p ) : ?><li><a href="<?php echo esc_url( get_permalink( $p ) ); ?>"><?php echo esc_html( $label ); ?></a></li><?php endforeach; ?>

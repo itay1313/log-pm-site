@@ -1,5 +1,5 @@
 /**
- * One plan, shown the way "how we work" shows its plan: the city goes quiet, the boundary draws itself dashed, the ground
+ * One plan, shown the way "how we work" shows its plan: the city goes quiet, the boundary draws itself, the ground
  * takes its colour and the houses inside rise in the light. The big map (map3d.js) and a project's own page
  * (project-map.js) lay a plan out through here, so the two can't drift apart.
  */

@@ -141,7 +141,7 @@ function stageLine(root, tl = gsap.timeline(), at = 0) {
 
 const PICTURES = '.card__media, .news__media, .opener-hang__media, .offices__item, .gallery__grid figure';
 const ROWS = '.domain, .jobs__item, .expertise li, .values__item, .process li, .results li, .knowledge-list li, .national__list li, .facts > div, .numbers > div, .project__numbers > div, .timeline li, .office, .partners li';
-const WORDS = '.site-main .section__lede, .site-main .link-more, .site-main .section__prose, .story-block, .link-row, .section > .container > .btn, .card__body, .site-footer__board li';
+const WORDS = '.site-main .section__lede, .site-main .link-more, .site-main .section__prose, .story-block, .link-row, .section > .container > .btn, .card__body, .site-footer__col > ul > li';
 
 function sections() {
   for (const h of document.querySelectorAll('.site-main .section__title, .site-main .section h2:not(.section__title), .featured__title, .national__title')) {

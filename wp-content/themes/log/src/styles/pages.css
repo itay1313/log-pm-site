@@ -655,16 +655,18 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 
 /*
  * The end of the road, set like the openers. "Let's talk" stands on a thin line that runs from one edge of the window
- * to the other. Under it, on the page's own two columns, the level-2 pages as rows between hairs (number, name, what
- * lies down that road), asked "לאן עכשיו?" the way the home map asks "לאן?", and LOG's offices beside them. The
+ * to the other. Under it, on the page's own two columns and on one set of rows, the level-2 pages (number, name, what
+ * lies down that road), asked "לאן עכשיו?" the way the home map asks "לאן?", and where LOG is. A hair on one side meets
+ * the hair on the other at the same height (LOG, 28.12.2026). The
  * page's last orange dot sits where the hair between the columns meets the line.
  */
-.site-footer { position: relative; overflow: clip; padding-block: 0 calc(clamp(3rem, 6vw, 5rem) - 2rem); } /* the small print has the same air under it as over it */
+.site-footer { position: relative; overflow: clip; padding-block: 0 2rem; } /* the small print has the same air under it as over it */
 .site-footer a:not(.btn) { color: var(--legend); }
 .site-footer__inner {
   --g: var(--col-g);
   width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto;
-  display: grid; grid-template-columns: minmax(0, 1fr) var(--third); column-gap: var(--g); row-gap: clamp(3rem, 6vw, 5rem);
+  --gap-foot: clamp(3rem, 5vw, 4.5rem);
+  display: grid; grid-template-columns: minmax(0, 1fr); /* bounded: the junction is as wide as the window, and Safari grew the column to it */
 }
 
 .site-footer__lead { grid-column: 1 / -1; padding-top: clamp(96px, 13vw, 200px); }
@@ -681,53 +683,57 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
   width: 100vw; margin-inline: calc(50% - 50vw);
 }
 .site-footer__junction .ln__x { display: none; }
-.site-footer__board::after { content: ''; position: absolute; top: calc(-1 * clamp(3rem, 6vw, 5rem)); bottom: 0; inset-inline-end: calc(var(--g) / -2); width: var(--rule-w); background: var(--hair); }
+.site-footer__board::after { content: ''; position: absolute; top: calc(-1 * var(--gap-foot)); bottom: 0; inset-inline-end: calc(var(--third) + var(--g) / 2); width: var(--rule-w); background: var(--hair); }
 /* The contact page is the talk itself: no call, so no line over nothing. */
-.site-footer:not(:has(.site-footer__lead)) .site-footer__inner { padding-top: var(--gap-section); }
+.site-footer:not(:has(.site-footer__lead)) .site-footer__board { margin-top: var(--gap-section); }
 .site-footer:not(:has(.site-footer__lead)) .site-footer__board::after { display: none; }
-.site-footer:not(:has(.site-footer__lead)) .site-footer__side { align-self: start; }
+.site-footer:not(:has(.site-footer__lead)) .site-footer__brand { align-self: start; }
 
-/* The destinations: six rows between hairs under one thin line */
-.site-footer__board { position: relative; align-self: start; }
-.site-footer__ask { margin: 0 0 1rem; color: var(--legend-muted); font: var(--type-legend); }
-.site-footer__board ul { display: grid; }
-.site-footer__board li:last-child { border-bottom: 0; }
-.site-footer__board li { border-bottom: var(--rule-w) solid var(--hair); }
-.site-footer__board a {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 1rem;
-  padding: clamp(.8rem, 1.4vw, 1.1rem) 0; text-decoration: none;
+/* The board: a row for the two questions and a row for every page, shared by both columns. */
+.site-footer__board {
+  --row: clamp(3.75rem, 4.8vw, 4.5rem);
+  position: relative; margin-top: var(--gap-foot); display: grid; grid-template-columns: minmax(0, 1fr) var(--third); grid-template-rows: auto repeat(var(--rows), minmax(var(--row), auto)); column-gap: var(--g);
 }
+.site-footer__col { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
+.site-footer__col > ul { display: grid; grid-row: 2 / span var(--rows); grid-template-rows: subgrid; }
+.site-footer__col--us > ul { grid-row: 2 / span var(--used); }
+.site-footer__ask { margin: 0; padding-bottom: .5rem; color: var(--legend-muted); font: var(--type-legend); }
+.site-footer__col > ul > li { min-width: 0; border-bottom: var(--rule-w) solid var(--hair); }
+.site-footer__col:not(.site-footer__col--us) > ul > li:last-child { border-bottom: 0; }
+.site-footer__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--row); font: var(--type-name); text-decoration: none; }
+a.site-footer__row { height: 100%; }
+li.site-footer__row { color: var(--legend); text-wrap: balance; }
+.site-footer__row > a:not(.office__nav) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.site-footer__row a:not(.office__nav, .social a):is(:hover, :focus-visible) { color: var(--works); }
+.site-footer__row .office__nav { flex: none; margin: 0; }
+.site-footer__row .social { margin-block: 0; gap: .25rem; }
+.site-footer__row > .social:last-child { margin-inline: 0 -8px; }
 .site-footer__board .shield { margin: 0; color: var(--legend-muted); } /* grey, as in the menu: the footer's orange is the junction's dot */
-.site-footer__dest { font: var(--type-h4); letter-spacing: var(--track-heading); }
-.site-footer__dist { font: var(--type-label); color: var(--legend-muted); font-variant-numeric: tabular-nums; text-align: end; }
+.site-footer__dest { flex: 1; white-space: nowrap; font: var(--type-h4); letter-spacing: var(--track-heading); }
+.site-footer__what { font: var(--type-label); color: var(--legend-muted); font-variant-numeric: tabular-nums; text-align: end; text-wrap: balance; }
 
-/* Beside the board */
-.site-footer__side { display: grid; align-self: end; align-content: end; gap: 2rem; }
-.site-footer .logo { --logo-w: 8.5rem; }
-.site-footer__line { margin: .9rem 0 0; font: var(--type-name); color: var(--legend-muted); max-width: 22ch; }
-.site-footer__offices { display: grid; gap: 1.25rem; } /* the same air over the line between them as under it */
-.site-footer .office { border-top-color: var(--hair); color: var(--legend); }
-.site-footer .office__address, .site-footer__copy { color: var(--legend-muted); }
-.site-footer__contact { display: grid; gap: .5rem; font: var(--type-name); }
-.site-footer__contact:not(:has(a)) { display: none; }
+/* LOG signs at the foot of its own column, in the rows its details leave. */
+.site-footer__brand { grid-row: calc(var(--used) + 2) / -1; align-self: end; padding-block: 1.25rem .9rem; }
+.site-footer .logo { --logo-w: 7.5rem; }
+.site-footer__line { margin: .75rem 0 0; font: var(--type-name); color: var(--legend-muted); }
 
 /* One thin line closes the footer over the small print. It is grey: the footer's orange is the junction's dot. */
-.site-footer__end { --ln-c: var(--hair); grid-column: 1 / -1; margin-bottom: -2rem; }
+.site-footer__end { --ln-c: var(--hair); margin-top: var(--gap-foot); }
 .site-footer__list { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
-.site-footer__list a, .site-footer .link-button { font: var(--type-legend); text-decoration: none; }
+.site-footer__list a, .site-footer .link-button { color: var(--legend); font: var(--type-legend); text-decoration: none; }
 .site-footer__list a:hover, .site-footer .link-button:hover { color: var(--works); }
-.site-footer__copy { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0; font-size: var(--fs-small); }
+.site-footer__copy { color: var(--legend-muted); display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0; font-size: var(--fs-small); }
 .site-footer__credit a { color: var(--legend); font-weight: var(--fw-medium); }
 .site-footer__credit a:hover, .site-footer__credit a:focus-visible { color: var(--works); }
-.site-footer__nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.site-footer__nav { margin-top: 1.75rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem; }
 
 @media (max-width: 900px) {
   .site-footer { padding-bottom: calc(2.25rem + 58px + env(safe-area-inset-bottom)); } /* room for the lane bar */
-  .site-footer__inner { grid-template-columns: minmax(0, 1fr); }
+  .site-footer__board { --row: 3.75rem; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 2.75rem; }
+  .site-footer__col, .site-footer__col > ul { grid-row: auto !important; grid-template-rows: none; }
+  .site-footer__brand { grid-row: auto; padding-block: 2.5rem 0; }
   .site-footer__junction .ln__dot, .site-footer__board::after { display: none; }
   .site-footer__junction { --x: 0px; --line-fade: 46vw; }
-  .site-footer__board a { grid-template-columns: auto minmax(0, 1fr); row-gap: .2rem; }
-  .site-footer__dist { grid-column: 2; grid-row: 2; text-align: start; }
 }
 
 /* A finger needs 44px. On a touch screen the small links get it as room round the word; the word itself stays. */
@@ -736,7 +742,6 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
   :is(.office a, .results__title, .site-footer__list a, .site-footer .link-button, .site-header__logo) { display: inline-flex; align-items: center; }
   .check { align-items: center; }
   .office { gap: 0; }
-  .site-footer__offices { gap: .6rem; }
   .office__address { margin-bottom: .35rem; }
   .link-more { margin-top: 1.25rem; }
   .site-footer__list { row-gap: 0; }

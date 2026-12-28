@@ -71,10 +71,12 @@ $distances = log_nav_distances();
 
 			<div class="gantry__foot">
 				<?php get_search_form(); ?>
+				<div class="gantry__reach">
 				<?php foreach ( log_offices() as $office ) : if ( ! $office['phone'] ) { continue; } ?>
 					<a href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $office['phone'] ) ); ?>" aria-label="<?php echo esc_attr( $office['name'] . ' ' . $office['phone'] ); ?>"><bdi><?php echo esc_html( $office['phone'] ); ?></bdi></a>
 				<?php endforeach; ?>
 				<?php if ( $email = log_option( 'email' ) ) : ?><a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a><?php endif; ?>
+				</div>
 			</div>
 		</div>
 	</div>
