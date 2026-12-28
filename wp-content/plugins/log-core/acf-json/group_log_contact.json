@@ -22,7 +22,8 @@
 
     { "key": "field_ls_tab_networks", "label": "רשתות", "name": "", "type": "tab" },
     { "key": "field_ls_instagram", "label": "Instagram", "name": "instagram", "type": "url", "default_value": "https://www.instagram.com/log_projectmanagement/", "wrapper": { "width": "33" } },
-    { "key": "field_ls_linkedin", "label": "LinkedIn", "name": "linkedin", "type": "url", "default_value": "https://www.linkedin.com/company/88468550/", "wrapper": { "width": "33" } }
+    { "key": "field_ls_linkedin", "label": "LinkedIn", "name": "linkedin", "type": "url", "default_value": "https://www.linkedin.com/company/88468550/", "wrapper": { "width": "33" } },
+    { "key": "field_ls_facebook", "label": "Facebook", "name": "facebook", "type": "url", "default_value": "https://www.facebook.com/profile.php?id=61576766031612", "wrapper": { "width": "33" } }
   ],
   "location": [[{ "param": "options_page", "operator": "==", "value": "log-contact" }]],
   "active": true

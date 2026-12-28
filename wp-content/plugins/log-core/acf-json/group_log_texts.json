@@ -48,9 +48,7 @@
     { "key": "field_lt_header_cta", "label": "הזמנה לשיחה (בתפריט ובפוטר)", "name": "header_cta", "type": "text", "wrapper": { "width": "50" }, "default_value": "בואו נדבר" },
     { "key": "field_lt_footer_line", "label": "משפט בתחתית", "name": "footer_line", "type": "text", "wrapper": { "width": "50" }, "default_value": "מתכננים. מחברים. מובילים." },
     { "key": "field_lt_twin_projects", "label": "כפתור צמוד · ניהול פרויקטים", "name": "twin_projects", "type": "text", "wrapper": { "width": "50" }, "default_value": "ניהול פרויקטים" },
-    { "key": "field_lt_twin_projects_line", "label": "כפתור צמוד · ניהול פרויקטים · משפט", "name": "twin_projects_line", "type": "text", "instructions": "משפט קצר. לא מוצג בטלפון.", "wrapper": { "width": "50" }, "default_value": "תכנון וניהול ברמת הרשות והמתחם" },
     { "key": "field_lt_twin_control", "label": "כפתור צמוד · חברת הבקרה", "name": "twin_control", "type": "text", "wrapper": { "width": "50" }, "default_value": "חברת הבקרה" },
-    { "key": "field_lt_twin_control_line", "label": "כפתור צמוד · חברת הבקרה · משפט", "name": "twin_control_line", "type": "text", "instructions": "משפט קצר. לא מוצג בטלפון.", "wrapper": { "width": "50" }, "default_value": "הבקרה הלאומית בהתחדשות עירונית" },
     { "key": "field_lt_cookie_text", "label": "באנר עוגיות · טקסט", "name": "cookie_text", "type": "text", "default_value": "אנחנו משתמשים בעוגיות מדידה כדי להבין איך משתמשים באתר. הן נטענות רק אם תאשרו." }
   ],
   "location": [[{ "param": "options_page", "operator": "==", "value": "log-texts" }]],
