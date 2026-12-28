@@ -64,8 +64,7 @@ html.drive-on .sheet-cross__dot {
 }
 html.drive-on .drive-country .section__prose { display: grid; max-width: 34rem; font-size: var(--fs-lead); line-height: 1.55; }
 html.drive-on .drive-country .section__prose p { grid-area: 1 / 1; margin: 0; will-change: opacity, transform; }
-html.drive-on .drive-country .link-row { margin-top: 1.6rem; gap: .75rem 2.25rem; }
-html.drive-on .drive-country .link-row a { font-size: var(--fs-base); }
+html.drive-on .drive-country .link-row { margin-top: 1.6rem; }
 /* The figures stand under the line past its dot: no rule of their own. */
 html.drive-on .drive-figures { display: flex; justify-content: flex-start; align-items: flex-start; gap: clamp(1.5rem, 3vw, 3rem); align-self: start; }
 html.drive-on .drive-figures > div { min-width: 0; padding-top: .2rem; border-top: 0; gap: .5rem; }
@@ -100,7 +99,7 @@ html.drive-on .drive-country__inner::before {
   html.drive-on .sheet-cross__h { --x: 0px; --line-fade: 46vw; }
   html.drive-on .sheet-cross__v, html.drive-on .sheet-cross__dot { display: none; }
   html.drive-on .drive-country .section__prose { font-size: var(--fs-base); }
-  html.drive-on .drive-country .link-row { margin-top: 1rem; gap: .5rem 1.5rem; }
+  html.drive-on .drive-country .link-row { margin-top: 1rem; gap: .5rem; }
   html.drive-on .drive-figures { display: grid; padding-top: .9rem; border-top: var(--rule-w) solid var(--hair); }
   html.drive-on .drive-country__inner::before {
     background:

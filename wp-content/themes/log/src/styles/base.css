@@ -85,8 +85,7 @@ h3 { font-size: var(--fs-title); font-weight: var(--fw-medium); letter-spacing: 
 b, strong { font-weight: var(--fw-medium); }
 small, sub, sup { font-size: var(--fs-small); }
 p { margin: 0 0 1em; text-wrap: pretty; }
-a { color: inherit; text-decoration-thickness: var(--line-w); text-underline-offset: .24em; }
-a:hover { text-decoration-color: var(--works); }
+a { color: inherit; text-decoration: none; }
 img, video { max-width: 100%; height: auto; display: block; }
 dl, ul, ol { margin: 0; padding: 0; }
 li { list-style: none; }
@@ -125,19 +124,17 @@ dd, .num, [data-count], .tnum { font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------------ links */
 
-/* A link says so with the thin line under its words, faint at rest and orange when you point at it. There are no arrows
-   anywhere on the site (LOG, 27.12.2026: "not in our language"). A row that leads somewhere has its own hairs (pages.css). */
-.link-more, .link-row a, .back-link, .office__nav, .card__map, .plan__cta {
-  display: inline-flex; align-items: center; font-family: var(--font-display); font-weight: var(--fw-medium); color: inherit;
-  text-decoration: underline; text-decoration-thickness: var(--line-w); text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); text-underline-offset: .38em; transition: text-decoration-color var(--t-touch);
-}
-:is(.link-more, .link-row a, .back-link, .office__nav, .card__map):is(:hover, :focus-visible), .plan:is(:hover, :focus-visible) .plan__cta { text-decoration-color: var(--works); }
-.link-more { margin-top: 1.75rem; font-size: var(--fs-lead); }
-.link-row { display: flex; flex-wrap: wrap; gap: .9rem 2.5rem; margin: 2.25rem 0 0; }
-.link-row a { font-size: var(--fs-lead); }
-.link-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: var(--line-w); text-underline-offset: .24em; }
-.back-link { font-size: var(--fs-base); color: var(--legend-muted); margin-bottom: 1.5rem; }
-.back-link--light { color: var(--legend-muted); }
+/*
+ * No line under a word that is pressed, and none that turns orange (LOG, 28.12.2026). A way onward that stands alone is a
+ * small button of clear glass (.link-more and its family, buttons.css). A link inside a sentence is an orange word, a weight
+ * heavier than the sentence. A name in a list is plain, and turns orange under the pointer.
+ */
+:where(main p:not(.link-row), .prose li, .section__prose, .check, .cookie-banner__text) a:not([class]), .link-button, .form__context-clear, .filters__clear, .finder__reset { color: var(--works-deep); font-weight: var(--fw-medium); transition: color var(--t-touch); }
+:where(main p:not(.link-row), .prose li, .section__prose, .check, .cookie-banner__text) a:not([class]):hover, :is(.link-button, .form__context-clear, .filters__clear, .finder__reset):hover { color: var(--ink); }
+:is(.link-button, .form__context-clear, .filters__clear, .finder__reset) { padding: 0; border: 0; background: none; font: inherit; font-weight: var(--fw-medium); cursor: pointer; }
+.link-more { margin-top: 1.75rem; }
+.link-row { display: flex; flex-wrap: wrap; gap: .5rem; margin: 2.25rem 0 0; }
+.back-link { margin-bottom: 1.5rem; }
 
 /* ------------------------------------------------------------------ fields */
 
@@ -242,7 +239,7 @@ html:dir(ltr) .field::after { transform-origin: 0 50%; }
 .form__error { color: var(--danger); margin: .75rem 0; }
 .form__success { font: var(--type-title); padding: 1.25rem 0; border-top: var(--line-w) solid var(--rule); }
 .form__context { color: var(--slate); margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: var(--rule-w) solid var(--rule); }
-.form__context-clear { font: inherit; font-size: var(--fs-small); color: var(--slate); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; margin-inline-start: .5rem; }
+.form__context-clear { font-size: var(--fs-small); margin-inline-start: .5rem; }
 .form > button[type=submit] { margin-top: .75rem; }
 .notice { padding: 1.1rem 0; border-top: var(--line-w) solid var(--rule); font: var(--type-title); }
 
