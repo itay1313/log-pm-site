@@ -85,8 +85,8 @@ $glyph = [
 				<?php echo log_line( 'dot', [ 'draw' => '' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				<div class="bk-sig__foot">
 					<div class="bk-sig__contact">
-						<u>רח' הארבעה 18 א', תל אביב-יפו</u>
-						<p><span><small>נייד</small><bdi>050-0000000</bdi></span><u><bdi>log-pm.co.il</bdi></u></p>
+						<span>רח' הארבעה 18 א', תל אביב-יפו</span>
+						<p><span><small>נייד</small><bdi>050-0000000</bdi></span><span><bdi>log-pm.co.il</bdi></span></p>
 						<span class="bk-sig__cta">למשרות הפתוחות</span>
 					</div>
 					<?php echo log_logo( [ 'variant' => 'color', 'tagline' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
@@ -99,7 +99,7 @@ $glyph = [
 	log_bk_rules( [
 		[ 'אותו תוכן', 'ברכה, שם, תפקיד, כתובת, טלפון, אתר, לוגו וכפתור למשרות. כמו היום, בסדר של השפה.' ],
 		[ 'קו ונקודה', 'שם ותפקיד מעל קו דק שנגמר בנקודה כתומה. זה הכתום היחיד בחתימה, חוץ מהלוגו.' ],
-		[ 'פרטים', 'כתובת, טלפון ואתר בשתי שורות קצרות. הכתובת והאתר הם קישורים.' ],
+		[ 'פרטים', 'כתובת, טלפון ואתר בשתי שורות קצרות. הכתובת והאתר הם קישורים, בלי קו מתחת למילים.' ],
 		[ 'משרות', 'כפתור קפסולה באספלט עם טקסט בהיר, במקום הסגול.' ],
 		[ 'במייל', 'רוחב 600. הכול טקסט חוץ מהלוגו, כדי שייקרא גם כשתמונות חסומות. Assistant, ואם אין אותו, Arial.' ],
 	] );

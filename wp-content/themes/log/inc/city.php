@@ -3,7 +3,7 @@
  * The city in lines: the home map's look (src/hero/scene.js) as a drawing, for places where the 3D map can't go:
  * the brand book, its PDF, a page without WebGL. Navy volumes, the orange line on their corners and roof, roads as
  * thin lines that run to the edge, and on top of it a plan the way the map draws one: an orange plate under a
- * dashed boundary, with its dimensions and its area.
+ * whole thin boundary, with its dimensions and its area.
  *
  * The city is made up, from a seed, so it is the same drawing on every load. The plan's numbers are not made up:
  * its lengths and its area are measured from the drawing itself.

@@ -36,8 +36,9 @@
     var(--k-shade);
   transition: scale var(--t-touch) var(--ease-out), box-shadow var(--t-touch);
 }
-/* On night grounds, and on anything that lies on a photograph, the legend is white and the glass is lit from its rim. */
-:is(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .bk-night, body:is(.is-control, .post-type-archive-log_project, .single-log_project)) :is(.btn, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .search-form),
+/* On night grounds, and on anything that lies on a photograph, the legend is white and the glass is lit from its rim.
+   :where(), so the ground adds no weight and the primary's stronger rim and the pointer's whole one still win. */
+:where(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .bk-night, .bk-buttons__ground--place, body:is(.is-control, .post-type-archive-log_project, .single-log_project)) :is(.btn, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .search-form),
 :is(.hero-area, .hero-zoom, .hero-compass) {
   --k-line: var(--night-ink);
   --k-edge: color-mix(in srgb, var(--k-line) 17%, transparent);
