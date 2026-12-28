@@ -30,6 +30,6 @@ export function showCredit(map) {
 
 /** The word that the blocks on the open plan are an illustration: there only while they are. */
 export function showNote(map, on) {
-  const el = map.querySelector('.map-note') || map.parentElement.querySelector('.map-note');
-  if (el) el.hidden = !on;
+  const own = map.querySelectorAll('.map-note'); // the big map has two: beside the i, and with the words where they cover it
+  for (const el of own.length ? own : map.parentElement.querySelectorAll('.map-note')) el.hidden = !on;
 }

@@ -192,7 +192,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     const about = [p.domainName, ...place].filter(Boolean).join(' · ');
     const facts = [[p.units, 'יחידות דיור', ''], [p.dunam, 'שטח', ' דונם'], [p.sqm, 'תעסוקה ומסחר', ' מ"ר']].filter(([n]) => n).slice(0, 2);
     const label = String(p.stageLabel || ''), [count, stage] = label.includes(' · ') ? label.split(' · ') : ['שלב', label];
-    return `${back}
+    return `<p class="map-note map-note--words" hidden>הבינוי להמחשה</p>${back}
       <h2 class="hero-focus__title">${nameLines(p.title)}</h2>
       ${about ? `<p class="hero-focus__meta">${esc(about)}</p>` : ''}
       <dl class="facts hero-focus__facts">
