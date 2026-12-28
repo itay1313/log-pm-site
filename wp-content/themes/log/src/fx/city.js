@@ -13,7 +13,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const fmt = new Intl.NumberFormat('he-IL');
-const NS = 'http://www.w3.org/2000/svg';
 
 /**
  * Every house as its three ground corners and its height on the page, read back from the walls' path. Read once
@@ -82,23 +81,11 @@ export function cityRise(svg, { from = [0.5, 0.62], duration = 2.6, scrub = fals
   const bound = svg.querySelector('.cty__bound');
   if (bound) {
     const at = list.length ? duration * 0.45 : 0;
-    // The boundary is dashed, so it can't draw itself by its own dashes: a solid copy of it, drawn, is its mask.
-    const id = `cty-draw-${Math.random().toString(36).slice(2, 8)}`;
-    const mask = document.createElementNS(NS, 'mask');
-    mask.id = id;
-    mask.setAttribute('maskUnits', 'userSpaceOnUse');
-    for (const k of ['x', 'y', 'width', 'height']) mask.setAttribute(k, box[k]);
-    const pen = bound.cloneNode();
-    pen.removeAttribute('class');
-    pen.setAttribute('pathLength', '1');
-    Object.assign(pen.style, { fill: 'none', stroke: 'white', strokeWidth: 8, strokeDasharray: 1, strokeDashoffset: 1 }); // the mask's pen
-    mask.appendChild(pen);
-    svg.appendChild(mask);
-    bound.setAttribute('mask', `url(#${id})`);
-    const unmask = () => { bound.removeAttribute('mask'); mask.remove(); };
-    restore.push(unmask);
-    // Tied to the scroll the pen can be taken back, so the mask stays until undo().
-    tl.to(pen, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', onComplete: scrub ? undefined : unmask }, at);
+    // Tied to the scroll it can be taken back, so its dash stays until undo().
+    const undraw = () => { bound.removeAttribute('pathLength'); bound.style.strokeDasharray = bound.style.strokeDashoffset = ''; };
+    bound.setAttribute('pathLength', '1');
+    restore.push(undraw);
+    tl.fromTo(bound, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', onComplete: scrub ? undefined : undraw }, at);
 
     const plate = svg.querySelector('.cty__plate');
     if (plate) tl.from(plate, { fillOpacity: 0, duration: 1.1, ease: 'power2.out' }, at + 0.9);

@@ -41,11 +41,11 @@
 .cty .b--ghost .r { fill: var(--works-light); fill-opacity: .34; stroke: var(--works-light); }
 .cty .b--ghost .f { stroke: var(--works); stroke-width: .6; opacity: .55; }
 
-/* A plan: a faint orange ground with its own streets showing through, inside a quiet dashed boundary (what isn't
-   built yet) that has one dot, at its first corner. */
+/* A plan: a faint orange ground with its own streets showing through, inside its boundary: one thin whole
+   line, never dashes (LOG, 28.12.2026), with one dot at its first corner. */
 .cty__plate { fill: var(--works); fill-opacity: .08; }
 .cty__streets, .cty__rounds { fill: none; stroke: var(--night-ink); stroke-opacity: .22; stroke-width: 1; }
-.cty__bound { fill: none; stroke: var(--works); stroke-opacity: .85; stroke-width: 1; stroke-dasharray: 6 6; }
+.cty__bound { fill: none; stroke: var(--works); stroke-opacity: .85; stroke-width: 1; }
 .cty__bound-dot { fill: var(--works); }
 
 /* Its dimensions: a thin light line with square ends; the lengths and the area sit on glass chips, so they read
