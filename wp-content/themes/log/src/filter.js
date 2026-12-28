@@ -3,9 +3,9 @@
  * One value per filter, or all. Free text matches what the server wrote into data-search (log_project_search_text()).
  */
 
-/** The bar's three filters, then the two only a link can bring (?domain= from the home page's street signs). */
+/** The bar's three filters, then the three only a link can bring (?domain= and ?area= from the home page's practice areas). */
 export const PICKS = ['type', 'stage', 'client'];
-export const TAGS = ['domain', 'authority'];
+export const TAGS = ['domain', 'authority', 'area'];
 export const FILTERS = [...PICKS, ...TAGS];
 
 /** Lower-case, no niqqud, no geresh/gershayim or quotes, single spaces. */

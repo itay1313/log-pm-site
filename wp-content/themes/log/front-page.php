@@ -21,8 +21,20 @@ foreach ( log_public_projects() as $p ) {
 		$domain_counts[ $slug ] = ( $domain_counts[ $slug ] ?? 0 ) + 1;
 	}
 }
-$domains = array_filter( log_ordered_terms( 'log_domain' ), static fn( $t ) => ! empty( $domain_counts[ $t->slug ] ) );
-$has_domains = (bool) $domains;
+// The rows count what the visitor finds behind them.
+$areas = [];
+foreach ( log_ordered_terms( 'log_domain' ) as $t ) {
+	if ( ! empty( $domain_counts[ $t->slug ] ) ) {
+		$areas[] = [ 'key' => $t->slug, 'name' => $t->name, 'line' => log_field( 'sentence', 'term_' . $t->term_id ), 'count' => $domain_counts[ $t->slug ], 'param' => 'domain' ];
+	}
+}
+// The strategic plans are a group on the map by their plan type, whether or not the editor filed them under an area
+// (log_project_map_area()). With no area of their own they still have their row, and it counts what the map's button shows.
+$strategic = array_filter( log_public_projects(), static fn( $p ) => 'strategic' === log_project_map_area( $p->ID, log_first_term( $p->ID, 'log_domain' ) ) );
+if ( $strategic && ! array_filter( $strategic, static fn( $p ) => (bool) log_first_term( $p->ID, 'log_domain' ) ) ) {
+	$areas[] = [ 'key' => 'strategic', 'name' => log_map_areas()['strategic'], 'line' => '', 'count' => count( $strategic ), 'param' => 'area' ];
+}
+$has_domains = (bool) $areas;
 ?>
 <?php
 // The drive: the map stays pinned behind the first chapter and the scroll moves its camera (src/home/drive.js).
@@ -114,7 +126,7 @@ $drive_project = (int) log_field( 'drive_project' );
 <?php
 // The practice areas (src/home/areas.js, areas.css): the rows on the start third, and on the other two a town in the thin
 // line with a plan in it for every area (inc/planned-city.php). The plan of the row at hand is the orange one.
-if ( $domains ) : ?>
+if ( $areas ) : ?>
 <section class="section section--domains areas" data-section="domains" aria-labelledby="domains-title">
 	<div class="container areas__inner">
 		<div class="areas__words">
@@ -123,12 +135,12 @@ if ( $domains ) : ?>
 		</div>
 		<div class="areas__city"><?php echo log_planned_city(); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_planned_city() ?></div>
 		<ul class="domains">
-			<?php foreach ( $domains as $d ) : ?>
-				<li class="domain" data-area="<?php echo esc_attr( $d->slug ); ?>">
-					<a class="domain__link" href="<?php echo esc_url( add_query_arg( 'domain', $d->slug, $projects_url ) ); ?>">
-						<h3 class="domain__name"><?php echo esc_html( $d->name ); ?></h3>
-						<?php if ( $line = log_field( 'sentence', 'term_' . $d->term_id ) ) : ?><p class="domain__line"><?php echo esc_html( $line ); ?></p><?php endif; ?>
-						<p class="domain__count"><?php echo $domain_counts[ $d->slug ] === 1 ? 'פרויקט אחד' : esc_html( sprintf( '%s פרויקטים', number_format_i18n( $domain_counts[ $d->slug ] ) ) ); ?></p>
+			<?php foreach ( $areas as $a ) : ?>
+				<li class="domain" data-area="<?php echo esc_attr( $a['key'] ); ?>">
+					<a class="domain__link" href="<?php echo esc_url( add_query_arg( $a['param'], $a['key'], $projects_url ) ); ?>">
+						<h3 class="domain__name"><?php echo esc_html( $a['name'] ); ?></h3>
+						<?php if ( $a['line'] ) : ?><p class="domain__line"><?php echo esc_html( $a['line'] ); ?></p><?php endif; ?>
+						<p class="domain__count"><?php echo $a['count'] === 1 ? 'פרויקט אחד' : esc_html( sprintf( '%s פרויקטים', number_format_i18n( $a['count'] ) ) ); ?></p>
 					</a>
 				</li>
 			<?php endforeach; ?>

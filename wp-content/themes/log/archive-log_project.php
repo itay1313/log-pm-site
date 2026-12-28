@@ -3,8 +3,8 @@
  * /projects (spec v6 §9), in night from end to end like the home page (LOG, 24.12.2026). Two views of the same projects:
  * the gallery (opening, featured projects, all projects) and the map, which is the home page's own map and fills the
  * window. One bar of glass floats over both: free search, plan type, planning status, client (src/projects.js).
- * State lives in the query string: ?q=&type=&stage=&client=&view=map&p={slug}. A link may also carry ?domain= (the home
- * page's street signs do) or ?authority=: they stand in the bar as tags that can be taken off.
+ * State lives in the query string: ?q=&type=&stage=&client=&view=map&p={slug}. A link may also carry ?domain= or ?area= (the
+ * home page's practice areas do) or ?authority=: they stand in the bar as tags that can be taken off.
  * Featured projects first, then newest; 24 cards, then "טעינת עוד". National plans have no pin: they're listed under the map.
  */
 get_header();
@@ -51,12 +51,15 @@ if ( count( $featured ) >= 1 ) : ?>
 			<div class="finder__picks" id="finder-picks">
 				<?php
 				// What a link brought with it and the bar has no list for: a tag that comes off with a press.
-				$names = [ 'domain' => 'log_domain', 'authority' => 'log_authority' ];
-				foreach ( $names as $param => $tax ) :
-					$terms = get_terms( [ 'taxonomy' => $tax, 'hide_empty' => true ] );
-					$terms = is_array( $terms ) ? $terms : [];
+				$tags = [ 'area' => log_map_areas() ];
+				foreach ( [ 'domain' => 'log_domain', 'authority' => 'log_authority' ] as $param => $tax ) {
+					$terms          = get_terms( [ 'taxonomy' => $tax, 'hide_empty' => true ] );
+					$terms          = is_array( $terms ) ? $terms : [];
+					$tags[ $param ] = array_combine( array_map( static fn( $t ) => rawurldecode( $t->slug ), $terms ), array_map( static fn( $t ) => html_entity_decode( $t->name, ENT_QUOTES, 'UTF-8' ), $terms ) );
+				}
+				foreach ( $tags as $param => $names ) :
 					?>
-					<button type="button" class="finder__tag" data-param="<?php echo esc_attr( $param ); ?>" data-names="<?php echo esc_attr( wp_json_encode( array_combine( array_map( static fn( $t ) => rawurldecode( $t->slug ), $terms ), array_map( static fn( $t ) => html_entity_decode( $t->name, ENT_QUOTES, 'UTF-8' ), $terms ) ), JSON_UNESCAPED_UNICODE ) ); ?>" hidden><span></span><i class="icon icon--close" aria-hidden="true"></i></button>
+					<button type="button" class="finder__tag" data-param="<?php echo esc_attr( $param ); ?>" data-names="<?php echo esc_attr( wp_json_encode( $names, JSON_UNESCAPED_UNICODE ) ); ?>" hidden><span></span><i class="icon icon--close" aria-hidden="true"></i></button>
 				<?php endforeach; ?>
 				<?php foreach ( log_project_filters( $public ) as $param => $f ) : // the filter's name is its first choice: "everything" ?>
 					<select name="<?php echo esc_attr( $param ); ?>" aria-label="<?php echo esc_attr( $f['label'] ); ?>">
