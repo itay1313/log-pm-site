@@ -666,7 +666,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
   --g: var(--col-g);
   width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto;
   --gap-foot: clamp(3rem, 5vw, 4.5rem);
-  display: grid;
+  display: grid; grid-template-columns: minmax(0, 1fr); /* bounded: the junction is as wide as the window, and Safari grew the column to it */
 }
 
 .site-footer__lead { grid-column: 1 / -1; padding-top: clamp(96px, 13vw, 200px); }
