@@ -41,6 +41,7 @@ const COARSE = matchMedia('(pointer: coarse)');
 const EDGE_OUT = 24;    // px outside the window a sign still counts, so the ones at its edge don't join and part as they leave
 const OVERLAP_M = 60;   // closer than this, projects can't be told apart by zooming
 const NEAR_IN = 1.7, NEAR_OUT = 2; // times a project's own distance: closer than the first it opens, farther than the second it closes
+const MOVED = 0.04; // this far from the opening view (a share of its height, or radians of turn) there is a way back to it
 const GESTURE = 180;    // ms without a wheel event that end one gesture
 
 export async function mount3D(hero, features, { pred, onFocus, onHere = null, home = 'city', covered = null }) {
@@ -342,6 +343,17 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
 
   hero.querySelector('.hero-zoom__in')?.addEventListener('click', () => zoom(0.5));
   hero.querySelector('.hero-zoom__out')?.addEventListener('click', () => zoom(2));
+  // The north sign is a button only while there is a way back: the map moved, came nearer, or turned. In the opening view
+  // it is a plain mark, with no frame and nothing to press.
+  let away = null;
+  function wayBack() {
+    const v = scene.view(), at = scene.homeView();
+    const is = !flying && (Math.abs(v.radius / at.radius - 1) > MOVED || Math.hypot(v.tx - at.tx, v.tz - at.tz) > at.radius * MOVED || Math.abs(v.theta) > MOVED);
+    if (is !== away) { away = is; compass.classList.toggle('is-away', is); }
+    // A press sends it home and leaves the keyboard on it: it goes dead only once the focus has moved on.
+    const off = !is && document.activeElement !== compass;
+    if (compass.disabled !== off) compass.disabled = off;
+  }
   compass?.addEventListener('click', () => { hero.dispatchEvent(new CustomEvent('log:map-out')); scene.home(); });
 
   /* ---------------------------------------------------------------- signs */
@@ -595,7 +607,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     if (lit) pinOf(lit)?.classList.add('is-lit');
 
     layoutLabels(r);
-    if (compass) compass.style.setProperty('--rot', `${(-scene.theta() * 180) / Math.PI}deg`);
+    if (compass) { compass.style.setProperty('--rot', `${(-scene.theta() * 180) / Math.PI}deg`); wayBack(); }
   });
 
   // Pause when off-screen or hidden

@@ -58,7 +58,9 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-zoom button { display: grid; place-items: center; width: 44px; height: 52px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .hero-zoom button + button { border-top: var(--rule-w) solid var(--hair); }
 .hero-zoom button:focus-visible { outline-offset: -4px; border-radius: 22px; }
-.hero-compass { width: 44px; height: 52px; padding: 9px 9px 8px; cursor: pointer; }
+/* In the opening view the north sign is a mark on the map; away from it, the frame comes and it is the way back (map3d.js). */
+.hero-compass { width: 44px; height: 52px; padding: 9px 9px 8px; cursor: pointer; transition: background-color var(--t-touch), box-shadow var(--t-touch); }
+.hero-compass:not(.is-away) { background-color: transparent; box-shadow: none; pointer-events: none; }
 .hero-compass svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(var(--rot, 0deg)); }
 .hero-compass path { fill: none; stroke: currentColor; stroke-width: var(--line-w); vector-effect: non-scaling-stroke; }
 .hero-compass circle { fill: var(--works); }
