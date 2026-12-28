@@ -56,8 +56,9 @@ $legal = array_filter( [
 				if ( $social ) { $reach[] = [ $social, 'ברשתות' ]; }
 			}
 		}
+		$rows = max( count( $nav ), count( $reach ) + 1 ); // the logo always has a row of its own at least
 		?>
-		<div class="site-footer__board" style="--rows:<?php echo count( $nav ); ?>;--used:<?php echo count( $reach ); ?>">
+		<div class="site-footer__board" style="--rows:<?php echo $rows; ?>;--used:<?php echo count( $reach ); ?>">
 			<nav class="site-footer__col" aria-labelledby="footer-board-label">
 				<p class="site-footer__ask" id="footer-board-label">לאן עכשיו?</p>
 				<ul>
@@ -75,7 +76,7 @@ $legal = array_filter( [
 						<?php endforeach; ?>
 					</ul>
 				<?php endif; ?>
-				<div class="site-footer__brand">
+				<div class="site-footer__brand<?php echo $reach && $rows - count( $reach ) < 2 ? ' site-footer__brand--row' : ''; ?>">
 					<?php get_template_part( 'template-parts/logo', null, [ 'variant' => 'night' ] ); ?>
 					<p class="site-footer__line"><?php echo esc_html( log_text( 'footer_line', 'מתכננים. מחברים. מובילים.', 'option' ) ); ?></p>
 				</div>

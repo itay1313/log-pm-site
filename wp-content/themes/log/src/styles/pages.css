@@ -715,6 +715,12 @@ li.site-footer__row { color: var(--legend); text-wrap: balance; }
 /* LOG signs at the foot of its own column, in the rows its details leave. */
 .site-footer__brand { grid-row: calc(var(--used) + 2) / -1; align-self: end; padding-block: 1.25rem .9rem; }
 .site-footer .logo { --logo-w: 7.5rem; }
+/* With one row left it is a row like the others: the logo at its start, the line, small, at its end. */
+@media (min-width: 901px) {
+  .site-footer__brand--row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; align-self: stretch; padding-block: 0; }
+  .site-footer__brand--row .logo { --logo-w: 6.25rem; flex: none; }
+  .site-footer__brand--row .site-footer__line { margin: 0; font: var(--type-label); text-align: end; text-wrap: balance; }
+}
 .site-footer__line { margin: .75rem 0 0; font: var(--type-name); color: var(--legend-muted); }
 
 /* One thin line closes the footer over the small print. It is grey: the footer's orange is the junction's dot. */
