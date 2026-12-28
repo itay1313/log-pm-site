@@ -61,12 +61,11 @@ body:is(.post-type-archive-log_project, .single-log_project) {
 .finder__tag { display: flex; align-items: center; gap: .7rem; padding: 0 1.1rem; white-space: nowrap; }
 .finder__tag .icon { width: 10px; height: 10px; }
 
-/* The two views: the thin line under the one that is open. */
+/* The two views: glass round the one that is open. */
 .finder__view { flex: none; display: flex; margin-inline-start: .5rem; padding-inline-start: .5rem; border-inline-start: var(--rule-w) solid var(--hair); }
 .finder__view button { position: relative; min-width: 44px; padding: 0 1.1rem; color: var(--legend-muted); transition: color var(--t-touch); }
-.finder__view button::after { content: ''; position: absolute; inset-inline: 1.1rem; bottom: 8px; height: var(--line-w); background: var(--works); transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--t-land) var(--ease-out); }
 .finder__view button:is(:hover, [aria-pressed=true]) { color: var(--legend); }
-.finder__view button[aria-pressed=true]::after { transform: none; }
+.finder__view button[aria-pressed=true] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--night-ink) 34%, transparent); }
 .finder__open { display: none; }
 
 /*
@@ -120,7 +119,6 @@ body:is(.post-type-archive-log_project, .single-log_project) {
   .finder__search input { padding-inline: .6rem .2rem; }
   .finder__view { margin-inline-start: 0; padding-inline-start: 0; border: 0; }
   .finder__view button { padding: 0 .65rem; }
-  .finder__view button::after { inset-inline: .65rem; }
   .finder__open { display: inline-flex; align-items: center; gap: .5rem; padding: 0 .65rem; }
   .finder__open[data-count]:not([data-count=""])::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--works); }
   .finder__picks {

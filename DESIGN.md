@@ -259,7 +259,7 @@ The night family is `night-*`; the older `plate-*` and `legend-*` names are alia
 - **Danger** (`danger`): field errors only.
 
 ### Named Rules
-**One Orange.** Orange marks one thing on a page: the dot. After that it marks state (the line under the current world, a focused field's line, the stages a project has passed, the line under a link you point at, the half of LOG's O that stands for the current world) and LOG's work on the map. It is never an ornament and never a second accent beside the dot.
+**One Orange.** Orange marks one thing on a page: the dot. After that it marks state (the line under the current world, a focused field's line, the stages a project has passed, a link inside a sentence, a name in a list you point at, the half of LOG's O that stands for the current world) and LOG's work on the map. It is never an ornament and never a second accent beside the dot.
 
 **The Token Swap Rule.** Night is made by reassigning tokens on a container (`paper` becomes `night`, `ink` becomes `night-ink`, `slate` becomes `night-muted`, `rule` becomes `night-line`, `works-deep` becomes `works`). Components follow by themselves. Never write a night variant of a component by hand.
 
@@ -382,7 +382,7 @@ Real pictures only: LOG's people and LOG's projects. A project without a photogr
 
 Eighteen marks in one family (chapter 10; `inc/icons.php`, `log_icon()`): a 48 box, the thin line at any size, round joins, one orange part, dashes only for what isn't built. A new icon follows the same rules.
 
-The small interface marks are drawn the same way, as masks in tokens.css: close, plus, minus. **There are no arrows anywhere, on the site or in the book, its eighteen icons included** (LOG, 27.12.2026: "it's not in our language"), no carets and no chevrons, in a glyph, a mask or a character. A link in running text or beside a picture says so with a thin line under its words; a row says so with its hairs, and the orange line under the pointer; a list that opens carries a plus; north is the letter צ over the dot; the way down is a short line; next and previous are words. Where something opens into the control company the thin circle turns (`log_ring_glyph()`). No filled silhouettes, no second icon family, no emoji.
+The small interface marks are drawn the same way, as masks in tokens.css: close, plus, minus. **There are no arrows anywhere, on the site or in the book, its eighteen icons included** (LOG, 27.12.2026: "it's not in our language"), no carets and no chevrons, in a glyph, a mask or a character. **No word that is pressed has a line under it, and no line under a word turns orange** (LOG, 28.12.2026). A way onward that stands alone (the links under a chapter, the way back, "ניווט", "לראות במפה") is a small button of clear glass, 44px, whose own line comes up whole under the pointer; a link inside a sentence is an orange word a weight heavier; the open one of two views has the glass round it; a row says so with its hairs, and the orange line under the pointer; a list that opens carries a plus; north is the letter צ over the dot; the way down is a short line; next and previous are words. Where something opens into the control company the thin circle turns (`log_ring_glyph()`). No filled silhouettes, no second icon family, no emoji.
 
 ## Components
 
@@ -456,7 +456,7 @@ A project's stage is one thin line across four stages: solid orange over the sta
 
 **One way between pages.** A navy sheet rises, the name of the next page stands up on the thin line, and the next page arrives under the same sheet (`html.is-covered`, set in the head), which lifts off its opener. From the map to a project it is the same sheet, over a camera that goes on down. Links are fetched while the pointer rests on them.
 
-**A pointer gets one answer.** A row that leads somewhere has the thin orange line laid under it from the start side: practice areas, jobs, articles, the menu and the footer alike. The thin line under a text link turns orange. A picture comes nearer. In the header the half of the O beside the world you point at turns orange. Buttons stand still. Nothing follows the pointer and nothing speeds up with the scroll.
+**A pointer gets one answer.** A row that leads somewhere has the thin orange line laid under it from the start side: practice areas, jobs, articles, the menu and the footer alike. The line round a small glass button comes up whole. A picture comes nearer. In the header the half of the O beside the world you point at turns orange. Buttons stand still. Nothing follows the pointer and nothing speeds up with the scroll.
 
 **The first moment of a visit** is judged like any other screen (itay, 25.12.2026). Film it from the first frame, on a fast line and on a slow one, before calling a page done.
 - Every page is night from the first paint, the browser's own bars too. No white flash, no lighter blue before the darker one.

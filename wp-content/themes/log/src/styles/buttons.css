@@ -11,7 +11,7 @@
  * edge and a small blur, which a photograph behind it needs and a plain ground never shows. For a visitor who asked for
  * less transparency, or with no backdrop filter, it is as readable: the legend stands on the ground itself.
  */
-:is(.btn, .hero-area, .hero-zoom, .hero-compass) {
+:is(.btn, .hero-area, .hero-zoom, .hero-compass, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta) {
   --k-line: var(--ink);
   --k-edge: color-mix(in srgb, var(--k-line) 34%, transparent);
   --k-edge-w: 1px;
@@ -22,7 +22,7 @@
   transition: scale var(--t-touch) var(--ease-out);
 }
 /* On night grounds, and on anything that lies on a photograph, the line and the legend are white. */
-:is(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .bk-night, body.is-control) .btn,
+:is(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .bk-night, body.is-control) :is(.btn, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta),
 :is(.hero-area, .hero-zoom, .hero-compass) { --k-line: var(--night-ink); }
 /* Over the map the glass is a touch darker: roads and roofs run under the words. */
 :is(.hero-area, .hero-zoom, .hero-compass) { background: color-mix(in srgb, var(--night) 46%, transparent); }
@@ -47,6 +47,18 @@
 }
 .btn--primary, .btn--works { --k-edge: var(--k-line); --k-edge-w: var(--line-w); }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/*
+ * The small one: a way onward that is a word or two (LOG, 28.12.2026: no lines under words). 44px, the same glass and the
+ * same line, no blur, since some of them lie over the live map. Under the pointer its line comes up whole.
+ */
+:is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta) {
+  display: inline-flex; align-items: center; justify-content: center; width: fit-content; justify-self: start; min-height: 44px; padding: .45em 1.15em; border: 0; cursor: pointer;
+  font: var(--type-legend); line-height: 1.2; -webkit-backdrop-filter: none; backdrop-filter: none; transition: box-shadow var(--t-touch), scale var(--t-touch) var(--ease-out);
+}
+:is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta):is(:hover, :focus-visible), .plan:is(:hover, :focus-visible) .plan__cta { --k-edge: var(--k-line); }
+@media (max-width: 600px) { :is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta) { padding-inline: .95em; } }
+:is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta):active { scale: .98; }
 
 /*
  *   .btn--go                     the way from a picture into its page: the project panel on the map
