@@ -20,11 +20,33 @@ function log_twin_state(): string {
 }
 
 /**
- * A step's number for process steps, roles and the hiring path: two Light digits (the book: a count is always two) in a thin full circle, set on the
- * line that runs through the steps (the brand book's timeline). Hidden from screen readers: the <ol> carries the order.
+ * A step's number, for the way we work, the control company's roles and the hiring path: two Light digits (the book: a count
+ * is always two) over the axis the steps stand on (pages.css). Hidden from screen readers: the <ol> carries the order.
  */
-function log_stage_ring( int $step ): string {
-	return '<span class="stage" aria-hidden="true">' . log_circle( 'full', sprintf( '%02d', max( 1, $step ) ), [ 'draw' => '' ] ) . '</span>';
+function log_step_number( int $step ): string {
+	return '<span class="stage" aria-hidden="true">' . sprintf( '%02d', max( 1, $step ) ) . '</span>';
+}
+
+/**
+ * The way to a job, one step to a row. The task and the interview are two steps (LOG, 27.12.2026): a list saved in the admin
+ * while they were one is read as the two.
+ */
+function log_careers_path(): array {
+	$apart = [
+		[ 'name' => 'משימת בית', 'text' => 'משימה קצרה מהעבודה עצמה.' ],
+		[ 'name' => 'ראיון מקצועי', 'text' => 'שיחה על המשימה ועל העבודה.' ],
+	];
+	$rows = log_rows( 'careers_path', [
+		[ 'name' => 'קורות חיים', 'text' => 'שולחים מתוך עמוד המשרה.' ],
+		[ 'name' => 'שיחת היכרות', 'text' => 'שיחה קצרה עם מי שמגייס לצוות.' ],
+		...$apart,
+		[ 'name' => 'ברוכים הבאים', 'text' => 'חפיפה מסודרת ואדם שמלווה אתכם בהתחלה.' ],
+	], 'option' );
+	$path = [];
+	foreach ( $rows as $row ) {
+		array_push( $path, ...( trim( (string) ( $row['name'] ?? '' ) ) === 'משימת בית וראיון מקצועי' ? $apart : [ $row ] ) );
+	}
+	return array_slice( $path, 0, 6 );
 }
 
 /**

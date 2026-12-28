@@ -9,19 +9,19 @@
 .control-story {
   --beside: 1;                                                   /* read by control.js: the drawing stands beside the words */
   --hang: calc(100svh - var(--header-edge));                     /* the window under the header */
-  --g: clamp(2rem, 5vw, 5rem);
-  --band-w: min(100vw - 2 * var(--gutter), var(--container));
-  --side-w: calc((var(--band-w) - var(--g)) * .5);
+  --g: var(--col-g);
+  --words-w: max(var(--third), 21rem);                           /* the words take the first third, the drawing the other two */
+  --side-w: calc(var(--band-w) - var(--g) - var(--words-w));
   --beat: 78svh;                                                 /* the scroll one role takes */
   position: relative; display: grid; background: var(--plate); color: var(--legend);
 }
 .control-story > * { grid-area: 1 / 1; min-width: 0; }
 .control-story__text { position: relative; z-index: 1; }
 
-/* The title's line crosses near the middle of the window, so the scan has half the country before it. */
+/* The title's line crosses at a third of the window, like every opener's, and the scan has the country before it. */
 .control-story .opener { grid-template-rows: minmax(0, 56fr) minmax(max-content, 44fr); min-height: var(--hang); }
 /* The opener's line is grey here as far as the crossing; the orange stretch is the scan, and the drawing takes it from there. */
-.control-story .opener { --side-w: inherit; --g: inherit; --band-w: inherit; background: none; }
+.control-story .opener { --side-w: inherit; --g: inherit; background: none; }
 .control-story:not(.is-plain) .opener__h { background: linear-gradient(to right, transparent calc(var(--x) + var(--dot) / 2), var(--hair-strong) 0); }
 .control-story:not(.is-plain) .opener__v { top: calc(var(--dot) / 2); }
 .control-story:not(.is-plain) .opener__dot { visibility: hidden; }
@@ -55,7 +55,7 @@
 .is-bare .control-bodies li { opacity: 0; }
 
 /* The words. */
-.control-what, .control-roles { margin-inline-start: var(--edge-x); width: var(--side-w); }
+.control-what, .control-roles { margin-inline-start: var(--edge-x); width: var(--words-w); }
 .control-what { display: grid; align-content: center; min-height: var(--hang); padding-block: var(--screen-pad); }
 .control-story .section__title { max-width: none; margin: 0 0 1.75rem; }
 .control-what .section__prose { max-width: 34rem; color: var(--legend-muted); }
@@ -69,6 +69,9 @@
 /* The hair over each role fills as its drawing goes by. */
 .control-role::before, .control-role::after { content: ''; position: absolute; top: 0; inset-inline: 0; height: var(--rule-w); background: var(--hair-strong); }
 .control-role::after { background: var(--legend); transform: scaleX(var(--p, 0)); transform-origin: 100% 50%; }
+/* What runs along it starts at a dot. */
+.control-role h3::before { content: ''; position: absolute; z-index: 1; top: calc((var(--line-w) - var(--dot-s)) / 2); inset-inline-start: calc(var(--k-x, 0px)); width: var(--dot-s); height: var(--dot-s); border-radius: 50%; background: var(--works); scale: 0; transition: scale var(--t-touch) var(--ease-out); }
+.control-role.is-now h3::before { scale: 1; }
 .control-role h3 { margin: 0 0 .4rem; font: var(--type-h4); letter-spacing: var(--track-heading); }
 .control-role p { margin: 0; font-size: var(--fs-base); line-height: 1.5; }
 .control-role.is-now { color: var(--legend); }

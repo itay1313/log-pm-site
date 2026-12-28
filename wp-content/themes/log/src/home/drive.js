@@ -20,11 +20,10 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { toLocal } from '../hero/geo.js';
-import { FILL } from '../hero/plan.js';
+import { FILL, extent, staysOpen } from '../hero/plan.js';
 import { initSmooth } from '../smooth.js';
 import { breathe } from '../breathe.js';
 import { T, EASE } from '../motion-values.js';
-import { night } from './night.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -33,6 +32,8 @@ const WIDE = { tx: 14000, tz: -13000, radius: 650000, phi: 0.3, theta: 0 };
 // Phones stand the country in the band between the header and the legend.
 const TALL = { tx: 6000, tz: 8000, radius: 640000, phi: 0.36, theta: 0 };
 const phone = matchMedia('(max-width: 760px)');
+// How far a drag may take the middle of the picture: Metula to Eilat, the sea's edge to the Golan (local x/z, north west and south east).
+const LAND = [toLocal(34.2, 33.35), toLocal(35.95, 29.45)];
 const DRIFT = 0.06; // the camera keeps coming down this share of its height while the chapter reads: north stays up
 
 // Chapter 1 beats, as its scroll progress 0 → 1.
@@ -171,6 +172,9 @@ export async function initDrive(hero, map, features) {
     document.activeElement?.closest?.('.hero') && document.activeElement.blur();
   }
   function giveBack() {
+    gsap.killTweensOf(pull);
+    Object.assign(pull, { x: 0, z: 0 });
+    hand = null;
     scene.setView(from);
     from = null;
     scene.setShift(slid.shift, slid.lift);
@@ -188,6 +192,53 @@ export async function initDrive(hero, map, features) {
     return v;
   }
 
+  /*
+   * The map answers the hand here too (LOG, 27.12.2026: down to Eilat). The scroll keeps the camera, and a drag moves the
+   * picture off its place; the page scrolling on brings it back, so the story is always read over the view it was made for.
+   */
+  const pull = { x: 0, z: 0, at: 0 }; // metres off the scroll's view, and where on the page it was pulled
+  const goal = { x: 0, z: 0 };
+  let hand = null;
+  const held = () => 1 - ease(span([0.02, 0.2], Math.abs(p1 + p2 - pull.at)));
+  function grab(x, y) {
+    const k = held(); // what the scroll has already taken back stays taken
+    gsap.killTweensOf(pull);
+    pull.x *= k; pull.z *= k; pull.at = p1 + p2;
+    Object.assign(goal, { x: pull.x, z: pull.z });
+    hand = { x, y };
+  }
+  function drag(x, y) {
+    const v = scene.view(), m = (2 * v.radius * Math.tan((scene.camera.fov * Math.PI) / 360)) / innerHeight; // metres to a pixel
+    const right = (hand.x - x) * m, down = ((hand.y - y) * m) / Math.max(0.35, Math.cos(v.phi)), cos = Math.cos(v.theta), sin = Math.sin(v.theta);
+    const base = scrolled(), [w, n] = LAND[0], [e, so] = LAND[1];
+    // The middle of the picture never leaves the country, so nobody is lost at sea.
+    goal.x = Math.min(e, Math.max(w, base.tx + goal.x + right * cos + down * sin)) - base.tx;
+    goal.z = Math.min(so, Math.max(n, base.tz + goal.z - right * sin + down * cos)) - base.tz;
+    hand = { x, y };
+    gsap.to(pull, { x: goal.x, z: goal.z, duration: T.land, ease: EASE.out, overwrite: true, onUpdate: update });
+  }
+  const stage = hero.querySelector('.hero-stage');
+  stage.addEventListener('pointerdown', (e) => {
+    if (!from || e.pointerType === 'touch' || e.button) return;
+    e.preventDefault(); // never a selection of the words over the map
+    stage.setPointerCapture(e.pointerId);
+    grab(e.clientX, e.clientY);
+  });
+  stage.addEventListener('pointermove', (e) => { if (hand && e.pointerType !== 'touch') drag(e.clientX, e.clientY); });
+  for (const end of ['pointerup', 'pointercancel']) stage.addEventListener(end, (e) => { if (e.pointerType !== 'touch') hand = null; });
+  // One finger is the page's; two hold the map, as on its first screen.
+  const middle = ([a, b]) => [(a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2];
+  hero.addEventListener('touchstart', (e) => { if (from && e.touches.length === 2) grab(...middle(e.touches)); else hand = null; }, { passive: true });
+  hero.addEventListener('touchmove', (e) => {
+    if (!from || !hand || e.touches.length !== 2) return;
+    if (e.cancelable) e.preventDefault();
+    drag(...middle(e.touches));
+  }, { passive: false });
+  for (const end of ['touchend', 'touchcancel']) hero.addEventListener(end, () => { hand = null; });
+
+  /** The camera as the scroll has it. */
+  const scrolled = () => (build && p2 > 0 ? build.view(countryView(1), p2) : countryView(p1));
+
   function update() {
     if (p1 > 0.001 && !from) take();
     else if (p1 <= 0.001 && from) giveBack();
@@ -196,7 +247,8 @@ export async function initDrive(hero, map, features) {
     tools.forEach((el) => put(el, 'opacity', shown));
 
     if (from) {
-      const v = build && p2 > 0 ? build.view(countryView(1), p2) : countryView(p1);
+      const v = scrolled(), pulled = held();
+      v.tx += pull.x * pulled; v.tz += pull.z * pulled;
       scene.setView(v);
       // The country stands on the end side of the window, the words on the start side; under 1000px it stays centred.
       const k = ease(span(AT.rise, p1));
@@ -291,7 +343,8 @@ function buildChapter(el, scene, features, hero) {
   // Step 3 raises the buildings standing in the plan area today (OpenStreetMap's), not the plan's own massing.
   const note = document.createElement('p');
   note.className = 'build-note';
-  note.innerHTML = '<b>המחשה:</b> הבניינים שעומדים היום בתחום התכנית, לא הבינוי שהיא מציעה.';
+  const standing = '<b>המחשה:</b> הבניינים שעומדים היום בתחום התכנית, לא הבינוי שהיא מציעה.';
+  note.innerHTML = standing;
   steps[2]?.append(note);
   // The plan's figures stand with the text, never on the map: its area with the step that draws it, its housing
   // and the way to its page with the last one. Its real stage is on that page: a second progress line beside the
@@ -316,7 +369,7 @@ function buildChapter(el, scene, features, hero) {
     const stop = document.createElement('li');
     const n = document.createElement('span');
     n.className = 'build-rail__n';
-    n.textContent = String(i + 1);
+    n.textContent = String(i + 1).padStart(2, '0');
     stop.append(n);
     rail.append(stop);
     return { stop, state: '' };
@@ -346,6 +399,12 @@ function buildChapter(el, scene, features, hero) {
 
   let preloaded = false;
   const preload = () => { if (!preloaded) { preloaded = true; scene.preload(site.cx, site.cz); } };
+  // Open ground gets its blocks in thin lines, as on the map (hero/massing.js), and the note says which are which.
+  const { box: ground } = extent(p.boundary);
+  function settle() {
+    if (!scene.coverSite(ground, far()) || staysOpen(p)) return;
+    scene.planOpenGround().then((any) => { note.innerHTML = any ? '<b>המחשה:</b> הבינוי המוצע מצויר בקווים דקים, לא לפי מסמכי התכנית.' : standing; });
+  }
 
   /** The camera: fly in from the country, then a short path round the site, a beat per step. */
   const lens = 2 * Math.tan((scene.camera.fov * Math.PI) / 360);
@@ -373,14 +432,17 @@ function buildChapter(el, scene, features, hero) {
   function render(q) {
     const live = q > 0;
     const mine = live || wasLive; // before and after its own stretch the scene belongs to the map, or to the project open on it
-    wasLive = live;
+    if (!live && wasLive) scene.leaveSite();
     if (live) {
       preload();
-      if (scene.siteOf() !== f.properties.boundary) scene.setSite(f.properties.boundary); // the map may have opened another project
+      const other = scene.siteOf() !== f.properties.boundary; // the map may have opened another project
+      if (other) scene.setSite(f.properties.boundary);
+      if (other || !wasLive) settle();
       // From the country's share of the window to this chapter's.
       const t = ease(span(BUILD.fly, q));
       if (phone.matches) scene.setShift(0, 0.08 * t); else scene.setShift(lerp(countryShift(), box.shift, t), 0.05 * t); // and up a little, off the rail and a phone's text
     }
+    wasLive = live;
     if (mine) scene.showPlans(!live);
     // A phone's hero keeps a night over the top half for its headline; here it lay over the plan (hero.css lifts it,
     // once the flight in is over and the chapter stands on its own night).
@@ -398,16 +460,11 @@ function buildChapter(el, scene, features, hero) {
     });
 
     mark(innerEl, '--scrim', span([0.08, 0.2], q).toFixed(3));
-    // Night falls over the site as the chapter ends, so the map hands over to the street at night without a cut.
+    // Night falls over the site as the chapter ends, so the map hands over to the next chapter at night without a cut, and
+    // stops drawing once the night is whole.
     const fall = ease(span([0.93, 1], q));
     mark(innerEl, '--fall', fall.toFixed(3));
-    // The street waits under this chapter's last screen and shows only once the night is whole (drive.css): when the
-    // chapter lifts, the street is already at its edge.
-    const whole = fall > 0.995;
-    if (whole !== night.whole) { night.whole = whole; document.documentElement.classList.toggle('night-fallen', whole); }
-    // One scene is drawn at a time: the map stops under the whole night, and the road starts a little before it (street.js).
-    scene.cover(live && whole);
-    night.near = fall > 0.6;
+    scene.cover(live && fall > 0.995);
 
     // One step at a time, under the title: it comes up into place and leaves upwards before the next arrives, the
     // way the paragraphs of the chapter before it do. Nothing of the other three steps is on screen.

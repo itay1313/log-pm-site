@@ -6,8 +6,8 @@
  * and motion is allowed, turns the map sticky and lays the chapter over it as a sticky legend on the sea.
  */
 .drive { position: relative; }
-/* Grain over the map and the street (a token in tokens.css). It never takes a pointer. */
-.hero-stage::after, html.street-on .street__scene::after {
+/* Grain over the map (a token in tokens.css). It never takes a pointer. */
+.hero-stage::after {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: var(--grain) 0 0 / 180px 180px; opacity: var(--grain-strength);
 }
@@ -31,9 +31,8 @@ html.drive-on .drive-country a { pointer-events: auto; }
  * draws the lines and the dot in).
  */
 html.drive-on .drive-country__inner {
-  --g: clamp(2rem, 5vw, 5rem);                                         /* between the text and the figures */
-  --band-w: min(100vw - 2 * var(--gutter), var(--container));
-  --fig-w: calc((var(--band-w) - var(--g)) * .36);                     /* the figures' column, on the end side */
+  --g: var(--col-g);                                                   /* between the text and the figures */
+  --fig-w: var(--third);                                               /* the figures' column, on the end side */
   --cross: calc(var(--fig-w) + var(--g) / 2);                          /* the crossing, from the band's end edge */
   position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
   height: 100vh; height: 100svh; padding-top: var(--header-h);
@@ -144,10 +143,10 @@ html.drive-on .drive-build.is-live .drive-build__inner::before {
     linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 60%, transparent) 0%, transparent 70%) top / 100% 50% no-repeat;
   -webkit-mask-image: linear-gradient(180deg, transparent 10%, #000 50%); mask-image: linear-gradient(180deg, transparent 10%, #000 50%);
 }
-/* Night falls at the end of the chapter (drive.js sets --fall): the map dims to the night the street begins in. */
+/* Night falls at the end of the chapter (drive.js sets --fall): the map dims to the night the next chapter stands in. */
 html.drive-on .drive-build.is-live .drive-build__inner::after {
   content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw) -24vh; pointer-events: none; background: var(--night-deep); opacity: var(--fall, 0);
-  /* The night hangs a little below the chapter and thins out there, so the street comes out of it without an edge. */
+  /* The night hangs a little below the chapter and thins out there, so what follows comes out of it without an edge. */
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24vh), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 24vh), transparent);
 }
 html.drive-on .drive-build.is-live .section__title { max-width: 12ch; margin-bottom: 0; font-size: var(--fs-h2); text-shadow: 0 2px 30px color-mix(in srgb, var(--night-deep) 50%, transparent); }
@@ -158,7 +157,8 @@ html.drive-on .drive-build.is-live .build-head .section__title { grid-row: 2; gr
 html.drive-on .drive-build.is-live .build-project { grid-row: 1; grid-column: 2; padding-inline-start: 1rem; border-inline-start: var(--rule-w) solid var(--hair-strong); font-size: var(--fs-small); line-height: 1.25; }
 
 /* One step at a time, all four in the same place right under the title; drive.js moves them in and out. */
-html.drive-on .drive-build.is-live .process { display: grid; grid-template-columns: minmax(0, 1fr); align-self: start; width: min(100%, 31rem); margin: clamp(1.1rem, 3vh, 1.9rem) 0 0; }
+html.drive-on .drive-build.is-live .process::before { display: none; }
+html.drive-on .drive-build.is-live .process { display: grid; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); align-self: start; width: min(100%, 31rem); margin: clamp(1.1rem, 3vh, 1.9rem) 0 0; }
 html.drive-on .drive-build.is-live .process li::before { display: none; }
 html.drive-on .drive-build.is-live .process li { grid-area: 1 / 1; align-self: start; padding: 0; visibility: hidden; will-change: opacity, transform; }
 html.drive-on .drive-build.is-live .process li .stage { display: none; } /* the rail carries the numbers */
@@ -167,22 +167,17 @@ html.drive-on .drive-build.is-live .process li p { max-width: 34ch; font-size: v
 html.drive-on .drive-build.is-live .process li p.build-note { grid-column: 1 / -1; margin-top: 1rem; font: var(--fw-medium) var(--fs-small)/1.4 var(--font-display); color: var(--legend-muted); }
 html.drive-on .drive-build.is-live .process li p.build-note b { font-weight: var(--fw-medium); color: var(--legend); }
 /*
- * The rail: the four steps as numbers on one thin line along the bottom, as the book draws a timeline. A line leaves
- * each number's circle for the next, and it ends where the last number stands, on the page's edge; it turns orange as
- * far as the work has come, and the step on screen has its number in orange (drive.js sets --f on each step). It carries no names:
- * the step's name is said once, under the title, and the rail only keeps the place.
+ * The rail: the four steps on the same axis as every other steps on the site (pages.css), along the bottom of the window. It
+ * starts at the orange dot and turns orange as far as the work has come, and the step on screen has its number in orange
+ * (drive.js sets --f on each step). It carries no names: the step's name is said once, under the title.
  */
-.build-rail { position: relative; z-index: 1; display: flex; width: 100%; margin: 0; }
-.build-rail li { --f: 0; position: relative; flex: 1 1 0; color: var(--legend-muted); transition: color var(--t-touch) var(--ease-out); }
-.build-rail li::before, .build-rail li::after { content: ''; position: absolute; top: calc((var(--step-d) - var(--line-w)) / 2); inset-inline: calc(var(--step-d) + .7rem) .7rem; height: var(--line-w); background: var(--hair-strong); }
-.build-rail li::after { background: var(--works); transform: scaleX(var(--f)); transform-origin: 100% 50%; }
-.build-rail li:dir(ltr)::after { transform-origin: 0 50%; }
-.build-rail li:last-child { flex: none; }
-.build-rail li:last-child::before, .build-rail li:last-child::after { display: none; }
-.build-rail__n { display: grid; place-items: center; width: var(--step-d); height: var(--step-d); border-radius: 50%; box-shadow: inset 0 0 0 var(--line-w) var(--hair-strong); font: var(--type-label); line-height: 1; font-variant-numeric: tabular-nums; transition: box-shadow var(--t-touch) var(--ease-out), color var(--t-touch) var(--ease-out); }
+.build-rail { --axis: var(--hair-strong); --axis-y: 2.3rem; z-index: 1; width: 100%; height: 3.2rem; column-gap: 0; }
+.build-rail li { --f: 0; color: var(--legend-muted); transition: color var(--t-touch) var(--ease-out); }
+.build-rail li::after { content: ''; position: absolute; top: var(--axis-y); inset-inline: 0; height: var(--line-w); background: var(--works); transform: scaleX(var(--f)); transform-origin: 100% 50%; }
+.build-rail__n { display: block; font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; }
 .build-rail li.is-done { color: var(--legend); }
 .build-rail li.is-now { color: var(--works); }
-.build-rail li.is-done .build-rail__n, .build-rail li.is-now .build-rail__n { box-shadow: inset 0 0 0 var(--line-w) var(--works); }
+.build-rail li:is(.is-done, .is-now)::before { background: var(--works); }
 html.drive-on .drive-build.is-live .section__lede { max-width: 40ch; margin: 0 0 1.75rem; font-size: var(--fs-base); opacity: 0; }
 
 /* The plan's figures, with the text: the number and what it counts, one line of text, then the way on. */
@@ -206,186 +201,7 @@ html.drive-on .drive-build.is-live .process li .build-facts { grid-column: 1 / -
   html.drive-on .drive-build.is-live .build-project { padding: 0; border: 0; font-size: var(--fs-base); }
   html.drive-on .drive-build.is-live .process { align-self: end; margin: 0 0 1rem; }
   html.drive-on .drive-build.is-live .process li { display: block; align-self: end; } /* no number column: the rail has the numbers */
-  /* The rail on a phone: smaller circles on the same line. */
-  .build-rail { --step-d: 30px; }
-  .build-rail li::before, .build-rail li::after { inset-inline: calc(var(--step-d) + .5rem) .5rem; }
   html.drive-on .drive-build.is-live .process li h3 { font-size: var(--fs-h4); }
   html.drive-on .drive-build.is-live .process li p { font-size: var(--fs-base); }
   html.drive-on .drive-build.is-live .section__lede { display: none; }
-}
-
-/* ------------------------------------------------------------------ the street: a sign at every corner, then the control company */
-
-/*
- * html.street-on (src/home/street.js: motion allowed) turns the practice areas and the control company into one drive
- * down a straight city road in the evening. A sticky scene holds the road, drawn live (road-scene.js) over a still of
- * itself; the practice areas are the signs over it, the page's own list hung in the road's perspective; then the last
- * sign opens into the control company's world. Without it (reduced motion, a phone on its side, no script) the road is
- * the still, and the areas are a plain list on the same night under it.
- */
-.street { position: relative; }
-.street__toggle, html:not(.street-on) .street__scene canvas { display: none; }
-.street__scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
-html:not(.street-on) .street__scene { position: relative; height: clamp(16rem, 56vh, 34rem); overflow: hidden; background: var(--plate); }
-html:not(.street-on) .street__scene::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(180deg, var(--plate) 0, transparent 34%, transparent 46%, var(--plate) 100%);
-}
-html:not(.street-on) .street__areas {
-  --ink: var(--legend); --slate: var(--legend-muted); --rule: var(--plate-line); --works-deep: var(--works);
-  padding-top: 0; margin-top: -3rem; background: linear-gradient(180deg, transparent 0, var(--plate) 3rem); color: var(--legend);
-}
-/*
- * After the build chapter the street doesn't start below it but under it: it stands 40vh up, behind that chapter's
- * night, so the street is at the chapter's bottom edge when the chapter lifts, and no empty screen goes by between
- * the two. It stays hidden until the night is whole (html.night-fallen, set by drive.js), so it never
- * shows through the map.
- */
-html.drive-on.street-on .drive:has(.drive-build.is-live) + .street { margin-top: -40vh; }
-/* The first sign waits until that chapter has left the top of the screen: a little more street before it (street.js). */
-html.drive-on.street-on .drive:has(.drive-build.is-live) + .street .street__areas { --lead: .45; }
-html.drive-on.street-on:not(.night-fallen) .drive:has(.drive-build.is-live) + .street :is(.street__scene, .street__areas, .street__toggle) { visibility: hidden; }
-html.street-on .street { overflow: clip; } /* clip, so sticky still works */
-
-html.street-on .street__scene {
-  display: block; position: sticky; top: 0; z-index: 0; height: 100vh; height: 100svh; overflow: hidden;
-  background: linear-gradient(180deg, var(--night-deep) 0%, var(--plate) 60%, var(--night-deep) 100%);
-}
-html.street-on .street__scene :is(picture, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* Not fetched while the page opens: street.js asks for it with the visitor's first sign. By html.motion, which the head sets, so it holds from the first layout. */
-@media (min-height: 480.02px) { html.motion .street__scene:not(.is-near) picture { display: none; } }
-html.street-on .street__scene canvas { opacity: 0; transition: opacity var(--t-enter) var(--ease-out); }
-html.street-on .street__scene.is-live canvas { opacity: 1; }
-/* The night thickens a little under the header and at the bottom edge. No more than that: the evening's own light is the scene. */
-html.street-on .street__scene::before {
-  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 38%, transparent) 0, transparent 20%, transparent 80%, color-mix(in srgb, var(--night-deep) 30%, transparent) 100%);
-}
-/* Stop and start the traffic: the same thin circle as on the background films (video.css). */
-html.street-on .street__toggle:not([hidden]) { display: grid; position: sticky; z-index: 3; inset: auto; top: calc(100svh - 44px - clamp(16px, 2.4vw, 28px)); margin-block: -100vh calc(100vh - 44px); margin-inline: auto var(--edge-x); transition: opacity var(--t-touch) var(--ease-out), visibility 0s; }
-html.street-on .street.is-covered .street__toggle { opacity: 0; visibility: hidden; } /* nothing of the street shows any more */
-/* A narrow window has the index and the lane bar at the bottom: the button stands under the header, over the signs. */
-@media (max-width: 1000px) { html.street-on .street__toggle:not([hidden]) { top: calc(var(--header-h) + 8px); } }
-
-/*
- * Chapter 3: --per is how much scroll one sign takes (in vh). street.js stays with each sign and hurries between them, so
- * a good part of that scroll is spent with a sign at reading size.
- */
-html.street-on .street__areas {
-  --ink: var(--legend); --slate: var(--legend-muted); --rule: var(--plate-line); --works-deep: var(--works); --per: 92;
-  position: relative; z-index: 1; height: calc((var(--n, 2) + var(--lead, 0)) * var(--per) * 1vh + 100vh); margin-top: -100vh; margin-top: -100svh; padding: 0;
-  background: transparent; color: var(--legend); pointer-events: none;
-}
-/* The legend, the title over the index of every area, stands in the bottom start corner, on the pavement. */
-html.street-on .street__inner {
-  position: sticky; top: 0; display: grid; align-content: end; justify-items: start; height: 100vh; height: 100svh;
-  padding-top: calc(var(--header-h) + 1rem); padding-bottom: var(--screen-foot);
-}
-.street__legend { position: relative; z-index: 2; width: min(100%, 25rem); pointer-events: auto; }
-/* The night behind the legend: it runs out to the window's start and bottom edges and thins out towards the street
-   and upwards, so nothing reads as a panel. It is whole before the title and the rows begin: a light car that passes
-   behind them must not reach a letter (itay, 24.12.2026). */
-.street__legend::before {
-  content: ''; position: absolute; z-index: -1; inset-block: -14rem -50vh; inset-inline: -50vw -18rem; pointer-events: none;
-  background: color-mix(in srgb, var(--night-deep) 30%, var(--night));
-  --mask-up: linear-gradient(180deg, transparent, color-mix(in srgb, #000 10%, transparent) 3.25rem, color-mix(in srgb, #000 50%, transparent) 7rem, color-mix(in srgb, #000 90%, transparent) 10.5rem, #000 13rem);
-  --mask-out: linear-gradient(90deg, transparent, color-mix(in srgb, #000 10%, transparent) 4.25rem, color-mix(in srgb, #000 50%, transparent) 9.25rem, color-mix(in srgb, #000 90%, transparent) 14rem, #000 17rem);
-  -webkit-mask-image: var(--mask-up), var(--mask-out); -webkit-mask-composite: source-in; mask-image: var(--mask-up), var(--mask-out); mask-composite: intersect;
-}
-.street__legend:dir(ltr)::before { --mask-out: linear-gradient(270deg, transparent, color-mix(in srgb, #000 10%, transparent) 4.25rem, color-mix(in srgb, #000 50%, transparent) 9.25rem, color-mix(in srgb, #000 90%, transparent) 14rem, #000 17rem); }
-/* A narrow window has no room for the index beside the street: it takes the full width, and the street runs out into
-   the night before it reaches it. */
-@media (max-width: 1000px) {
-  .street__legend { width: 100%; }
-  .street__legend::before {
-    --mask-up: linear-gradient(180deg, transparent, color-mix(in srgb, #000 10%, transparent) 2.25rem, color-mix(in srgb, #000 50%, transparent) 5rem, color-mix(in srgb, #000 90%, transparent) 7.5rem, #000 9rem);
-    inset-block-start: -7rem; inset-inline: -50vw; -webkit-mask-image: var(--mask-up); mask-image: var(--mask-up);
-  }
-}
-html.street-on .street__areas .section__title { margin-bottom: .45em; }
-/* A short window: the legend gives up its large title before it reaches the signs. */
-@media (max-height: 760px) and (min-width: 761px) {
-  html.street-on .street__areas .section__title { font-size: var(--fs-h3); }
-}
-.street__legend .shield { display: none; } /* the rows under the title carry the numbers here */
-
-/* The index: rows between hairs. The area at hand is white, its number orange, and the thin orange line runs under it. */
-.lanes { margin: 0; border-top: var(--rule-w) solid var(--hair); }
-.lanes__go {
-  position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: baseline; column-gap: .6rem; width: 100%;
-  padding: .5rem 0 .45rem; border: 0; border-bottom: var(--rule-w) solid var(--hair); background: none; color: var(--legend-muted);
-  font: var(--type-legend); text-align: start; cursor: pointer; transition: color var(--t-touch) var(--ease-out);
-}
-.lanes__go::after {
-  content: ''; position: absolute; inset-inline: 0; bottom: calc(-1 * var(--rule-w)); height: var(--line-w); background: var(--works);
-  transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--t-land) var(--ease-out);
-}
-.lanes__go:dir(ltr)::after { transform-origin: 0 50%; }
-.lanes__n, .lanes__count { font: var(--fw-regular) var(--fs-base)/1 var(--font-figure); font-variant-numeric: tabular-nums; }
-.lanes__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lanes__go:hover, .lanes__go:focus-visible, .lanes__go[aria-current=true] { color: var(--legend); }
-.lanes__go[aria-current=true] .lanes__n { color: var(--works); }
-.lanes__go[aria-current=true]::after { transform: scaleX(var(--done, 1)); transition: none; } /* street.js: it runs along the row with the scroll */
-.lanes__go:focus-visible { outline-offset: 2px; }
-
-/*
- * The signs. Each is the size it is read at, and street.js hangs it over the road: its place, its distance. A road sign
- * in the page's own colours: a dark plate, a thin white line set in from its edge, one name. The post it hangs from is part
- * of the road (road-scene.js, posts()).
- */
-html.street-on .street__areas .domains { position: absolute; z-index: 1; inset: 0 calc(50% - 50vw); margin: 0; border: 0; overflow: hidden; }
-html.street-on .street__areas .domain { position: absolute; left: 0; top: 0; border: 0; opacity: 0; transform-origin: 0 0; will-change: transform, opacity; }
-html.street-on :is(.street__areas .domain__link, .square-sign) {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; width: min(26rem, 82vw); margin: 0; padding: 1.55rem 1.8rem 1.4rem; background: var(--plate); color: var(--legend);
-  outline: var(--line-w) solid var(--legend); outline-offset: calc(-7px - var(--line-w)); /* not an inset shadow: that one leaks a hair of light at the plate's own edge when it is scaled */
-  box-shadow: 0 30px 60px -24px color-mix(in srgb, var(--night-deep) 90%, transparent);
-  transition: outline-color var(--t-touch) var(--ease-out);
-}
-html.street-on .street__areas .domain__link { position: relative; }
-html.street-on .street__areas .domain__link::before { display: none; } /* the list's own hover line */
-html.street-on .street__areas .domain__link { pointer-events: none; }
-html.street-on .street__areas .domain__link:hover, html.street-on .street__areas .domain__link:focus-visible {
-  background: var(--plate); outline: var(--line-w) solid var(--works); outline-offset: calc(-7px - var(--line-w));
-}
-html.street-on :is(.street__areas .domain__name, .square-sign__name) { font: var(--fw-subhead) var(--fs-h3)/var(--lh-heading) var(--font-display); letter-spacing: var(--track-heading); text-wrap: balance; }
-html.street-on .street__areas .domain__line { font-size: var(--fs-base); line-height: 1.4; }
-html.street-on .street__areas :is(.domain__name, .domain__line, .domain__count) { grid-column: 1; grid-row: auto; }
-html.street-on .street__areas .domain__count { justify-self: stretch; justify-content: space-between; color: var(--legend-muted); font: var(--type-label); }
-
-/* Chapter 4: the square. Its sign is the street's last, across from the others; the face fades and the window it leaves
-   opens over the screen. The chapter starts 55vh up, under the last of the practice areas: the index has gone by then
-   (street.js). Only the world it opens takes the pointer, so nothing lies over the last sign's link. */
-html.street-on .square { position: relative; z-index: 1; height: 340vh; margin-top: -55vh; padding: 0; background: transparent; overflow: visible; pointer-events: none; }
-html.street-on .square-world { pointer-events: auto; }
-html.street-on .square__inner { position: sticky; top: 0; display: block; height: 100vh; height: 100svh; }
-html.street-on .square .square-sign { position: absolute; z-index: 2; left: calc(50% - 50vw); top: 0; width: min(22rem, 82vw); grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: 1.8rem; transform-origin: 0 0; }
-.square-sign .ring-glyph { width: 44px; height: 44px; }
-.square-sign .ring-glyph .circ svg { animation: ring-turn 2.4s var(--ease-in-out) infinite; }
-html.street-on .street:not(.is-seen) .square-sign .ring-glyph .circ svg { animation-play-state: paused; }
-html.street-on .square-frame { position: absolute; z-index: 2; top: 0; left: 0; border: var(--line-w) solid var(--legend); pointer-events: none; opacity: 0; }
-/* The control company opens like a chapter in the book, over its place. */
-html.street-on .square-world__lead { position: relative; overflow: hidden; padding-bottom: clamp(2.5rem, 7vh, 4.75rem); margin-inline-end: calc(-1 * max(var(--gutter), (100vw - var(--container)) / 2)); padding-inline-end: max(var(--gutter), (100vw - var(--container)) / 2); }
-html.street-on .square-world__lead .square-world__say { margin-bottom: 0; }
-/* The world behind the window: plain night, and the country in dots under the header (control/scan.js). */
-html.street-on .square-world { position: absolute; z-index: 1; inset: 0 calc(50% - 50vw); display: grid; clip-path: inset(50% 50% 50% 50%); background: var(--plate); }
-html.street-on .square-world__land { --from: calc(var(--header-h) + clamp(.75rem, 2.6vh, 2rem)); top: var(--from); height: calc(100% - var(--from)); }
-html.street-on .square-world.has-land .square-world__body { padding-top: 0; }
-html.street-on .square-world__body { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; align-self: end; padding-bottom: var(--screen-foot); }
-/* The roles arrive once the world is open: each line is laid from its circle, then the name and its sentence rise. */
-html.street-on .square-roles li::before { transform: scaleX(0); transition: transform var(--t-scene) var(--ease-out) calc(var(--i, 0) * .14s); }
-html.street-on .square-roles li > * { opacity: 0; translate: 0 16px; transition: opacity var(--t-land) var(--ease-out) calc(var(--i, 0) * .14s + .08s), translate var(--t-enter) var(--ease-out) calc(var(--i, 0) * .14s + .08s); }
-html.street-on .square-roles.is-in li::before { transform: none; }
-html.street-on .square-roles.is-in li > * { opacity: 1; translate: 0 0; }
-
-@media (max-width: 760px) {
-  html.street-on .street__areas { --per: 76; }
-  .lanes__go { padding-block: .4rem .35rem; font: var(--type-label); }
-  .lanes__n, .lanes__count { font-size: var(--fs-small); }
-  html.street-on :is(.street__areas .domain__link, .square-sign) { gap: .45rem; padding: 1.25rem 1.4rem 1.15rem; }
-  html.street-on .square-world__lead { padding-bottom: 1.75rem; }
-  html.street-on .square-roles p { display: none; } /* one screen holds the legend and the three names; the sentences are on the control page */
-}
-/* The shortest phones: one screen still holds the title, the way on and the three names; and the sign clears the index. */
-@media (max-width: 760px) and (max-height: 640px) {
-  html.street-on .square-world__say p, html.street-on .street__legend .chapter-n { display: none; }
 }

@@ -22,13 +22,13 @@
   transition: scale var(--t-touch) var(--ease-out);
 }
 /* On night grounds, and on anything that lies on a photograph, the line and the legend are white. */
-:is(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .street, .bk-night, body.is-control) .btn,
+:is(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .bk-night, body.is-control) .btn,
 :is(.hero-area, .hero-zoom, .hero-compass) { --k-line: var(--night-ink); }
 /* Over the map the glass is a touch darker: roads and roofs run under the words. */
 :is(.hero-area, .hero-zoom, .hero-compass) { background: color-mix(in srgb, var(--night) 46%, transparent); }
 /* Over a picture that moves (the home page's map and road, the projects map) the glass has a tint and no blur: a blur is
    worked out again for every frame, and on a small GPU the few buttons took as long as the whole map. */
-:is(.hero-area, .hero-zoom, .hero-compass, .hero .btn, .street .btn) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:is(.hero-area, .hero-zoom, .hero-compass, .hero .btn) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :is(.btn, .hero-area):active { scale: .98; }
 @media (prefers-reduced-transparency: reduce) {
   .btn { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }

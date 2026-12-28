@@ -1,6 +1,5 @@
 import './styles/main.css';
 import { initConsent, track } from './consent.js';
-import { breathe } from './breathe.js';
 
 // A page that opens on its map says so before anything stands on that edge of the screen: the cookie bar would jump.
 if (document.getElementById('hero') && scrollY < innerHeight * 0.4) document.body.classList.add('at-map');
@@ -215,15 +214,14 @@ if (hero) import('./hero.js').then((m) => m.initHero(hero)).catch((err) => { con
 const strips = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-away', !e.isIntersecting)), { rootMargin: '10% 0px' });
 document.querySelectorAll('.logo-run').forEach((el) => strips.observe(el));
 
-// The street below the map: a street sign for each practice area, then the square and the control company.
-const street = document.getElementById('street');
-if (street && !matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches) {
-  // The chapters take their height now, with the page's first layout, and not in a second one when the script arrives.
-  const html = document.documentElement, scene = street.querySelector('.street__scene');
-  if (street.querySelector('.square') && scene?.querySelector('canvas')) html.classList.add('street-on'); else scene?.classList.add('is-near'); // is-near: its still may be fetched
-  import('./home/street.js').then(async (m) => { await breathe(); m.initStreet(street); }).catch((err) => { console.error(err); html.classList.remove('street-on'); scene?.classList.add('is-near'); });
-} else if (street) {
-  import('./control/scan.js').then((m) => m.initScan(street.querySelector('.square'))?.to(1)).catch(() => {}); // the same drawing, standing lit
+// Under the map: the practice areas beside their town, and the control company's chapter.
+{
+  const areas = document.querySelector('.areas'), square = document.querySelector('.square');
+  const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches;
+  // The chapter takes its height now, with the page's first layout, and not in a second one when the script arrives.
+  if (square && !still) document.documentElement.classList.add('scan-on');
+  if (areas || square) import('./home/areas.js').then((m) => { if (areas) m.initAreas(areas); if (square) m.initSquare(square, still); })
+    .catch((err) => { console.error(err); document.documentElement.classList.remove('scan-on'); });
 }
 
 // The control company: one drawing beside the words, and the method's four small ones.

@@ -13,6 +13,9 @@ export const FILL = 0.26; // the plan's ground at its fullest, in its middle; it
 /** What the scene shows of a plan, tweened as one. REST is a map with none open. */
 export const REST = { draw: 0, fill: 0, rise: RISE_TOP, dim: 0, tint: 0, tall: 1, plans: 1 };
 
+/** A plan of open spaces is there to keep the ground open: nothing is raised on it, however empty it is. */
+export const staysOpen = (p) => /שטחים פתוחים/.test(p.domainName || '');
+
 /** Put a state on the scene. */
 export function show(scene, s) {
   scene.site({
