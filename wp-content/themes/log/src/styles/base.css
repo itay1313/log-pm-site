@@ -138,12 +138,12 @@ dd, .num, [data-count], .tnum { font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------------ fields */
 
-/* A field in a row of its own (a search, a filter) is the thin line closed around the place to write. */
-.filters select, .filters__search input, .search-form input {
+/* A field in a row of its own (a filter) is the thin line closed around the place to write. */
+.filters select, .filters__search input {
   font: inherit; font-size: var(--fs-base); color: var(--ink); background-color: var(--paper-2); width: 100%;
   border: var(--line-w) solid var(--ink); border-radius: var(--r-control); padding: .85em 1.1em; transition: border-color var(--t-touch), box-shadow var(--t-touch);
 }
-:is(.filters select, .filters__search input, .search-form input):focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--focus); }
+:is(.filters select, .filters__search input):focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--focus); }
 select { appearance: none; cursor: pointer; padding-left: 2.6rem !important; }
 .filters select { background: var(--paper-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2315202b' stroke-width='2'/%3E%3C/svg%3E") left 1rem center / 12px 8px no-repeat; }
 
@@ -243,9 +243,17 @@ html:dir(ltr) .field::after { transform-origin: 0 50%; }
 .form > button[type=submit] { margin-top: .75rem; }
 .notice { padding: 1.1rem 0; border-top: var(--line-w) solid var(--rule); font: var(--type-title); }
 
-.search-form { display: flex; gap: .5rem; max-width: 680px; }
-.search-form input { height: 3.25rem; padding-block: 0; }
-/* The search button is the page's action (.btn--primary, buttons.css), as tall as the field. */
-.search-form .btn { flex: none; padding-block: 0; }
+/*
+ * The site's search: one drop of glass (buttons.css) that holds the sign, the place to write and the button, which is a
+ * smaller drop inside it with the same air on its three sides. The menu, the search page and "no results" share it.
+ */
+.search-form { display: flex; align-items: center; width: 100%; max-width: 34rem; min-height: 56px; padding: 6px; padding-inline-start: 1.25rem; }
+.search-form:is(:hover, :focus-within) { --k-edge: color-mix(in srgb, var(--k-line) 62%, transparent); }
+.search-form .icon { flex: none; opacity: .7; }
+.search-form input { flex: 1; min-width: 0; width: 100%; height: 44px; padding: 0 .8rem; border: 0; background: none; color: inherit; font: var(--type-legend); text-overflow: ellipsis; appearance: none; }
+.search-form input:focus { outline: none; } /* the caret and the glass's own rim say it */
+.search-form input::placeholder { color: inherit; opacity: .72; }
+.search-form input::-webkit-search-cancel-button { display: none; }
+.search-form .btn { flex: none; min-height: 44px; padding: 0 1.4em; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
-.filters select, .filters__search input, .search-form input { border-radius: var(--r-control); padding-inline: 1.35em; }
+.filters select, .filters__search input { border-radius: var(--r-control); padding-inline: 1.35em; }

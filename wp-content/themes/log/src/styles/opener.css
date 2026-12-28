@@ -64,10 +64,6 @@
 .opener__ref a:hover { color: var(--works); }
 
 /* A field on the sheet is the thin line closed around the place to write, in the night's own line and ink. */
-.opener .search-form { width: 100%; max-width: 34rem; }
-.opener .search-form input { background-color: transparent; color: var(--legend); border-color: var(--hair-strong); }
-.opener .search-form input::placeholder { color: var(--legend-muted); }
-.opener .search-form input:focus { border-color: var(--legend); }
 
 /* A place behind the sheet: greyed, under one even night layer (the book, chapter 09). */
 .opener__place { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--plate); }
