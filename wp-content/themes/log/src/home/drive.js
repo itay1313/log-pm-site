@@ -10,7 +10,7 @@
  * and the legend reads in beats: one sentence of the headline at a time, alone on the line, with its own paragraph.
  *
  * Chapter 2, the build: the camera dives into one real plan and LOG's four steps happen on it. The boundary
- * draws itself as a dashed works line; the site fills; the buildings standing inside it (OpenStreetMap's, as on the
+ * draws itself as a whole works line; the site fills; the buildings standing inside it (OpenStreetMap's, as on the
  * rest of the map) rise again floor by floor; the camera turns round the site. The plan's figures and
  * the way to its page stand with the text of the step they belong to: nothing is written on the map.
  *

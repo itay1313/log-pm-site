@@ -458,13 +458,13 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   }
 
   // The build site (home/drive.js, chapter 2) --------------------------------
-  // One plan drawn on its own: a dashed boundary that draws itself, its own fill, and a mask that lets
+  // One plan drawn on its own: a boundary in one whole line that draws itself, its own fill, and a mask that lets
   // the building shader flatten what stands inside and raise it again floor by floor.
   const site = { group: new THREE.Group(), ribbon: null, fill: null, mask: null, soft: null, of: null, planned: null };
   site.group.renderOrder = 11;
   site.group.visible = false;
   scene.add(site.group);
-  const ribbonUniforms = { uDraw: { value: 0 }, uTotal: { value: 1 }, uWidth: { value: 6 }, uDash: { value: 60 }, uColor: { value: new THREE.Color(C.plan) }, uPen: { value: new THREE.Color(color.worksLight) } };
+  const ribbonUniforms = { uDraw: { value: 0 }, uTotal: { value: 1 }, uWidth: { value: 6 }, uTail: { value: 540 }, uColor: { value: new THREE.Color(C.plan) }, uPen: { value: new THREE.Color(color.worksLight) } };
   /** On land the line is whole; where the plan runs out over the sea it goes on faint, so the coast stays the coast. */
   const ribbonFor = (alpha, wet) => new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
@@ -481,14 +481,14 @@ export async function createScene(container, { reduced = false, home = 'city' } 
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform float uDraw, uTotal, uDash, uAlpha;
+      uniform float uDraw, uTotal, uTail, uAlpha;
       uniform vec3 uColor, uPen;
       varying float vDist;
       void main() {
         float drawn = uDraw * uTotal;
-        if (vDist > drawn || fract(vDist / uDash) > 0.5) discard; // dashes as long as their gaps
+        if (vDist > drawn) discard; // whole, never dashes: that is how planners draw a plan's boundary (LOG, 28.12.2026)
         // While the line is being drawn its last stretch is still bright from the pen.
-        float pen = uDraw < 1.0 ? smoothstep(uDash * 9.0, 0.0, drawn - vDist) : 0.0;
+        float pen = uDraw < 1.0 ? smoothstep(uTail, 0.0, drawn - vDist) : 0.0;
         gl_FragColor = vec4(mix(uColor, uPen, pen), uAlpha + (1.0 - uAlpha) * pen);
         ${TO_SCREEN}
       }`,
@@ -878,9 +878,9 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     mat.planEdge.uniforms.uOpacity.value = plans * 0.9;
     mat.planEdgeLarge.uniforms.uOpacity.value = plans * (0.9 - 0.65 * smooth(80000, 30000, r)); // among the streets a town's outline reads as one more road
     const mpp = (2 * r * Math.tan((camera.fov * Math.PI) / 360)) / size.h;
-    // A quiet dashed boundary: a thin line in short dashes, the way the book draws one (08, "תכנית על המפה").
-    ribbonUniforms.uWidth.value = 2.5 * mpp;
-    ribbonUniforms.uDash.value = 22 * mpp;
+    // The boundary: one thin whole line.
+    ribbonUniforms.uWidth.value = 2 * mpp;
+    ribbonUniforms.uTail.value = 200 * mpp;
     // The country's own line: there while the country is, gone among the streets.
     borderMat.uniforms.uWidth.value = 1.25 * mpp;
     borderMat.uniforms.uOpacity.value = 0.62 * smooth(26000, 90000, r);
@@ -1471,7 +1471,7 @@ async function tileTemplate() {
   }
 }
 
-/** A line on the ground as quads, one per segment; the shaders give it its width. Carries the distance along it, for a dash and a draw. */
+/** A line on the ground as quads, one per segment; the shaders give it its width. Carries the distance along it, for the draw. */
 function ribbon(lines, y) {
   const P = [], side = [], dir = [], dist = [], idx = [];
   let total = 0;
