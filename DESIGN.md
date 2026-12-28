@@ -382,7 +382,7 @@ Real pictures only: LOG's people and LOG's projects. A project without a photogr
 
 Eighteen marks in one family (chapter 10; `inc/icons.php`, `log_icon()`): a 48 box, the thin line at any size, round joins, one orange part, dashes only for what isn't built. A new icon follows the same rules.
 
-The small interface marks are drawn the same way, as masks in tokens.css: close, plus, minus. **There are no arrows anywhere on the site** (LOG, 27.12.2026: "it's not in our language"), no carets and no chevrons, in a glyph, a mask or a character. A link in running text or beside a picture says so with a thin line under its words; a row says so with its hairs, and the orange line under the pointer; a list that opens carries a plus; north is the letter צ over the dot; the way down is a short line; next and previous are words. Where something opens into the control company the thin circle turns (`log_ring_glyph()`). No filled silhouettes, no second icon family, no emoji.
+The small interface marks are drawn the same way, as masks in tokens.css: close, plus, minus. **There are no arrows anywhere, on the site or in the book, its eighteen icons included** (LOG, 27.12.2026: "it's not in our language"), no carets and no chevrons, in a glyph, a mask or a character. A link in running text or beside a picture says so with a thin line under its words; a row says so with its hairs, and the orange line under the pointer; a list that opens carries a plus; north is the letter צ over the dot; the way down is a short line; next and previous are words. Where something opens into the control company the thin circle turns (`log_ring_glyph()`). No filled silhouettes, no second icon family, no emoji.
 
 ## Components
 

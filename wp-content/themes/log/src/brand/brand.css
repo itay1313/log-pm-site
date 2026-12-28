@@ -305,7 +305,6 @@ img, svg { display: block; max-width: 100%; }
 .bk-get { position: absolute; z-index: 1; inset-inline-start: var(--m); top: calc((var(--y) + 18) * var(--u)); }
 .bk-get__label { display: flex; align-items: center; flex-wrap: wrap; gap: calc(6 * var(--u)); font: var(--fw-medium) var(--fs-cap)/1 var(--font-display); color: var(--night-muted); }
 .bk-get__label b { font-weight: var(--fw-bold); color: var(--night-ink); }
-.bk-get__label svg { width: calc(12 * var(--u)); height: auto; overflow: visible; fill: none; stroke: var(--works); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .bk-get ul { display: flex; gap: calc(10 * var(--u)); margin-top: calc(12 * var(--u)); }
 .bk-get a { position: relative; display: block; width: calc(104 * var(--u)); overflow: hidden; box-shadow: 0 0 0 var(--hair) var(--night-line); outline-offset: calc(3 * var(--u)); transition: box-shadow var(--t-touch) var(--ease-out), scale var(--t-touch) var(--ease-out); }
 .bk-get img { display: block; width: 100%; height: auto; }
@@ -1084,8 +1083,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-sig__contact p { display: flex; flex-wrap: wrap; gap: 0 calc(14 * var(--u)); }
 .bk-sig__contact p > * + * { padding-inline-start: calc(14 * var(--u)); border-inline-start: var(--hair) solid var(--rule); }
 .bk-sig__contact small { margin-inline-end: .4em; font-size: 1em; color: var(--muted); }
-.bk-sig__cta { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); margin-top: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: var(--r-button); background: var(--night); color: var(--night-ink); font: var(--fw-medium) calc(13 * var(--u))/1.2 var(--font-display); }
-.bk-sig__cta i { font-style: normal; }
+.bk-sig__cta { display: inline-block; margin-top: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: var(--r-button); background: var(--night); color: var(--night-ink); font: var(--fw-medium) calc(13 * var(--u))/1.2 var(--font-display); }
 /* The name line runs 1.29 times the mark's width in Assistant and widens the mark with it; the box is set to that
    width so the logo stays inside the card. */
 .bk-sig .logo { --logo-w: calc(114 * var(--u)); }
@@ -1099,21 +1097,22 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 
 .bk-end__logo { position: absolute; left: calc(176 * var(--u)); top: calc(476 * var(--u)); }
 .bk-end__logo .logo { --logo-w: calc(96 * var(--u)); } /* the cover's size */
-/* The way back to the cover sits on the line at the start side: LOG's O, the road going up through it, and where it leads. */
+/* The way back to the cover sits on the line at the start side: LOG's O, a line going up through it to its dot, and where it leads. */
 .bk-again { position: absolute; z-index: 1; inset-inline-start: var(--m); bottom: calc(156 * var(--u)); display: flex; align-items: center; gap: calc(22 * var(--u)); color: var(--night-ink); text-decoration: none; outline-offset: calc(8 * var(--u)); }
 .bk-again .circ { --circ-n: 92; --circ-u: var(--u); }
 .bk-again .circ__in { display: grid; place-items: center; width: 74%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: none; }
-.bk-again .bk-again__arrow { position: relative; inset: auto; width: calc(30 * var(--u)); height: calc(30 * var(--u)); overflow: visible; }
-.bk-again .bk-again__arrow path { fill: none; stroke: var(--night-ink); stroke-width: var(--line-w); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.bk-again:focus-visible .bk-again__arrow { animation: bk-again-go var(--t-enter) var(--ease-out); }
-@media (hover: hover) { .bk-again:hover .bk-again__arrow { animation: bk-again-go var(--t-enter) var(--ease-out); } }
+.bk-again .bk-again__road { position: relative; inset: auto; width: calc(30 * var(--u)); height: calc(30 * var(--u)); overflow: visible; }
+.bk-again .bk-again__road path { fill: none; stroke: var(--night-ink); stroke-width: var(--line-w); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.bk-again .bk-again__road circle { fill: var(--night-ink); stroke: none; }
+.bk-again:focus-visible .bk-again__road { animation: bk-again-go var(--t-enter) var(--ease-out); }
+@media (hover: hover) { .bk-again:hover .bk-again__road { animation: bk-again-go var(--t-enter) var(--ease-out); } }
 @keyframes bk-again-go { 0% { translate: 0 0; } 42% { translate: 0 -160%; } 43% { translate: 0 160%; } 100% { translate: 0 0; } }
 .bk-again__text { display: grid; gap: calc(8 * var(--u)); }
 .bk-again__text b { font: var(--fw-headline) calc(38 * var(--u))/.95 var(--font-headline); letter-spacing: var(--track-headline); }
 .bk-again__text small { font: var(--fw-medium) var(--fs-cap)/1 var(--font-display); color: var(--night-muted); transition: color var(--t-touch) var(--ease-out); }
 .bk-again:focus-visible small { color: var(--works); }
 @media (hover: hover) { .bk-again:hover small { color: var(--works); } }
-@media (prefers-reduced-motion: reduce) { .bk-again .bk-again__arrow { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .bk-again .bk-again__road { animation: none !important; } }
 
 /* ------------------------------------------------------------------ text effects (src/fx/text.js), one place each */
 
@@ -1513,7 +1512,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   .bk-end__logo { left: var(--m); top: auto; bottom: 88px; } /* above the chapters button (.bk-jump), which sits in this corner */
   .bk-again { bottom: 192px; gap: 16px; }
   .bk-again .circ { --circ-n: 68; --circ-u: 1px; }
-  .bk-again .bk-again__arrow { width: 24px; height: 24px; }
+  .bk-again .bk-again__road { width: 24px; height: 24px; }
   .bk-again__text b { font-size: 30px; }
   .bk-get { inset-inline: var(--m); top: auto; bottom: 80px; } /* above the chapters button (.bk-jump), which sits in this corner */
   .bk-get ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

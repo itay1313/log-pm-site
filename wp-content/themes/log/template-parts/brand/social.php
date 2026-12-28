@@ -87,7 +87,7 @@ $glyph = [
 					<div class="bk-sig__contact">
 						<u>רח' הארבעה 18 א', תל אביב-יפו</u>
 						<p><span><small>נייד</small><bdi>050-0000000</bdi></span><u><bdi>log-pm.co.il</bdi></u></p>
-						<span class="bk-sig__cta">למשרות הפתוחות <i>←</i></span>
+						<span class="bk-sig__cta">למשרות הפתוחות</span>
 					</div>
 					<?php echo log_logo( [ 'variant' => 'color', 'tagline' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				</div>
