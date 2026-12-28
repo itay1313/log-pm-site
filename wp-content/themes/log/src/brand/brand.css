@@ -318,7 +318,7 @@ img, svg { display: block; max-width: 100%; }
 .bk-buttons__stage { flex: 1; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: calc(24 * var(--u)); margin-top: calc(22 * var(--u)); min-height: 0; }
 .bk-buttons__ground { position: relative; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: calc(16 * var(--u)); padding: calc(28 * var(--u)); overflow: hidden; }
 .bk-buttons__ground--place, .bk-buttons__ground--person { color: var(--night-ink); }
-.bk-buttons__ground--place .btn { --k-line: var(--night-ink); background: linear-gradient(to bottom, color-mix(in srgb, var(--night-ink) 9%, transparent), transparent 60%), color-mix(in srgb, var(--night) var(--on-photo), transparent); }
+.bk-buttons__ground--place .btn { background: var(--k-body), color-mix(in srgb, var(--night) var(--on-photo), transparent); }
 .bk-buttons__ground--day { background: var(--paper); }
 .bk-buttons__ground > .bk-photo { position: absolute; inset: 0; z-index: 0; }
 .bk-buttons__ground > :not(.bk-photo) { z-index: 1; }
@@ -1079,7 +1079,6 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-sig .ln { width: auto; margin-inline-end: calc(var(--dot) / 2); margin-block: calc(14 * var(--u)) calc(16 * var(--u)); }
 .bk-sig__foot { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: calc(24 * var(--u)); }
 .bk-sig__contact { display: grid; justify-items: start; gap: calc(4 * var(--u)); font-variant-numeric: tabular-nums; }
-.bk-sig__contact u { text-decoration-color: var(--rule); text-decoration-thickness: var(--hair); text-underline-offset: .25em; }
 .bk-sig__contact p { display: flex; flex-wrap: wrap; gap: 0 calc(14 * var(--u)); }
 .bk-sig__contact p > * + * { padding-inline-start: calc(14 * var(--u)); border-inline-start: var(--hair) solid var(--rule); }
 .bk-sig__contact small { margin-inline-end: .4em; font-size: 1em; color: var(--muted); }
