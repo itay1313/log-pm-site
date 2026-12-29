@@ -47,6 +47,7 @@ $items = new WP_Query( [
 		<?php
 		get_template_part( 'template-parts/opener', null, [
 			'title' => log_title( log_text( 'hero_title', 'חברת הבקרה' ) ),
+			'full'  => true,
 			'class' => 'opener--tall',
 			'body'  => static function () {
 				?><p class="opener__lede"><?php echo esc_html( log_text( 'hero_eyebrow', 'לוג היא חברת הבקרה של הרשות הממשלתית להתחדשות עירונית.' ) ); ?></p><?php
@@ -86,7 +87,7 @@ $items = new WP_Query( [
 				<ul><?php foreach ( $partners as $p ) : ?><li><?php echo esc_html( $p ); ?></li><?php endforeach; ?></ul>
 			</div>
 		<?php endif; ?>
-		<p class="control-stage__key" aria-hidden="true"><span class="control-stage__on">מתקדם</span><span class="control-stage__off">נתקע</span><span class="control-stage__with"><?php echo esc_html( log_text( 'partners_title', 'שותפי העבודה' ) ); ?></span><span class="control-stage__log">לוג</span><span><i>התרשים</i> להמחשה</span></p>
+		<p class="control-stage__key" aria-hidden="true">התרשים להמחשה</p>
 	</div>
 </div>
 

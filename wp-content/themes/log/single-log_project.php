@@ -2,7 +2,7 @@
 /**
  * Project page (spec v6 §10). One template; blocks without content don't render, headings included.
  * Who gets here is decided in log-core (projects.php): every public project. A project without a story yet
- * still reads as a page: the hero, its numbers, the plan lit on its city, and the details. The page is night, like the list it
+ * still reads as a page: the hero, the plan lit on its city, and the details. The page is night, like the list it
  * comes from (LOG, 24.12.2026).
  */
 get_header();
@@ -15,17 +15,15 @@ while ( have_posts() ) : the_post();
 		'ההתקדמות והתוצאות'             => log_field( 'solution', $pid ),
 		'השלב הבא'                      => $stage['completed'] ? null : log_field( 'next_step', $pid ),
 	];
-	$years   = log_project_years( $pid );
-	$numbers = array_filter( [
-		'יחידות דיור'  => log_field( 'units', $pid ),
-		'מ"ר'          => log_field( 'sqm_employment', $pid ),
-		'דונם'         => log_field( 'dunam', $pid ),
-		'שנים בתהליך'  => $years,
-	] );
 	$auth  = log_first_term( $pid, 'log_authority' );
 	$city  = log_field( 'is_national', $pid ) ? 'פריסה ארצית' : log_field( 'city', $pid );
-	// The numbers row above already says how much; the details say who, where and which plan, each once.
+	// One list says it all, each thing once: how much, who, where and which plan.
+	$much = static fn( string $key, string $unit = '' ) => ( $n = (float) log_field( $key, $pid ) ) ? number_format_i18n( $n ) . $unit : null;
 	$facts = array_filter( [
+		'יחידות דיור' => $much( 'units' ),
+		'שטח'         => $much( 'dunam', ' דונם' ),
+		'תעסוקה ומסחר' => $much( 'sqm_employment', ' מ"ר' ),
+		'שנים בתהליך' => log_project_years( $pid ),
 		'לקוח'        => ( $c = log_field( 'client', $pid ) ) ? get_the_title( $c ) : null,
 		'רשות'        => $auth?->name,
 		'מיקום'       => $city === $auth?->name ? null : $city,
@@ -57,16 +55,6 @@ while ( have_posts() ) : the_post();
 			},
 		] );
 		?>
-
-		<?php if ( $numbers ) : ?>
-			<div class="container">
-				<dl class="project__numbers">
-					<?php foreach ( $numbers as $label => $n ) : ?>
-						<div><dt><?php echo esc_html( $label ); ?></dt><dd><?php echo log_number( $n ); ?></dd></div>
-					<?php endforeach; ?>
-				</dl>
-			</div>
-		<?php endif; ?>
 
 		<?php
 		// The plan on its city, lit the way the big map lights it (src/hero/project-map.js). Edge to edge, with no frame: the

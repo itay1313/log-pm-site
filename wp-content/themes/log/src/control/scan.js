@@ -1,6 +1,6 @@
 /**
  * The home page's chapter on the control company opens on the same drawing as the company's own page (control.js): the
- * country in dots, still dim, and the orange line that goes down over it and lights it. Here it does that one thing, and
+ * country in dots, still dim, and the line that goes down over it and lights it. Here it does that one thing, and
  * the line then runs back into its dot, which goes up to stand in the country, where LOG's offices are: the one orange dot.
  *
  * areas.js leads it with the scroll; where nothing moves (main.js) it stands lit. It is a drawing and not data, so it
@@ -9,7 +9,7 @@
 import { gsap } from 'gsap';
 import { country, lamp } from './country.js';
 import { toLocal } from '../hero/geo.js';
-import { color } from '../tokens/tokens.js';
+import { alpha, color } from '../tokens/tokens.js';
 import { EASE, T } from '../motion-values.js';
 import { lineW } from '../lines/weight.js';
 
@@ -78,7 +78,7 @@ export function initScan(square) {
     // On a wide window it stands over the end third, in the middle of it.
     const third = place.width / 3, x = step && innerWidth > 900 ? clamp(place.left, h - AIR - w, place.left + (third - w) / 2) : Math.max(place.left, Math.min(place.left + 12, h - AIR - w)); // a little in
     g = {
-      w: at.width, h: at.height, s: step, x, y: foot - ROWS * step, r: clamp(1, 5, step * 0.28), dot: Math.max(5, step * 0.38),
+      w: at.width, h: at.height, s: step, x, y: foot - ROWS * step, r: clamp(1, 5, step * 0.28), dot: parseFloat(getComputedStyle(square).getPropertyValue('--dot-x')) / 2 || 11,
       end: x + w + AIR / 2,
       shown: step * ROWS >= LEAST,
     };
@@ -98,9 +98,9 @@ export function initScan(square) {
     ctx.globalAlpha = 1;
     // The line comes in from the window's edge to its dot, and at the end runs back into it.
     const y = scanY, left = g.end * come * (1 - back);
-    if (left > 1) { ctx.strokeStyle = color.works; ctx.lineWidth = weight; ctx.beginPath(); ctx.moveTo(g.end * come, y); ctx.lineTo(g.end * back, y); ctx.stroke(); }
+    if (left > 1) { ctx.strokeStyle = alpha(color.nightInk, 0.38); ctx.lineWidth = weight; ctx.beginPath(); ctx.moveTo(g.end * come, y); ctx.lineTo(g.end * back, y); ctx.stroke(); }
     const size = g.dot * span(0, 0.06, v);
-    if (size > 0.1) { ctx.fillStyle = color.works; ctx.beginPath(); ctx.arc(lerp(g.end * come, x0 + home.c * s, rise), lerp(y, y0 + home.r * s, rise), size * (1 + rise), 0, Math.PI * 2); ctx.fill(); }
+    if (size > 0.1) { ctx.fillStyle = color.works; ctx.beginPath(); ctx.arc(lerp(g.end * come, x0 + home.c * s, rise), lerp(y, y0 + home.r * s, rise), size, 0, Math.PI * 2); ctx.fill(); }
   }
 
   const to = (next) => {

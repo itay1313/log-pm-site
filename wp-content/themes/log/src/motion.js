@@ -135,7 +135,7 @@ function openers() {
 }
 
 const PICTURES = '.card__media, .news__media, .opener-hang__media, .offices__item, .gallery__grid figure';
-const ROWS = '.domain, .jobs__item, .expertise li, .values__item, .process li, .results li, .knowledge-list li, .national__list li, .facts > div, .numbers > div, .project__numbers > div, .timeline li, .office, .partners li';
+const ROWS = '.domain, .jobs__item, .expertise li, .values__item, .process li, .results li, .knowledge-list li, .national__list li, .facts > div, .numbers > div, .timeline li, .office, .partners li';
 const WORDS = '.site-main .section__lede, .site-main .link-more, .site-main .section__prose, .story-block, .link-row, .section > .container > .btn, .card__body';
 
 function sections() {
@@ -169,7 +169,7 @@ function sections() {
   });
 
   // Figures count once, from 70% of their value, so nothing ever reads as missing (fx/count.js).
-  countUp('.numbers dd, .project__numbers dd, .domain__count');
+  countUp('.numbers dd');
 }
 
 /** The class that held a piece back lets go of it. */

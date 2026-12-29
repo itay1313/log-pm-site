@@ -156,8 +156,8 @@ add_filter( 'rest_authentication_errors', function ( $result ) {
 }, 5 );
 
 /**
- * The page is one full-screen gantry sign, the same plate as the theme's menu: route number 00 and the
- * legend, a lane marking that is painted as far as the works plate and stops there, and under it the field.
+ * The page is set like every opener on the site (LOG, 29.12.2026): one thin line across the window, the title standing on it,
+ * one dot where it meets the hair, and under it a sentence and the way in.
  * Self-contained (inline CSS, the theme's self-hosted fonts, no script), so it never depends on the build.
  * Its colours and fonts are the theme's tokens: assets/brand/tokens.css, written from src/tokens/tokens.json.
  *
@@ -169,7 +169,7 @@ function log_gate_page( string $error = '' ): void {
 	$file   = get_template_directory() . '/assets/brand/tokens.css';
 	$tokens = is_readable( $file ) ? str_replace( '</', '', (string) file_get_contents( $file ) ) : '';
 	if ( $tokens === '' ) { // another theme is active: the few values this page needs
-		$tokens = ':root { --night: #13212f; --night-line: #3a4e62; --night-deep: #0b131b; --night-ink: #f2f4f1; --night-muted: #a3b3bf; --works: #f89e2d; --logo-orange-deep: #f67b1c; --sign-ink: #15202b; --works-light: #fbc48a; --line-w: 1.5px; --rule-w: 1px; --r-control: 8px; --r-button: 999px; --font-display: \'Assistant\', system-ui, sans-serif; --font-headline: \'Rubik\', \'Assistant\', system-ui, sans-serif; --font-text: \'Assistant\', system-ui, sans-serif; --ease-out: cubic-bezier(.16, 1, .3, 1); }';
+		$tokens = ':root { --night: #13212f; --night-2: #1b2c3d; --night-line: #3a4e62; --night-deep: #0b131b; --night-ink: #f2f4f1; --night-muted: #a3b3bf; --works: #f89e2d; --logo-orange-deep: #f67b1c; --sign-ink: #15202b; --works-light: #fbc48a; --line-w: 1.5px; --rule-w: 1px; --r-control: 8px; --r-button: 999px; --font-display: \'Assistant\', system-ui, sans-serif; --font-headline: \'Rubik\', \'Assistant\', system-ui, sans-serif; --font-text: \'Assistant\', system-ui, sans-serif; --ease-out: cubic-bezier(.16, 1, .3, 1); }';
 	}
 	?>
 <!doctype html>
@@ -190,150 +190,86 @@ function log_gate_page( string $error = '' ): void {
 <?php echo $tokens; // the theme's own generated file ?>
 
 :root {
-  --ground: var(--night-deep); /* behind the sign */
-  --plate: var(--night); --plate-line: var(--night-line); --legend: var(--night-ink); --legend-muted: var(--night-muted);
+  --legend: var(--night-ink); --legend-muted: var(--night-muted); --hair: color-mix(in srgb, var(--night-ink) 38%, transparent);
+  --gutter: clamp(20px, 5vw, 72px); --band: min(100vw - 2 * var(--gutter), 1640px); --g: clamp(2rem, 5vw, 5rem); --third: calc((var(--band) - 2 * var(--g)) / 3);
+  --dot: 23px;
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--ground); }
 body {
-  margin: 0; min-height: 100vh; min-height: 100dvh; padding: 10px; display: grid;
-  background: var(--ground); color: var(--legend); font: 400 1.0625rem/1.6 var(--font-text);
-  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow-x: clip;
+  background: var(--night); color: var(--legend); font: 400 1.1875rem/1.55 var(--font-text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
-::selection { background: var(--works); color: var(--plate); }
+body > * { width: var(--band); margin-inline: auto; }
+::selection { background: var(--works); color: var(--night); }
 :focus-visible { outline: 3px solid var(--works); outline-offset: 3px; }
 
-/* The gantry: navy ground, a thin white keyline inset 10px, 20px corners (the theme's .gantry__plate).
-   The keyline is a bordered layer rather than an inset shadow: on this dark ground a shadow leaves a white
-   fringe on the outer corner. It is the language's one line weight, --line-w. */
-.sign {
-  position: relative; display: grid; grid-template-rows: auto 1fr auto; border-radius: 20px; background: var(--plate);
-  padding: clamp(30px, 3.6vw, 52px) clamp(34px, 5vw, 84px) clamp(30px, 3.2vw, 46px);
-}
-.sign::before { content: ''; position: absolute; inset: 10px; border: var(--line-w) solid color-mix(in srgb, var(--legend) 70%, transparent); border-radius: 10px; pointer-events: none; }
 /* The logo: the theme's log_logo(), white and orange on night (the same hooks as the theme's header.css). */
-.logo { --logo-w: 8.5rem; --logo-a: var(--legend); --logo-b: var(--works); --logo-b-deep: var(--logo-orange-deep); justify-self: start; display: inline-grid; width: var(--logo-w); color: var(--logo-a); }
+.head { display: flex; align-items: center; height: 84px; }
+.logo { --logo-w: 6.5rem; --logo-a: var(--legend); --logo-b: var(--works); --logo-b-deep: var(--logo-orange-deep); display: inline-grid; width: var(--logo-w); color: var(--logo-a); }
 .logo__mark { display: block; width: 100%; height: auto; }
-.logo--text { width: auto; font: 700 1.5rem/1 var(--font-display); letter-spacing: -0.02em; }
-.title-end { white-space: nowrap; }
-.period { display: inline-block; color: var(--works); transform-origin: 50% 50%; }
-/* The full stop is drawn round, as on the site (base.css .period--dot): Rubik's own is a soft square. */
-h1 .period { width: .2em; height: .2em; margin-inline-start: .05em; overflow: hidden; border-radius: 50%; background: var(--works); color: transparent; line-height: 0; vertical-align: baseline; }
+.logo--text { width: auto; font: 700 1.5rem/1 var(--font-display); }
 
-.legend { align-self: center; padding-block: clamp(2rem, 6vh, 4.5rem); }
-h1 {
-  margin: 0; overflow: hidden; padding-top: .08em;
-  font: 900 clamp(3rem, 7.6vw, 7.5rem)/.94 var(--font-headline); letter-spacing: -0.01em;
+/* The line stands at the height it has on every page. The title's feet are on it, with the same air as what is under it. */
+.sheet { display: grid; grid-template-rows: calc(55vh - 84px) auto; }
+h1 { align-self: end; margin: 0 0 calc(var(--band) * .025 - .1175em); font: 900 min(calc((var(--band) - var(--third) - var(--g)) / 7.05), 9rem)/.92 var(--font-headline); }
+.band { position: relative; padding-top: calc(var(--band) * .025); }
+.h, .v, .dot { position: absolute; top: 0; }
+.h { inset-inline: calc((var(--band) - 100vw) / 2); height: var(--line-w); background: var(--hair); transform-origin: 100% 50%; }
+.v { left: calc(var(--third) + var(--g) / 2); bottom: 0; width: var(--line-w); background: var(--hair); transform-origin: 50% 0; }
+.dot { left: calc(var(--third) + var(--g) / 2); width: var(--dot); height: var(--dot); margin: calc((var(--line-w) - var(--dot)) / 2); border-radius: 50%; background: var(--works); }
+.lede { max-width: 30rem; margin: 0; color: var(--legend-muted); text-wrap: balance; }
+.key { margin-top: 1.75rem; }
+.key__row { display: flex; gap: 1.25rem; max-width: 30rem; }
+.key input { flex: 1; min-width: 0; height: 3.25rem; padding: 0 1.1rem; border: 0; border-radius: 0; background: var(--night-2); color: var(--legend); font: 400 1.1875rem/1 var(--font-text); text-align: right; }
+.key input::placeholder { color: var(--legend-muted); opacity: 1; }
+.key input:focus { outline: var(--line-w) solid var(--legend); outline-offset: 0; }
+.key__error { max-width: 30rem; margin: .75rem 0 0; text-wrap: balance; font: 600 1.1875rem/1.4 var(--font-display); color: var(--works); }
+.go { flex: none; min-height: 3.25rem; padding: 0 1.65em; border: 0; border-radius: var(--r-button); background: none; box-shadow: inset 0 0 0 var(--line-w) color-mix(in srgb, var(--legend) 46%, transparent); color: var(--legend); font: 600 1.1875rem/1.2 var(--font-display); cursor: pointer; transition: box-shadow .3s var(--ease-out); }
+.go:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 var(--line-w) var(--legend); }
+.foot { display: flex; align-items: center; min-height: 84px; font-size: 1rem; color: var(--legend-muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 900px) {
+  :root { --dot: 17px; }
+  .head, .foot { min-height: 0; height: 68px; }
+  .sheet { grid-template-rows: calc(48vh - 68px) auto; }
+  h1 { margin-bottom: 16px; font-size: min(calc(var(--band) / 7.05), 6rem); }
+  .band { padding-top: 22px; }
+  .v { display: none; }
 }
-h1 > span { display: inline-block; }
-/* The route number, as the theme sets it (base.css .shield): 00 is home in the header order. An orange figure at the
-   top of the headline's start, the way the brand book numbers a chapter, with no plate around it. */
-.shield {
-  display: inline-block; vertical-align: top; margin: .3em 0 0; margin-inline-end: .55em;
-  font: 600 max(.8125rem, .19em)/1 var(--font-display); letter-spacing: 0; font-variant-numeric: tabular-nums;
-  color: var(--works);
-}
+@media (max-width: 420px) { .key__row { flex-direction: column; } .key input { flex: none; } .go { align-self: start; } }
 
-/* The lane marking is painted forward from the legend and stops at the works plate. Whole dashes only (round). */
-.lane { display: flex; align-items: center; gap: clamp(14px, 1.6vw, 24px); margin-block: clamp(1.6rem, 4.2vh, 2.75rem) clamp(1.4rem, 3.4vh, 2.25rem); }
-.lane i { flex: 1; height: var(--line-w); background: linear-gradient(to left, var(--works) 22px, transparent 0) right / 40px 100% round; }
-.works {
-  flex: none; margin: 0; padding: .7rem 1.25rem .68rem; border-radius: var(--r-button); white-space: nowrap;
-  color: var(--sign-ink); font: 600 1.125rem/1 var(--font-display);
-  background: color-mix(in srgb, var(--works) 90%, transparent) linear-gradient(to bottom, color-mix(in srgb, var(--night-ink) 22%, transparent), transparent 55%);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--works-light) 90%, transparent), inset 0 -10px 14px -13px color-mix(in srgb, var(--night-ink) 55%, transparent);
-}
-.lede { max-width: 34rem; margin: 0; color: var(--legend-muted); font-size: clamp(1.0625rem, 1.3vw, 1.3125rem); line-height: 1.5; text-wrap: balance; }
-
-/* The key: a field on the sheet is the thin line closed around the place to write, and beside it the way in. */
-.key { display: grid; justify-items: start; gap: .55rem; margin-top: clamp(1.5rem, 3.6vh, 2.25rem); }
-.key label { font: 600 1rem/1.2 var(--font-display); color: var(--legend-muted); }
-.key__row { display: flex; align-items: stretch; gap: .9rem; width: 100%; max-width: 34rem; }
-.key input {
-  flex: 1; min-width: 0; height: 3.5rem; padding: 0 1.1rem; border: var(--line-w) solid var(--plate-line); border-radius: var(--r-control);
-  background: transparent; color: var(--legend); font: 400 1.125rem/1 var(--font-text); letter-spacing: .08em; direction: ltr; text-align: left;
-  transition: border-color .3s var(--ease-out);
-}
-.key input:hover { border-color: var(--legend-muted); }
-.key input:focus { border-color: var(--legend); outline: 0; }
-.key input[aria-invalid="true"] { border-color: var(--works); }
-.key__error { margin: .15rem 0 0; font: 600 1rem/1.4 var(--font-display); color: var(--works); }
-
-.foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem;
-  padding-top: clamp(1.1rem, 2.6vh, 1.6rem); border-top: var(--rule-w) solid var(--plate-line);
-  font: 600 .9375rem var(--font-display); color: var(--legend-muted); font-variant-numeric: tabular-nums;
-}
-/* The way in is the site's button (buttons.css): a capsule of smoked glass with a bright rim on top and light at its
-   foot. Hover turns it white with an ink legend. No script here, so no pointer highlight. */
-.go {
-  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .7em; padding: 0 1.65em; border: 0; border-radius: var(--r-button);
-  color: var(--legend); text-decoration: none; font: 600 1.0625rem/1.2 var(--font-display); cursor: pointer;
-  background: color-mix(in srgb, var(--night-ink) 10%, transparent) linear-gradient(to bottom, color-mix(in srgb, var(--night-ink) 14%, transparent), transparent 50%);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--night-ink) 50%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--night-ink) 30%, transparent), inset 0 -12px 16px -15px color-mix(in srgb, var(--night-ink) 40%, transparent);
-  transition: background-color .45s var(--ease-out), color .35s var(--ease-out), scale .5s var(--ease-out);
-}
-button.go { flex: none; }
-.go:hover, .go:focus-visible { background-color: color-mix(in srgb, var(--legend) 92%, transparent); color: var(--sign-ink); }
-.go:active { scale: .97; }
-.foot a { color: inherit; text-underline-offset: .3em; text-decoration-thickness: 1px; transition: color .3s var(--ease-out); }
-.foot a:hover, .foot a:focus-visible { color: var(--legend); }
-
-@media (max-width: 760px) {
-  .lane i { background-size: 30px 100%; background-image: linear-gradient(to left, var(--works) 16px, transparent 0); }
-  .works { font-size: 1rem; padding: .62rem 1.05rem .6rem; }
-}
-@media (max-width: 560px) {
-  body { padding: 6px; }
-  .sign { border-radius: 14px; padding: 24px 24px 22px; }
-  .sign::before { inset: 7px; border-radius: 7px; }
-  .logo { --logo-w: 6.5rem; }
-  .key__row { flex-direction: column; }
-  .key input { flex: none; }
-  button.go { min-height: 3.5rem; }
-  .go { justify-content: space-between; }
-  .foot { flex-direction: column-reverse; align-items: start; }
-}
-
-/* Mounting, as the theme's GSAP does it: the sign unrolls, the legend rises, the lane is painted, the works plate drops in.
-   Nothing here runs or hides anything under reduced motion, and nothing runs again when the page comes back
-   with a wrong password. */
+/* The sheet draws itself as on every page: the line from the start side, the dot last. Nothing moves under reduced motion,
+   nor again when the page comes back with a wrong password. */
 @media (prefers-reduced-motion: no-preference) {
-  .is-back * { animation: none !important; }
-  .sign { animation: unroll .8s cubic-bezier(.87, 0, .13, 1) both; }
-  .logo { animation: arrive .9s cubic-bezier(.19, 1, .22, 1) .4s both; }
-  h1 > span { animation: rise 1.15s cubic-bezier(.165, .84, .44, 1) .45s both; }
-  .lane i { animation: paint 1s cubic-bezier(.65, 0, .35, 1) .75s both; }
-  .period { animation: land .7s cubic-bezier(.34, 1.8, .64, 1) 1.3s both; } /* the junction lands after its words */
-  .works { animation: mount .8s cubic-bezier(.19, 1, .22, 1) 1.5s both; }
-  .lede { animation: arrive 1s cubic-bezier(.19, 1, .22, 1) .9s both; }
-  .key { animation: arrive 1s cubic-bezier(.19, 1, .22, 1) 1.05s both; }
-  .foot { animation: arrive 1s cubic-bezier(.19, 1, .22, 1) 1.2s both; }
+  body:not(.is-back) :is(.h, .v) { animation: draw 1s cubic-bezier(.65, 0, .35, 1) .1s both; }
+  body:not(.is-back) .v { animation-name: down; }
+  body:not(.is-back) .dot { animation: land .6s cubic-bezier(.34, 1.56, .64, 1) 1s both; }
+  body:not(.is-back) :is(h1, .lede, .key) { animation: arrive .9s cubic-bezier(.16, 1, .3, 1) .25s both; }
 }
-@keyframes unroll { from { clip-path: inset(0 0 100% 0 round 20px); } to { clip-path: inset(0 0 0 0 round 20px); } }
-@keyframes rise { from { transform: translateY(112%); } }
-@keyframes paint { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } } /* forward is left: paint from the start edge */
-@keyframes mount { from { clip-path: inset(0 0 100% 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
+@keyframes draw { from { transform: scaleX(0); } }
+@keyframes down { from { transform: scaleY(0); } }
 @keyframes land { from { transform: scale(0); } }
-@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(20px); } }
 </style>
 </head>
 <body<?php echo $error ? ' class="is-back"' : ''; ?>>
-<main class="sign">
+<header class="head">
 	<?php
 	// The theme's wordmark. log_logo() returns '' if its SVG is missing; the name stands in then, and when another theme is active.
 	$logo = function_exists( 'log_logo' ) ? log_logo( [ 'variant' => 'night', 'label' => $name ] ) : '';
 	echo $logo !== '' ? $logo : '<div class="logo logo--text">' . esc_html( $name ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built and escaped in log_logo()
 	?>
-	<div class="legend">
-		<h1><span><span class="shield" aria-hidden="true">00</span>כניסה <span class="title-end">למוזמנים<span class="period">.</span></span></span></h1>
-		<div class="lane"><i aria-hidden="true"></i><p class="works">לפני ההשקה</p></div>
+</header>
+<main class="sheet">
+	<h1>כניסה למוזמנים</h1>
+	<div class="band">
+		<i class="h" aria-hidden="true"></i><i class="v" aria-hidden="true"></i><i class="dot" aria-hidden="true"></i>
 		<p class="lede">האתר החדש עוד לא נפתח לציבור. קיבלתם מאיתנו סיסמה? מכאן נכנסים.</p>
 		<form class="key" method="post">
-			<label for="log-gate-password">סיסמה</label>
+			<label class="sr" for="log-gate-password">סיסמה</label>
 			<div class="key__row">
-				<input type="password" id="log-gate-password" name="log_gate_password" required autofocus autocomplete="current-password" autocapitalize="none" spellcheck="false"<?php echo $error ? ' aria-invalid="true" aria-describedby="log-gate-error"' : ''; ?>>
+				<input type="password" id="log-gate-password" name="log_gate_password" placeholder="סיסמה" required autofocus autocomplete="current-password" autocapitalize="none" spellcheck="false"<?php echo $error ? ' aria-invalid="true" aria-describedby="log-gate-error"' : ''; ?>>
 				<button class="go" type="submit">כניסה</button>
 			</div>
 			<?php if ( $error ) : ?>
@@ -341,11 +277,8 @@ button.go { flex: none; }
 			<?php endif; ?>
 		</form>
 	</div>
-	<footer class="foot">
-		<span>© <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php echo esc_html( $name ); ?></span>
-		<a href="https://www.instagram.com/log_projectmanagement/" rel="noopener">בינתיים, באינסטגרם</a>
-	</footer>
 </main>
+<footer class="foot">© <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php echo esc_html( $name ); ?></footer>
 </body>
 </html>
 	<?php

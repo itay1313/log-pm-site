@@ -28,8 +28,7 @@ if ( is_front_page() ) {
  * 27.12.2026). The header hangs over every page: transparent over the map and the title band, a solid navy bar once the
  * page moves. On phones the two worlds leave the header and ride the bottom edge of the screen.
  */
-$nav       = log_nav_items();
-$distances = log_nav_distances();
+$nav = log_nav_items();
 ?>
 <header class="site-header" id="top">
 	<div class="site-header__inner">
@@ -59,11 +58,10 @@ $distances = log_nav_distances();
 
 			<nav class="gantry__nav" aria-label="ניווט ראשי">
 				<ul class="dest">
-					<?php foreach ( $nav as $i => [ $label, $url, $current, $draw ] ) : ?>
+					<?php foreach ( $nav as [ $label, $url, $current, $draw ] ) : ?>
 						<li>
 							<a class="dest__row" href="<?php echo esc_url( $url ); ?>" data-draw="<?php echo esc_attr( $draw ); ?>"<?php echo $current ? ' aria-current="page"' : ''; ?>>
 								<span class="dest__name"><span><?php echo esc_html( $label ); ?></span></span>
-								<span class="dest__dist"><?php echo esc_html( $current ? 'אתם כאן' : ( $draw === 'contact' ? '' : ( $distances[ $i ] ?? '' ) ) ); ?></span>
 							</a>
 						</li>
 					<?php endforeach; ?>

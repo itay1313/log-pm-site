@@ -68,8 +68,8 @@ body.is-control {
  * numbers, no ticks). One step, one column: never two in one place (LOG, 27.12.2026).
  */
 .process { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--col-g); margin: 0; padding-top: 3rem; }
-.process::before { content: ''; position: absolute; top: calc(var(--dot) / 2 - var(--line-w) / 2); inset-inline: 0 calc(50% - var(--page) / 2); height: var(--line-w); background: var(--rule); }
-.process::after { content: ''; position: absolute; top: 0; inset-inline-start: 0; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--works); }
+.process::before { content: ''; position: absolute; top: calc(var(--dot-x) / 2 - var(--line-w) / 2); inset-inline: 0 calc(50% - var(--page) / 2); height: var(--line-w); background: var(--rule); }
+.process::after { content: ''; position: absolute; top: 0; inset-inline-start: 0; width: var(--dot-x); height: var(--dot-x); border-radius: 50%; background: var(--works); }
 .process h3 { margin: 0 0 .5rem; font: var(--type-h4); letter-spacing: var(--track-heading); text-wrap: balance; }
 .process p { max-width: 30ch; margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--slate); }
 /* Where there is no room across they stand one under the other, in words alone. */
@@ -225,12 +225,6 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .project__meta { font: var(--type-name); color: var(--legend); margin: 0; }
 .project__pause { position: absolute; z-index: 3; top: 1.25rem; inset-inline-end: var(--edge-x); font: var(--type-label); color: var(--legend); background: var(--plate); border: 0; border-radius: var(--r-control); padding: .65rem 1rem; cursor: pointer; }
 /* The project's figures: Light numbers, each under the thin line. No plate. */
-.project__numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); column-gap: clamp(1.5rem, 3vw, 3rem); margin: var(--gap-page) 0 0; }
-.project__numbers div { display: flex; flex-direction: column; }
-
-.project__numbers dd { margin: 0; font: var(--fw-light) var(--fs-h1)/1 var(--font-figure); letter-spacing: var(--track-figure); }
-.project__numbers dt { font: var(--type-label); color: var(--slate); margin-top: .5rem; }
-@media (max-width: 600px) { .project__numbers { grid-template-columns: 1fr 1fr; } }
 .project__layout, .job__layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--third); gap: var(--col-g); padding-block: var(--gap-page) var(--gap-section); }
 @media (max-width: 860px) { .project__layout, .job__layout { grid-template-columns: 1fr; } }
 @media (min-width: 861px) { .project__facts, .job__side { position: sticky; top: calc(var(--header-edge) + 32px); align-self: start; } }
@@ -308,7 +302,10 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .plan.no-webgl .plan__cta { position: static; }
 @media (max-width: 760px) { .plan { height: clamp(380px, 62svh, 560px); } .plan__stage { -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); } .plan__cta { bottom: .75rem; } } /* colour-ok: a mask */
 .plan-on + .project__layout { padding-top: calc(var(--gap-page) / 2); }
-.project__facts .btn { margin-top: .75rem; width: 100%; }
+.project__facts .btn { margin-top: .75rem; }
+/* A project opens on its picture, which starts under the header: what stands on it doesn't, and the line is at every page's height. */
+.has-cover .project__hero { min-height: 100svh; }
+.has-cover .project__hero .opener__top { min-height: 55svh; padding-top: calc(var(--header-edge) + clamp(24px, 3vw, 48px)); }
 
 /* Lightbox */
 .lightbox { border: 0; padding: 0; background: transparent; max-width: 100%; max-height: 100%; width: 100%; height: 100%; }
@@ -612,10 +609,9 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 
 /* Cookie banner: low, compact, a raised night sheet (the night tokens come from .sheet--night); accept and decline
    are outlined at the same weight. It is the quietest thing on the page, never the brightest. */
-.cookie-banner { position: fixed; z-index: 90; inset-inline-start: var(--edge-x); bottom: var(--gutter); width: min(28rem, calc(100% - 2 * var(--gutter))); display: grid; gap: 1rem; padding: 1.35rem 1.5rem 1.5rem; background-color: var(--plate-2); box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--night-deep) 70%, transparent), 0 2px 8px color-mix(in srgb, var(--night-deep) 30%, transparent); }
-/* Over the map it stands clear of the way on (.hero-next, 44px at the window's foot), and comes down when the map is left. */
-@media (min-width: 901px) { .cookie-banner { transition: translate var(--t-land) var(--ease-out); } body.at-map .cookie-banner { translate: 0 calc(var(--gutter) - var(--screen-pad) - 44px - .75rem); } }
+.cookie-banner { position: fixed; z-index: 90; inset-inline-start: var(--edge-x); bottom: var(--gutter); width: min(28rem, calc(100% - 2 * var(--gutter))); display: grid; gap: 1rem; padding: 1.35rem 1.5rem 1.5rem; background-color: var(--plate-2); }
+/* Over the map it stands clear of the tools' line and the words under it, and comes down when the map is left. */
+@media (min-width: 901px) { .cookie-banner { transition: translate var(--t-land) var(--ease-out); } body.at-map .cookie-banner { translate: 0 calc(var(--gutter) - var(--screen-pad) - 44px - 1.4rem - 1rem); } }
 .cookie-banner__text { margin: 0; font-size: var(--fs-small); }
-.cookie-banner__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-.cookie-banner__actions .btn { padding: .85em 1em; }
+.cookie-banner__actions { display: flex; gap: 2.5rem; margin-block: -.5rem -.75rem; }
 @media (max-width: 900px) { .cookie-banner { inset-inline: 8px; width: auto; bottom: calc(66px + env(safe-area-inset-bottom)); padding: 1rem 1.1rem 1.1rem; gap: .75rem; } body.at-map .cookie-banner { bottom: 8px; } }

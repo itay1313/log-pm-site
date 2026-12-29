@@ -28,7 +28,7 @@ $kicker = $call( 'kicker' );
 $body   = $call( 'body' );
 $media  = $call( 'media' );
 $title  = html_entity_decode( wp_strip_all_tags( (string) ( $args['title'] ?? '' ) ), ENT_QUOTES, 'UTF-8' );
-[ $lines, $measure ] = log_set_title( $title, ! empty( $args['name'] ) );
+[ $lines, $measure ] = log_set_title( $title, ! empty( $args['name'] ), ! empty( $args['full'] ) );
 
 $count  = $args['count'] ?? null;
 $figure = $word = '';

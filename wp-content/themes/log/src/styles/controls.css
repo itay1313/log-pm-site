@@ -16,11 +16,11 @@
 
 /* A word: 44px to press, its first letter on the page's edge. */
 :is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta),
-:is(.cta-row, .job__actions) .btn:not(.btn--primary), .not-found__links li + li .btn, .article__actions .btn--ghost, .search-form .btn {
+:is(.cta-row, .job__actions, .project__facts, .cookie-banner__actions) .btn:not(.btn--primary), .not-found__links li + li .btn, .article__actions .btn--ghost, .search-form .btn {
   justify-content: flex-start; min-height: 44px; padding: 0; border-radius: 0; box-shadow: none; font: var(--type-legend); line-height: 1.2;
 }
 :is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta):is(:hover, :focus-visible), .plan:is(:hover, :focus-visible) .plan__cta,
-:is(.cta-row, .job__actions) .btn:not(.btn--primary):is(:hover, :focus-visible), .not-found__links li + li .btn:is(:hover, :focus-visible), .article__actions .btn--ghost:is(:hover, :focus-visible), .search-form .btn:is(:hover, :focus-visible) { color: var(--works-deep); }
+:is(.cta-row, .job__actions, .project__facts, .cookie-banner__actions) .btn:not(.btn--primary):is(:hover, :focus-visible), .not-found__links li + li .btn:is(:hover, :focus-visible), .article__actions .btn--ghost:is(:hover, :focus-visible), .search-form .btn:is(:hover, :focus-visible) { color: var(--works-deep); }
 :is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .btn):active { scale: none; }
 :is(.cta-row, .job__actions, .not-found__links) { align-items: center; gap: .75rem 2rem; }
 .link-row { gap: .25rem 2rem; }
@@ -38,6 +38,9 @@
 .chip { min-height: 44px; padding: 0; border-radius: 0; box-shadow: none; }
 .chip.is-active { box-shadow: none; }
 @media (hover: hover) { .chip:hover { color: var(--works-deep); } }
+:is(.filters select, .filters__search input) { min-height: 44px; padding: 0; border: 0; border-radius: 0; background-color: transparent; font: var(--type-legend); }
+.filters__search input::placeholder { color: inherit; opacity: 1; }
+.filters__search input::-webkit-search-cancel-button { display: none; }
 
 /* A form: light fields on the paper, a little air between them, and a line only round the one you are in. */
 .form__grid { gap: .5rem; background: none; border: 0; border-radius: 0; }

@@ -20,25 +20,19 @@
 
 /* The title's line crosses at a third of the window, like every opener's, and the scan has the country before it. */
 .control-story .opener { grid-template-rows: minmax(0, 56fr) minmax(max-content, 44fr); min-height: var(--hang); }
-/* The opener's line is grey here as far as the crossing; the orange stretch is the scan, and the drawing takes it from there. */
+/* One grey line crosses the window: up to the crossing it is the page's, and from there it is the drawing's, which goes down over the
+   country with the dot (control.js). As it leaves, the page's own part goes (--gone). */
 .control-story .opener { --side-w: inherit; --g: inherit; background: none; }
-.control-story:not(.is-plain) .opener__h { background: linear-gradient(to right, transparent calc(var(--x) - var(--line-w) / 2), var(--hair-strong) 0); } /* it ends at the hair's far side, so the two close one corner when the dot goes down (itay, 29.12.2026) */
+.control-story:not(.is-plain) :is(.opener__h, .opener__v) { opacity: calc(1 - var(--gone, 0)); }
+.control-story:not(.is-plain) .opener__h { inset-inline: calc(50% - var(--page) / 2) calc(var(--cross) + var(--line-w)); }
+.control-story .opener__v { display: block; }
 .control-story:not(.is-plain) .opener__dot { visibility: hidden; }
 
 .control-stage { z-index: 2; pointer-events: none; position: sticky; top: var(--header-edge); align-self: start; height: var(--hang); overflow: clip; }
 .control-stage__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .control-stage__box { position: absolute; inset-block: var(--screen-pad) calc(var(--screen-pad) + 2.75rem); inset-inline-end: var(--edge-x); width: var(--side-w); }
-.control-stage__key {
-  position: absolute; bottom: var(--screen-pad); inset-inline-end: var(--edge-x); width: var(--side-w); display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.6rem; margin: 0;
-  font: var(--type-label); color: var(--legend-muted); opacity: 0; transition: opacity var(--t-land) var(--ease-out);
-}
-.control-stage__key span { display: inline-flex; align-items: center; gap: .55rem; }
-.control-stage__key i { margin-inline-end: -.3rem; font-style: normal; }
-.control-stage__key :is(.control-stage__on, .control-stage__off, .control-stage__with, .control-stage__log)::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--legend); }
-.control-stage__key .control-stage__log::before { background: var(--works); }
-.control-stage__key .control-stage__off::before { border: var(--line-w) solid var(--legend); background: none; }
+.control-stage__key { position: absolute; bottom: var(--screen-pad); inset-inline-end: var(--edge-x); margin: 0; font: var(--type-label); color: var(--legend-muted); opacity: 0; transition: opacity var(--t-land) var(--ease-out); }
 .has-state .control-stage__key, .has-table .control-stage__key { opacity: 1; }
-.control-story:not(.has-table) .control-stage__with, .has-table :is(.control-stage__on, .control-stage__off) { display: none; }
 
 /* Round the table: control.js seats each body beside its arc, at the box's own edge. */
 .control-bodies ul { margin: 0; padding: 0; list-style: none; }
@@ -63,15 +57,8 @@
 
 .control-roles { min-height: calc(var(--hang) + var(--beats) * var(--beat)); }
 .control-roles__panel { position: sticky; top: var(--header-edge); display: grid; align-content: center; height: var(--hang); padding-block: var(--screen-pad); }
-.control-roles__list { display: grid; grid-auto-rows: 1fr; max-width: 34rem; margin: 0; padding: 0; list-style: none; } /* one distance between the hairs: the drawing's lanes go on from them */
+.control-roles__list { display: grid; grid-auto-rows: 1fr; max-width: 34rem; margin: 0; padding: 0; list-style: none; }
 .control-role { position: relative; padding-block: clamp(1.1rem, 2.6svh, 1.75rem); color: var(--legend-muted); transition: color var(--t-touch) var(--ease-out); }
-/* The hair over each role fills as its drawing goes by. */
-/* It runs on to the axis between the words and the drawing, under the opener's hair, where LOG's dot meets it (control.js). */
-.control-role::before, .control-role::after { content: ''; position: absolute; top: 0; inset-inline: 0 calc(var(--g) / -2 - var(--line-w) / 2); height: var(--rule-w); background: var(--hair-strong); }
-.control-role::after { background: var(--legend); transform: scaleX(var(--p, 0)); transform-origin: 100% 50%; }
-/* What runs along it starts at a dot. */
-.control-role h3::before { content: ''; position: absolute; z-index: 1; top: calc((var(--line-w) - var(--dot-s)) / 2); inset-inline-start: calc(var(--k-x, 0px)); width: var(--dot-s); height: var(--dot-s); border-radius: 50%; background: var(--works); scale: 0; transition: scale var(--t-touch) var(--ease-out); }
-.control-role.is-now h3::before { scale: 1; }
 .control-role h3 { margin: 0 0 .4rem; font: var(--type-h4); letter-spacing: var(--track-heading); }
 .control-role p { margin: 0; font-size: var(--fs-base); line-height: 1.5; }
 .control-role.is-now { color: var(--legend); }
@@ -79,11 +66,10 @@
 .control-role__go::after { content: ''; position: absolute; inset: 0; } /* the whole role answers */
 @media (hover: hover) { .control-role:hover { color: var(--legend); } }
 
-/* A narrow window, or a low one: one role at a time in one place, and the three hairs side by side over it. */
+/* A narrow window, or a low one: one role at a time in one place. */
 @media (max-width: 999px), (max-height: 640px) {
   .control-roles__list { display: grid; }
-  .control-role { --gap: .5rem; --w: calc((100% - (var(--beats) - 1) * var(--gap)) / var(--beats)); grid-area: 1 / 1; padding-block: 1.25rem 0; color: var(--legend); }
-  .control-role::before, .control-role::after { inset-inline: calc(var(--k) * (var(--w) + var(--gap))) auto; width: var(--w); }
+  .control-role { grid-area: 1 / 1; padding-block: 0; color: var(--legend); }
   .control-role > * { opacity: 0; transition: opacity var(--t-touch) var(--ease-out); }
   .control-role.is-now > * { opacity: 1; transition-delay: calc(var(--t-touch) / 2); }
   .control-role p { color: var(--legend-muted); }
@@ -94,7 +80,6 @@
 @media (max-width: 900px) and (max-height: 640px) and (min-width: 640px) {
   .control-story .opener__top { min-height: 0; padding-top: 1.5rem; }
   .control-story .opener__band { grid-template-columns: minmax(0, 1fr) var(--side-w); padding-block: 1rem; }
-  .control-story .opener__h { --x: calc((var(--page) - var(--band-w)) / 2 + var(--cross) + var(--line-w) / 2); }
   .control-story .opener__v { display: block; bottom: 0; }
 }
 @media (max-height: 640px) {
@@ -108,20 +93,18 @@
   .control-stage { z-index: 2; height: var(--stage-h); overflow: visible; background: var(--plate); }
   .control-stage::after { content: ''; position: absolute; top: 100%; inset-inline: 0; height: 1.75rem; background: linear-gradient(var(--plate), transparent); pointer-events: none; }
   .control-stage__box { inset: 1rem var(--edge-x) 2.75rem; width: auto; }
-  .control-stage__key { inset: auto var(--edge-x) .5rem; width: auto; }
+  .control-stage__key { inset: auto auto .5rem var(--edge-x); }
   .control-story .opener { min-height: calc(var(--hang) - var(--lane)); padding-top: var(--stage-h); }
-  .control-story .opener__top { min-height: 0; padding-top: 0; }
-  .control-story:not(.is-plain) .opener__h { background: var(--hair-strong); }
+  .control-story .opener__top { min-height: 0; padding-top: 1.75rem; } /* clear of the fade under the drawing */
+  .control-story:not(.is-plain) :is(.opener__h, .opener__v) { display: none; } /* the drawing has the line */
   .control-what, .control-roles { width: auto; margin-inline: var(--edge-x); }
   .control-what { min-height: 0; padding-block: 10svh 26svh; }
   .control-roles { min-height: calc(var(--hang) + var(--beats) * var(--beat)); }
   .control-roles__panel { top: calc(var(--header-edge) + var(--stage-h)); align-content: start; height: calc(var(--hang) - var(--stage-h)); padding-block: 1.5rem var(--lane); }
   .control-story .section__title { margin-bottom: 1.25rem; }
   .control-story .opener { grid-template-rows: auto auto; align-content: start; }
-  .control-stage__key { gap: .2rem clamp(.9rem, 5vw, 1.6rem); }
   .control-bodies li { max-width: 8.6rem; font: var(--type-label); line-height: 1.3; }
 }
-@media (max-width: 380px) { .control-stage__key i { display: none; } }
 @media (min-width: 640px) and (max-width: 999px) { .control-bodies li { max-width: 10rem; font: var(--type-legend); line-height: 1.3; } }
 
 /* Without the script (page-control.php, main.js) the words stand alone, in their own order. */
@@ -136,8 +119,6 @@
 .is-plain .control-roles__panel { position: static; height: auto; padding: 0; }
 .is-plain .control-roles__list { display: block; }
 .is-plain .control-role { padding-block: 1.25rem; }
-.is-plain .control-role::before { inset-inline: 0; width: auto; }
-.is-plain .control-role::after { display: none; }
 .is-plain .control-role > * { opacity: 1; }
 
 /* ------------------------------------------------------------------ the method */

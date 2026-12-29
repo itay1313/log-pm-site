@@ -20,14 +20,6 @@ function log_twin_state(): string {
 }
 
 /**
- * A step's number, for the way we work, the control company's roles and the hiring path: two Light digits (the book: a count
- * is always two) over the axis the steps stand on (pages.css). Hidden from screen readers: the <ol> carries the order.
- */
-function log_step_number( int $step ): string {
-	return '<span class="stage" aria-hidden="true">' . sprintf( '%02d', max( 1, $step ) ) . '</span>';
-}
-
-/**
  * The way to a job, one step to a row. The task and the interview are two steps (LOG, 27.12.2026): a list saved in the admin
  * while they were one is read as the two.
  */
@@ -60,28 +52,6 @@ function log_stage_word( array $stage, string $class = '' ): string {
 }
 
 /**
- * The route number of the current page: its place in the header's order (01 פרויקטים … 06 צרו קשר), the same
- * number its row carries in the menu. Item pages take their area's number; home is 00; anything else has none.
- */
-function log_route_number(): ?int {
-	if ( is_front_page() ) {
-		return 0;
-	}
-	foreach ( log_nav_items() as $i => [ , , $current ] ) {
-		if ( $current ) {
-			return $i + 1;
-		}
-	}
-	return null;
-}
-
-/** A route shield (works orange, navy keyline) for a heading; the current page's number by default. */
-function log_route_shield( ?int $n = -1 ): string {
-	$n = $n === -1 ? log_route_number() : $n;
-	return $n === null ? '' : sprintf( '<span class="shield" aria-hidden="true">%02d</span>', $n );
-}
-
-/**
  * A headline: the words and nothing after them (LOG, 29.12.2026: one dot on a page, and it stands where two lines cross). A
  * period the editor closed it with is left out; a headline of several sentences keeps its own. Returns escaped HTML.
  */
@@ -101,11 +71,6 @@ function log_name( string $text ): string {
  */
 function log_ring_glyph(): string {
 	return '<span class="ring-glyph" aria-hidden="true">' . log_circle( 'split', '', [ 'draw' => '' ] ) . '</span>';
-}
-
-/** The distance plate at the end of a title band ("94 פרויקטים"); nothing when there is nothing to count. */
-function log_sheet_label( string $extra = '' ): string {
-	return $extra !== '' ? sprintf( '<p class="sheet-label">%s</p>', esc_html( $extra ) ) : '';
 }
 
 /**
@@ -308,31 +273,6 @@ function log_nav_open( array $rows ): array {
 		unset( $rows[3] );
 	}
 	return array_values( $rows );
-}
-
-/**
- * The menu's distance column: what lies down each road, in the same order as log_nav_items().
- * Counts are live; a road with nothing to count gets a short line instead.
- *
- * @return array<int, string>
- */
-function log_nav_distances(): array {
-	static $out = null; // the menu and the footer both read it
-	if ( $out !== null ) {
-		return $out;
-	}
-	$plural = static fn( int $n, string $one, string $many ) => $n === 1 ? $one : sprintf( $many, number_format_i18n( $n ) );
-	$jobs   = count( get_posts( [ 'post_type' => 'log_job', 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => 'is_open', 'meta_value' => '1', 'no_found_rows' => true ] ) );
-	$items  = (int) ( wp_count_posts( 'log_knowledge' )->publish ?? 0 );
-	$phone  = log_offices()[0]['phone'] ?? '';
-	return $out = log_nav_open( [
-		$plural( count( log_public_projects() ), 'פרויקט אחד', '%s פרויקטים' ),
-		'הבקרה הלאומית בהתחדשות עירונית',
-		'האנשים, הערכים, המשרדים',
-		$items ? $plural( $items, 'פריט אחד', '%s פריטים' ) : 'מאמרים, ניירות עמדה, חדשות',
-		$jobs ? $plural( $jobs, 'משרה פתוחה אחת', '%s משרות פתוחות' ) : 'אין משרות פתוחות כרגע',
-		$phone ?: 'תל אביב · ירושלים',
-	] );
 }
 
 /** Whether any client logo is approved for the site (the clients block hides for visitors when none is). */

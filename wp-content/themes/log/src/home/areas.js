@@ -5,7 +5,7 @@
  * The plan of the row at hand is orange. At rest it is the first; pointing at a row, or reaching it with the keyboard,
  * hands the orange on, and it stays there. The drawing doesn't move.
  *
- * The control company: its chapter stays in the window for a screen or so of scroll, while the orange line goes down over
+ * The control company: its chapter stays in the window for a screen or so of scroll, while the line goes down over
  * the country in dots and lights it (src/control/scan.js).
  */
 import { gsap } from 'gsap';

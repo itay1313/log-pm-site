@@ -84,12 +84,8 @@ body:has(.cookie-banner:not([hidden])) { --foot-clear: min(17.5rem, 45vh); }
 h1, h2, h3, h4 { font-family: var(--font-display); line-height: var(--lh-heading); margin: 0 0 .5em; letter-spacing: var(--track-heading); text-wrap: balance; }
 /* Headlines are Rubik Black, short, closed by a period (log_title()). Big figures stay light: --font-figure. */
 h1, h2 { font-family: var(--font-headline); font-weight: var(--fw-headline); letter-spacing: var(--track-headline); }
-/* The last word holds its period (no period alone on a line). The orange one is the page's junction: one per page,
-   and the headline's rise ends with it landing (motion.js). */
-.title-end, .tied { white-space: nowrap; }
-/* Round, like the book's: Rubik's period is a soft square. The period stays in the text, inside a small round box
-   that sits on the baseline (overflow: hidden puts an inline-block's baseline at its foot). */
-.period--dot { display: inline-block; width: .2em; height: .2em; margin-inline-start: .05em; overflow: hidden; border-radius: 50%; background: var(--works); color: transparent; line-height: 0; vertical-align: baseline; }
+/* A dash stays with the word before it (log_name()). */
+.tied { white-space: nowrap; }
 h1 { font-size: var(--fs-h1); line-height: var(--lh-display); }
 h2 { font-size: var(--fs-h2); line-height: var(--lh-display); }
 h3 { font-size: var(--fs-title); font-weight: var(--fw-medium); letter-spacing: var(--track-title); line-height: var(--lh-title); }
@@ -113,19 +109,6 @@ dd, .num, [data-count], .tnum { font-variant-numeric: tabular-nums; }
 /* ------------------------------------------------------------------ controls */
 
 /* Buttons are clear glass with a line around it, on every ground (buttons.css, which the brand book shares). */
-
-/*
- * The route number: a page's number in the header order, set at the start of its heading and its menu row the way
- * the brand book numbers a chapter ("07 · הקו הדק"): an orange figure, no plate around it. Deep orange on paper,
- * where bright orange can't be read; a night world swaps it back to --works.
- */
-.shield {
-  display: inline-block; vertical-align: top; margin: .3em 0 0; margin-inline-end: .55em;
-  font: var(--fw-medium) var(--fs-small)/1 var(--font-display); letter-spacing: 0; font-variant-numeric: tabular-nums;
-  color: var(--works-deep);
-}
-/* Title bands, the menu and the home map are navy without being night worlds: they take the bright orange. */
-:is(.hero, .page-header, .about-hero, .careers-hero, .gantry) .shield { color: var(--works); }
 
 .icon { display: inline-block; width: 12px; height: 12px; background: currentColor; vertical-align: middle; }
 .icon--close { -webkit-mask: var(--icon-close) center / contain no-repeat; mask: var(--icon-close) center / contain no-repeat; }

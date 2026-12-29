@@ -52,7 +52,7 @@ circle.pc-house, circle.pc-house + * { stroke-linecap: round; }
 
 /*
  * The control company opens like a chapter in the book, over its place: plain night, and the country in dots under the
- * header. html.scan-on (src/home/areas.js, where motion is allowed) holds the chapter in the window while the orange line
+ * header. html.scan-on (src/home/areas.js, where motion is allowed) holds the chapter in the window while the line
  * goes down over the country and lights it. Without it the country stands lit and the chapter is a plain section.
  */
 html.scan-on .square { height: 230vh; padding: 0; overflow: visible; }

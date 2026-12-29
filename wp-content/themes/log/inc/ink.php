@@ -84,8 +84,11 @@ function log_break_title( string $text, int $most ): array {
  *
  * @return array{0:string,1:string} The escaped HTML and the style.
  */
-function log_set_title( string $text, bool $name = false ): array {
+function log_set_title( string $text, bool $name = false, bool $full = false ): array {
 	[ $lines, $em ]   = log_break_title( $text, $name ? 2 : 3 );
+	if ( $full ) { // a narrow column: the title fills it, however short it is
+		$em = max( array_map( static fn( string $line ): float => log_ink( $line )[0], $lines ) );
+	}
 	[ $narrow, $ems ] = log_break_title( $text, 4 );
 	$ends = []; // after which words a narrow window turns the line
 	$sum  = 0;

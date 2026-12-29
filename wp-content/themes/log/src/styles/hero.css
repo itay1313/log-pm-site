@@ -84,7 +84,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .map-credit summary::-webkit-details-marker { display: none; }
 .map-credit summary span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--legend-muted); line-height: 1; transition: color var(--t-touch); }
 .map-credit summary:hover span, .map-credit[open] summary span { color: var(--legend); }
-.map-credit p { position: absolute; inset: 0 auto auto 0; display: flex; align-items: center; gap: 0 .75rem; min-height: 44px; margin: 0; padding: 0 1.1rem 0 46px; border-radius: 22px; background: color-mix(in srgb, var(--night) 88%, transparent); white-space: nowrap; }
+.map-credit p { position: absolute; inset: 0 auto auto 0; display: flex; align-items: center; gap: 0 .75rem; min-height: 44px; margin: 0; padding: 0 1.1rem 0 46px; white-space: nowrap; text-shadow: 0 0 6px var(--night-deep), 0 0 14px var(--night-deep); }
 .map-credit a { color: inherit; text-decoration: none; }
 .map-credit a:is(:hover, :focus-visible) { color: var(--legend); }
 /* Blocks drawn on a plan's open ground illustrate it (src/hero/massing.js): the word for it stands on the same foot line. */

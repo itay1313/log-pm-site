@@ -1,8 +1,8 @@
 /**
  * The control company's page tells its work in one drawing: some three hundred and seventy dots that stay with the reader.
  * They stand as the country, turn into projects on their way through the stages, and end as the bodies round one table.
- * One orange dot goes through all of it. It is LOG: it scans the country, closes the gap where a project is stuck and
- * takes its place in the middle of the table.
+ * One orange dot goes through all of it, and nothing else is orange. It is LOG: it scans the country, closes the gap where a
+ * project is stuck and takes its place in the middle of the table. There is never more than one line with it.
  *
  * The drawing is a diagram, not data: no dot is a real project and nothing here is a number. Words and order are in the
  * page (page-control.php); without this script they stand alone (styles/control.css).
@@ -43,7 +43,6 @@ export function initControl(root) {
   if (!ctx) return;
   const stage = root.querySelector('.control-stage');
   const box = root.querySelector('.control-stage__box');
-  const panel = root.querySelector('.control-roles__panel');
   const opener = root.querySelector('.opener');
   const line = root.querySelector('.opener__h');
   const what = root.querySelector('.control-what');
@@ -53,7 +52,7 @@ export function initControl(root) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // What the scroll writes and the drawing reads. Every value runs from 0 to 1.
-  const S = { intro: still ? 1 : 0, scan: 0, state: 0, lanes: 0, join: 0, run: 0, ring: 0, table: 0 };
+  const S = { intro: still ? 1 : 0, scan: 0, state: 0, lanes: 0, join: 0, run: 0, ring: 0 };
 
   /* ------------------------------------------------------------------ the dots */
 
@@ -104,24 +103,14 @@ export function initControl(root) {
     const beside = getComputedStyle(root).getPropertyValue('--beside').trim() === '1';
     g = {
       w: st.width, h: st.height, b, land, beside,
-      r: clamp(1, 5, s * 0.28), lr: clamp(1.7, 5, s * 0.28), dot: Math.max(5, s * 0.38),
+      r: clamp(1, 5, s * 0.28), lr: clamp(1.7, 5, s * 0.28), dot: parseFloat(getComputedStyle(root).getPropertyValue('--dot-x')) / 2 || 11,
       rest: beside ? own + weight / 2 : land.y + ROWS * s * 0.36,
       end: b.x + b.w - 5,
-      gapX: b.x + b.w * (1 - GAP), laneGap: b.h / LANES, lane0: b.y + b.h / LANES / 2, axis: b.x + b.w, joins: [],
+      gapX: b.x + b.w * (1 - GAP), laneGap: b.h / LANES, lane0: b.y + b.h / LANES / 2, axis: b.x + b.w,
     };
     if (beside) { // the crossing of the opener: the dot stands on it
       const v = root.querySelector('.opener__v').getBoundingClientRect();
       g.end = g.axis = v.left - st.left + v.width / 2;
-      // The hairs between the roles run on into the lanes, one line each (itay, 29.12.2026). The roles stand at one distance
-      // from each other (control.css); the lanes share it out, and the broken one goes on from the role that frees it.
-      const from = panel.getBoundingClientRect().top; // the panel hangs where the stage does
-      const at = items.map((el) => Math.round((el.getBoundingClientRect().top - from) * dpr) / dpr + weight / 2);
-      const apart = at[1] - at[0], room = Math.min(at[1] - b.y, b.y + b.h - at[1]) / STUCK;
-      if (apart > 0) {
-        const share = Math.max(Math.round(apart / g.laneGap), Math.ceil(apart / (room + 2)));
-        g.laneGap = apart / share; g.lane0 = at[1] - STUCK * g.laneGap;
-        g.joins = at.map((y) => Math.round((y - g.lane0) / g.laneGap));
-      }
     }
     seat();
   }
@@ -192,18 +181,8 @@ export function initControl(root) {
 
   /* ------------------------------------------------------------------ one frame */
 
-  /**
-   * The first role's hair comes up as the scan ends. Where it reaches the orange line it takes the dot with it, so the grey
-   * hair and the orange line are one line with the dot between them, and never two that just miss (itay, 29.12.2026).
-   */
-  const carried = (y) => {
-    if (!g.beside || !items.length || S.scan < 0.4 || S.state >= 1) return y;
-    return Math.min(y, items[0].getBoundingClientRect().top - stage.getBoundingClientRect().top + weight / 2);
-  };
-
   const INK = color.nightInk, ORANGE = color.works;
-  const LINE = alpha(color.nightInk, 0.2);
-  const HAIR = getComputedStyle(root.querySelector('.control-role'), '::before').backgroundColor; // the hair between two roles
+  const LINE = alpha(color.nightInk, 0.38); // the page's own strong hair
   const fine = Math.min(2, devicePixelRatio || 1);
   const laneY = (l) => Math.round((g.lane0 + l * g.laneGap - weight / 2) * fine) / fine + weight / 2; // on the screen's own pixels: the dots stand exactly on their hair
 
@@ -216,34 +195,18 @@ export function initControl(root) {
     const scanY = S.scan > 0 ? lerp(g.rest, south, S.scan) : lerp(top, g.rest, S.intro);
     const passing = S.scan < 1 && S.intro > 0;
 
-    // The lanes: a hair each, laid from the start side, and one of them broken.
+    // The lanes are rows of dots with nothing drawn under them. One line is laid, under the lane that is broken.
     const laid = smooth(0.25, 1, S.lanes) * (1 - smooth(0, 0.35, S.ring));
     if (laid > 0) {
-      const x1 = g.axis, len = (x1 - b.x) * laid, hole = 15 * (1 - S.join);
-      // A lane that goes on from a role's hair leaves it in the hair's own strength.
-      const joined = ctx.createLinearGradient(x1, 0, x1 - (x1 - b.x) * 0.4, 0);
-      joined.addColorStop(0, HAIR); joined.addColorStop(1, LINE);
-      ctx.lineWidth = weight; ctx.globalAlpha = 1 - smooth(0, 0.35, S.ring);
-      for (let l = 0; l < LANES; l++) {
-        const y = laneY(l);
-        ctx.strokeStyle = g.joins.includes(l) ? joined : LINE; ctx.beginPath();
-        if (l !== STUCK) { ctx.moveTo(x1, y); ctx.lineTo(x1 - len, y); ctx.stroke(); continue; }
-        ctx.moveTo(x1, y); ctx.lineTo(Math.max(x1 - len, g.gapX + hole), y);
-        if (x1 - len < g.gapX - hole) { ctx.moveTo(g.gapX - hole, y); ctx.lineTo(x1 - len, y); }
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    // The table.
-    if (S.table > 0) {
-      ctx.strokeStyle = alpha(color.nightInk, 0.38); ctx.lineWidth = weight; ctx.beginPath();
-      ctx.arc(b.cx, b.cy, g.R * 0.42, -Math.PI / 2, -Math.PI / 2 - TAU * Math.min(0.9999, ease(S.table)), true);
-      ctx.stroke();
+      const x1 = g.axis, end = x1 - (x1 - b.x) * laid, hole = (g.dot + 14) * (1 - S.join), y = laneY(STUCK);
+      ctx.lineWidth = weight; ctx.globalAlpha = 1 - smooth(0, 0.35, S.ring); ctx.strokeStyle = LINE; ctx.beginPath();
+      ctx.moveTo(x1, y); ctx.lineTo(Math.max(end, g.gapX + hole), y);
+      if (end < g.gapX - hole) { ctx.moveTo(g.gapX - hole, y); ctx.lineTo(end, y); }
+      ctx.stroke(); ctx.globalAlpha = 1;
     }
 
     ctx.fillStyle = INK; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, r * 0.42);
-    const pack = Math.min(lr * 2.9, (b.w * GAP - 20) / perLane);
+    const pack = Math.min(lr * 2.9, (b.w * GAP - 34) / perLane);
     for (let i = 0; i < N; i++) {
       const d = dots[i];
       const cx = land.x + d.c * s, cy = land.y + d.r * s;
@@ -259,7 +222,7 @@ export function initControl(root) {
           // Packed behind the gap; once it is closed the first in line goes first and the rest follow at their distance.
           const from = d.of - 1 - d.slot; // 0 is at the gap
           const off = share(S.run, from / d.of, 0.9);
-          lx = lerp(g.gapX + 15 + lr + from * pack, lx, off);
+          lx = lerp(g.gapX + g.dot + 14 + lr + from * pack, lx, off);
           edge = lerp(1, edge, off);
           hollow *= 1 - off;
         }
@@ -278,23 +241,18 @@ export function initControl(root) {
     orange(scanY);
   }
 
-  /** The orange line and its dot: a scan across the window, then a short bridge over the gap, then the dot alone. */
+  /** The line and its dot: a scan across the window, then the dot over the gap, then the dot alone. */
   function orange(scanY) {
     const { b, land: { s, x: x0, y: y0 } } = g;
     const jamY = laneY(STUCK);
     const back = ease(unit(S.state / 0.45)); // the line runs back into its dot, and the dot goes to what the scan found
     const toFound = ease(unit((S.state - 0.35) / 0.65)), toGap = ease(unit(S.lanes * 1.15)), toTable = ease(unit((S.ring - 0.3) / 0.7));
     const x = lerp(lerp(lerp(g.end, x0 + found.c * s, toFound), g.gapX, toGap), b.cx, toTable);
-    const y = lerp(lerp(lerp(carried(scanY), y0 + found.r * s, toFound), jamY, toGap), b.cy, toTable);
-    const reach = g.beside ? g.end : g.end - b.x;
-    const left = reach * S.intro * (1 - back);
+    const y = lerp(lerp(lerp(scanY, y0 + found.r * s, toFound), jamY, toGap), b.cy, toTable);
+    const left = g.end * S.intro * (1 - back);
     ctx.lineWidth = weight;
     if (left > 1) {
-      ctx.strokeStyle = ORANGE; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - left, y); ctx.stroke();
-    }
-    const bridge = 15 * S.join * (1 - smooth(0, 0.3, S.ring));
-    if (bridge > 0.5) {
-      ctx.strokeStyle = ORANGE; ctx.beginPath(); ctx.moveTo(x - bridge, y); ctx.lineTo(x + bridge, y); ctx.stroke();
+      ctx.strokeStyle = LINE; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - left, y); ctx.stroke();
     }
     const land = still ? 1 : unit((S.intro - 0.82) / 0.18);
     if (land > 0) { ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.arc(x, y, g.dot * land * (1 + 0.5 * Math.sin(Math.PI * land) * (land < 1)), 0, TAU); ctx.fill(); }
@@ -308,13 +266,13 @@ export function initControl(root) {
   const step = (p) => {
     const at = p * n;
     const now = Math.min(n - 1, Math.max(0, Math.floor(at + 0.08)));
-    items.forEach((el, k) => el.style.setProperty('--p', unit(at - k).toFixed(3)));
     if (now === active) return;
     active = now;
     items.forEach((el, k) => el.classList.toggle('is-now', k === now));
     root.dataset.beat = String(now + 1);
   };
   const names = () => {
+    if (g.beside) opener.style.setProperty('--gone', smooth(0, 0.2, S.scan).toFixed(3)); // the page's part of the line goes as the scan sets out
     bodies.forEach((el, k) => el.classList.toggle('is-on', S.ring > (1 + (0.8 * k) / g.n) / 1.8 - 0.06)); // a name comes as its arc closes
     root.classList.toggle('has-state', S.state > 0.5 && S.ring < 0.2);
     root.classList.toggle('has-table', S.ring > 0.42);
@@ -328,7 +286,7 @@ export function initControl(root) {
       at(roles, 'top 60%', (on) => { S.state = +on; draw(); });
       ScrollTrigger.create({
         trigger: roles, start: () => `top top+=${head()}`, end: 'bottom bottom',
-        onUpdate: ({ progress }) => { step(progress); S.lanes = +(active >= 1); S.join = S.run = +(progress * n >= 1.55); S.ring = S.table = +(active >= 2); names(); draw(); },
+        onUpdate: ({ progress }) => { step(progress); S.lanes = +(active >= 1); S.join = S.run = +(progress * n >= 1.55); S.ring = +(active >= 2); names(); draw(); },
       });
       return;
     }
@@ -343,8 +301,7 @@ export function initControl(root) {
       .to(S, { join: 1, duration: 0.12 }, 1.42)
       .to(S, { run: 1, duration: 0.34 }, 1.5)
       .to(S, { ring: 1, duration: 0.62 }, 1.92)
-      .to(S, { table: 1, duration: 0.24 }, 2.42)
-      .to(S, { duration: Math.max(0.01, n - 2.66) }, 2.66);
+      .to(S, { duration: Math.max(0.01, n - 2.54) }, 2.54);
   }
 
   /* ------------------------------------------------------------------ on the way */
@@ -373,7 +330,7 @@ export function initControl(root) {
       for (let l = 0; l < LANES; l++) if (l !== STUCK || S.run >= 1) phase[l] += pace[l] * dt * (l === STUCK ? 1.6 : 1);
       if (S.run === 0) phase[STUCK] = 0;
     }
-    const key = `${S.intro}|${S.scan}|${S.state}|${S.lanes}|${S.join}|${S.run}|${S.ring}|${S.table}|${g.beside && S.scan >= 0.4 && S.state < 1 ? scrollY : ''}`; // while a hair carries the dot, the page's own move is a move of the drawing
+    const key = `${S.intro}|${S.scan}|${S.state}|${S.lanes}|${S.join}|${S.run}|${S.ring}`;
     if (key === frame.key && !(S.lanes > 0 && S.ring < 1)) return;
     frame.key = key;
     names();

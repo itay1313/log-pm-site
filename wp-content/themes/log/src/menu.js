@@ -1,10 +1,10 @@
 /**
  * The menu's drawing: one line, one orange dot and one field of dots that answers the name you point at.
  *
- * The name stands on the thin line, as a title stands on an opener's. The line comes in from the window's edge, takes on
- * a small orange gradient at its end and stops at its dot, the middle of one small circle in which the field draws:
- *   projects   the country in a thin circle, with LOG's real projects lit; the dot is one of them
- *   control    lanes that cross one gate: dim before it, bright after it; the dot stands on the crossing
+ * The name stands on the thin line, as a title stands on an opener's. The line comes in from the window's edge and
+ * stops at its dot, the middle of one small circle in which the field draws:
+ *   projects   the country, with LOG's real projects lit; the dot is one of them
+ *   control    lanes that cross one gate: dim before it, bright after it; the dot is the gate
  *   about      the four arcs of the logo's O round one table; the dot is its middle
  *   knowledge  lines of text; the dot closes a sentence
  *   careers    a team in rows with one place open; the dot takes it
@@ -15,7 +15,7 @@
 import { gsap } from 'gsap';
 import { country } from './control/country.js';
 import { toLocal } from './hero/geo.js';
-import { color, alpha, mix } from './tokens/tokens.js';
+import { color, alpha } from './tokens/tokens.js';
 import { EASE, T } from './motion-values.js';
 import { lineW } from './lines/weight.js';
 
@@ -41,7 +41,7 @@ const N = land.dots.length;
  * Every drawing keeps to one small circle, the same for all six (LOG, 27.12.2026), and the dot is its middle. So the line
  * is as long under every name, and only its height changes. Each takes { cx, y, R } and returns where every dot stands:
  * at(i, t) → [x, y, size, light, orange]. `round` says the dots walk to it by angle and not row by row, `live` that it
- * keeps moving, `under` draws the lines it stands on.
+ * keeps moving.
  */
 const half = (R, dy) => Math.sqrt(Math.max(0, R * R - dy * dy)); // half the circle's width at that height
 const grain = (R) => clamp(1, 2.4, R * 0.0135);
@@ -53,8 +53,7 @@ const drawings = {
     const own = (lit.size ? land.dots.filter((d) => lit.has(d)) : land.dots).reduce((a, b) => (Math.hypot(b.r - mid.r, b.c - mid.c) < Math.hypot(a.r - mid.r, a.c - mid.c) ? b : a));
     const s = (R * 0.92) / Math.max(...land.dots.map((d) => Math.hypot(d.r - own.r, d.c - own.c))), r = Math.max(0.9, s * 0.28); // all of it inside the circle
     return {
-      at: (i) => { const d = land.dots[i], on = lit.has(d); return [cx + (d.c - own.c) * s, y + (d.r - own.r) * s, on ? r * 1.25 : r, on ? 1 : 0.55, +on]; },
-      under(ctx, a) { ctx.strokeStyle = alpha(color.nightInk, 0.38 * a); ctx.lineWidth = weight; ctx.beginPath(); ctx.arc(cx, y, R, 0, TAU); ctx.stroke(); },
+      at: (i) => { const d = land.dots[i], on = lit.has(d); return [cx + (d.c - own.c) * s, y + (d.r - own.r) * s, on ? r * 1.25 : r, on ? 1 : 0.7, 0]; },
     };
   },
 
@@ -74,10 +73,6 @@ const drawings = {
         if (i >= seats.length) return [x, ly, r, 0, 0];
         const past = smooth(cx + gap * 0.3, cx - gap * 0.3, x), own = l === (lanes - 1) / 2; // the line itself is this lane up to the gate
         return [x, ly, r, Math.min(smooth(0, 0.08, u), smooth(0, 0.08, 1 - u)) * lerp(own ? 0 : 0.32, 0.95, past), 0];
-      },
-      under(ctx, a) {
-        ctx.strokeStyle = alpha(color.nightInk, 0.38 * a); ctx.lineWidth = weight;
-        ctx.beginPath(); ctx.moveTo(Math.round(cx) + 0.5, y - R); ctx.lineTo(Math.round(cx) + 0.5, y + R); ctx.stroke();
       },
     };
   },
@@ -186,10 +181,9 @@ export function initMenu(menu) {
     const wide = Math.max(60, right - left), top = menu.querySelector('.gantry__top').getBoundingClientRect().bottom - at.top, foot = at.height - 24;
     const lines = rows.map((el) => Math.round((el.getBoundingClientRect().bottom - at.top) * dpr) / dpr - weight / 2); // whole pixels of the screen, so the line is as crisp as the page's own
     g = {
-      w: at.width, h: at.height, lines, dot: 5,
+      w: at.width, h: at.height, lines, dot: parseFloat(getComputedStyle(sheet).getPropertyValue('--dot-x')) / 2 || 11,
       // One circle for all: it has to fit under the first name as well as over the foot.
       room: { cx: (left + right) / 2, R: Math.min(wide / 2, b.height * 0.36, foot - lines[lines.length - 1], lines[0] - top) },
-      fade: clamp(96, 288, at.width * 0.18), // --line-fade
     };
   }
 
@@ -232,7 +226,6 @@ export function initMenu(menu) {
   function draw() {
     ctx.clearRect(0, 0, g.w, g.h);
     const walk = S.move < 1;
-    if (now.under) now.under(ctx, smooth(0.45, 1, S.move));
     for (let i = 0; i < N; i++) {
       const p = now.at(seat[i], clock), d = here[i];
       if (walk) { const k = ease(unit(S.move * (1 + SPREAD) - late[i] * SPREAD)), f = from[i]; for (let n = 0; n < 5; n++) d[n] = lerp(f[n], p[n], k); }
@@ -244,13 +237,9 @@ export function initMenu(menu) {
       }
     }
     ctx.globalAlpha = 1;
-    // The line comes from the start side's edge, under the name, turns orange on its way and ends at its dot.
+    // The line comes from the start side's edge, under the name, and ends at its dot.
     const end = lerp(g.w, L.x, S.line);
-    if (S.line > 0) {
-      const ink = ctx.createLinearGradient(L.x, 0, L.x + g.fade, 0), grey = color.nightInk; // a small gradient at the line's end
-      for (const [at, k] of [[0, 1], [0.3, 0.62], [0.62, 0.2], [1, 0]]) ink.addColorStop(at, alpha(mix(grey, color.works, k), lerp(0.38, 1, k)));
-      ctx.strokeStyle = ink; ctx.lineWidth = weight; ctx.beginPath(); ctx.moveTo(g.w, L.y); ctx.lineTo(end, L.y); ctx.stroke();
-    }
+    if (S.line > 0) { ctx.strokeStyle = alpha(color.nightInk, 0.38); ctx.lineWidth = weight; ctx.beginPath(); ctx.moveTo(g.w, L.y); ctx.lineTo(end, L.y); ctx.stroke(); }
     if (S.land > 0) { ctx.fillStyle = color.works; ctx.beginPath(); ctx.arc(L.x, L.y, g.dot * S.land, 0, TAU); ctx.fill(); }
   }
 

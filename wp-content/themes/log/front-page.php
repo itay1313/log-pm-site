@@ -131,7 +131,7 @@ if ( $areas ) : ?>
 <?php endif; ?>
 
 <?php
-// The control company's chapter stands on its own drawing: the country in dots, and the orange line that goes down over
+// The control company's chapter stands on its own drawing: the country in dots, and the line that goes down over
 // it and lights it (src/control/scan.js). Over plain night, with the legend and the company's three roles on one line.
 $roles = log_control_roles();
 ?>

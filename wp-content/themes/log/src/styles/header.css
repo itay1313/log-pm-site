@@ -74,7 +74,7 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
 
 /*
  * The names stand in a column on the start side, the drawing beside them. There is one line on the sheet: the name you
- * point at stands on it, it turns orange where the words end, and it stops at the one orange dot, inside the drawing.
+ * point at stands on it, and it stops at the one orange dot, inside the drawing.
  * Line, dot and drawing are one canvas behind the words (src/menu.js); without it the menu is the names. Two sizes only,
  * the headline and the text. The top bar has the header's own measures, so nothing jumps when the menu opens.
  */
@@ -96,18 +96,14 @@ body.admin-bar .gantry__sheet { padding-top: var(--wp-admin--admin-bar--height, 
 .gantry__stage { grid-column: 2; grid-row: 1 / -1; margin-block: var(--screen-pad); }
 
 .gantry__nav { grid-column: 1; grid-row: 2; align-self: center; padding-block: 1rem; }
-.dest__row { display: grid; grid-template-columns: max-content max-content; align-content: end; align-items: baseline; column-gap: clamp(1rem, 2vw, 2rem); min-height: var(--pitch); padding-bottom: .7rem; color: var(--legend); text-decoration: none; }
+.dest__row { display: grid; align-content: end; justify-content: start; min-height: var(--pitch); padding-bottom: .7rem; color: var(--legend); text-decoration: none; }
 .dest__name { overflow: hidden; padding-top: .1em; font: var(--fw-headline) var(--fs-headline)/1 var(--font-headline); letter-spacing: var(--track-headline); white-space: nowrap; }
 .dest__name > span { display: inline-block; }
-/* What lies down the road stands on the same line, beside its name. It shows with the line; where you are always shows. */
-.dest__dist { font: var(--type-legend); color: var(--legend); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity var(--t-touch) var(--ease-out); }
-.dest__row:is(.is-on, [aria-current]) .dest__dist { opacity: 1; }
 .dest__name { transition: color var(--t-touch) var(--ease-out); }
 .dest:has(.is-on) .dest__row:not(.is-on) .dest__name { color: color-mix(in srgb, var(--night-muted) 66%, var(--night)); }
-.dest__row:not(.is-on) .dest__dist { color: var(--legend-muted); }
 .dest__row:focus-visible { outline-offset: 4px; }
 
-/* The foot: the search in its drop of glass, and beside it, on the same middle line, how to reach LOG. */
+/* The foot: the search, and beside it, on the same middle line, how to reach LOG. */
 .gantry__foot { grid-column: 1; grid-row: 3; display: flex; align-items: center; gap: clamp(1.75rem, 3.2vw, 3.25rem); padding-bottom: var(--screen-pad); font: var(--type-legend); }
 .gantry__foot .search-form { flex: 0 1 25rem; min-width: 17rem; -webkit-backdrop-filter: none; backdrop-filter: none; } /* the field of dots moves behind it */
 .gantry__reach { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(1.5rem, 2.6vw, 2.5rem); }
@@ -119,7 +115,6 @@ body.admin-bar .gantry__sheet { padding-top: var(--wp-admin--admin-bar--height, 
   .gantry__sheet { --beside: 0; --pitch: clamp(3.5rem, 10.4svh, 5.75rem); grid-template-columns: minmax(0, 1fr); }
   .gantry__stage { grid-column: 1; grid-row: 2; margin-block: 1rem; pointer-events: none; }
   .gantry__nav { position: relative; }
-  .dest__dist { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .gantry__foot { flex-direction: column; align-items: stretch; gap: .75rem; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
   .gantry__foot .search-form { flex: none; min-width: 0; max-width: none; }
   .gantry__reach { justify-content: space-between; }
