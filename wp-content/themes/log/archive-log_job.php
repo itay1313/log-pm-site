@@ -93,8 +93,8 @@ $jobs = new WP_Query( [
 	<div class="container">
 		<h2 class="section__title"><?php echo log_title( log_text( 'careers_path_title', 'מסלול הגיוס', 'option' ) ); ?></h2>
 		<ol class="process">
-			<?php foreach ( $path as $i => $step ) : ?>
-				<li><?php echo log_step_number( $i + 1 ); ?><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
+			<?php foreach ( $path as $step ) : ?>
+				<li><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
 			<?php endforeach; ?>
 		</ol>
 	</div>

@@ -88,9 +88,8 @@ if ( ! $galleries ) { // stock, until the page gets LOG's own pictures; one real
 	<div class="container">
 		<h2 class="section__title"><?php echo log_title( log_text( 'values_title', 'הערכים שלנו' ) ); ?></h2>
 		<ol class="values">
-			<?php foreach ( array_slice( $values, 0, 4 ) as $i => $v ) : ?>
+			<?php foreach ( array_slice( $values, 0, 4 ) as $v ) : ?>
 				<li class="values__item">
-					<span class="values__n" aria-hidden="true"><?php printf( '%02d', $i + 1 ); ?></span>
 					<h3><?php echo esc_html( $v['name'] ?? '' ); ?></h3>
 					<?php if ( ! empty( $v['line'] ) ) : ?><p><?php echo esc_html( $v['line'] ); ?></p><?php endif; ?>
 					<?php if ( ! empty( $v['practice_1'] ) ) : ?><p class="values__practice"><?php echo esc_html( $v['practice_1'] ); ?></p><?php endif; ?>

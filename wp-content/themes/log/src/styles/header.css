@@ -4,7 +4,7 @@
   position: fixed; inset-inline: 0; top: 0; z-index: 60; color: var(--legend);
   transition: background-color var(--t-touch) var(--ease-out), box-shadow var(--t-touch) var(--ease-out);
 }
-.site-header.is-solid { background-color: var(--plate); box-shadow: 0 var(--rule-w) 0 var(--hair); }
+.site-header.is-solid { background-color: var(--plate); }
 body.admin-bar .site-header { top: var(--wp-admin--admin-bar--height, 0px); }
 /* On a phone (600px and under) WordPress lets its bar scroll away with the page. The header is fixed under it, so it
    would hang 46px down with the page showing above it: the bar holds its place there too, as at every other width. */

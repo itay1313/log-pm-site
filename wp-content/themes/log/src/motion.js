@@ -4,7 +4,7 @@
  * One order everywhere: the line, the head, the picture, the rows, and the orange dot last. Things arrive once, in the
  * order they are read, and what the window has already passed simply stands there.
  * - A headline rises line by line inside masks. Lines and circles draw from the start side (lines/draw.js).
- * - Pictures unroll from their top edge, rows and words come up a little, a stage's line runs as far as it has got.
+ * - Pictures unroll from their top edge, rows and words come up a little, nothing else moves.
  * - A pointer gets one answer, in CSS: a line draws, a link's own line lights, a picture comes nearer. Buttons stand still.
  * - One way between pages: a navy sheet rises with the next page's name on the thin line and lifts off its opener.
  *   From the map to a project it is the same sheet, over a camera that goes on down (leaveTo).
@@ -17,7 +17,7 @@ import { initSmooth } from './smooth.js';
 import { drawLines } from './lines/draw.js';
 import { countUp } from './fx/count.js';
 import { breathe } from './breathe.js';
-import { T, EASE, RISE, START, step, landing } from './motion-values.js';
+import { T, EASE, RISE, START, step } from './motion-values.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -53,7 +53,7 @@ function remeasure() {
 }
 
 /**
- * Display headings rise line by line inside masks, and the orange period lands after its words. Splits again when the
+ * Display headings rise line by line inside masks. Splits again when the
  * width changes. The first split waits for the webfonts: lines measured in the wider fallback break in the wrong places.
  * `trigger` holds the rise until that element comes into view.
  */
@@ -66,8 +66,6 @@ export function rise(el, { delay = 0, trigger = null } = {}) {
       gsap.set(el, { opacity: 1 });
       const tl = gsap.timeline({ delay, ...(trigger && { scrollTrigger: { trigger, start: START, once: true, onEnter: () => { el._came = performance.now(); } } }) });
       tl.from(self.lines, { yPercent: 112, duration: T.scene, stagger: step(self.lines.length), ease: EASE.out }, trigger ? 0.12 : 0); // under a section's line, which sets out first
-      const dot = el.querySelector('.period--dot');
-      if (dot) tl.from(dot, { ...landing, transformOrigin: '50% 80%' }, `-=${T.land}`);
       return tl;
     },
   }));
@@ -104,20 +102,24 @@ function openers() {
   const wait = document.documentElement.dataset.covered ? 0.4 : 0.1;
   for (const op of document.querySelectorAll('.opener')) {
     const q = (sel) => op.querySelector(sel);
-    const [h, v, dot, n, place] = ['.opener__h', '.opener__v', '.opener__dot', '.opener__n', '.opener__place > :is(img, video)'].map(q);
-    const rest = op.querySelectorAll('.opener__kicker, .opener__text > *, .opener__side > *');
-    gsap.set([q('.opener__cross'), n, ...rest], { opacity: 1 });
+    const [h, v, dot, place, title] = ['.opener__h', '.opener__v', '.opener__dot', '.opener__place > :is(img, video)', '.opener__title'].map(q);
+    const quiet = [...op.querySelectorAll('.opener__n, .opener__word, .opener__count')];
+    const rest = op.querySelectorAll('.opener__kicker, .opener__text > *');
+    gsap.set([q('.opener__cross'), title, ...quiet, ...rest], { opacity: 1 });
     const tl = gsap.timeline({ delay: wait });
     tl.fromTo(h, { scaleX: 0 }, { scaleX: 1, duration: T.scene, ease: EASE.line }, 0);
     if (place) tl.fromTo(place, { scale: 1.06 }, { scale: 1, duration: 2 * T.scene, ease: EASE.out, clearProps: 'transform' }, 0);
-    if (n) tl.fromTo(n, { yPercent: 105, opacity: 0 }, { yPercent: 0, opacity: 1, duration: T.scene, ease: EASE.out, clearProps: 'transform' }, 0.3);
-    tl.fromTo(rest, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: T.enter, stagger: step(rest.length), ease: EASE.out, clearProps: 'transform' }, 0.5);
-    stageLine(op, tl, 0.7);
-    if (v.offsetParent) {
-      tl.fromTo(v, { scaleY: 0 }, { scaleY: 1, duration: T.enter, ease: EASE.line }, 0.45)
-        .fromTo(dot, { scale: 0 }, { scale: 1, duration: T.land, ease: EASE.land }, T.scene); // last: the two lines have met
-    }
-    rise(q('.opener__title'), { delay: wait + 0.2 });
+    // The title is already set in its lines (inc/ink.php): each comes up onto its own foot. In a narrow window it is one piece.
+    const lines = [...title.children];
+    if (getComputedStyle(lines[0]).display === 'block') {
+      gsap.set(lines, { clipPath: 'inset(-.2em -.1em -.22em)' });
+      tl.fromTo(lines.map((l) => l.firstElementChild), { yPercent: 135 }, { yPercent: 0, duration: T.scene, stagger: step(lines.length), ease: EASE.out, clearProps: 'transform' }, 0.2)
+        .set(lines, { clearProps: 'clipPath' });
+    } else tl.fromTo(title, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: T.enter, ease: EASE.out, clearProps: 'transform' }, 0.2);
+    if (quiet.length) tl.fromTo(quiet, { opacity: 0 }, { opacity: 1, duration: T.scene, ease: 'power1.out' }, 0.5);
+    if (rest.length) tl.fromTo(rest, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: T.enter, stagger: step(rest.length), ease: EASE.out, clearProps: 'transform' }, 0.5);
+    tl.fromTo(v, { scaleY: 0 }, { scaleY: 1, duration: T.enter, ease: EASE.line }, 0.45)
+      .fromTo(dot, { scale: 0 }, { scale: 1, duration: T.land, ease: EASE.land }, T.scene); // last: the two lines have met
   }
   // What stands under the opener is let go (motion.css); what the first window holds of it follows the headline.
   const below = [...document.querySelectorAll('.opener ~ :not(.hero, dialog)')];
@@ -132,26 +134,14 @@ function openers() {
   }
 }
 
-/** A project's stage runs along its line as far as the project has got, once. */
-function stageLine(root, tl = gsap.timeline(), at = 0) {
-  const fills = root.querySelectorAll('.stage-row__fill');
-  if (fills.length) tl.fromTo(fills, { scaleX: 0 }, { scaleX: 1, transformOrigin: '100% 50%', duration: T.scene, ease: EASE.line, clearProps: 'transform' }, at);
-  return tl;
-}
-
 const PICTURES = '.card__media, .news__media, .opener-hang__media, .offices__item, .gallery__grid figure';
 const ROWS = '.domain, .jobs__item, .expertise li, .values__item, .process li, .results li, .knowledge-list li, .national__list li, .facts > div, .numbers > div, .project__numbers > div, .timeline li, .office, .partners li';
-const WORDS = '.site-main .section__lede, .site-main .link-more, .site-main .section__prose, .story-block, .link-row, .section > .container > .btn, .card__body, .site-footer__col > ul > li';
+const WORDS = '.site-main .section__lede, .site-main .link-more, .site-main .section__prose, .story-block, .link-row, .section > .container > .btn, .card__body';
 
 function sections() {
   for (const h of document.querySelectorAll('.site-main .section__title, .site-main .section h2:not(.section__title), .featured__title, .national__title')) {
     if (!h.closest('.hero, .opener, .drive-country, .drive-build')) rise(h, { trigger: h }); // the drive moves its own legends
   }
-  // An inner page's section hangs from a thin line: it draws from the start side as the section arrives (pages.css).
-  if (!document.body.classList.contains('home')) {
-    ScrollTrigger.batch('.site-main .section', { start: START, once: true, onEnter: (batch) => batch.forEach((el) => el.classList.add('is-in')) });
-  }
-
   // Pictures, rows and words share one queue, so whatever comes into view together comes in one after the other, in
   // the order it is read. A piece the visitor already sees when this runs stays as it is: nothing blinks out to come in.
   const covered = !!document.documentElement.dataset.covered;
@@ -198,15 +188,21 @@ export function arrive(els) {
       gsap.fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: T.scene, delay, ease: EASE.out, overwrite: true, clearProps: 'clipPath' });
     } else {
       gsap.fromTo(el, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: T.enter, delay, ease: EASE.out, overwrite: true, clearProps: 'transform,opacity' });
-      stageLine(el, gsap.timeline({ delay }), 0.2);
     }
   });
 }
 
-/** The last junction: the legend rises and the destinations follow; the lines and the dot draw themselves (lines/draw.js). */
+/** The last junction draws itself the way an opener does, once. */
 function footer() {
   const f = document.querySelector('.site-footer');
-  rise(f?.querySelector('.site-footer__cta-text'), { trigger: f });
+  const cta = f?.querySelector('.site-footer__cta');
+  if (!cta) return;
+  rise(cta.firstElementChild, { trigger: f });
+  const [h, v, dot] = ['h', 'v', 'dot'].map((k) => f.querySelector(`.site-footer__${k}`));
+  gsap.timeline({ scrollTrigger: { trigger: cta, start: START, once: true } })
+    .from(h, { scaleX: 0, duration: T.scene, ease: EASE.line }, 0)
+    .from(v, { scaleY: 0, duration: T.enter, ease: EASE.line }, 0.45)
+    .from(dot, { scale: 0, duration: T.land, ease: EASE.land }, T.scene);
 }
 
 /* ---------------------------------------------------------------- menu */

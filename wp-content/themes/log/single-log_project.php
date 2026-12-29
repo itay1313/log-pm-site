@@ -52,7 +52,7 @@ while ( have_posts() ) : the_post();
 				?><a class="back-link" href="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>" data-back data-back-home="חזרה למפה">חזרה לפרויקטים</a><?php
 			},
 			'body'   => static function () use ( $pid, $stage ) {
-				printf( '<p class="project__meta">%s</p>', log_project_meta_line( $pid ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_project_meta_line()
+				printf( '<p class="project__meta">%s</p><p class="opener__meta">%s</p>', log_project_meta_line( $pid ), esc_html( $stage['name'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_project_meta_line()
 				echo log_field( 'video', $pid ) ? '' : log_standin_note( [ $pid ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_standin_note()
 			},
 		] );

@@ -95,8 +95,8 @@ while ( have_posts() ) : the_post();
 					<section class="story-block">
 						<h2>איך מתקבלים</h2>
 						<ol class="process process--compact">
-							<?php foreach ( $path as $i => $step ) : ?>
-								<li><?php echo log_step_number( $i + 1 ); ?><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
+							<?php foreach ( $path as $step ) : ?>
+								<li><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
 							<?php endforeach; ?>
 						</ol>
 					</section>

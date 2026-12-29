@@ -1,3 +1,4 @@
+import { initRest } from './rest.js';
 import './styles/main.css';
 import { initConsent, track } from './consent.js';
 
@@ -234,6 +235,6 @@ document.querySelectorAll('.logo-run').forEach((el) => strips.observe(el));
 
 // Background videos: a few navy-graded loops behind white-text bands (template-parts/video-bg.php).
 {
-  const vbg = [...document.querySelectorAll('[data-vbg]')];
-  if (vbg.length) import('./video-bg.js').then((m) => m.initVideoBg(vbg)).catch(() => {});
+  const rest = document.querySelector('[data-rest]');
+  if (rest) initRest(rest);
 }
