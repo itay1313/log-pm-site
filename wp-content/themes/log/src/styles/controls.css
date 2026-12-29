@@ -1,16 +1,16 @@
-/* ------------------------------------------------------------------ what is pressed, on the site */
+/* ------------------------------------------------------------------ what is pressed, on the site and in the book */
 
 /*
  * LOG's own page (29.12.2026) presses plain words: the views, the lists, the search. So the site has two things to press and
  * no more. The page's one action is a capsule drawn by the thin line, flat, with nothing inside it but its word. Every other
- * way on is the word itself, in ink, that steps back a little under the pointer: LOG doesn't want words that turn orange (28.12.2026). No glass, no glow, no shadow. (buttons.css is the
- * shared family; the brand book still shows its glass.)
+ * way on is the word itself, in ink, that steps back a little under the pointer: LOG doesn't want words that turn orange (28.12.2026). No glass, no glow, no shadow.
+ * (Laid over the sizes of buttons.css; the brand book shows the same button.)
  */
 :is(.btn, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .search-form) {
   --k-line: var(--ink); --k-edge: color-mix(in srgb, var(--k-line) 46%, transparent);
   background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; transition: color var(--t-touch), box-shadow var(--t-touch);
 }
-:where(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, body:is(.is-control, .post-type-archive-log_project, .single-log_project)) :is(.btn, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .search-form) { --k-line: var(--night-ink); background: none; }
+:where(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .bk-night, body:is(.is-control, .post-type-archive-log_project, .single-log_project)) :is(.btn, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .search-form) { --k-line: var(--night-ink); background: none; }
 .btn { box-shadow: inset 0 0 0 var(--line-w) var(--k-edge); }
 .btn:is(:hover, :focus-visible) { --k-edge: var(--k-line); }
 

@@ -82,7 +82,7 @@
 			<ul>
 				<?php foreach ( [ [ 'light', 'שכבה בהירה', 'נייר. טקסט כהה.', 'שכבה אחת', 'שקופה, על כל הצילום. מאחורי טקסט קטן היא כהה יותר.' ], [ 'mid', 'שכבה בינונית', 'אפור. טקסט בהיר. רוב צילומי האוויר.', 'רק כמה שצריך', 'מוסיפים עד שהטקסט נקרא בקלות, ולא יותר.' ], [ 'dark', 'שכבה כהה', 'דיו. טקסט בהיר. צילום בהיר או עמוס.', 'אותה רמה', 'לכל העמודים באותה סדרה.' ] ] as [ $scrim, $name, $text, $rule, $also ] ) : ?>
 					<li>
-						<div class="bk-scrims__case bk-scrims__case--<?php echo esc_attr( $scrim ); ?>"><?php echo log_bk_photo( 'aerial.jpg', '', 'bk-photo--bleed', $scrim ); // phpcs:ignore WordPress.Security.EscapeOutput ?><b aria-hidden="true">כותרת<span class="bk-dot">.</span></b></div>
+						<div class="bk-scrims__case bk-scrims__case--<?php echo esc_attr( $scrim ); ?>"><?php echo log_bk_photo( 'aerial.jpg', '', 'bk-photo--bleed', $scrim ); // phpcs:ignore WordPress.Security.EscapeOutput ?><b aria-hidden="true">כותרת</b></div>
 						<h3><?php echo esc_html( $name ); ?></h3><p><?php echo esc_html( $text ); ?></p>
 						<p class="bk-also"><b><?php echo esc_html( $rule ); ?></b> <?php echo esc_html( $also ); ?></p>
 					</li>

@@ -19,7 +19,7 @@ $pairs = [
 // The scale: four sizes on the site (src/styles/base.css), one row per role, the sample at its size on the site, then where it is set and
 // at what size in each format. [ tag, job, sample, row, face, leading and tracking, site (desktop · phone), slide 1280, post 1080 ].
 $scale = [
-	[ 'כותרת', 'H1, H2', 'אנחנו הצומת.', 'h1', 'Rubik Black 900', 'שורה 0.92 · ריווח ‎-1%', '56 · 36', '57', '72' ],
+	[ 'כותרת', 'H1, H2', 'אנחנו הצומת', 'h1', 'Rubik Black 900', 'שורה 0.92 · ריווח ‎-1%', '56 · 36', '57', '72' ],
 	[ 'כותרת משנה', 'H3, H4', 'הפרויקטים שלכם בשפה שמבינים.', 'h3', 'Assistant SemiBold 600', 'שורה 1.15', '28 · 24', '30', '40' ],
 	[ 'גוף', 'טקסט רץ, כפתור', 'כותרת קצרה, ומשפט אחד שמסביר אותה.', 'body', 'Assistant Regular 400', 'שורה 1.6', '20 · 18', '18 עד 22', '30' ],
 	[ 'תווית', 'פרק, ראש טבלה', '07 · טיפוגרפיה וגריד', 'label', 'Assistant SemiBold 600', 'שורה 1.2', '16', '17', '26' ],
@@ -174,7 +174,7 @@ $street = [
 		<figure class="bk-grid__sheet" aria-label="שקף עם מידות הגריד">
 			<i class="bk-grid__margin bk-grid__margin--start" aria-hidden="true"></i><i class="bk-grid__margin bk-grid__margin--end" aria-hidden="true"></i>
 			<p class="bk-grid__label" style="--y: 29"><span>תווית פרק</span><b>29</b></p>
-			<p class="bk-grid__title" style="--y: 68"><span>כותרת השקף<i class="bk-dot">.</i></span><b>68</b></p>
+			<p class="bk-grid__title" style="--y: 68"><span>כותרת השקף</span><b>68</b></p>
 			<p class="bk-grid__sub" style="--y: 143"><span>משפט משנה</span><b>143</b></p>
 			<p class="bk-grid__content">תוכן</p>
 			<p class="bk-grid__foot" style="--y: 672"><b>672</b></p>
@@ -197,7 +197,7 @@ $street = [
 	<ul class="bk-formats__row">
 		<?php foreach ( $formats as [ $format, $name, $text ] ) : ?>
 			<li>
-				<div class="bk-format bk-format--<?php echo esc_attr( $format ); ?>" aria-hidden="true"><i class="bk-format__margin"></i><b>כותרת<span class="bk-dot">.</span></b><?php echo log_logo( [ 'variant' => 'color' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+				<div class="bk-format bk-format--<?php echo esc_attr( $format ); ?>" aria-hidden="true"><i class="bk-format__margin"></i><b>כותרת</b><?php echo log_logo( [ 'variant' => 'color' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 				<h3><?php echo esc_html( $name ); ?></h3><p><?php echo esc_html( $text ); ?></p>
 			</li>
 		<?php endforeach; ?>

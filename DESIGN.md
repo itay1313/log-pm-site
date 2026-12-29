@@ -112,7 +112,7 @@ spacing:
   header-phone: "68px"
   container: "1600px" # the site; the token stays 1320px
 components:
-  button: # the site: a word; the book: a drop of clear glass
+  button: # one thin line round the word, on the site and in the book
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
     typography: "{typography.legend}"
@@ -164,7 +164,7 @@ components:
 
 **Two grounds.** Night (navy, asphalt at night) is for places: the home page from the map to the footer, the projects page and every project (LOG, 24.12.2026), every page's opener, the menu, the control company. Paper is for people and reading: about, careers, contact, knowledge. Orange is spent once.
 
-**The measure of clean** (LOG's director, 29.12.2026, with a page drawn by their own hand: "the design isn't clean enough, and more and more elements are born on the page. Give up the many and do a lot with the few: not two dots, not two divisions, several stripes; right alignments"). On the site this comes before anything else in this file, and before the book where the two differ.
+**The measure of clean** (LOG's director, 29.12.2026, with a page drawn by their own hand: "the design isn't clean enough, and more and more elements are born on the page. Give up the many and do a lot with the few: not two dots, not two divisions, several stripes; right alignments"). On the site this comes before anything else in this file, and before the book where the two differ. The book follows it in two things so far (29.12.2026): no dot after a headline, and the site's flat button. Its own line, orange from the left edge to the dot, stays as LOG settled it (2.12.2026).
 - **One dot to a screen.** It stands where the two lines of an opener cross, `--dot-x` wide, and nowhere else: none after a headline, none at the end of a line.
 - **One line across and one division.** Both thin and grey from end to end; orange never runs along them. Sections are parted by air and by their titles, not by lines.
 - **One quiet figure**, as large as its third of the page, a step off the ground (`--quiet`), with its word under the line in the same tone and width. It is ground and not text; a hidden sentence says it to a screen reader.
@@ -187,7 +187,7 @@ components:
 
 **What the recording of that review added (heard 23.12.2026).**
 - At rest a headline stands on the same edge as the label over it and the sentence under it. It may arrive tilted; it lands flat, and nothing tilts it after.
-- One orange dot closes the headline. A second belongs only where two lines cross, because it explains why part of the line is orange. There is no third.
+- One orange dot to a sheet, and always on a line: where two lines cross it explains why part of the line is orange. Until 29.12.2026 another one closed the headline; LOG's measure of clean took it out.
 - Lines stand between rows only: none over the first row, none after the last, where the closing line already is.
 - Rows gather round the line that parts them, as far above it as below. They are not stretched to the edges of the page.
 - One division per sheet: a sheet in two columns or three keeps it to the foot. A sentence that belongs to all of them runs the full width.
@@ -281,7 +281,7 @@ The night family is `night-*`; the older `plate-*` and `legend-*` names are alia
 **Two families, as LOG approved them in the brand book (v3).** Rubik for the headline, Assistant for everything else. Both are open-source (OFL) variable fonts, self-hosted in `assets/fonts/`, a Hebrew and a Latin file each. The figures and punctuation every Hebrew page writes stand in a small third file (`*-core.woff2`, cut by `tools/font-core.py`), so the full Latin file is fetched only for a page that needs it.
 
 Five voices, each with one job:
-- **Rubik Black 900** (`--font-headline`, `--fw-headline`): headlines only. Two to four words, with no period on the site.
+- **Rubik Black 900** (`--font-headline`, `--fw-headline`): headlines only. Two to four words, with no period.
 - **Assistant SemiBold 600** (`--font-display`, `--fw-subhead`): subheads, h3 and h4, a story's parts, with no negative tracking. The headline above them is the one heavy thing (the client's note on the book, 14.12.2026). The site sets this in `base.css`, over the token.
 - **Assistant SemiBold 600** (`--font-display`, `--fw-medium`): labels: buttons, captions, counts, the page number. Assistant's 500 reads as regular, so labels never use it.
 - **Assistant Regular 400** (`--font-text`): reading.
@@ -302,7 +302,7 @@ One scale, in `tokens.json`: sizes `--fs-*`, weights `--fw-*`, leading `--lh-*`,
 Two things are drawn larger, once on a screen: an opener's title and its quiet figure, both measured by their ink to fill their columns (`inc/ink.php`). Before reaching for a size, tell two things apart by weight, colour or space. A figure inside a block of text (the build steps, a card) is set in the text's size, SemiBold; only a figure with room of its own takes the headline size.
 
 ### Named Rules
-**The Period Rule.** On the site a headline carries no dot at its end (LOG, 29.12.2026): `log_title()` takes the period off and keeps a ? or a !. The page's dot is the one on the crossing. In the book's sheets the round orange period stays.
+**The Period Rule.** A headline carries no dot at its end, on the site or in the book (LOG, 29.12.2026): `log_title()` takes the period off and keeps a ? or a !. The page's dot is the one on the line.
 
 **The Touching Rule.** A large figure that stands on a line touches it and is not cut by it. Round figures (0, 3, 5, 6, 8, 9) are drawn below the baseline, so they are lifted by that much (`log_bk_figures()`, `.is-round`). In the book the chapter's name hangs from the head of its number, not from the line, so a name of one line and a name of three open alike. What is level is the highest ink of each: a lamed that rises over its line is what meets the number's top, not the letters beside it (LOG, 24.12.2026). The number says which chapter it is, so no small label stands with them.
 
@@ -403,7 +403,7 @@ The small interface marks are drawn the same way, as masks in tokens.css: close,
 ## Components
 
 ### Buttons
-On the site (`src/styles/controls.css`, over the glass of `buttons.css`, which the book keeps): **one button to a screen is drawn, in one thin line round a capsule 52px tall, and every other way on is a word (`.link-more`, `.back-link`)** (LOG, 29.12.2026). No glass, no light, no shadow. The search is a sign and a place to write. **Nothing over a live scene (the home page's map, the projects map) blurs or blends what is behind it**: `backdrop-filter` and `mix-blend-mode` make the browser read the whole screen back for every frame, and on a laptop they cost more than the scene itself (measured 24.12.2026: 20 frames a second with them, 60 without). The header over the map is 99% opaque and not whole: with a whole one Chromium leaves out a strip of the live map.
+On the site and in the book (`src/styles/controls.css`, over the sizes of `buttons.css`): **one button to a screen is drawn, in one thin line round a capsule 52px tall, and every other way on is a word (`.link-more`, `.back-link`)** (LOG, 29.12.2026). No glass, no light, no shadow. The search is a sign and a place to write. **Nothing over a live scene (the home page's map, the projects map) blurs or blends what is behind it**: `backdrop-filter` and `mix-blend-mode` make the browser read the whole screen back for every frame, and on a laptop they cost more than the scene itself (measured 24.12.2026: 20 frames a second with them, 60 without). The header over the map is 99% opaque and not whole: with a whole one Chromium leaves out a strip of the live map.
 - **Primary (`.btn--primary`):** the thin line round the word. One to a screen.
 - **`.btn` is the same capsule.** Only the cookie banner's two answers are words.
 - **It stands still** (LOG, 23.12.2026): no fill under the pointer; the line comes up whole. A press sinks the button a hair.
