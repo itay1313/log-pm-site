@@ -66,7 +66,7 @@ while ( have_posts() ) : the_post();
 			<div class="container">
 				<dl class="project__numbers">
 					<?php foreach ( $numbers as $label => $n ) : ?>
-						<div><dd><?php echo log_number( $n ); ?></dd><dt><?php echo esc_html( $label ); ?></dt></div>
+						<div><dt><?php echo esc_html( $label ); ?></dt><dd><?php echo log_number( $n ); ?></dd></div>
 					<?php endforeach; ?>
 				</dl>
 			</div>

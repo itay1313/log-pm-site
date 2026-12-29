@@ -24,5 +24,5 @@ $focus = $args['focus'] ?? '50% 50%';
 		data-poster="<?php echo $url( "$name.jpg" ); ?>"
 		data-wide="<?php echo $url( "$name-1600.mp4" ); ?>"
 		data-narrow="<?php echo $url( "$name-960.mp4" ); ?>"></video>
-	<button type="button" class="vbg__toggle" aria-pressed="false" hidden><span class="screen-reader-text">עצירת סרטוני הרקע</span></button>
+	<button type="button" class="vbg__toggle" aria-pressed="false" hidden><span class="screen-reader-text">עצירת התנועה ברקע</span></button>
 </div>

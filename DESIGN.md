@@ -394,6 +394,8 @@ Clear glass (`src/styles/buttons.css`, shared with the brand book's chapter 07).
 - **The way in (`.btn--go`):** from a picture into its page; today, "לעמוד הפרויקט" beside the map. A hair at rest. Pointed at, a point of orange light runs along its line, once round the capsule, and leaves the thin line whole. Where there is no pointer the light runs once, when the words have arrived. Its fill and its word never change.
 - **It stands still** (LOG, 23.12.2026): no fill and no change of colour under the pointer; the rim comes up whole. A press sinks the button a hair.
 - **Focus ring:** 3px outline, 3px offset, `--focus`. It is an accessibility mark, not a line of the language.
+- **The keyboard sees what it stands on:** nothing focused stops under the header, the phone's bottom bar or the cookie banner (`--foot-clear` in base.css), and a row still waiting for the scroll shows itself at once (motion.js). The cookie banner comes right after the skip link. The pause button in the footer rests the films, the clients' strip and the menu's drawing.
+- **No accessibility widget:** the law asks for an accessible site and a statement in a prominent place, not a button. The statement is linked from every page's footer.
 
 ### The map's groups (home)
 Three buttons of the same glass, a touch darker because roads run under the words. Each opens with a small ring that fills with the orange dot when its group is the one on the map; the other two step back. No count on them.

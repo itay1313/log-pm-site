@@ -44,12 +44,15 @@ async function quiet() {
 
 export function initConsent() {
   const banner = document.querySelector('.cookie-banner');
-  const show = () => { if (banner) { banner.hidden = false; banner.querySelector('[data-consent]')?.focus({ preventScroll: true }); } };
+  let asked = null; // the button that opened it again: the focus goes back there
+  const show = (e) => { if (banner) { asked = e.currentTarget; banner.hidden = false; banner.querySelector('[data-consent]')?.focus({ preventScroll: true }); } };
   banner?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-consent]');
     if (!b) return;
     write(b.dataset.consent);
     banner.hidden = true;
+    asked?.focus({ preventScroll: true });
+    asked = null;
     if (b.dataset.consent === 'yes') loadMeasurement();
     else if (loaded) location.reload(); // withdrawing consent: drop the loaded scripts
   });

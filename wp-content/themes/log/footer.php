@@ -95,7 +95,6 @@ $legal = array_filter( [
 	</div>
 </footer>
 
-<?php get_template_part( 'template-parts/cookie-banner' ); ?>
 <?php wp_footer(); ?>
 </body>
 </html>

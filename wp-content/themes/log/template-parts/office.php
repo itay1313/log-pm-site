@@ -12,5 +12,5 @@ $o = $args;
 	<?php if ( $o['email'] ) : ?><a class="office__email" href="mailto:<?php echo esc_attr( $o['email'] ); ?>"><?php echo esc_html( $o['email'] ); ?></a><?php endif; ?>
 	<?php
 	$nav = $o['nav'] ?: ( $o['address'] ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $o['address'] ) : '' );
-	if ( $nav ) : ?><a class="office__nav" href="<?php echo esc_url( $nav ); ?>" rel="noopener" target="_blank">ניווט</a><?php endif; ?>
+	if ( $nav ) : ?><a class="office__nav" href="<?php echo esc_url( $nav ); ?>" rel="noopener" target="_blank" aria-label="<?php echo esc_attr( 'ניווט אל ' . ( $o['address'] ?: $o['name'] ) . ', נפתח בחלון חדש' ); ?>">ניווט</a><?php endif; ?>
 </address>

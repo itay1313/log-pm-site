@@ -32,6 +32,7 @@ export function initProject() {
   if (!figures.length) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'lightbox';
+  dialog.setAttribute('aria-label', 'תמונות הפרויקט');
   dialog.innerHTML = `
     <button class="lightbox__close" type="button" aria-label="סגירה"><i class="icon icon--close" aria-hidden="true"></i></button>
     <button class="lightbox__nav lightbox__nav--prev" type="button">הקודם</button>
