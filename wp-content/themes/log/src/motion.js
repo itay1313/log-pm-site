@@ -104,7 +104,7 @@ function openers() {
     const q = (sel) => op.querySelector(sel);
     const [h, v, dot, place, title] = ['.opener__h', '.opener__v', '.opener__dot', '.opener__place > :is(img, video)', '.opener__title'].map(q);
     const quiet = [...op.querySelectorAll('.opener__n, .opener__word, .opener__count')];
-    const rest = op.querySelectorAll('.opener__kicker, .opener__text > *');
+    const rest = op.querySelectorAll('.opener__text > *, .opener__side > *, .opener__note, .opener__back');
     gsap.set([q('.opener__cross'), title, ...quiet, ...rest], { opacity: 1 });
     const tl = gsap.timeline({ delay: wait });
     tl.fromTo(h, { scaleX: 0 }, { scaleX: 1, duration: T.scene, ease: EASE.line }, 0);

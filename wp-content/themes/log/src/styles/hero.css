@@ -66,9 +66,10 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-zoom { display: flex; }
 .hero-zoom button, .hero-compass { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: color var(--t-touch); }
 @media (hover: hover) { .hero-zoom button:hover, .hero-compass.is-away:hover { color: color-mix(in srgb, currentColor 64%, transparent); } }
-/* North is a mark in the opening view; once the map has moved it comes up in ink and is the way back (map3d.js). */
+/* The opening view is north up and says nothing of it. Once the map has moved, north comes up and is the way back (map3d.js). */
 .hero-compass.is-away { color: var(--legend); }
-.hero-compass:not(.is-away) { pointer-events: none; }
+.hero-compass { transition: color var(--t-touch), opacity var(--t-touch), visibility var(--t-touch); }
+.hero-compass:not(.is-away), .hero-bar:has(.map-credit[open]) .hero-compass { opacity: 0; visibility: hidden; }
 .hero-compass svg { display: block; width: 24px; height: 24px; overflow: visible; transform: rotate(var(--rot, 0deg)); }
 .hero-compass path { fill: none; stroke: currentColor; stroke-width: 1.5; }
 .hero-compass text { fill: currentColor; font: var(--fw-medium) 14px var(--font-display); }

@@ -340,7 +340,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
   hero.querySelector('.hero-zoom__in')?.addEventListener('click', () => zoom(0.5));
   hero.querySelector('.hero-zoom__out')?.addEventListener('click', () => zoom(2));
   // The north sign is a button only while there is a way back: the map moved, came nearer, or turned. In the opening view
-  // it is a plain mark, with no frame and nothing to press.
+  // it isn't there (hero.css): the map opens north up.
   let away = null;
   function wayBack() {
     const v = scene.view(), at = scene.homeView();

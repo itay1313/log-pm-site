@@ -35,7 +35,7 @@ while ( have_posts() ) : the_post();
 			'class'  => 'opener--compact job__header',
 			'title'  => get_the_title(),
 			'name'   => true,
-			'kicker' => static function () use ( $jobs_url ) {
+			'back'   => static function () use ( $jobs_url ) {
 				?><a class="back-link" href="<?php echo esc_url( $jobs_url ); ?>">לכל המשרות</a><?php
 			},
 			'body'   => static function () use ( $meta, $open ) {

@@ -80,7 +80,9 @@ $has_domains = (bool) $areas;
 				<p class="link-row"><a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"><?php echo esc_html( log_text( 'who_link_about', 'אודות' ) ); ?></a></p>
 			</div>
 			<?php if ( ! empty( $stats['projects'] ) ) : ?>
-				<p class="drive-figure"><b data-count="<?php echo (int) $stats['projects']; ?>"><?php echo log_number( $stats['projects'] ); ?></b> <span><?php echo esc_html( log_text( 'figure_projects', 'פרויקטים' ) ); ?></span></p>
+				<?php $word = log_text( 'figure_projects', 'פרויקטים' ); // as wide as its third, and as quiet as every opener's figure ?>
+				<p class="drive-figure" aria-hidden="true" style="--ink-w:<?php echo esc_attr( round( log_ink( $stats['projects'] . ' ' . $word )[0], 3 ) ); ?>"><b><?php echo log_number( $stats['projects'] ); ?></b> <span><?php echo esc_html( $word ); ?></span></p>
+				<p class="screen-reader-text"><?php echo esc_html( number_format_i18n( $stats['projects'] ) . ' ' . $word ); ?></p>
 			<?php endif; ?>
 		</div>
 	</div>

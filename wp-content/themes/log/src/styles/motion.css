@@ -7,7 +7,7 @@
  */
 @media (prefers-reduced-motion: no-preference) {
   html.motion :is(.hero-panel, .hero-next,
-    .opener__title, .opener__kicker, .opener__text > *, .opener__cross, .opener__n, .opener__word, .opener__count) {
+    .opener__title, .opener__side > *, .opener__note, .opener__back, .opener__text > *, .opener__cross, .opener__n, .opener__word, .opener__count) {
     opacity: 0; animation: motion-safety .01s 2.4s forwards;
   }
   /* What stands under the opener waits for the page's own headline: shown before the script is here, it would come first
@@ -19,7 +19,7 @@
      filling forwards for the life of the page, and the browser keeps every such piece on a layer of its own: on a
      long page that cost a third of the frame rate, measured, even with the pieces far off screen. */
   html.motion :is(.hero-panel, .hero-next,
-    .opener__title, .opener__kicker, .opener__text > *, .opener__cross, .opener__n, .opener__word, .opener__count)[style*="opacity"] { animation: none; }
+    .opener__title, .opener__side > *, .opener__note, .opener__back, .opener__text > *, .opener__cross, .opener__n, .opener__word, .opener__count)[style*="opacity"] { animation: none; }
 }
 /* What waits further down for its turn (motion.js, sections()): words a little low, pictures still rolled up. */
 .js-motion .waits { opacity: 0; transform: translateY(20px); } /* RISE, motion-values.js */

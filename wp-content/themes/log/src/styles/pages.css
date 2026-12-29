@@ -509,8 +509,12 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .contact { display: grid; grid-template-columns: minmax(0, 1fr) var(--third); gap: var(--col-g); padding-block: var(--gap-page) var(--gap-section); }
 @media (max-width: 860px) { .contact { grid-template-columns: 1fr; } }
 .contact .form { max-width: none; }
-.contact__side { display: grid; gap: 2rem; align-content: start; }
 .office { font-style: normal; display: grid; gap: .35rem; }
+/* On the contact page, under the opener's line: the numbers large, as in the footer; the offices in the last third. */
+.reach-large { color: var(--legend); text-decoration: none; }
+.reach-large:first-child { margin-top: -.12em; }
+.reach-large:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
+.opener__side { display: grid; gap: 1.25rem; justify-items: start; color: var(--legend); }
 .office__name { font: var(--type-title); }
 .office a { text-decoration: none; }
 .office a:hover { color: color-mix(in srgb, currentColor 64%, transparent); }
@@ -549,7 +553,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .site-footer__v { position: absolute; left: var(--cross); top: 0; bottom: 0; width: var(--line-w); background: var(--hair-strong); transform-origin: 50% 0; }
 .site-footer__dot { position: absolute; left: var(--cross); top: 0; width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
 .site-footer__us { display: grid; justify-items: start; align-content: start; }
-.site-footer__large { display: block; padding-block: .12em; font: var(--fw-light) var(--fs-h1)/1.1 var(--font-figure); letter-spacing: var(--track-figure); }
+:is(.site-footer__large, .reach-large) { display: block; padding-block: .12em; font: var(--fw-light) var(--fs-h1)/1.1 var(--font-figure); letter-spacing: var(--track-figure); }
 .site-footer__large:first-child { margin-top: -.12em; }
 .site-footer__where { display: flex; align-items: center; min-height: 44px; margin-top: 1rem; font: var(--type-legend); }
 .site-footer__write { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }

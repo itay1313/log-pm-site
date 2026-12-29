@@ -6,7 +6,7 @@
  *
  * Chapter 1, the whole country: the camera rises straight up from Gush Dan until all of Israel stands on the map's side
  * of the window, upright and north up as on the wall,
- * every project's sign draws itself, rippling out from where the camera stood, the figures count with them,
+ * every project's sign draws itself, rippling out from where the camera stood, the figure comes with them,
  * and the legend reads in beats: one sentence of the headline at a time, alone on the line, with its own paragraph.
  *
  * Chapter 2, the build: the camera dives into one real plan and LOG's four steps happen on it. The boundary
@@ -38,7 +38,7 @@ const DRIFT = 0.06; // the camera keeps coming down this share of its height whi
 const AT = {
   ui: [0, 0.05],        // the map's tools fade
   rise: [0, 0.34],      // the camera climbs to the country while the legend scrolls in
-  beacons: [0.3, 0.6],  // projects light up, the figures count with them
+  beacons: [0.3, 0.6],  // projects light up, the figure comes with them (whole: a page left half way never shows a wrong number)
   sheet: [0.13, 0.31],  // the sheet draws itself as it comes on screen: line, hair, then the dot
   beats: [0.3, 1],      // the paragraphs take turns across this stretch, one beat each
 };
@@ -100,7 +100,7 @@ export async function initDrive(hero, map, features) {
   const inner = chapter.querySelector('.drive-country__inner');
   const title = chapter.querySelector('.section__title');
   const prose = chapter.querySelector('.section__prose');
-  const figure = chapter.querySelector('.drive-figure'), count = figure?.querySelector('[data-count]');
+  const figure = chapter.querySelector('.drive-figure');
 
   const home = scene.homeView();
   const country = () => (phone.matches ? TALL : WIDE).radius;
@@ -247,8 +247,7 @@ export async function initDrive(hero, map, features) {
 
     const lit = span(AT.beacons, p1) * (1 - span([0.04, 0.14], p2));
     scene.lightBeacons(lit);
-    if (count) say(count, fmt.format(Math.round(count.dataset.count * span(AT.beacons, p1))));
-    if (figure) put(figure, 'opacity', span([AT.beacons[0], AT.beacons[0] + 0.05], p1).toFixed(3)); // they come in already counting: no zeros on screen
+    if (figure) put(figure, 'opacity', span([AT.beacons[0], AT.beacons[0] + 0.05], p1).toFixed(3)); 
 
     // The scrim leaves with its chapter: by the time the legend has scrolled off, the next chapter's has taken over.
     const scrim = (span([0.12, 0.34], p1) * (1 - span([0.02, 0.16], p2))).toFixed(3);
