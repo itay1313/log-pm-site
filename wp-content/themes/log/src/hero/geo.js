@@ -11,6 +11,9 @@ export function toLocal(lng, lat) {
   return [(lng - ORIGIN.lng) * RAD * R * K, -(lat - ORIGIN.lat) * RAD * R];
 }
 
+/** How far the middle of the picture may go: Metula to Eilat, the sea's edge to the Golan (north west, south east). */
+export const LAND = [toLocal(34.2, 33.35), toLocal(35.95, 29.45)];
+
 export function toLngLat(x, z) {
   return [ORIGIN.lng + x / (R * K) / RAD, ORIGIN.lat - z / R / RAD];
 }

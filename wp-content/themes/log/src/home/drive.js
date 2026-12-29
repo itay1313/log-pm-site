@@ -19,7 +19,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { toLocal } from '../hero/geo.js';
+import { toLocal, LAND } from '../hero/geo.js';
 import { FILL, extent, staysOpen } from '../hero/plan.js';
 import { initSmooth } from '../smooth.js';
 import { breathe } from '../breathe.js';
@@ -32,8 +32,6 @@ const WIDE = { tx: 14000, tz: -13000, radius: 650000, phi: 0.3, theta: 0 };
 // Phones stand the country in the band between the header and the legend.
 const TALL = { tx: 6000, tz: 8000, radius: 640000, phi: 0.36, theta: 0 };
 const phone = matchMedia('(max-width: 760px)');
-// How far a drag may take the middle of the picture: Metula to Eilat, the sea's edge to the Golan (local x/z, north west and south east).
-const LAND = [toLocal(34.2, 33.35), toLocal(35.95, 29.45)];
 const DRIFT = 0.06; // the camera keeps coming down this share of its height while the chapter reads: north stays up
 
 // Chapter 1 beats, as its scroll progress 0 → 1.

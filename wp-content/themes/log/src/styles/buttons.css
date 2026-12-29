@@ -49,7 +49,7 @@
   --k-shade: 0 10px 20px -12px color-mix(in srgb, var(--night-deep) 80%, transparent);
 }
 /* Over the map the glass is a touch darker: roads and roofs run under the words. */
-.hero-panel { background: color-mix(in srgb, var(--night) 74%, transparent); }
+.hero-panel { background: color-mix(in srgb, var(--night) 84%, transparent); }
 /* Over a picture that moves (the home page's map and road, the projects map) the glass has a tint and no blur: a blur is
    worked out again for every frame, and on a small GPU the few buttons took as long as the whole map. */
 :is(.hero-panel, .hero .btn) { -webkit-backdrop-filter: none; backdrop-filter: none; }
