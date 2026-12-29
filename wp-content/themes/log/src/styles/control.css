@@ -63,7 +63,7 @@
 
 .control-roles { min-height: calc(var(--hang) + var(--beats) * var(--beat)); }
 .control-roles__panel { position: sticky; top: var(--header-edge); display: grid; align-content: center; height: var(--hang); padding-block: var(--screen-pad); }
-.control-roles__list { max-width: 34rem; margin: 0; padding: 0; list-style: none; }
+.control-roles__list { display: grid; grid-auto-rows: 1fr; max-width: 34rem; margin: 0; padding: 0; list-style: none; } /* one distance between the hairs: the drawing's lanes go on from them */
 .control-role { position: relative; padding-block: clamp(1.1rem, 2.6svh, 1.75rem); color: var(--legend-muted); transition: color var(--t-touch) var(--ease-out); }
 /* The hair over each role fills as its drawing goes by. */
 /* It runs on to the axis between the words and the drawing, under the opener's hair, where LOG's dot meets it (control.js). */

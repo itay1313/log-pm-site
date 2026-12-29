@@ -98,7 +98,7 @@ export async function initDrive(hero, map, features) {
   root.classList.add('drive-on');
   initSmooth(); // motion.js has usually started it already
 
-  const tools = [...hero.querySelectorAll('.hero-areas, .hero-bar, .hero-next')];
+  const tools = [...hero.querySelectorAll('.hero-panel, .hero-next')];
   const inner = chapter.querySelector('.drive-country__inner');
   const title = chapter.querySelector('.section__title');
   const prose = chapter.querySelector('.section__prose');

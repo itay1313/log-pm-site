@@ -43,6 +43,7 @@ export function initControl(root) {
   if (!ctx) return;
   const stage = root.querySelector('.control-stage');
   const box = root.querySelector('.control-stage__box');
+  const panel = root.querySelector('.control-roles__panel');
   const opener = root.querySelector('.opener');
   const line = root.querySelector('.opener__h');
   const what = root.querySelector('.control-what');
@@ -106,11 +107,21 @@ export function initControl(root) {
       r: clamp(1, 5, s * 0.28), lr: clamp(1.7, 5, s * 0.28), dot: Math.max(5, s * 0.38),
       rest: beside ? own + weight / 2 : land.y + ROWS * s * 0.36,
       end: b.x + b.w - 5,
-      gapX: b.x + b.w * (1 - GAP), laneGap: b.h / LANES,
+      gapX: b.x + b.w * (1 - GAP), laneGap: b.h / LANES, lane0: b.y + b.h / LANES / 2, axis: b.x + b.w, joins: [],
     };
     if (beside) { // the crossing of the opener: the dot stands on it
       const v = root.querySelector('.opener__v').getBoundingClientRect();
-      g.end = v.left - st.left + v.width / 2;
+      g.end = g.axis = v.left - st.left + v.width / 2;
+      // The hairs between the roles run on into the lanes, one line each (itay, 29.12.2026). The roles stand at one distance
+      // from each other (control.css); the lanes share it out, and the broken one goes on from the role that frees it.
+      const from = panel.getBoundingClientRect().top; // the panel hangs where the stage does
+      const at = items.map((el) => Math.round((el.getBoundingClientRect().top - from) * dpr) / dpr + weight / 2);
+      const apart = at[1] - at[0], room = Math.min(at[1] - b.y, b.y + b.h - at[1]) / STUCK;
+      if (apart > 0) {
+        const share = Math.max(Math.round(apart / g.laneGap), Math.ceil(apart / (room + 2)));
+        g.laneGap = apart / share; g.lane0 = at[1] - STUCK * g.laneGap;
+        g.joins = at.map((y) => Math.round((y - g.lane0) / g.laneGap));
+      }
     }
     seat();
   }
@@ -192,7 +203,9 @@ export function initControl(root) {
 
   const INK = color.nightInk, ORANGE = color.works;
   const LINE = alpha(color.nightInk, 0.2);
-  const laneY = (l) => Math.round(g.b.y + (l + 0.5) * g.laneGap) + 0.5; // on the pixel: the dots stand exactly on their hair
+  const HAIR = getComputedStyle(root.querySelector('.control-role'), '::before').backgroundColor; // the hair between two roles
+  const fine = Math.min(2, devicePixelRatio || 1);
+  const laneY = (l) => Math.round((g.lane0 + l * g.laneGap - weight / 2) * fine) / fine + weight / 2; // on the screen's own pixels: the dots stand exactly on their hair
 
   function draw() {
     const { b, land, r, lr } = g;
@@ -206,16 +219,19 @@ export function initControl(root) {
     // The lanes: a hair each, laid from the start side, and one of them broken.
     const laid = smooth(0.25, 1, S.lanes) * (1 - smooth(0, 0.35, S.ring));
     if (laid > 0) {
-      const x1 = b.x + b.w, len = b.w * laid, hole = 15 * (1 - S.join);
-      ctx.strokeStyle = LINE; ctx.lineWidth = weight; ctx.beginPath();
+      const x1 = g.axis, len = (x1 - b.x) * laid, hole = 15 * (1 - S.join);
+      // A lane that goes on from a role's hair leaves it in the hair's own strength.
+      const joined = ctx.createLinearGradient(x1, 0, x1 - (x1 - b.x) * 0.4, 0);
+      joined.addColorStop(0, HAIR); joined.addColorStop(1, LINE);
+      ctx.lineWidth = weight; ctx.globalAlpha = 1 - smooth(0, 0.35, S.ring);
       for (let l = 0; l < LANES; l++) {
         const y = laneY(l);
-        if (l !== STUCK) { ctx.moveTo(x1, y); ctx.lineTo(x1 - len, y); continue; }
+        ctx.strokeStyle = g.joins.includes(l) ? joined : LINE; ctx.beginPath();
+        if (l !== STUCK) { ctx.moveTo(x1, y); ctx.lineTo(x1 - len, y); ctx.stroke(); continue; }
         ctx.moveTo(x1, y); ctx.lineTo(Math.max(x1 - len, g.gapX + hole), y);
         if (x1 - len < g.gapX - hole) { ctx.moveTo(g.gapX - hole, y); ctx.lineTo(x1 - len, y); }
+        ctx.stroke();
       }
-      ctx.globalAlpha = 1 - smooth(0, 0.35, S.ring);
-      ctx.stroke();
       ctx.globalAlpha = 1;
     }
 
@@ -238,7 +254,7 @@ export function initControl(root) {
       if (S.lanes > 0) {
         const go = share(S.lanes, d.late);
         const u = (((d.slot + 0.5) / d.of + phase[d.lane]) % 1 + 1) % 1;
-        let lx = b.x + b.w * (1 - u), edge = Math.min(smooth(0, 0.05, u), smooth(0, 0.05, 1 - u));
+        let lx = g.axis - (g.axis - b.x) * u, edge = Math.min(smooth(0, 0.05, u), smooth(0, 0.05, 1 - u));
         if (d.stuck) {
           // Packed behind the gap; once it is closed the first in line goes first and the rest follow at their distance.
           const from = d.of - 1 - d.slot; // 0 is at the gap

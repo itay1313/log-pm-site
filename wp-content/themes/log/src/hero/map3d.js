@@ -70,14 +70,14 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
   hero.classList.add('is-ready');
   window.LOGhero = scene;
 
-  // Where the three buttons stand, for a narrow window, where they would lie on the country: the group is framed beside
+  // Where the panel stands, for a narrow window, where they would lie on the country: the group is framed beside
   // them and no city's name runs under them. Read once per size, never in the frame.
-  const areas = hero.querySelector('.hero-areas') || hero.querySelector('.hero-bar');
+  const areas = hero.querySelector('.hero-panel');
   let toolsAt = null;
   function tools() {
     if (toolsAt) return toolsAt;
     const s = stage.getBoundingClientRect(), a = areas.getBoundingClientRect();
-    return (toolsAt = { right: a.right - s.left, top: a.top - s.top, bottom: a.bottom - s.top, share: under.matches ? Math.min(0.5, (a.right - s.left) / s.width) : 0 });
+    return (toolsAt = { left: a.left - s.left, right: a.right - s.left, top: a.top - s.top, bottom: a.bottom - s.top, share: under.matches ? Math.min(0.5, (a.right - s.left) / s.width) : 0 });
   }
   let edgeAt = null; // where the header ends and the signs are cut (hero.css); read once per size as well
   const headerEdge = () => (edgeAt ??= parseFloat(getComputedStyle(pinsEl).clipPath.replace('inset(', '')) || 0);
@@ -97,7 +97,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
   /** Between the tools on the end side and the words on the start side: half its width, and how far its middle is off the window's (shares of the width). */
   function stand() {
     const { w } = scene.size(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const from = tools().right + 1.5 * rem, to = w - parseFloat(getComputedStyle(panel).paddingInlineStart || 0) - 32 * rem;
+    const from = tools().left + 15.5 * rem /* the panel with its dials folded, and air */, to = w - parseFloat(getComputedStyle(panel).paddingInlineStart || 0) - 32 * rem;
     return { half: Math.max(0.16, (to - from) / 2 / w), off: Math.max(0.04, 0.5 - (from + to) / 2 / w) };
   }
   const distance = (it) => viewOf(it).radius;

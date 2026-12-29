@@ -6,7 +6,7 @@
  * the safety animation shows everything after 2.4s.
  */
 @media (prefers-reduced-motion: no-preference) {
-  html.motion :is(.hero-area, .hero-bar > *, .hero-next,
+  html.motion :is(.hero-panel, .hero-next,
     .opener__title, .opener__kicker, .opener__text > *, .opener__side > *, .opener__cross, .opener__n) {
     opacity: 0; animation: motion-safety .01s 2.4s forwards;
   }
@@ -18,7 +18,7 @@
   /* Once motion.js has given a piece its own opacity, the safety animation lets go of it. Left in place it keeps
      filling forwards for the life of the page, and the browser keeps every such piece on a layer of its own: on a
      long page that cost a third of the frame rate, measured, even with the pieces far off screen. */
-  html.motion :is(.hero-area, .hero-bar > *, .hero-next,
+  html.motion :is(.hero-panel, .hero-next,
     .opener__title, .opener__kicker, .opener__text > *, .opener__side > *, .opener__cross, .opener__n)[style*="opacity"] { animation: none; }
 }
 /* What waits further down for its turn (motion.js, sections()): words a little low, pictures still rolled up. */

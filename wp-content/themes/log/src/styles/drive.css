@@ -83,7 +83,7 @@ html.drive-on .drive-country__inner::before {
 
 /* While the scroll holds the camera, the map's own tools step back (drive.js also makes them inert). */
 .hero.is-driving :is(.hero-pins, .hero-focus) { opacity: 0; visibility: hidden; transition: opacity var(--t-touch), visibility 0s var(--t-touch); }
-.hero.is-driving :is(.hero-areas, .hero-bar, .hero-next) { pointer-events: none; }
+.hero.is-driving :is(.hero-panel, .hero-next) { pointer-events: none; }
 
 @media (max-width: 900px) {
   .drive-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }

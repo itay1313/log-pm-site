@@ -40,33 +40,50 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 @keyframes ring-turn { to { rotate: -360deg; } }
 @media (prefers-reduced-motion: reduce) { .hero__loading .ring-glyph .circ svg { animation: none; } }
 
-/* The three groups: one width, one gap, the button's own clear glass (buttons.css). The dot is the state: an open circle
-   while the group is one of many, the map's orange dot when it is the one on the map. */
-.hero-areas { position: absolute; z-index: 5; inset-inline-end: var(--edge-x); bottom: calc(var(--edge) + 168px + 1.5rem); display: grid; gap: 8px; }
-.hero-area { display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: 0 1.25rem 0 1.4rem; border: 0; font: var(--type-legend); white-space: nowrap; cursor: pointer; }
-.hero-area::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--legend-muted); transition: background-color var(--t-touch), box-shadow var(--t-touch); }
-.hero-area[aria-pressed=true]::before { background: var(--works); box-shadow: 0 0 0 4px color-mix(in srgb, var(--works) 28%, transparent); }
-.hero.is-filtered .hero-area[aria-pressed=false] { color: var(--legend-muted); }
-/* With one project up close there is nothing to choose between: they leave, and come back with the map (itay, 24.12.2026). */
-.hero-areas { transition: opacity var(--t-touch), visibility var(--t-touch); }
-.hero.is-focused .hero-areas { opacity: 0 !important; visibility: hidden; }
+/*
+ * The instruments (template-parts/map.php): one plate of the buttons' own glass, ruled by hairs into cells. Above, a dial for
+ * each group; below, north, near and far, and the map's credit. The hairs of the two rows are one line.
+ */
+.hero-panel {
+  position: absolute; z-index: 5; inset-inline-end: var(--edge-x); bottom: var(--edge); display: grid; grid-template-rows: 1fr auto; width: 22rem; border-radius: var(--r-frame); color: var(--legend);
+  transition: grid-template-rows var(--t-land) var(--ease-out), width var(--t-land) var(--ease-out);
+}
+.hero-areas, .hero-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hero-areas { min-height: 0; overflow: hidden; transition: opacity var(--t-touch), visibility var(--t-touch); }
+.hero-area { --k: var(--legend); display: grid; justify-items: center; align-content: start; gap: .55rem; padding: 1.1rem .5rem 1rem; border: 0; background: none; color: var(--legend); font: var(--type-legend); line-height: 1.2; text-align: center; text-wrap: balance; cursor: pointer; transition: color var(--t-touch); }
+:is(.hero-area, .hero-bar > *) + :is(.hero-area, .hero-zoom, .map-credit) { border-right: var(--rule-w) solid var(--hair); } /* physical: the credit is a left-to-right line of its own */
+.hero-area:focus-visible { outline-offset: -5px; border-radius: 20px; }
+.dial { display: block; width: 62px; height: 62px; overflow: visible; fill: none; stroke-width: var(--line-w); }
+.dial path { vector-effect: non-scaling-stroke; }
+.dial__track, .dial__ticks { stroke: var(--hair-strong); }
+.dial__on { stroke: var(--k); stroke-dasharray: calc(var(--v, 0) * 100) 200; vector-effect: none !important; stroke-width: 1.6; }
+.dial__needle { stroke: var(--k); transform-origin: 32px 32px; transform: rotate(calc(-135deg + 270deg * var(--v, 0))); }
+.dial__pin { fill: var(--k); }
+.dial :is(.dial__on, .dial__needle, .dial__pin) { transition: stroke var(--t-touch), fill var(--t-touch), transform var(--t-scene, 1s) var(--ease-out), stroke-dasharray var(--t-scene, 1s) var(--ease-out); }
+.hero.is-filtered .hero-area[aria-pressed=false] { --k: var(--legend-muted); color: var(--legend-muted); }
+.hero-area[aria-pressed=true] { --k: var(--works); }
+@media (hover: hover) { .hero .hero-area:hover { --k: var(--works); color: var(--legend); } }
+/* With one project up close there is nothing to choose between: the dials fold away and the panel keeps its lower row (itay, 24.12.2026). */
+.hero-panel--low, .hero.is-focused .hero-panel { grid-template-rows: 0fr auto; width: 14rem; }
+.hero.is-focused .hero-areas { opacity: 0; visibility: hidden; }
 
-/* The map's handles, under them: which way is north, and how near. */
-.hero-bar { position: absolute; z-index: 5; inset-inline-end: var(--edge-x); bottom: var(--edge); display: flex; flex-direction: column; gap: 8px; color: var(--legend); }
-.hero-zoom { display: inline-flex; flex-direction: column; }
-.hero-zoom, .hero-compass { position: relative; border: 0; border-radius: 22px; }
-.hero-zoom button { display: grid; place-items: center; width: 44px; height: 52px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-.hero-zoom button + button { border-top: var(--rule-w) solid var(--hair); }
+/* The lower row: which way is north, and how near. */
+.hero-bar { position: relative; border-top: var(--rule-w) solid var(--hair); }
+:is(.hero-panel--low, .hero.is-focused) .hero-bar { grid-template-columns: 3.25rem minmax(0, 1fr) 3.25rem; border-top-color: transparent; }
+.hero-zoom { display: grid; grid-template-columns: 1fr 1fr; }
+.hero-zoom button { display: grid; place-items: center; min-width: 44px; height: 52px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: color var(--t-touch); }
 .hero-zoom button:focus-visible { outline-offset: -4px; border-radius: 22px; }
-/* In the opening view the north sign is a mark on the map; away from it, the frame comes and it is the way back (map3d.js). */
-.hero-compass { width: 44px; height: 52px; padding: 9px 9px 8px; cursor: pointer; transition: background-color var(--t-touch), box-shadow var(--t-touch); }
-.hero-compass:not(.is-away) { background-color: transparent; box-shadow: none; pointer-events: none; }
-.hero-compass svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(var(--rot, 0deg)); }
+@media (hover: hover) { .hero-zoom button:hover { color: var(--works); } }
+/* In the opening view the north sign is a mark on the panel; away from it, a ring comes round it and it is the way back (map3d.js). */
+.hero-compass { display: grid; place-items: center; justify-self: center; align-self: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: box-shadow var(--t-touch); }
+.hero-compass.is-away { box-shadow: inset 0 0 0 var(--line-w) var(--hair-strong); }
+.hero-compass:not(.is-away) { pointer-events: none; }
+.hero-compass svg { display: block; width: 22px; height: 30px; overflow: visible; transform: rotate(var(--rot, 0deg)); }
 .hero-compass path { fill: none; stroke: currentColor; stroke-width: var(--line-w); vector-effect: non-scaling-stroke; }
 .hero-compass circle { fill: var(--works); }
 .hero-compass text { fill: currentColor; font: var(--fw-medium) 16px var(--font-display); }
 
-/* Whose data the map is (src/hero/credit.js): a quiet i beside the handles, on their foot line, and the words come out of it. */
+/* Whose data the map is (src/hero/credit.js): a quiet i in the panel's last cell, and the words lie over the row when it is open. On a project's page it stands alone. */
 .map-credit { position: absolute; z-index: 5; inset: auto auto 0 calc(100% + 8px); color: var(--legend-muted); font: var(--type-legend); }
 .map-credit summary { display: grid; place-items: center; width: 44px; height: 44px; position: relative; z-index: 1; list-style: none; cursor: pointer; }
 .map-credit summary::-webkit-details-marker { display: none; }
@@ -80,6 +97,11 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .map-note[hidden], .map-credit[open] + .map-note { display: none; }
 .map-note--words { position: static; display: none; }
 @keyframes map-note { from { opacity: 0; } }
+.hero-bar .map-credit { position: static; }
+.hero-bar .map-credit summary { width: 100%; height: 52px; }
+.hero-bar .map-credit p { inset: 0; justify-content: center; padding: 0 0 0 3rem; border-radius: 0 0 var(--r-frame) var(--r-frame); background: var(--night); font: var(--type-label); }
+.hero-bar .map-credit[open] summary { justify-content: start; padding-left: .85rem; }
+.hero-bar .map-note { inset: auto auto 4px calc(100% + .75rem); }
 @media (max-width: 760px) { .map-credit p { flex-direction: column; align-items: start; justify-content: center; inset-block: auto 0; padding-block: .3rem; } .map-credit[open] summary { translate: 0 -5px; } } /* the way on stands on the same line */
 
 /* The way on, for whoever doesn't know that scrolling down leaves the map: a word and a short upright line that runs on down. */
@@ -178,7 +200,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero.no-webgl .hero-lead { position: static; width: auto; height: auto; clip-path: none; white-space: normal; }
 .hero.no-webgl .hero__title { max-width: 12em; }
 .hero.no-webgl .hero__lede { max-width: 40ch; color: var(--legend-muted); }
-.hero.no-webgl .hero-areas { position: static; display: flex; flex-wrap: wrap; margin-block: 2rem; }
+.hero.no-webgl .hero-panel { position: relative; inset: auto; display: block; width: min(100%, 22rem); margin-block: 2rem; }
 .hero.no-webgl { --ink: var(--legend); --slate: var(--legend-muted); --rule: var(--plate-line); }
 .hero.no-webgl .hero-table a { color: var(--legend); }
 @media (max-width: 760px) { .hero-table thead, .hero-table td:nth-child(n+3) { display: none; } }
@@ -203,8 +225,17 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
   .hero .hero-focus__facts { --row: .6rem; }
   .hero .hero-focus__facts, .hero .hero-focus__go { margin-top: 1.1rem; }
   .hero-focus__list { max-height: 34vh; }
-  .hero-bar { transition: opacity var(--t-touch), visibility var(--t-touch); }
-  .hero.has-words :is(.hero-areas, .hero-bar) { opacity: 0 !important; visibility: hidden; }
+  /* The dials lie on their side, a row each: the panel keeps to its own edge and leaves the country in the clear. */
+  .hero-panel { width: auto; }
+  .hero-areas { grid-template-columns: minmax(0, 1fr); }
+  .hero-area { grid-template-columns: 32px max-content; justify-content: start; align-items: center; align-content: center; gap: .7rem; min-height: 50px; padding: 0 .9rem; white-space: nowrap; }
+  .hero-area + .hero-area { border-right: 0; border-top: var(--rule-w) solid var(--hair); }
+  .dial { width: 32px; height: 32px; }
+  .dial__ticks { display: none; }
+  .dial__on { stroke-width: 3; }
+  .hero-bar { grid-template-columns: 3.25rem minmax(0, 1fr) 3.25rem; }
+  .hero-panel { transition: opacity var(--t-touch), visibility var(--t-touch); }
+  .hero.has-words .hero-panel { opacity: 0 !important; visibility: hidden; }
 }
 
 /*

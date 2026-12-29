@@ -86,7 +86,7 @@ function heroIntro() {
 
 /** The map's few tools come in from its own side, one after the other, while the camera is still on its way down. */
 function heroIn(hero) {
-  const tools = hero.querySelectorAll('.hero-area, .hero-bar > *, .hero-next');
+  const tools = hero.querySelectorAll('.hero-panel, .hero-next');
   gsap.set(tools, { opacity: 1 });
   gsap.from(tools, { y: RISE, opacity: 0, duration: T.enter, stagger: step(tools.length), ease: EASE.out, delay: T.scene, clearProps: 'transform' });
   // Leaving the map is the drive's business (home/drive.js): it fades the tools as the camera is taken.
