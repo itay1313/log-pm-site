@@ -36,8 +36,8 @@ while ( have_posts() ) : the_post();
 		<?php
 		get_template_part( 'template-parts/opener', null, [
 			'class'  => 'opener--tall project__hero',
-			'n'      => '', // a place stands behind the sheet here: nothing is drawn over it
-			'title'  => log_name( get_the_title() ),
+			'title'  => get_the_title(),
+			'name'   => true,
 			'media'  => static function () use ( $pid ) {
 				if ( $video = log_field( 'video', $pid ) ) : ?>
 					<video class="project__media" src="<?php echo esc_url( $video['url'] ); ?>" muted loop playsinline preload="metadata" poster="<?php echo esc_url( get_the_post_thumbnail_url( $pid, 'log-wide' ) ); ?>" aria-hidden="true"></video>
@@ -51,13 +51,9 @@ while ( have_posts() ) : the_post();
 			'kicker' => static function () {
 				?><a class="back-link" href="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>" data-back data-back-home="חזרה למפה">חזרה לפרויקטים</a><?php
 			},
-			'body'   => static function () use ( $pid ) {
+			'body'   => static function () use ( $pid, $stage ) {
 				printf( '<p class="project__meta">%s</p>', log_project_meta_line( $pid ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_project_meta_line()
 				echo log_field( 'video', $pid ) ? '' : log_standin_note( [ $pid ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_standin_note()
-			},
-			// Where the project stands is what this page counts: the four stages, filled as far as it has come.
-			'side'   => static function () use ( $stage ) {
-				echo log_stage_row( $stage, 'project__stage' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_stage_row()
 			},
 		] );
 		?>

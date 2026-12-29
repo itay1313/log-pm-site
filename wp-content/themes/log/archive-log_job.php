@@ -31,10 +31,7 @@ $jobs = new WP_Query( [
 	<?php
 	get_template_part( 'template-parts/opener', null, [
 		'tag'   => 'div',
-		'title' => log_title( log_text( 'careers_title', 'בואו לעשות שינוי בקריירה שלכם ובתכנון פני המדינה.', 'option' ), true ),
-		'media' => static function () {
-			get_template_part( 'template-parts/video-bg', null, [ 'name' => 'careers-build' ] );
-		},
+		'title' => log_title( log_text( 'careers_title', 'בואו לעשות שינוי בקריירה שלכם ובתכנון פני המדינה.', 'option' ) ),
 		'body'  => static function () {
 			?>
 			<p class="opener__lede"><?php echo esc_html( log_text( 'careers_lede', 'בלוג תעבדו לצד מיטב אנשי המקצוע, תקבלו אחריות אמיתית על תהליכים מהותיים ותהיו חלק מארגון שמאמין בצמיחה מקצועית ואישית.', 'option' ) ); ?></p>
@@ -44,9 +41,7 @@ $jobs = new WP_Query( [
 			</div>
 			<?php
 		},
-		'side'  => $jobs->post_count ? static function () use ( $jobs ) {
-			printf( '<p class="opener__figure"><b>%s</b><span>%s</span></p>', esc_html( number_format_i18n( $jobs->post_count ) ), $jobs->post_count === 1 ? 'משרה פתוחה' : 'משרות פתוחות' );
-		} : null,
+		'count' => $jobs->post_count ? [ $jobs->post_count, $jobs->post_count === 1 ? 'משרה פתוחה' : 'משרות פתוחות' ] : null,
 	] );
 	?>
 	<figure class="opener-hang__media careers-hero__media">

@@ -34,10 +34,10 @@ while ( have_posts() ) : the_post();
 	?>
 	<article class="job" data-job="<?php echo (int) $jid; ?>">
 		<?php
-		$number = (string) log_field( 'job_number', $jid );
 		get_template_part( 'template-parts/opener', null, [
 			'class'  => 'opener--compact job__header',
-			'title'  => esc_html( get_the_title() ),
+			'title'  => get_the_title(),
+			'name'   => true,
 			'kicker' => static function () use ( $jobs_url ) {
 				?><a class="back-link" href="<?php echo esc_url( $jobs_url ); ?>">לכל המשרות</a><?php
 			},
@@ -50,9 +50,6 @@ while ( have_posts() ) : the_post();
 				</div>
 				<?php
 			},
-			'side'   => $number !== '' ? static function () use ( $number ) {
-				printf( '<p class="opener__ref">מספר משרה<b>%s</b></p>', esc_html( $number ) );
-			} : null,
 		] );
 		?>
 

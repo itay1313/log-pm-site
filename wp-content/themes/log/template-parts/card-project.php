@@ -34,8 +34,7 @@ $sizes  = [ 'sizes' => match ( $args['featured'] ?? '' ) {
 		<div class="card__body">
 			<p class="card__meta"><?php echo esc_html( implode( ' · ', array_filter( [ $place, $domain?->name ] ) ) ); ?></p>
 			<h3 class="card__title"><?php echo log_name( get_the_title() ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_name() ?></h3>
-			<?php // The ticks show which of the four; the words name the stage. ?>
-			<?php echo log_stage_row( [ 'label' => $stage['name'] ] + $stage, 'card__stage' ); ?>
+			<?php echo log_stage_word( [ 'label' => $stage['name'] ] + $stage, 'card__stage' ); ?>
 			<?php if ( ! $stage['completed'] ) : ?><span class="screen-reader-text">שלב <?php echo (int) $stage['number']; ?> מתוך 4</span><?php endif; ?>
 			<?php if ( $units ) : ?>
 				<p class="card__figure"><strong><?php echo log_number( $units ); ?></strong> יח"ד</p>

@@ -35,16 +35,14 @@ if ( ! $galleries ) { // stock, until the page gets LOG's own pictures; one real
 	<?php
 	get_template_part( 'template-parts/opener', null, [
 		'tag'   => 'div',
-		'title' => log_title( log_text( 'hero_title', 'התמונה המלאה מורכבת מהאנשים שלנו.' ), true ),
+		'title' => log_title( log_text( 'hero_title', 'התמונה המלאה מורכבת מהאנשים שלנו.' ) ),
 		'body'  => static function () {
 			?><div class="opener__prose">
 				<?php if ( get_the_content() ) { the_content(); } else { echo log_about_intro(); } // phpcs:ignore WordPress.Security.EscapeOutput -- fixed markup ?>
 			</div><?php
 		},
 		// How many people the page counts, once the team is really entered: a handful would read as a small firm.
-		'side'  => $team->post_count >= 8 ? static function () use ( $team ) {
-			printf( '<p class="opener__figure"><b>%s</b><span>אנשים בצוות</span></p>', esc_html( number_format_i18n( $team->post_count ) ) );
-		} : null,
+		'count' => $team->post_count >= 8 ? [ $team->post_count, 'אנשים' ] : null,
 	] );
 	?>
 	<figure class="opener-hang__media about-hero__media">

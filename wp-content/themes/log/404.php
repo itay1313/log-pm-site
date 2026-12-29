@@ -6,8 +6,8 @@
 get_header();
 get_template_part( 'template-parts/opener', null, [
 	'class' => 'opener--tall not-found',
-	'n'     => '404',
-	'title' => log_title( log_text( 'notfound_title', 'הכתובת הזו לא נמצאת במפה.', 'option' ), true ),
+	'count' => [ 404, '' ],
+	'title' => log_title( log_text( 'notfound_title', 'הכתובת הזו לא נמצאת במפה.', 'option' ) ),
 	'body'  => static function () {
 		?>
 		<p class="opener__lede"><?php echo esc_html( log_text( 'notfound_text', 'אולי העמוד זז, אולי הקישור השתבש. אפשר להמשיך מכאן:', 'option' ) ); ?></p>

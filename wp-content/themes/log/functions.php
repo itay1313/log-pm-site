@@ -11,6 +11,7 @@ define( 'LOG_THEME_URI', get_template_directory_uri() );
 
 require LOG_THEME_DIR . '/inc/setup.php';
 require LOG_THEME_DIR . '/inc/assets.php';
+require LOG_THEME_DIR . '/inc/ink.php';
 require LOG_THEME_DIR . '/inc/helpers.php';
 require LOG_THEME_DIR . '/inc/brand.php';
 require LOG_THEME_DIR . '/inc/lines.php';

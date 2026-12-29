@@ -49,17 +49,12 @@ function log_careers_path(): array {
 	return array_slice( $path, 0, 6 );
 }
 
-/**
- * The stage row: four steps on one unbroken line, filled to "now" (or all the way when completed),
- * with the stage text under it. $stage is log_project_stage()'s array.
- */
-function log_stage_row( array $stage, string $class = '' ): string {
-	$done = ! empty( $stage['completed'] );
+/** Where a project stands, in a word: a finished one is said in ink, the rest quietly. $stage is log_project_stage()'s array. */
+function log_stage_word( array $stage, string $class = '' ): string {
 	return sprintf(
-		'<div class="stage-row%1$s%2$s"><span class="stage-row__track" aria-hidden="true" style="--now:%3$d"><i></i><i></i><i></i><i></i><span class="stage-row__fill"></span></span><span class="stage-row__label">%4$s</span></div>',
-		$done ? ' stage-row--done' : '',
+		'<p class="stage-word%s%s">%s</p>',
+		empty( $stage['completed'] ) ? '' : ' stage-word--done',
 		$class ? ' ' . esc_attr( $class ) : '',
-		$done ? 4 : max( 1, min( 4, (int) $stage['number'] ) ),
 		esc_html( $stage['label'] )
 	);
 }
@@ -87,21 +82,12 @@ function log_route_shield( ?int $n = -1 ): string {
 }
 
 /**
- * A headline, closed by a period: the brand book's rule is one short line that ends in a period.
- * A headline that already ends in ? ! … or : keeps its own mark; a trailing period is set again in its span.
- * The period is the orange dot, round, in every headline: the font's own is a white square (itay, 29.12.2026).
- * Returns escaped HTML.
+ * A headline: the words and nothing after them (LOG, 29.12.2026: one dot on a page, and it stands where two lines cross). A
+ * period the editor closed it with is left out; a headline of several sentences keeps its own. Returns escaped HTML.
  */
-function log_title( string $text, bool $dot = true ): string {
+function log_title( string $text ): string {
 	$text = trim( $text );
-	if ( $text === '' || preg_match( '/[?!…:]$/u', $text ) ) {
-		return esc_html( $text );
-	}
-	// The last word and its period are tied (.title-end, nowrap): a period never wraps onto a line of its own.
-	if ( ! preg_match( '/^(.*\s)?(\S+)$/su', rtrim( $text, '.' ), $m ) ) {
-		return esc_html( $text );
-	}
-	return esc_html( $m[1] ?? '' ) . '<span class="title-end">' . esc_html( $m[2] ) . '<span class="period' . ( $dot ? ' period--dot' : '' ) . '">.</span></span>';
+	return esc_html( preg_match( '/^[^.]+\.$/u', $text ) ? rtrim( $text, '.' ) : $text );
 }
 
 /** A project's name, escaped; a dash stays with the word before it, never first on a line (map3d.js does the same). */
@@ -257,7 +243,7 @@ function log_project_filters( array $projects ): array {
 	// Types from the general to the particular, stages in the order they happen, clients by name.
 	$rank  = [ 'type' => array_flip( [ 'מדיניות', 'מתארית', 'מפורטת', 'אחר' ] ), 'stage' => array_flip( array_keys( log_stage_terms() ) ) ];
 	$out   = [];
-	foreach ( [ 'type' => [ 'סוג תכנית', 'כל הסוגים' ], 'stage' => [ 'סטטוס תכנוני', 'כל הסטטוסים' ], 'client' => [ 'לקוח', 'כל הלקוחות' ] ] as $key => [ $label, $all ] ) {
+	foreach ( [ 'type' => [ 'סוג תכנית', 'כל הסוגים' ], 'stage' => [ 'סטטוס תכנוני', 'כל הסטטוסים' ], 'client' => [ 'לקוחות', 'כל הלקוחות' ] ] as $key => [ $label, $all ] ) {
 		uksort( $found[ $key ], static fn( $a, $b ) => isset( $rank[ $key ] ) ? ( $rank[ $key ][ $a ] ?? 99 ) <=> ( $rank[ $key ][ $b ] ?? 99 ) : strcoll( $found[ $key ][ $a ][0], $found[ $key ][ $b ][0] ) );
 		$options = [];
 		foreach ( $found[ $key ] as $value => [ $name, $count ] ) {

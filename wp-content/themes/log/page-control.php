@@ -46,8 +46,7 @@ $items = new WP_Query( [
 	<div class="control-story__text">
 		<?php
 		get_template_part( 'template-parts/opener', null, [
-			'title' => log_title( log_text( 'hero_title', 'חברת הבקרה' ), true ),
-			'n'     => '', // the country stands where a page's number does
+			'title' => log_title( log_text( 'hero_title', 'חברת הבקרה' ) ),
 			'class' => 'opener--tall',
 			'body'  => static function () {
 				?><p class="opener__lede"><?php echo esc_html( log_text( 'hero_eyebrow', 'לוג היא חברת הבקרה של הרשות הממשלתית להתחדשות עירונית.' ) ); ?></p><?php

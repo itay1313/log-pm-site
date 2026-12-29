@@ -18,6 +18,7 @@
   --page: 100vw;                                                 /* the page's real width. header.php sets it, without the scrollbar, which vw counts; nothing else is measured in 100vw (lint.mjs) */
   /* What crosses a line shares its middle: header.php sets these with the line's own parity in the screen's pixels, so a dot
      or a tick is never half a pixel to one side of its line. Place it at (line - itself) / 2 from the line's edge. */
+  --dot-x: 22px;                                                 /* the page's one dot, where its lines cross: a sixtieth of the page's width */
   --dot-s: 8px; --dot-l: 14px; --tick: 14px; --tick-s: 12px;     /* on a row's hair; the milestone reached; through an axis; through a small line */
   --gutter: clamp(20px, 5vw, 88px);
   --container: 1600px;

@@ -11,7 +11,6 @@ $total  = array_sum( array_map( static fn( $g ) => count( $g['items'] ), $groups
 
 get_template_part( 'template-parts/opener', null, [
 	'class' => 'opener--compact opener--search',
-	'n'     => '',
 	'title' => $query !== '' ? esc_html( sprintf( 'חיפוש: %s', $query ) ) : 'חיפוש באתר',
 	'body'  => static function () use ( $groups ) {
 		get_search_form();
@@ -21,9 +20,7 @@ get_template_part( 'template-parts/opener', null, [
 			</nav>
 		<?php endif;
 	},
-	'side'  => $query !== '' ? static function () use ( $total ) {
-		printf( '<p class="opener__figure" aria-live="polite"><b>%s</b><span>%s</span></p>', esc_html( number_format_i18n( $total ) ), $total === 1 ? 'תוצאה' : 'תוצאות' );
-	} : null,
+	'count' => $total ? [ $total, $total === 1 ? 'תוצאה' : 'תוצאות' ] : null,
 ] );
 ?>
 <div class="container search-page" data-search-term="<?php echo esc_attr( $query ); ?>" data-search-results="<?php echo (int) $total; ?>">

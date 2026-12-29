@@ -8,7 +8,7 @@ $lede  = $args['lede'] ?? '';
 $meta  = $args['meta'] ?? ( $args['eyebrow'] ?? '' );
 $back  = $args['back'] ?? null;
 get_template_part( 'template-parts/opener', null, [
-	'title'  => log_title( wp_strip_all_tags( $title ), true ),
+	'title'  => log_title( wp_strip_all_tags( $title ) ),
 	'class'  => $args['class'] ?? 'opener--compact',
 	'kicker' => $back ? static function () use ( $back ) {
 		printf( '<a class="back-link" href="%s" data-back>%s</a>', esc_url( $back[0] ), esc_html( $back[1] ) );

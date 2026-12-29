@@ -47,7 +47,7 @@ $has_domains = (bool) $areas;
 	// screen readers, and comes on screen only where there is no map to show (hero.css, .no-webgl).
 	?>
 	<div class="hero-lead">
-		<h1 class="hero__title" id="hero-title"><?php echo log_title( log_text( 'hero_title', 'מובילים את התכנון וההתחדשות העירונית בישראל' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_title() ?></h1>
+		<h1 class="hero__title" id="hero-title"><?php echo log_title( log_text( 'hero_title', 'מובילים את התכנון וההתחדשות העירונית בישראל' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_title() ?></h1>
 		<p class="hero__lede"><?php echo esc_html( log_text( 'hero_lede', 'תכנון עירוני בכל קנה מידה: מתכניות מפורטות ועד תכניות מתאר, כוללניות ואסטרטגיות.' ) ); ?></p>
 	</div>
 
@@ -78,7 +78,7 @@ $chapter  = static fn( int $n ) => sprintf(
 	<div class="drive-country__inner container">
 		<div class="sheet-top">
 			<?php echo $chapter( 1 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<h2 class="section__title" id="who-title"><?php echo log_title( log_text( 'who_title', 'מתכננים. מחברים. מובילים.' ), true ); ?></h2>
+			<h2 class="section__title" id="who-title"><?php echo log_title( log_text( 'who_title', 'מתכננים. מחברים. מובילים.' ) ); ?></h2>
 		</div>
 		<div class="sheet-band">
 			<span class="sheet-cross" aria-hidden="true"><i class="sheet-cross__h"></i><i class="sheet-cross__v"></i><i class="sheet-cross__dot"></i></span>
@@ -110,7 +110,7 @@ $drive_project = (int) log_field( 'drive_project' );
 	<div class="drive-build__inner container">
 		<div class="build-head">
 			<?php echo $chapter( 2 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<h2 class="section__title" id="process-title"><?php echo log_title( log_text( 'process_title', 'איך אנחנו עובדים' ), true ); ?></h2>
+			<h2 class="section__title" id="process-title"><?php echo log_title( log_text( 'process_title', 'איך אנחנו עובדים' ) ); ?></h2>
 			<p class="build-project" hidden></p>
 		</div>
 		<ol class="process">
@@ -131,7 +131,7 @@ if ( $areas ) : ?>
 	<div class="container areas__inner">
 		<div class="areas__words">
 			<?php echo $chapter( 3 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<h2 class="section__title" id="domains-title"><?php echo log_title( log_text( 'domains_title', 'תחומי פעילות' ), true ); ?></h2>
+			<h2 class="section__title" id="domains-title"><?php echo log_title( log_text( 'domains_title', 'תחומי פעילות' ) ); ?></h2>
 		</div>
 		<div class="areas__city"><?php echo log_planned_city(); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_planned_city() ?></div>
 		<ul class="domains">
@@ -161,7 +161,7 @@ $roles = log_control_roles();
 			<div class="square-world__body">
 				<div class="square-world__lead">
 				<?php echo $chapter( $chapters ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-				<h2 class="section__title" id="control-title"><?php echo log_title( log_text( 'control_title', 'חברת הבקרה' ), true ); ?></h2>
+				<h2 class="section__title" id="control-title"><?php echo log_title( log_text( 'control_title', 'חברת הבקרה' ) ); ?></h2>
 				<div class="square-world__say">
 					<p class="section__lede"><?php echo esc_html( log_text( 'control_text', 'לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית: מעקב וניתוח ארצי, התרת חסמים, וחיבור בין השטח לממשל.' ) ); ?></p>
 					<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/control/' ) ); ?>"><?php echo esc_html( log_text( 'control_cta', 'לעמוד חברת הבקרה' ) ); ?></a>
