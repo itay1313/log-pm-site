@@ -52,7 +52,7 @@ function measure() {
     if (R && R <= 3) vs.push({ ...o, n: n + ' right', l: o.r - R });
   };
   for (const el of document.querySelectorAll('body *')) {
-    if (el.closest('svg, dialog:not([open]), [hidden], .site-header')) continue; // the header floats over whatever goes by under it
+    if (el.closest('svg, dialog:not([open]), [hidden], .screen-reader-text, .site-header')) continue; // the header floats over whatever goes by under it
     const s = getComputedStyle(el);
     if (s.display === 'none') continue;
     let vis; const ok = () => (vis ??= shown(el));
