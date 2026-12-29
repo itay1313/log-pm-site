@@ -26,11 +26,10 @@ body { width: 1200px; height: 630px; position: relative; overflow: hidden; color
 p { font-size: 30px; line-height: 1.3; }
 .kicker { color: var(--works); font-weight: 600; margin-bottom: 14px; }
 h1 { font: 900 104px/.95 Rubik; letter-spacing: -.01em; }
-h1 i { display: inline-block; width: .2em; height: .2em; margin-right: .05em; border-radius: 50%; background: var(--works); }
 .line { position: absolute; inset: auto 0 180px; height: 2px; background: linear-gradient(to left, color-mix(in srgb, var(--night-ink) 45%, transparent) 72%, var(--works) 72%); }
 .dot { position: absolute; left: calc(28% - 8px); bottom: 173px; width: 16px; height: 16px; border-radius: 50%; background: var(--works); }
 .under { position: absolute; right: 80px; bottom: 108px; font-size: 34px; }
-</style><div class="words"><p class="kicker">${kicker}</p><h1>${title}<i></i></h1></div><i class="line"></i><i class="dot"></i><p class="under">${line}</p></html>`;
+</style><div class="words"><p class="kicker">${kicker}</p><h1>${title}</h1></div><i class="line"></i><i class="dot"></i><p class="under">${line}</p></html>`;
 
 const browser = await chromium.launch();
 const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
