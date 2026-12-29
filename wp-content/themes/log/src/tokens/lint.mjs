@@ -6,6 +6,7 @@
  *
  * Allowed: lines that draw a mask (only black and white matter there), and lines marked `colour-ok: <reason>`,
  * for light that isn't paint (a three.js sun's temperature).
+ * It also fails on a place measured in 100vw (below).
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -35,5 +36,15 @@ for (const file of walk(src)) {
     console.error(`colours: ${relative(theme, file)}:${i + 1}  ${(hit[1] || hit[0]).trim()}  → use a token (tokens.json)`);
   });
 }
+// The page's width is var(--page) (header.php): vw counts the scrollbar too, so a place worked out from 100vw or 50vw stands
+// some pixels beside the same place worked out from the page (LOG, 29.12.2026: a dot beside its line). The book has no scrollbar of its own.
+let wide = 0;
+for (const file of walk(join(src, 'styles'))) {
+  readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+    if (!/\b(100|50)vw\b/.test(line.replace(/\/\*.*?\*\//g, '')) || /^\s*--page:/.test(line)) return;
+    wide++;
+    console.error(`places: ${relative(theme, file)}:${i + 1}  100vw / 50vw  → use var(--page) (base.css)`);
+  });
+}
 if (found) console.error(`colours: ${found} raw colour${found > 1 ? 's' : ''} outside tokens.json`);
-process.exit(found ? 1 : 0);
+process.exit(found || wide ? 1 : 0);

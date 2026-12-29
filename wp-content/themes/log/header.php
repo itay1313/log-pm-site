@@ -6,7 +6,8 @@
 	<?php // Every page opens on night: the window is dark before the CSS arrives, and a phone's own bars take the page's colour (night-deep on the home page, night elsewhere; tokens.json). ?>
 	<meta name="color-scheme" content="dark">
 	<meta name="theme-color" content="<?php echo is_front_page() ? '#0b131b' : '#13212f'; ?>">
-	<script>(function(h){function w(){var d=devicePixelRatio||1,l=Math.max(1,Math.round(1.4*d))/d;h.style.setProperty('--line-w',l+'px');h.style.setProperty('--circ-w',100*l)}w();addEventListener('resize',w);try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('motion');if(!sessionStorage.getItem('log-logo'))h.classList.add('logo-intro')<?php echo is_front_page() ? ";if(!sessionStorage.getItem('log-ra'))h.classList.add('ra-intro')" : ''; ?>}var c=sessionStorage.getItem('log-cover');if(c!==null){h.style.setProperty('--cover-title',JSON.stringify(c));h.classList.add('is-covered')}}catch(e){}})(document.documentElement)</script>
+	<?php // --page: the page's real width, scrollbar not counted. --line-w: whole pixels of this screen. The dots and ticks take the line's parity, so each sits exactly on its middle (base.css). ?>
+	<script>(function(h){var s=h.style,o=0,q=0;function w(){var d=devicePixelRatio||1,p=h.getBoundingClientRect().width,n=Math.max(1,Math.round(1.4*d)),k,m,v={dot:10,'dot-s':8,'dot-l':14,tick:14,'tick-s':12};if(p&&p!==o)s.setProperty('--page',(o=p)+'px');if(d===q)return;q=d;s.setProperty('--line-w',n/d+'px');s.setProperty('--circ-w',100*n/d);for(k in v){m=Math.round(v[k]*d);s.setProperty('--'+k,(m+(m-n&1))/d+'px')}}w();addEventListener('resize',w);if(window.ResizeObserver)new ResizeObserver(w).observe(h);try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('motion');if(!sessionStorage.getItem('log-logo'))h.classList.add('logo-intro')<?php echo is_front_page() ? ";if(!sessionStorage.getItem('log-ra'))h.classList.add('ra-intro')" : ''; ?>}var c=sessionStorage.getItem('log-cover');if(c!==null){h.style.setProperty('--cover-title',JSON.stringify(c));h.classList.add('is-covered')}}catch(e){}})(document.documentElement)</script>
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
@@ -61,7 +62,7 @@ $distances = log_nav_distances();
 						<li>
 							<a class="dest__row" href="<?php echo esc_url( $url ); ?>" data-draw="<?php echo esc_attr( $draw ); ?>"<?php echo $current ? ' aria-current="page"' : ''; ?>>
 								<span class="dest__name"><span><?php echo esc_html( $label ); ?></span></span>
-								<span class="dest__dist"><?php echo esc_html( $current ? 'אתם כאן' : ( $draw === 'contact' ? log_text( 'header_cta', 'בואו נדבר', 'option' ) : ( $distances[ $i ] ?? '' ) ) ); ?></span>
+								<span class="dest__dist"><?php echo esc_html( $current ? 'אתם כאן' : ( $draw === 'contact' ? '' : ( $distances[ $i ] ?? '' ) ) ); ?></span>
 							</a>
 						</li>
 					<?php endforeach; ?>

@@ -143,6 +143,5 @@
 
 /* The same gradient the other way, for a line that starts at its dot and stretches left: whole at the dot, and gone before its end. */
 :root {
-  --dot-s: calc(var(--dot) * .8); /* on a row's hair and at the start of a stage line */
   --line-out: linear-gradient(to left, var(--works) 0, var(--works) 18%, color-mix(in srgb, var(--works) 62%, transparent) 46%, color-mix(in srgb, var(--works) 20%, transparent) 74%, transparent);
 }
