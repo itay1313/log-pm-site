@@ -36,7 +36,7 @@ function measure() {
     const l = snap(x), t = snap(y), o = { n, l, t, r: l + snap(w), b: t + snap(h), el };
     o.r = snap(x + w); o.b = snap(y + h);
     if (painted) {
-      if (parseFloat(s.borderTopLeftRadius) >= (s.borderTopLeftRadius.includes('%') ? 50 : w / 2) && w >= 4 && w <= 20 && Math.abs(w - h) < .1) dots.push(o);
+      if (parseFloat(s.borderTopLeftRadius) >= (s.borderTopLeftRadius.includes('%') ? 50 : w / 2) && w >= 4 && w <= 20 && Math.abs(w - h) < .1) { o.lands = Math.abs(scaleOf(s) - 1) > .01; dots.push(o); } // `lands`: caught while it grows into its place
       else if (h <= 3 && w >= 12) hs.push(o);
       else if (w <= 3 && h >= 12) vs.push(o);
     }
@@ -76,9 +76,9 @@ function measure() {
   // On a screen of 1.25, 1.5 or 3 a place may round by one of its pixels, less than half of ours; anything more is a fault.
   const eps = dpr === 1 || dpr === 2 ? .02 : 1 / dpr + .02, near = 14;
   for (const d of dots) {
-    const cx = (d.l + d.r) / 2, cy = (d.t + d.b) / 2, rad = (d.r - d.l) / 2;
-    for (const h of hs) { const off = cy - (h.t + h.b) / 2; if (cx > h.l - near && cx < h.r + near && Math.abs(off) > eps && Math.abs(off) < rad + 6) say('dot off line, up/down', d, h, off, d); }
-    for (const v of vs) { const off = cx - (v.l + v.r) / 2; if (cy > v.t - near && cy < v.b + near && Math.abs(off) > eps && Math.abs(off) < rad + 12) say('dot off line, sideways', d, v, off, d); }
+    const cx = (d.l + d.r) / 2, cy = (d.t + d.b) / 2, rad = (d.r - d.l) / 2, slack = d.lands ? .6 : eps;
+    for (const h of hs) { const off = cy - (h.t + h.b) / 2; if (cx > h.l - near && cx < h.r + near && Math.abs(off) > slack && Math.abs(off) < rad + 6) say('dot off line, up/down', d, h, off, d); }
+    for (const v of vs) { const off = cx - (v.l + v.r) / 2; if (cy > v.t - near && cy < v.b + near && Math.abs(off) > slack && Math.abs(off) < rad + 12) say('dot off line, sideways', d, v, off, d); }
     for (const s of stops) { const off = cx - s.x; if (Math.abs(cy - s.y) < 6 && Math.abs(off) > 1.01 && Math.abs(off) < 40) say('gradient off dot', d, s, off, d); }
   }
   const n = document.querySelector('.opener__n'), under = document.querySelector('.opener__h');
