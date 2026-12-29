@@ -15,15 +15,19 @@
  * weight, colour or space before reaching for a size.
  */
 :root {
+  --page: 100vw;                                                 /* the page's real width. header.php sets it, without the scrollbar, which vw counts; nothing else is measured in 100vw (lint.mjs) */
+  /* What crosses a line shares its middle: header.php sets these with the line's own parity in the screen's pixels, so a dot
+     or a tick is never half a pixel to one side of its line. Place it at (line - itself) / 2 from the line's edge. */
+  --dot-s: 8px; --dot-l: 14px; --tick: 14px; --tick-s: 12px;     /* on a row's hair; the milestone reached; through an axis; through a small line */
   --gutter: clamp(20px, 5vw, 88px);
   --container: 1600px;
-  --edge-x: max(var(--gutter), calc((100vw - var(--container)) / 2));
+  --edge-x: max(var(--gutter), calc((var(--page) - var(--container)) / 2));
   --gap-section: clamp(72px, 9vw, 144px);                        /* between any two sections, and under a picture */
   --screen-pad: clamp(28px, 6vh, 64px);                          /* a full-screen chapter's air: under the header and over the window's foot, the same in all of them */
   --screen-foot: var(--screen-pad);                              /* the same over the foot; a narrow window adds the lane bar */
   --gap-page: clamp(48px, 5.5vw, 88px);                          /* from the opener's edge to what the page starts with */
   /* One division: three columns, the same on every page. A sheet divides at a third and never in the middle (the book). */
-  --band-w: min(100vw - 2 * var(--gutter), var(--container));
+  --band-w: min(var(--page) - 2 * var(--gutter), var(--container));
   --col-g: clamp(2rem, 5vw, 5rem);
   --third: calc((var(--band-w) - 2 * var(--col-g)) / 3);
   /* One weight: the hair between two rows is the same line. header.php sets --line-w to whole pixels of the screen, so it is
@@ -45,7 +49,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--slate) var(--paper); background: var(--night); } /* every page starts and ends on night, so night is what shows past its ends and before it is there */
-/* What runs the whole window is measured in vw, which counts the scrollbar's width too: clipped, so a mouse user's page never slides sideways (clip, so sticky still works). */
+/* What runs the whole window is clipped, so no page ever slides sideways (clip, so sticky still works). */
 .site-main, .site-footer { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 

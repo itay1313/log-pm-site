@@ -52,8 +52,8 @@ html.drive-on .drive-country .motto-beat { grid-area: 1 / 1; align-self: end; wi
 html.drive-on .sheet-band { position: relative; grid-template-columns: minmax(0, 1fr) var(--fig-w); column-gap: var(--g); align-items: start; padding: 1.6rem 0 var(--screen-pad); }
 html.drive-on .sheet-cross { display: block; position: absolute; inset: 0; pointer-events: none; }
 html.drive-on .sheet-cross__h {
-  --x: calc(50vw - var(--band-w) / 2 + var(--cross)); /* the crossing, from the window's left edge */
-  position: absolute; top: 0; inset-inline: calc(50% - 50vw); height: var(--line-w);
+  --x: calc((var(--page) - var(--band-w)) / 2 + var(--cross) + var(--line-w) / 2); /* the crossing, from the window's left edge */
+  position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w);
   background: var(--line-ink);
   transform-origin: 100% 50%;
 }
@@ -73,7 +73,7 @@ html.drive-on .drive-figures dd { text-shadow: 0 2px 24px color-mix(in srgb, var
    screen below the legend and thins out there, so when the chapter scrolls away the scrim leaves as a fade and
    never as an edge across the map. */
 html.drive-on .drive-country__inner::before {
-  content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw) -100vh; pointer-events: none; opacity: var(--scrim, 0);
+  content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - var(--page) / 2) -100vh; pointer-events: none; opacity: var(--scrim, 0);
   background:
     radial-gradient(46% 62% at 100% 62%, color-mix(in srgb, var(--night-deep) 82%, transparent) 0%, color-mix(in srgb, var(--night-deep) 50%, transparent) 50%, transparent 100%) top / 100% 50% no-repeat,
     linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 92%, transparent) 0%, color-mix(in srgb, var(--night-deep) 84%, transparent) 30%, color-mix(in srgb, var(--night-deep) 30%, transparent) 46%, transparent 60%) top / 100% 50% no-repeat,
@@ -134,7 +134,7 @@ html.drive-on .drive-build.is-live .drive-build__inner {
 /* The scrim starts a screen above the chapter and thickens into it, the mirror of the one that leaves before it:
    the chapter arrives over the map without its top edge showing. */
 html.drive-on .drive-build.is-live .drive-build__inner::before {
-  content: ''; position: absolute; z-index: -1; inset: -100vh calc(50% - 50vw) 0; pointer-events: none; opacity: var(--scrim, 0);
+  content: ''; position: absolute; z-index: -1; inset: -100vh calc(50% - var(--page) / 2) 0; pointer-events: none; opacity: var(--scrim, 0);
   background:
     radial-gradient(54% 76% at 100% 20%, color-mix(in srgb, var(--night-deep) 94%, transparent) 0%, color-mix(in srgb, var(--night-deep) 86%, transparent) 46%, transparent 100%) bottom / 100% 50% no-repeat, /* night behind the title and the step: no roof or street runs under the text */
     linear-gradient(270deg, color-mix(in srgb, var(--night-deep) 84%, transparent) 0%, color-mix(in srgb, var(--night-deep) 50%, transparent) 30%, transparent 56%),
@@ -144,7 +144,7 @@ html.drive-on .drive-build.is-live .drive-build__inner::before {
 }
 /* Night falls at the end of the chapter (drive.js sets --fall): the map dims to the night the next chapter stands in. */
 html.drive-on .drive-build.is-live .drive-build__inner::after {
-  content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw) -24vh; pointer-events: none; background: var(--night-deep); opacity: var(--fall, 0);
+  content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - var(--page) / 2) -24vh; pointer-events: none; background: var(--night-deep); opacity: var(--fall, 0);
   /* The night hangs a little below the chapter and thins out there, so what follows comes out of it without an edge. */
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24vh), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 24vh), transparent);
 }
@@ -168,11 +168,16 @@ html.drive-on .drive-build.is-live .process li p.build-note b { font-weight: var
 /*
  * The rail: the four steps on the same axis as every other steps on the site (pages.css), along the bottom of the window. It
  * starts at the orange dot and turns orange as far as the work has come, and the step on screen has its number in orange
- * (drive.js sets --f on each step). It carries no names: the step's name is said once, under the title.
+ * (drive.js sets --p on the rail). It carries no names: the step's name is said once, under the title.
  */
 .build-rail { --axis: var(--hair-strong); --axis-y: 2.3rem; z-index: 1; width: 100%; height: 3.2rem; column-gap: 0; }
-.build-rail li { --f: 0; color: var(--legend-muted); transition: color var(--t-touch) var(--ease-out); }
-.build-rail li::after { content: ''; position: absolute; top: var(--axis-y); inset-inline: 0; height: var(--line-w); background: var(--works); transform: scaleX(var(--f)); transform-origin: 100% 50%; }
+.build-rail li { z-index: 1; color: var(--legend-muted); transition: color var(--t-touch) var(--ease-out); }
+/* One orange line lies on the axis and grows with the work; its last third always thins out into the grey, and at the last step
+   it is gone exactly at the window's edge (LOG, 29.12.2026). */
+.build-rail::after {
+  content: ''; position: absolute; top: var(--axis-y); inset-inline: 0 calc(50% - var(--page) / 2); height: var(--line-w); transform: scaleX(var(--p, 0)); transform-origin: 100% 50%;
+  background: linear-gradient(to left, var(--works) 66%, color-mix(in srgb, var(--works) 62%, transparent) 78%, color-mix(in srgb, var(--works) 20%, transparent) 90%, transparent);
+}
 .build-rail__n { display: block; font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; }
 .build-rail li.is-done { color: var(--legend); }
 .build-rail li.is-now { color: var(--works); }

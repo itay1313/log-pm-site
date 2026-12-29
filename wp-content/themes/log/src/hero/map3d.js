@@ -198,7 +198,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
       ${about ? `<p class="hero-focus__meta">${esc(about)}</p>` : ''}
       <dl class="facts hero-focus__facts">
         ${facts.map(([n, k, unit]) => `<div><dt>${k}</dt><dd>${fmt.format(n)}${unit}</dd></div>`).join('')}
-        <div class="stage-row${p.completed ? ' stage-row--done' : ''}"><dt>${esc(count)}</dt><dd>${esc(stage)}<span class="stage-row__track" aria-hidden="true" style="--now:${st}"><span class="stage-row__fill"></span></span></dd></div>
+        <div class="stage-row${p.completed ? ' stage-row--done' : ''}"><dt>${esc(count)}</dt><dd>${esc(stage)}<span class="stage-row__track" aria-hidden="true" style="--now:${st}"><i></i><span class="stage-row__fill"></span></span></dd></div>
       </dl>
       ${p.page ? `<a class="btn btn--go hero-focus__go" href="${esc(p.url)}">לעמוד הפרויקט</a>` : ''}`;
   }

@@ -11,6 +11,7 @@
   --ink: var(--legend); --slate: var(--legend-muted); --rule: var(--plate-line); --works-deep: var(--works); --focus: var(--works);
   --g: var(--col-g);                                             /* between the text and the count */
   --side-w: var(--third);                                        /* the count's column, on the end side: the page's third */
+  --on-line: .7rem;                                              /* the air between the title and the line it stands on */
   --cross: calc(var(--side-w) + var(--g) / 2);                   /* the crossing, from the band's end edge */
   position: relative; isolation: isolate; overflow: clip; display: grid; grid-template-rows: minmax(0, 1fr) auto;
   min-height: clamp(460px, 66svh, 700px); background: var(--plate); color: var(--legend);
@@ -18,15 +19,20 @@
 /* Above the line: title and number, both standing on it. */
 .opener__top {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w); grid-template-rows: 1fr auto; column-gap: var(--g); align-items: end; justify-items: start;
-  clip-path: inset(-100vh -100vw 0 -100vw); min-height: min(31svh, 21vw); padding-block: calc(var(--header-edge) * .25 + clamp(40px, 5vw, 80px)) .7rem; pointer-events: none;
+  clip-path: inset(-100vh -var(--page) 0 -var(--page)); min-height: min(31svh, 21vw); padding-block: calc(var(--header-edge) * .25 + clamp(40px, 5vw, 80px)) var(--on-line); pointer-events: none;
 }
 .opener__top > * { pointer-events: auto; }
 .opener--alone .opener__top { grid-template-columns: minmax(0, 1fr) var(--side-w); }
 .opener__n {
-  grid-column: 2; grid-row: 1 / span 2; margin: 0; direction: ltr; user-select: none; pointer-events: none;
-  font: var(--fw-headline) min(calc(var(--side-w) / 1.42), 34svh, 15rem)/.72 var(--font-headline); letter-spacing: -.02em; margin-inline-start: -.05em;
+  grid-column: 2; grid-row: 1 / span 2; margin: 0 0 calc(-1 * var(--on-line) - var(--line-w) / 2); direction: ltr; user-select: none; pointer-events: none;
+  font: var(--fw-headline) min(calc(var(--side-w) / 1.42), 34svh, 15rem)/0 var(--font-headline); letter-spacing: -.02em; margin-inline-start: -.05em;
   color: transparent; -webkit-text-stroke: var(--line-w) color-mix(in srgb, var(--night-ink) 42%, transparent);
 }
+/* It stands on the line itself, its foot in the line. The box ends exactly at the figures' baseline: ::after is as tall as a
+   figure and its foot is on it, whatever the font's own spacing is. A round figure dips under the baseline, so it is lifted by that. */
+.opener__n { display: flex; align-items: baseline; }
+.opener__n::after { content: ''; width: 0; height: .72em; }
+.opener__n .is-round { translate: 0 -.0125em; }
 .opener__kicker { grid-column: 1; grid-row: 1; margin-bottom: 1.4rem; }
 .opener__kicker .back-link { margin: 0; }
 .opener__title { grid-column: 1; grid-row: 2; max-width: 13ch; margin: 0; font-size: var(--fs-h1); line-height: .9; letter-spacing: var(--track-headline); }
@@ -35,8 +41,8 @@
 .opener__band { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w); column-gap: var(--g); align-items: start; padding-block: 1.6rem clamp(36px, 5vw, 72px); }
 .opener__cross { position: absolute; inset: 0; pointer-events: none; }
 .opener__h {
-  --x: calc(50vw - var(--band-w) / 2 + var(--cross)); /* the crossing, from the window's left edge */
-  position: absolute; top: 0; inset-inline: calc(50% - 50vw); height: var(--line-w);
+  --x: calc((var(--page) - var(--band-w)) / 2 + var(--cross) + var(--line-w) / 2); /* the crossing, from the window's left edge */
+  position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w);
   background: var(--line-ink);
   transform-origin: 100% 50%;
 }
@@ -103,7 +109,7 @@
   .opener--compact .opener__top { min-height: 0; }
   /* The title takes the width of a narrow window, so the number stands above it, at the end side, on the way back's row. */
   .opener__top, .opener--alone .opener__top { grid-template-columns: minmax(0, 1fr) auto; row-gap: 1.5rem; }
-  .opener__n, .opener--compact .opener__n { grid-row: 1; align-self: start; font-size: clamp(3.5rem, 17vw, 7rem); }
+  .opener__n, .opener--compact .opener__n { grid-row: 1; align-self: start; margin-bottom: 0; font-size: clamp(3.5rem, 17vw, 7rem); }
   .opener__kicker { margin: 0; align-self: end; }
   .opener__title { grid-column: 1 / -1; }
   .opener--place .opener__n { display: none; } /* a picture fills this sheet, and its stop button has that corner */

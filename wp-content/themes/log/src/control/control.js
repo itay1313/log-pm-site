@@ -104,7 +104,7 @@ export function initControl(root) {
     g = {
       w: st.width, h: st.height, b, land, beside,
       r: clamp(1, 5, s * 0.28), lr: clamp(1.7, 5, s * 0.28), dot: Math.max(5, s * 0.38),
-      rest: beside ? own + 0.75 : land.y + ROWS * s * 0.36,
+      rest: beside ? own + weight / 2 : land.y + ROWS * s * 0.36,
       end: b.x + b.w - 5,
       gapX: b.x + b.w * (1 - GAP), laneGap: b.h / LANES,
     };
@@ -180,6 +180,15 @@ export function initControl(root) {
   }
 
   /* ------------------------------------------------------------------ one frame */
+
+  /**
+   * The first role's hair comes up as the scan ends. Where it reaches the orange line it takes the dot with it, so the grey
+   * hair and the orange line are one line with the dot between them, and never two that just miss (itay, 29.12.2026).
+   */
+  const carried = (y) => {
+    if (!g.beside || !items.length || S.scan < 0.4 || S.state >= 1) return y;
+    return Math.min(y, items[0].getBoundingClientRect().top - stage.getBoundingClientRect().top + weight / 2);
+  };
 
   const INK = color.nightInk, ORANGE = color.works;
   const LINE = alpha(color.nightInk, 0.2);
@@ -260,7 +269,7 @@ export function initControl(root) {
     const back = ease(unit(S.state / 0.45)); // the line runs back into its dot, and the dot goes to what the scan found
     const toFound = ease(unit((S.state - 0.35) / 0.65)), toGap = ease(unit(S.lanes * 1.15)), toTable = ease(unit((S.ring - 0.3) / 0.7));
     const x = lerp(lerp(lerp(g.end, x0 + found.c * s, toFound), g.gapX, toGap), b.cx, toTable);
-    const y = lerp(lerp(lerp(scanY, y0 + found.r * s, toFound), jamY, toGap), b.cy, toTable);
+    const y = lerp(lerp(lerp(carried(scanY), y0 + found.r * s, toFound), jamY, toGap), b.cy, toTable);
     const reach = g.beside ? g.end : g.end - b.x;
     const left = reach * S.intro * (1 - back);
     ctx.lineWidth = weight;
@@ -348,7 +357,7 @@ export function initControl(root) {
       for (let l = 0; l < LANES; l++) if (l !== STUCK || S.run >= 1) phase[l] += pace[l] * dt * (l === STUCK ? 1.6 : 1);
       if (S.run === 0) phase[STUCK] = 0;
     }
-    const key = `${S.intro}|${S.scan}|${S.state}|${S.lanes}|${S.join}|${S.run}|${S.ring}|${S.table}`;
+    const key = `${S.intro}|${S.scan}|${S.state}|${S.lanes}|${S.join}|${S.run}|${S.ring}|${S.table}|${g.beside && S.scan >= 0.4 && S.state < 1 ? scrollY : ''}`; // while a hair carries the dot, the page's own move is a move of the drawing
     if (key === frame.key && !(S.lanes > 0 && S.ring < 1)) return;
     frame.key = key;
     names();

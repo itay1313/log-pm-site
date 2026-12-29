@@ -165,8 +165,6 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 /* The stage is the list's last row, and the line under it says how far the project has got. */
 .hero .hero-focus__facts .stage-row { position: relative; gap: 1rem; margin-bottom: 5px; border-bottom: 0; --rule: color-mix(in srgb, var(--night-ink) 32%, transparent); }
 .hero-focus__facts .stage-row__track { position: absolute; bottom: 0; inset-inline: 0; margin: 0; }
-.hero-focus .stage-row--done .stage-row__fill { --works: var(--legend); }
-.hero-focus .stage-row--done .stage-row__track::before { background: var(--legend); } /* the dot the row starts at: --ink is dark here */
 .hero-focus__go { margin-top: clamp(1.75rem, 4.4vh, 2.75rem); }
 .hero-focus__list { width: min(100%, 26rem); max-height: 46vh; margin-top: 1.5rem; overflow: auto; border-top: var(--rule-w) solid var(--hair-strong); }
 .hero-focus__list li { border-bottom: var(--rule-w) solid var(--hair); }

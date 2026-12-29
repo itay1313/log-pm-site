@@ -478,13 +478,15 @@ function buildChapter(el, scene, features, hero) {
       put(li, 'transform', `translateY(${((1 - inn) * 22 - out * 16).toFixed(1)}px)`);
     });
     put(lede, 'opacity', span(BUILD.lede, q).toFixed(3));
-    // The rail: the line leaving each step turns orange across that step's stretch of the scroll.
+    // The rail: the orange grows along the axis with the scroll, a step's stretch for every step.
+    let gone = 0;
     stops.forEach((s, i) => {
       const [a, b] = BUILD.steps[i];
-      mark(s.stop, '--f', span([a, b], q).toFixed(3));
+      gone += span([a, b], q) / stops.length;
       const state = q >= b ? 'is-done' : q >= a ? 'is-now' : '';
       if (state !== s.state) { s.stop.className = state; s.state = state; }
     });
+    mark(rail, '--p', gone.toFixed(4));
     put(rail, 'opacity', span([0.1, 0.2], q).toFixed(3));
   }
 
