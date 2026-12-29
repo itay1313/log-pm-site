@@ -272,7 +272,7 @@ The night family is `night-*`; the older `plate-*` and `legend-*` names are alia
 - **Danger** (`danger`): field errors only.
 
 ### Named Rules
-**One Orange.** Orange marks one thing on a page: the dot. After that it marks state (the line under the current world, a focused field's line, the stages a project has passed, a link inside a sentence, a name in a list you point at, the half of LOG's O that stands for the current world) and LOG's work on the map. It is never an ornament and never a second accent beside the dot.
+**One Orange.** Orange marks one thing on a page: the dot. After that it marks state (the line under the current world, a focused field's line, the stages a project has passed, a link inside a sentence, the half of LOG's O that stands for the current world) and LOG's work on the map. It is never an ornament and never a second accent beside the dot.
 
 **The Token Swap Rule.** Night is made by reassigning tokens on a container (`paper` becomes `night`, `ink` becomes `night-ink`, `slate` becomes `night-muted`, `rule` becomes `night-line`, `works-deep` becomes `works`). Components follow by themselves. Never write a night variant of a component by hand.
 
@@ -327,7 +327,7 @@ RTL throughout; "start" is the right edge, "forward" is left. **One edge:** the 
 
 **Steps stand on one axis** (`.process`): one grey line, one dot where it starts, and under it the names in order, with no numbers, no ticks and no circles. Two steps are never joined: the way into LOG has five (`log_careers_path()`), the home task and the professional interview apart. On the home page the build's four steps share one line and the dot goes along it with the scroll (`.build-rail`). Under 900px the steps stand one under the other.
 
-**A row that leads somewhere answers in its name:** under the pointer the name turns orange and nothing else happens. No arrow (LOG, 27.12.2026) and no line.
+**A row that leads somewhere answers in its name:** under the pointer the name steps back a little and nothing else happens. No arrow (LOG, 27.12.2026), no line, and no word that turns orange (LOG, 28.12.2026).
 
 **The home page is the map**, full viewport, and the opening screen carries nothing else (LOG, 23.12.2026): no headline, no search, no filters, no figures. At its foot the page's one line, with everything you can do under it as plain words: "על לוג" at the start, the map's own signs, and past the crossing, on the end third, the three groups, תכניות אסטרטגיות, התחדשות עירונית, תכניות מתאר. The one dot stands on the crossing and slides over the group you choose; a second press shows everything again and brings it back. The page's H1 and lede are in the markup for a screen reader and a search engine, and show when there is no WebGL. Searching and filtering by stage or authority live on /projects, where there is a list to filter. The group a project belongs to comes from its domain (`log_map_areas()` in log-core).
 
@@ -398,7 +398,7 @@ Real pictures only: LOG's people and LOG's projects. A project without a photogr
 
 Eighteen marks in one family (chapter 10; `inc/icons.php`, `log_icon()`): a 48 box, the thin line at any size, round joins, one orange part, dashes only for what isn't built. A new icon follows the same rules.
 
-The small interface marks are drawn the same way, as masks in tokens.css: close, plus, minus. **There are no arrows anywhere, on the site or in the book, its eighteen icons included** (LOG, 27.12.2026: "it's not in our language"), no carets and no chevrons, in a glyph, a mask or a character. **No word that is pressed has a line under it, and no line under a word turns orange** (LOG, 28.12.2026). A way onward that stands alone (the links under a chapter, the way back, "ניווט", "לראות במפה") is a word in ink, 44px tall, that turns orange under the pointer; a link inside a sentence is an orange word a weight heavier; the open one of two views is the orange word; north is the letter צ over the dot; the way down is a short line; next and previous are words. Where something opens into the control company the thin circle turns (`log_ring_glyph()`). No filled silhouettes, no second icon family, no emoji.
+The small interface marks are drawn the same way, as masks in tokens.css: close, plus, minus. **There are no arrows anywhere, on the site or in the book, its eighteen icons included** (LOG, 27.12.2026: "it's not in our language"), no carets and no chevrons, in a glyph, a mask or a character. **No word that is pressed has a line under it, and no line under a word turns orange** (LOG, 28.12.2026). A way onward that stands alone (the links under a chapter, the way back, "ניווט", "לראות במפה") is a word in ink, 44px tall, that steps back a little under the pointer; a link inside a sentence is an orange word a weight heavier; the open one of two views is the orange word; north is the letter צ over the dot; the way down is a short line; next and previous are words. Where something opens into the control company the thin circle turns (`log_ring_glyph()`). No filled silhouettes, no second icon family, no emoji.
 
 ## Components
 
@@ -406,7 +406,7 @@ The small interface marks are drawn the same way, as masks in tokens.css: close,
 On the site (`src/styles/controls.css`, over the glass of `buttons.css`, which the book keeps): **one button to a screen is drawn, in one thin line round a capsule 52px tall, and every other way on is a word (`.link-more`, `.back-link`)** (LOG, 29.12.2026). No glass, no light, no shadow. The search is a sign and a place to write. **Nothing over a live scene (the home page's map, the projects map) blurs or blends what is behind it**: `backdrop-filter` and `mix-blend-mode` make the browser read the whole screen back for every frame, and on a laptop they cost more than the scene itself (measured 24.12.2026: 20 frames a second with them, 60 without). The header over the map is 99% opaque and not whole: with a whole one Chromium leaves out a strip of the live map.
 - **Primary (`.btn--primary`):** the thin line round the word. One to a screen.
 - **`.btn` is the same capsule.** Only the cookie banner's two answers are words.
-- **It stands still** (LOG, 23.12.2026): no fill under the pointer; the line, or the word, turns orange. A press sinks the button a hair.
+- **It stands still** (LOG, 23.12.2026): no fill under the pointer; the line comes up whole. A press sinks the button a hair.
 - **Focus ring:** 3px outline, 3px offset, `--focus`. It is an accessibility mark, not a line of the language.
 - **The keyboard sees what it stands on:** nothing focused stops under the header, the phone's bottom bar or the cookie banner (`--foot-clear` in base.css), and a row still waiting for the scroll shows itself at once (motion.js). The cookie banner comes right after the skip link. The pause button in the footer rests the films, the clients' strip and the menu's drawing.
 - **No accessibility widget:** the law asks for an accessible site and a statement in a prominent place, not a button. The statement is linked from every page's footer.
@@ -424,7 +424,7 @@ A project on the map is LOG's O (itay, 24.12.2026, chosen from three: the client
 - With a project up close only its own O stays, and it is the way to its page. A project's page carries the same sign on its plan.
 
 ### Rows
-Practice areas, jobs, values, roles, footer destinations: a name and its words, parted by air. The name turns orange under the pointer. No line, no plate.
+Practice areas, jobs, values, roles, footer destinations: a name and its words, parted by air. The name steps back a little under the pointer. No line, no plate.
 
 ### Figures
 One figure to a screen: an opener's quiet one, the home page's projects. A project's numbers are rows in its facts, not a wall of figures.
@@ -473,7 +473,7 @@ A project's stage is said in words, "שלב 3 מתוך 4" and its name (LOG, 29.
 
 **One way between pages.** A navy sheet rises, the name of the next page stands up on the thin line, and the next page arrives under the same sheet (`html.is-covered`, set in the head), which lifts off its opener. From the map to a project it is the same sheet, over a camera that goes on down. Links are fetched while the pointer rests on them.
 
-**A pointer gets one answer.** A name in a list turns orange, and so does a button's word. A picture comes nearer. In the header the half of the O beside the world you point at turns orange. Nothing follows the pointer and nothing speeds up with the scroll.
+**A pointer gets one answer.** A word or a name in a list steps back a little; a button's line comes up whole. A picture comes nearer. In the header the half of the O beside the world you point at turns orange. Nothing follows the pointer and nothing speeds up with the scroll.
 
 **The first moment of a visit** is judged like any other screen (itay, 25.12.2026). Film it from the first frame, on a fast line and on a slow one, before calling a page done.
 - Every page is night from the first paint, the browser's own bars too. No white flash, no lighter blue before the darker one.

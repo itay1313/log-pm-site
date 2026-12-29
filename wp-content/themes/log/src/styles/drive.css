@@ -100,7 +100,7 @@ html.drive-on .drive-country__inner::before {
  */
 .build-project { margin: 0; font: var(--type-legend); color: var(--slate); }
 .build-project strong { color: var(--legend); font-weight: var(--fw-medium); transition: color var(--t-touch); }
-@media (hover: hover) { .build-project a:hover strong { color: var(--works); } }
+@media (hover: hover) { .build-project a:hover strong { color: color-mix(in srgb, currentColor 64%, transparent); } }
 
 html.drive-on .drive > .section { z-index: 6; }
 html.drive-on .drive-build.is-live {

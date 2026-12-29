@@ -90,9 +90,9 @@ body.is-control {
 /* The chapter's place in the drive, as the book writes it over a chapter: the number in orange, of how many. */
 @media (max-width: 900px) { .sheet-band { grid-template-columns: 1fr; row-gap: 3rem; } }
 
-/* Every row that leads somewhere answers a pointer the same way: its name turns orange. No line comes, at rest or under the pointer (LOG, 29.12.2026). */
+/* Every row that leads somewhere answers a pointer the same way: its name steps back a little. No line and no orange come, at rest or under the pointer (LOG, 29.12.2026). */
 :is(.jobs__title, .card__title, .results__title, .national__list a, .knowledge-list a, .downloads a) { transition: color var(--t-touch); }
-:is(.jobs__item a, .card__link[href]):is(:hover, :focus-visible) :is(.jobs__title, .card__title), :is(.results__title, .national__list a, .knowledge-list a, .downloads a):is(:hover, :focus-visible) { color: var(--works-deep); }
+:is(.jobs__item a, .card__link[href]):is(:hover, :focus-visible) :is(.jobs__title, .card__title), :is(.results__title, .national__list a, .knowledge-list a, .downloads a):is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
 
 /* Destination rows: practice areas, jobs. */
 .domain__link, .jobs__item a {
@@ -199,7 +199,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .national__lede { color: var(--slate); margin-bottom: 1rem; }
 .national__list li, .knowledge-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; font: var(--type-name); }
 .national__list a, .knowledge-list a { text-decoration: none; }
-.national__list a:hover, .knowledge-list a:hover { color: var(--works-deep); }
+.national__list a:hover, .knowledge-list a:hover { color: color-mix(in srgb, currentColor 64%, transparent); }
 .national__list .meta, .knowledge-list .meta { font: var(--type-meta); color: var(--slate); }
 
 /* ------------------------------------------------------------------ project page */
@@ -491,7 +491,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 
 .search-jump { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
 .search-jump a { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px; color: var(--legend); font: var(--type-legend); }
-.search-jump a:hover { color: var(--works); }
+.search-jump a:hover { color: color-mix(in srgb, currentColor 64%, transparent); }
 .search-jump span { color: var(--legend-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .search-page { padding-block: 0; }
 .search-group { position: relative; padding-block: var(--gap-page); scroll-margin-top: calc(var(--header-h) + 1rem); }
@@ -500,7 +500,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .results li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.5rem; padding: .9rem 0; }
 .results__type { grid-row: span 2; align-self: start; justify-self: start; padding-top: .3rem; color: var(--slate); font: var(--type-label); }
 .results__title { font: var(--type-title); color: var(--ink); text-decoration: none; }
-.results__title:hover { color: var(--works-deep); }
+.results__title:hover { color: color-mix(in srgb, currentColor 64%, transparent); }
 .results__line { font-size: var(--fs-base); color: var(--slate); }
 @media (min-width: 1000px) { .results li { grid-template-columns: var(--third) minmax(0, 1fr); column-gap: var(--col-g); } }
 @media (max-width: 600px) { .results li { grid-template-columns: 1fr; row-gap: .4rem; } .results__type { grid-row: auto; } }
@@ -513,7 +513,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .office { font-style: normal; display: grid; gap: .35rem; }
 .office__name { font: var(--type-title); }
 .office a { text-decoration: none; }
-.office a:hover { color: var(--works-deep); }
+.office a:hover { color: color-mix(in srgb, currentColor 64%, transparent); }
 .office__email { display: block; }
 /* The networks, in the book's thin line. The drawing starts on the column's edge; its target is larger than it. */
 .social { display: flex; gap: .5rem; margin: .5rem 0 0; margin-inline-start: -8px; }
@@ -539,7 +539,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
   position: relative; overflow: clip; padding-block: clamp(120px, 15vw, 240px) 2rem;
 }
 .site-footer a:not(.btn) { color: var(--legend); transition: color var(--t-touch) var(--ease-out); }
-.site-footer a:not(.btn):is(:hover, :focus-visible), .site-footer .link-button:is(:hover, :focus-visible) { color: var(--works); }
+.site-footer a:not(.btn):is(:hover, :focus-visible), .site-footer .link-button:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
 .site-footer__inner { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); }
 .site-footer__cta { display: block; width: fit-content; }
 .site-footer__cta:focus-visible { outline-offset: 8px; }
@@ -565,7 +565,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .site-footer__nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 2rem; margin-top: clamp(5rem, 9vw, 9rem); font-size: var(--fs-small); }
 .site-footer__list { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
 .site-footer__list :is(a, .link-button) { display: inline-flex; align-items: center; min-height: 44px; color: var(--legend-muted) !important; font: var(--type-label); transition: color var(--t-touch); }
-.site-footer__list :is(a, .link-button):is(:hover, :focus-visible) { color: var(--works) !important; }
+.site-footer__list :is(a, .link-button):is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent) !important; }
 .site-footer__copy { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0; color: var(--legend-muted); }
 .site-footer .site-footer__copy a { color: inherit; }
 

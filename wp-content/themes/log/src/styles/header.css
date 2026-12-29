@@ -107,7 +107,7 @@ body.admin-bar .gantry__sheet { padding-top: var(--wp-admin--admin-bar--height, 
 .gantry__foot .search-form { flex: 0 1 25rem; min-width: 17rem; -webkit-backdrop-filter: none; backdrop-filter: none; } /* the field of dots moves behind it */
 .gantry__reach { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(1.5rem, 2.6vw, 2.5rem); }
 .gantry__reach a { display: inline-flex; align-items: center; min-height: 44px; color: var(--legend); text-decoration: none; white-space: nowrap; transition: color var(--t-touch); }
-.gantry__reach a:is(:hover, :focus-visible) { color: var(--works); }
+.gantry__reach a:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
 
 /* A phone: the names keep the start side and the drawing stands beside them, in what the longest name leaves. */
 @media (max-width: 1040px) {

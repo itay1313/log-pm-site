@@ -14,7 +14,6 @@
 .areas .domain { border: 0; }
 .areas .domain__link { display: block; padding-block: .5rem; }
 .areas .domain__name { font: var(--type-name); transition: color var(--t-touch); }
-@media (hover: hover) { .areas .domain__link:hover .domain__name { color: var(--works); } }
 
 .areas__city { position: relative; z-index: -1; }
 .pc { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke-width: var(--line-w); }

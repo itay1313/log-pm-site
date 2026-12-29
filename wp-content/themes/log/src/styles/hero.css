@@ -59,13 +59,13 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-areas { grid-column: 2; display: flex; justify-content: space-between; transition: opacity var(--t-touch), visibility var(--t-touch); }
 .hero-area { min-height: 44px; padding: 0; border: 0; background: none; color: var(--legend); font: var(--type-legend); font-size: min(var(--fs-base), calc(var(--groups) / 22.5)); line-height: 1.2; white-space: nowrap; cursor: pointer; transition: color var(--t-touch); }
 .hero-area[aria-pressed=true] { color: var(--works); }
-@media (hover: hover) { .hero .hero-area:hover { color: var(--works); } }
+@media (hover: hover) { .hero .hero-area:not([aria-pressed=true]):hover { color: color-mix(in srgb, currentColor 64%, transparent); } }
 
 /* The signs: whose data, which way is north, and how near. */
 .hero-bar { grid-column: 1; justify-self: end; position: relative; display: flex; align-items: center; margin-left: -14px; color: var(--legend-muted); transition: translate var(--t-enter) var(--ease-in-out); }
 .hero-zoom { display: flex; }
 .hero-zoom button, .hero-compass { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: color var(--t-touch); }
-@media (hover: hover) { .hero-zoom button:hover, .hero-compass.is-away:hover { color: var(--works); } }
+@media (hover: hover) { .hero-zoom button:hover, .hero-compass.is-away:hover { color: color-mix(in srgb, currentColor 64%, transparent); } }
 /* North is a mark in the opening view; once the map has moved it comes up in ink and is the way back (map3d.js). */
 .hero-compass.is-away { color: var(--legend); }
 .hero-compass:not(.is-away) { pointer-events: none; }
@@ -100,7 +100,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 
 /* The way on down the page: a word at the start of the same row. */
 .hero-next { position: absolute; z-index: 5; inset-inline-start: calc(50% - var(--band-w) / 2); bottom: var(--edge); display: inline-flex; align-items: center; min-height: 44px; color: var(--legend); font: var(--type-legend); line-height: 1.2; text-decoration: none; transition: opacity var(--t-touch), color var(--t-touch); }
-@media (hover: hover) { .hero-next:hover { color: var(--works); } }
+@media (hover: hover) { .hero-next:hover { color: color-mix(in srgb, currentColor 64%, transparent); } }
 .hero.has-words .hero-next { opacity: 0; visibility: hidden; }
 
 /* City names at the national level */
@@ -201,7 +201,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-table tbody th { font: var(--type-legend); }
 .hero-table td { color: var(--slate); }
 .hero-table button, .hero-table a { font: inherit; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; text-align: start; text-decoration: none; }
-.hero-table button:hover, .hero-table a:hover, .hero-table button:focus-visible, .hero-table a:focus-visible { color: var(--works-deep); outline: none; }
+.hero-table button:hover, .hero-table a:hover, .hero-table button:focus-visible, .hero-table a:focus-visible { color: color-mix(in srgb, currentColor 64%, transparent); outline: none; }
 
 
 /* 1000px and under: a project's words stand along the foot of the window, under the picture (map3d.js lifts it). */

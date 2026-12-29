@@ -3,7 +3,7 @@
 /*
  * LOG's own page (29.12.2026) presses plain words: the views, the lists, the search. So the site has two things to press and
  * no more. The page's one action is a capsule drawn by the thin line, flat, with nothing inside it but its word. Every other
- * way on is the word itself, in ink, that turns orange under the pointer. No glass, no glow, no shadow. (buttons.css is the
+ * way on is the word itself, in ink, that steps back a little under the pointer: LOG doesn't want words that turn orange (28.12.2026). No glass, no glow, no shadow. (buttons.css is the
  * shared family; the brand book still shows its glass.)
  */
 :is(.btn, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .search-form) {
@@ -20,7 +20,7 @@
   justify-content: flex-start; min-height: 44px; padding: 0; border-radius: 0; box-shadow: none; font: var(--type-legend); line-height: 1.2;
 }
 :is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta):is(:hover, :focus-visible), .plan:is(:hover, :focus-visible) .plan__cta,
-.cookie-banner__actions .btn:is(:hover, :focus-visible) { color: var(--works-deep); }
+.cookie-banner__actions .btn:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
 :is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .btn):active { scale: none; }
 .link-row { gap: .25rem 2rem; }
 
@@ -36,7 +36,7 @@
 :is(.filters--chips, .type-tabs) { gap: 0 1.75rem; }
 .chip { min-height: 44px; padding: 0; border-radius: 0; box-shadow: none; }
 .chip.is-active { box-shadow: none; }
-@media (hover: hover) { .chip:hover { color: var(--works-deep); } }
+@media (hover: hover) { .chip:hover { color: color-mix(in srgb, currentColor 64%, transparent); } }
 :is(.filters select, .filters__search input) { min-height: 44px; padding: 0; border: 0; border-radius: 0; background-color: transparent; font: var(--type-legend); }
 .filters__search input::placeholder { color: inherit; opacity: 1; }
 .filters__search input::-webkit-search-cancel-button { display: none; }
@@ -46,7 +46,7 @@
 .form__grid > * { border-radius: 0 !important; }
 .field::after { content: none; }
 .choice span { padding-inline: 1.1rem; border-radius: 0; box-shadow: none; background: var(--paper); }
-.choice:hover span { box-shadow: none; color: var(--works-deep); }
+.choice:hover span { box-shadow: none; color: color-mix(in srgb, currentColor 64%, transparent); }
 .choice input:checked + span { color: var(--night-ink); }
 .file__pick { border-radius: 0; border: 0; padding: 0; }
 .form__success, .notice { border: 0; padding-top: 0; }

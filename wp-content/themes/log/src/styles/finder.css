@@ -32,7 +32,7 @@ body:is(.post-type-archive-log_project, .single-log_project) {
 .finder :is(input, button) { height: var(--finder-h); margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; }
 .finder :is(input, button):focus-visible { box-shadow: none; }
 .finder :is(select, button, .finder__pick) { cursor: pointer; transition: color var(--t-touch); }
-@media (hover: hover) { .finder :is(button, .finder__pick):hover { color: var(--works); } }
+@media (hover: hover) { .finder :is(button, .finder__pick):not(.is-set, .finder__tag, .finder__open[data-count]:not([data-count=""])):hover { color: color-mix(in srgb, currentColor 64%, transparent); } }
 
 .finder__find { display: flex; align-items: center; gap: 1.5rem; min-width: 0; }
 .finder__search { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: .6em; }
@@ -72,7 +72,8 @@ body:is(.post-type-archive-log_project, .single-log_project) {
   .finder option[hidden] { display: none; }
   .finder option::checkmark { display: none; }
   .finder option::after { content: attr(data-count); margin-inline-start: auto; padding-inline-start: 2rem; color: var(--legend-muted); font-weight: var(--fw-regular); font-variant-numeric: tabular-nums; }
-  .finder option:is(:hover, :focus-visible, :checked) { background: none; color: var(--works); outline: none; }
+  .finder option:is(:hover, :focus-visible) { background: none; color: color-mix(in srgb, currentColor 64%, transparent); outline: none; }
+  .finder option:checked { background: none; color: var(--works); }
 }
 
 /* ------------------------------------------------------------------ the map view */
