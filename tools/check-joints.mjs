@@ -168,6 +168,15 @@ const run = async ({ w, dpr, bar }) => {
     views++; dots += r.n[0];
     home ??= r.logo;
     if (String(r.logo) !== String(home)) r.out.push({ kind: 'the logo moved', a: String(home), b: String(r.logo), d: 1 });
+    // The open menu has its own logo: it must land on the page's, also where the scrollbar takes room.
+    const inMenu = await page.evaluate(async () => {
+      const button = document.querySelector('.menu-toggle'), menu = document.getElementById('site-menu');
+      if (!button || !menu) return null;
+      button.click();
+      await new Promise((ok) => setTimeout(ok, 120));
+      return [menu.querySelector('.logo'), document.querySelector('.site-header__logo .logo')].filter(Boolean).map((el) => { const b = el.getBoundingClientRect(); return [b.x, b.y, b.width].map((v) => +v.toFixed(1)); });
+    });
+    for (const at of inMenu || []) if (at.some((v, i) => Math.abs(v - r.logo[i]) > .15)) r.out.push({ kind: 'the logo moved as the menu opened', a: String(r.logo), b: String(at), d: 1 });
     if (r.over > 0) r.out.push({ kind: 'page slides sideways', a: '', b: '', d: r.over });
     for (const o of r.out) note(path, o, w, dpr, bar);
   }

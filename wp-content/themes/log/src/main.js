@@ -74,9 +74,14 @@ if (menu?.showModal && menuBtn) {
   const fetchField = () => (field ??= import('./menu.js').then((m) => m.initMenu(menu)).catch(() => null));
   for (const e of ['pointerenter', 'focus', 'touchstart']) menuBtn.addEventListener(e, fetchField, { once: true, passive: true });
   const open = () => {
+    // The scrollbar goes and its room stays (header.css). Measured before and after: innerWidth has no fractions, the page does.
+    const root = document.documentElement, wide = () => root.getBoundingClientRect().width;
+    root.style.removeProperty('--bar');
+    const page = wide();
+    document.body.classList.add('menu-open');
+    root.style.setProperty('--bar', `${wide() - page}px`);
     menu.showModal();
     menuBtn.setAttribute('aria-expanded', 'true');
-    document.body.classList.add('menu-open');
     window.LOGhero?.pause();
     fetchField().then((f) => menu.open && f?.open());
     if (!still()) import('./motion.js').then((m) => m.menuIn(menu)).catch(() => {});
