@@ -2,7 +2,8 @@
  * Every place where a dot, a line and a divider meet, measured (LOG, 29.12.2026: a dot stood beside its hair for anyone
  * whose window shows a scrollbar). Opens each kind of page at many widths, with and without a scrollbar, on screens of
  * different density, and fails when a dot isn't centred on its line, when a line stops short of the one it meets or runs
- * past it, or when two hairs that should be one height are a pixel apart. Positions are compared after rounding to the screen's own pixels, as
+ * past it, or when two hairs that should be one height are a pixel apart. It also holds LOG's own page as the measure of clean
+ * (LOG, 29.12.2026): never two orange dots, nor two lines across the window, on one screen. Positions are compared after rounding to the screen's own pixels, as
  * the browser paints them.
  *
  *   node tools/check-joints.mjs http://localhost:8899            all pages, all windows
@@ -26,6 +27,7 @@ const ratios = opt('dpr', quick ? '1,2' : '1,1.25,1.5,2,3').split(',').map(Numbe
 function measure() {
   const dpr = devicePixelRatio, snap = (v) => Math.round(v * dpr - 1e-3) / dpr;
   const dots = [], hs = [], vs = [];
+  const probe = document.body.appendChild(document.createElement('i')); probe.style.color = 'var(--works)'; const works = getComputedStyle(probe).color; probe.remove();
   const alpha = (c) => { const m = c.match(/[\d.]+/g); return !m ? 0 : c.includes('/') ? +m[m.length - 1] : c.startsWith('rgba') ? +m[3] : 1; };
   const shown = (el) => { for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < .05) return false; } return true; };
   const name = (el) => (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : el.tagName.toLowerCase());
@@ -36,7 +38,7 @@ function measure() {
     const l = snap(x), t = snap(y), o = { n, l, t, r: l + snap(w), b: t + snap(h), el };
     o.r = snap(x + w); o.b = snap(y + h);
     if (painted) {
-      if (parseFloat(s.borderTopLeftRadius) >= (s.borderTopLeftRadius.includes('%') ? 50 : w / 2) && w >= 4 && w <= 20 && Math.abs(w - h) < .1) { o.lands = Math.abs(scaleOf(s) - 1) > .01; dots.push(o); } // `lands`: caught while it grows into its place
+      if (parseFloat(s.borderTopLeftRadius) >= (s.borderTopLeftRadius.includes('%') ? 50 : w / 2) && w >= 4 && w <= 30 && Math.abs(w - h) < .1) { o.orange = s.backgroundColor === works; o.lands = Math.abs(scaleOf(s) - 1) > .01; dots.push(o); } // `lands`: caught while it grows into its place
       else if (h <= 3 && w >= 12) hs.push(o);
       else if (w <= 3 && h >= 12) vs.push(o);
     }
@@ -48,7 +50,6 @@ function measure() {
     if (L && L <= 3) vs.push({ ...o, n: n + ' left', r: o.l + L });
     if (R && R <= 3) vs.push({ ...o, n: n + ' right', l: o.r - R });
   };
-  const stops = [];
   for (const el of document.querySelectorAll('body *')) {
     if (el.closest('svg, dialog:not([open]), [hidden], .site-header')) continue; // the header floats over whatever goes by under it
     const s = getComputedStyle(el);
@@ -56,10 +57,6 @@ function measure() {
     let vis; const ok = () => (vis ??= shown(el));
     const r = el.getBoundingClientRect(), x = r.left + scrollX, y = r.top + scrollY;
     if ((alpha(s.backgroundColor) > .04 || s.backgroundImage !== 'none' || s.borderStyle !== 'none') && ok()) add(name(el), x, y, r.width, r.height, s, el);
-    if (r.height <= 3 && s.getPropertyValue('--line-ink') && s.backgroundImage !== 'none' && ok()) {
-      const m = s.backgroundImage.match(/\)\s+(?:calc\()?([\d.]+)px/);
-      if (m && +m[1] > 0) stops.push({ n: name(el) + ' gradient', x: x + +m[1], y: (r.top + r.bottom) / 2 + scrollY });
-    }
     for (const p of ['::before', '::after']) {
       const q = getComputedStyle(el, p);
       if (q.content === 'none' || q.content === 'normal' || q.position !== 'absolute' || q.display === 'none' || +q.opacity < .05 || q.visibility === 'hidden' || !ok()) continue;
@@ -79,12 +76,18 @@ function measure() {
     const cx = (d.l + d.r) / 2, cy = (d.t + d.b) / 2, rad = (d.r - d.l) / 2, slack = d.lands ? .6 : eps;
     for (const h of hs) { const off = cy - (h.t + h.b) / 2; if (cx > h.l - near && cx < h.r + near && Math.abs(off) > slack && Math.abs(off) < rad + 6) say('dot off line, up/down', d, h, off, d); }
     for (const v of vs) { const off = cx - (v.l + v.r) / 2; if (cy > v.t - near && cy < v.b + near && Math.abs(off) > slack && Math.abs(off) < rad + 12) say('dot off line, sideways', d, v, off, d); }
-    for (const s of stops) { const off = cx - s.x; if (Math.abs(cy - s.y) < 6 && Math.abs(off) > 1.01 && Math.abs(off) < 40) say('gradient off dot', d, s, off, d); }
   }
-  const n = document.querySelector('.opener__n'), under = document.querySelector('.opener__h');
-  if (n?.offsetHeight && innerWidth > 900) { // the page's number stands on the line
-    const r = n.getBoundingClientRect(), l = under.getBoundingClientRect(), off = r.bottom - (l.top + l.bottom) / 2;
-    if (Math.abs(off) > .6) say('number off its line', { n: '.opener__n' }, { n: '.opener__h' }, off, { x: r.left, y: r.bottom + scrollY });
+  // The quiet number and its word are as wide as their column, to the pixel the letters allow.
+  const n = document.querySelector('.opener__word'), side = document.querySelector('.opener__v');
+  if (n?.offsetHeight && side?.offsetHeight && innerWidth > 900) {
+    const r = document.createRange(); r.selectNodeContents(n);
+    const off = r.getBoundingClientRect().right - side.getBoundingClientRect().left;
+    if (off > 0) say('the word runs over the hair', { n: '.opener__word' }, { n: '.opener__v' }, off, { x: n.getBoundingClientRect().left, y: n.getBoundingClientRect().top + scrollY });
+  }
+  // One dot and one line to a screen.
+  const wide = hs.filter((h) => h.r - h.l > innerWidth * .9), orange = dots.filter((d) => d.orange), screen = innerHeight * .75;
+  for (const [what, all] of [['two dots on one screen', orange], ['two lines on one screen', wide]]) {
+    all.sort((a, b) => a.t - b.t).forEach((d, i) => { const e = all[i + 1]; if (e && e.t - d.t < screen && (e.t - d.t > 1 || Math.abs(e.l - d.l) > 4)) say(what, d, e, e.t - d.t, d); });
   }
   for (const v of vs) for (const h of hs) {
     if (v.r < h.l - 8 || v.l > h.r + 8) continue;

@@ -68,6 +68,9 @@
 
 /* A full window: a project stands on its place, the control company beside its country. */
 .opener--tall { min-height: calc(100svh - var(--header-edge)); }
+/* A page that is only its opener: the ground goes on down to the foot, whose line waits for a screen of its own (motion.css). */
+.opener:last-child { min-height: calc(130svh - var(--header-h)); }
+.opener:last-child .opener__v { bottom: auto; height: calc(45svh - clamp(32px, 4vw, 64px)); }
 
 /* A narrow window: one column. The figure and its word are one quiet line over the title, as wide as it. */
 @media (max-width: 900px) {

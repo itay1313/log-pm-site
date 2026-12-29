@@ -29,7 +29,7 @@ html.motion #projects-grid:not(.is-ready) > :nth-child(n + 25) { display: none; 
 
 @keyframes motion-safety { to { opacity: 1; } }
 
-.site-main { position: relative; }
+.site-main { position: relative; min-height: 130vh; min-height: 130svh; } /* a short page is still longer than its screen: the foot has a line and a dot of its own, and one screen holds one of each */
 
 /*
  * Page change: a navy sheet rises over the page, a thin line draws across it and the name of the place you are going

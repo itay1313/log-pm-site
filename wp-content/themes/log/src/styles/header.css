@@ -59,7 +59,7 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
   .site-header__inner, .gantry__top { justify-content: space-between; } /* the menu under the thumb's side, the logo across from it */
   .twin-nav {
     position: fixed; z-index: 55; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
-    background: var(--plate); box-shadow: 0 calc(-1 * var(--rule-w)) 0 var(--plate-line); padding-bottom: env(safe-area-inset-bottom);
+    /* no line over it: the page has its one */ background: var(--plate); padding-bottom: env(safe-area-inset-bottom);
     transition: translate var(--t-land) var(--ease-out);
   }
   .twin-nav .twin-nav__item { gap: .25rem; padding: .5rem var(--gutter); min-height: 58px; }
