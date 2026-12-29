@@ -19,7 +19,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { gsap } from 'gsap';
 import earcut from 'earcut';
 import { color } from '../tokens/tokens.js';
-import { toLocal, toLngLat, lngLatToTile, tilesInBox, tileBoxLocal, ISRAEL_BOX } from './geo.js';
+import { toLocal, toLngLat, lngLatToTile, tilesInBox, tileBoxLocal, ISRAEL_BOX, LAND } from './geo.js';
 import { massing } from './massing.js';
 import { T, EASE } from '../motion-values.js';
 import { gather, shapeOf, OPEN, LINE, CUT, HALO } from './sign.js';
@@ -830,8 +830,25 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   }
 
   let halfStep = false, lastInput = 0, warming = false, lastFrame = 0, covered = false;
-  controls.addEventListener('start', () => { lastInput = performance.now(); zoom = null; });
-  controls.addEventListener('end', () => (lastInput = performance.now()));
+  let inHand = false; // a drag has the ground: nothing else turns or tilts it meanwhile
+  controls.addEventListener('start', () => { lastInput = performance.now(); zoom = null; inHand = true; });
+  controls.addEventListener('end', () => { lastInput = performance.now(); inHand = false; });
+  /**
+   * The middle of the picture never leaves the country: two quick pulls from high up threw the visitor hundreds of
+   * kilometres past Eilat, into an empty night (Kobi, 29.12.2026). A view the map itself chose may stand a little outside
+   * (a group framed beside the panel); from there it only comes back in.
+   */
+  const stood = { x: 0, z: 0 };
+  function keepIn() {
+    const t = controls.target, [w, n] = LAND[0], [e, s] = LAND[1];
+    if (held || tween?.isActive()) { stood.x = t.x; stood.z = t.z; return; }
+    const x = Math.min(Math.max(e, stood.x), Math.max(Math.min(w, stood.x), t.x)), z = Math.min(Math.max(s, stood.z), Math.max(Math.min(n, stood.z), t.z));
+    stood.x = x; stood.z = z;
+    if (x === t.x && z === t.z) return;
+    camera.position.x += x - t.x; camera.position.z += z - t.z;
+    t.x = x; t.z = z;
+    camera.updateMatrixWorld();
+  }
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (coming.length && !warming) sendAhead();
@@ -843,7 +860,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
     pace(now, real);
     lastFrame = now;
     if (zoom && !held && !tween?.isActive()) stepZoom(dt);
-    if (righting && !held && !tween?.isActive()) {
+    if (righting && !held && !tween?.isActive() && !inHand && now - lastInput > 160) {
       readView();
       const k = reduced ? 1 : 1 - Math.exp(-dt * 3.4);
       view.theta -= view.theta * k;
@@ -853,6 +870,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       applyView();
     }
     if (!held && !tween?.isActive()) controls.update();
+    keepIn();
     const r = camera.position.distanceTo(controls.target);
     camera.near = Math.max(1, r * 0.004);
     camera.far = r * 40;

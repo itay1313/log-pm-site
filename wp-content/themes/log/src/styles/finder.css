@@ -56,7 +56,13 @@ body:is(.post-type-archive-log_project, .single-log_project) {
 
 .finder__picks { flex: none; display: flex; align-items: center; }
 .finder select { appearance: none; width: auto; max-width: 13.5rem; padding: 0 1.1rem 0 2.5rem !important; field-sizing: content; text-overflow: ellipsis; white-space: nowrap; }
-@supports not (appearance: base-select) { .finder select { background: var(--icon-plus-night) left 1.1rem center / 12px 12px no-repeat; } }
+/* The three filters: the thin lines that narrow say what they are, once, and every name ends in a dot. It is grey while the
+   filter lets everything through, and orange when you point at it, open it or have chosen (LOG, 29.12.2026: no plus signs). */
+.finder__sign { flex: none; width: 18px; height: 18px; margin-inline: .5rem .15rem; color: var(--legend-muted); -webkit-mask: var(--icon-filter) center / contain no-repeat; mask: var(--icon-filter) center / contain no-repeat; }
+.finder select { --pick: color-mix(in srgb, var(--legend-muted) 62%, transparent); transition: color var(--t-touch); }
+.finder select:is(.is-set, :focus-visible, :open) { --pick: var(--works); }
+@media (hover: hover) { .finder select:hover { --pick: var(--works); color: var(--works); } }
+@supports not (appearance: base-select) { .finder select { background: radial-gradient(circle closest-side, var(--pick) 88%, transparent) left 1.1rem center / 8px 8px no-repeat; } }
 .finder select.is-set, .finder__tag { color: var(--works); }
 .finder__tag { display: flex; align-items: center; gap: .7rem; padding: 0 1.1rem; white-space: nowrap; }
 .finder__tag .icon { width: 10px; height: 10px; }
@@ -75,8 +81,7 @@ body:is(.post-type-archive-log_project, .single-log_project) {
 @supports (appearance: base-select) {
   .finder select, .finder select::picker(select) { appearance: base-select; }
   .finder select { display: inline-flex; align-items: center; gap: .7rem; padding: 0 1.1rem !important; }
-  .finder select::picker-icon { content: ''; flex: none; width: 12px; height: 12px; background: currentColor; -webkit-mask: var(--icon-plus) center / contain no-repeat; mask: var(--icon-plus) center / contain no-repeat; opacity: .7; transition: rotate var(--t-touch) var(--ease-out); }
-  .finder select:open::picker-icon { rotate: 45deg; }
+  .finder select::picker-icon { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--pick); transition: background-color var(--t-touch); }
   .finder select::picker(select) {
     min-width: max(anchor-size(width), 16rem); max-height: min(60svh, 27rem); margin-block-start: 14px; padding: 8px; border: 0; border-radius: 26px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--night-line) transparent;
     background: color-mix(in srgb, var(--night) 78%, transparent); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); color: var(--legend); box-shadow: 0 32px 64px -28px var(--night-deep);
@@ -129,6 +134,7 @@ body:is(.post-type-archive-log_project, .single-log_project) {
   .finder.is-open .finder__picks { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
   .finder select, .finder__tag { width: 100%; max-width: none; justify-content: space-between; }
   .finder select + select { border-top: 0; }
+  .finder__sign { display: none; } /* the button says it in a word */
 }
 @media (max-width: 600px) { .finder__count, .finder:has(input:placeholder-shown) .finder__clear { display: none; } .finder__clear { width: 36px; } } /* here it clears what is written; a filter comes off in its own list */
 @media (prefers-reduced-transparency: reduce) { .finder__picks { background: var(--night-2) !important; } }

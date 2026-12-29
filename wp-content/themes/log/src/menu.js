@@ -184,7 +184,7 @@ export function initMenu(menu) {
     const narrow = getComputedStyle(sheet).getPropertyValue('--beside').trim() !== '1';
     if (narrow) right = Math.min(right, Math.min(...ends) - Math.max(14, at.width * 0.04));
     const wide = Math.max(60, right - left), top = menu.querySelector('.gantry__top').getBoundingClientRect().bottom - at.top, foot = at.height - 24;
-    const lines = rows.map((el) => Math.round(el.getBoundingClientRect().bottom - at.top) - 0.75);
+    const lines = rows.map((el) => Math.round((el.getBoundingClientRect().bottom - at.top) * dpr) / dpr - weight / 2); // whole pixels of the screen, so the line is as crisp as the page's own
     g = {
       w: at.width, h: at.height, lines, dot: 5,
       // One circle for all: it has to fit under the first name as well as over the foot.

@@ -39,7 +39,7 @@ circle.pc-house, circle.pc-house + * { stroke-linecap: round; }
   :is(.areas__words, .areas .domains) { grid-column: 1; }
   /* The town takes the other two thirds and its streets run on to the window's edge; before the words they thin out. */
   .areas__city {
-    --third: calc((min(100vw - 2 * var(--gutter), var(--container)) - 2 * clamp(2rem, 5vw, 5rem)) / 3);
+    --third: calc((min(var(--page) - 2 * var(--gutter), var(--container)) - 2 * clamp(2rem, 5vw, 5rem)) / 3);
     position: absolute; inset-block: 0; left: 0; right: calc(var(--edge-x) + var(--third) + 1rem); padding-top: var(--header-h);
     -webkit-mask-image: linear-gradient(270deg, transparent, #000 16%); mask-image: linear-gradient(270deg, transparent, #000 16%); /* colour-ok: a mask */
   }
@@ -47,7 +47,7 @@ circle.pc-house, circle.pc-house + * { stroke-linecap: round; }
 @media (max-width: 900px) {
   .areas { min-height: 0; padding-block: var(--gap-page); }
   .areas__inner { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .areas__city { height: 74vw; margin: 1.5rem calc(50% - 50vw) 0; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent); } /* colour-ok: a mask */
+  .areas__city { height: 74vw; margin: 1.5rem calc(50% - var(--page) / 2) 0; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent); } /* colour-ok: a mask */
   .areas .domains { margin-top: 1rem; }
   .areas .domain__link { padding-block: 1rem .9rem; }
 }
@@ -58,8 +58,8 @@ circle.pc-house, circle.pc-house + * { stroke-linecap: round; }
  * goes down over the country and lights it. Without it the country stands lit and the chapter is a plain section.
  */
 html.scan-on .square { height: 230vh; padding: 0; overflow: visible; }
-html.scan-on .square__inner { position: sticky; top: 0; display: grid; height: 100vh; height: 100svh; overflow: clip; overflow-clip-margin: 100vw; }
-html.scan-on .square-world { position: absolute; inset: 0 calc(50% - 50vw); display: grid; }
+html.scan-on .square__inner { position: sticky; top: 0; display: grid; height: 100vh; height: 100svh; overflow: clip; overflow-clip-margin: var(--page); }
+html.scan-on .square-world { position: absolute; inset: 0 calc(50% - var(--page) / 2); display: grid; }
 html.scan-on .square-world__land { --from: calc(var(--header-h) + clamp(.75rem, 2.6vh, 2rem)); top: var(--from); height: calc(100% - var(--from)); }
 html.scan-on .square-world.has-land .square-world__body { padding-top: 0; }
 html.scan-on .square-world__body { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; align-self: end; padding-bottom: var(--screen-foot); }

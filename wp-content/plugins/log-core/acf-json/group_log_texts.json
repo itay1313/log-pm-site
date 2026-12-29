@@ -45,7 +45,7 @@
     { "key": "field_lt_search_empty", "label": "חיפוש · אין תוצאות", "name": "search_empty", "type": "text", "default_value": "לא מצאנו תוצאות. אפשר לנסות מילה אחרת, או להתחיל מכאן:" },
 
     { "key": "field_lt_tab_header", "label": "כותרת ותחתית", "name": "", "type": "tab" },
-    { "key": "field_lt_header_cta", "label": "הזמנה לשיחה (בתפריט ובפוטר)", "name": "header_cta", "type": "text", "wrapper": { "width": "50" }, "default_value": "בואו נדבר" },
+    { "key": "field_lt_header_cta", "label": "הזמנה לשיחה (בפוטר)", "name": "header_cta", "type": "text", "wrapper": { "width": "50" }, "default_value": "בואו נדבר" },
     { "key": "field_lt_footer_line", "label": "משפט בתחתית", "name": "footer_line", "type": "text", "wrapper": { "width": "50" }, "default_value": "מתכננים. מחברים. מובילים." },
     { "key": "field_lt_twin_projects", "label": "כפתור צמוד · ניהול פרויקטים", "name": "twin_projects", "type": "text", "wrapper": { "width": "50" }, "default_value": "ניהול פרויקטים" },
     { "key": "field_lt_twin_control", "label": "כפתור צמוד · חברת הבקרה", "name": "twin_control", "type": "text", "wrapper": { "width": "50" }, "default_value": "חברת הבקרה" },

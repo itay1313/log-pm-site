@@ -49,6 +49,7 @@ if ( count( $featured ) >= 1 ) : ?>
 			<button type="button" class="finder__clear" aria-label="ניקוי החיפוש והסינון" hidden><i class="icon icon--close" aria-hidden="true"></i></button>
 			<button type="button" class="finder__open" aria-expanded="false" aria-controls="finder-picks">סינון</button>
 			<div class="finder__picks" id="finder-picks">
+				<i class="icon finder__sign" aria-hidden="true"></i>
 				<?php
 				// What a link brought with it and the bar has no list for: a tag that comes off with a press.
 				$tags = [ 'area' => log_map_areas() ];

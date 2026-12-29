@@ -19,7 +19,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { toLocal } from '../hero/geo.js';
+import { toLocal, LAND } from '../hero/geo.js';
 import { FILL, extent, staysOpen } from '../hero/plan.js';
 import { initSmooth } from '../smooth.js';
 import { breathe } from '../breathe.js';
@@ -32,8 +32,6 @@ const WIDE = { tx: 14000, tz: -13000, radius: 650000, phi: 0.3, theta: 0 };
 // Phones stand the country in the band between the header and the legend.
 const TALL = { tx: 6000, tz: 8000, radius: 640000, phi: 0.36, theta: 0 };
 const phone = matchMedia('(max-width: 760px)');
-// How far a drag may take the middle of the picture: Metula to Eilat, the sea's edge to the Golan (local x/z, north west and south east).
-const LAND = [toLocal(34.2, 33.35), toLocal(35.95, 29.45)];
 const DRIFT = 0.06; // the camera keeps coming down this share of its height while the chapter reads: north stays up
 
 // Chapter 1 beats, as its scroll progress 0 → 1.
@@ -98,7 +96,7 @@ export async function initDrive(hero, map, features) {
   root.classList.add('drive-on');
   initSmooth(); // motion.js has usually started it already
 
-  const tools = [...hero.querySelectorAll('.hero-areas, .hero-bar, .hero-next')];
+  const tools = [...hero.querySelectorAll('.hero-panel, .hero-next')];
   const inner = chapter.querySelector('.drive-country__inner');
   const title = chapter.querySelector('.section__title');
   const prose = chapter.querySelector('.section__prose');
@@ -478,13 +476,15 @@ function buildChapter(el, scene, features, hero) {
       put(li, 'transform', `translateY(${((1 - inn) * 22 - out * 16).toFixed(1)}px)`);
     });
     put(lede, 'opacity', span(BUILD.lede, q).toFixed(3));
-    // The rail: the line leaving each step turns orange across that step's stretch of the scroll.
+    // The rail: the orange grows along the axis with the scroll, a step's stretch for every step.
+    let gone = 0;
     stops.forEach((s, i) => {
       const [a, b] = BUILD.steps[i];
-      mark(s.stop, '--f', span([a, b], q).toFixed(3));
+      gone += span([a, b], q) / stops.length;
       const state = q >= b ? 'is-done' : q >= a ? 'is-now' : '';
       if (state !== s.state) { s.stop.className = state; s.state = state; }
     });
+    mark(rail, '--p', gone.toFixed(4));
     put(rail, 'opacity', span([0.1, 0.2], q).toFixed(3));
   }
 

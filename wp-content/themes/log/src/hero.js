@@ -84,6 +84,9 @@ export async function initHero(hero) {
   }
   buttons.forEach((b) => b.addEventListener('click', () => setArea(b.dataset.area === area ? '' : b.dataset.area)));
   mark();
+  // The needles come up to each group's share of the projects as the map lands.
+  const needles = () => buttons.forEach((b) => b.style.setProperty('--v', (features.filter((f) => f.properties.area === b.dataset.area).length / Math.max(1, features.length)).toFixed(3)));
+  if (still) needles(); else gates.landed.passed.then(needles);
 
   /* ---------------------------------------------------------------- without the map: the list */
 

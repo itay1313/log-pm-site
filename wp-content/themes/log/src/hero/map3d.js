@@ -70,14 +70,14 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
   hero.classList.add('is-ready');
   window.LOGhero = scene;
 
-  // Where the three buttons stand, for a narrow window, where they would lie on the country: the group is framed beside
+  // Where the panel stands, for a narrow window, where they would lie on the country: the group is framed beside
   // them and no city's name runs under them. Read once per size, never in the frame.
-  const areas = hero.querySelector('.hero-areas') || hero.querySelector('.hero-bar');
+  const areas = hero.querySelector('.hero-panel');
   let toolsAt = null;
   function tools() {
     if (toolsAt) return toolsAt;
     const s = stage.getBoundingClientRect(), a = areas.getBoundingClientRect();
-    return (toolsAt = { right: a.right - s.left, top: a.top - s.top, bottom: a.bottom - s.top, share: under.matches ? Math.min(0.5, (a.right - s.left) / s.width) : 0 });
+    return (toolsAt = { left: a.left - s.left, right: a.right - s.left, top: a.top - s.top, bottom: a.bottom - s.top, share: under.matches ? Math.min(0.5, (a.right - s.left) / s.width) : 0 });
   }
   let edgeAt = null; // where the header ends and the signs are cut (hero.css); read once per size as well
   const headerEdge = () => (edgeAt ??= parseFloat(getComputedStyle(pinsEl).clipPath.replace('inset(', '')) || 0);
@@ -97,7 +97,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
   /** Between the tools on the end side and the words on the start side: half its width, and how far its middle is off the window's (shares of the width). */
   function stand() {
     const { w } = scene.size(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const from = tools().right + 1.5 * rem, to = w - parseFloat(getComputedStyle(panel).paddingInlineStart || 0) - 32 * rem;
+    const from = tools().left + 15.5 * rem /* the panel with its dials folded, and air */, to = w - parseFloat(getComputedStyle(panel).paddingInlineStart || 0) - 32 * rem;
     return { half: Math.max(0.16, (to - from) / 2 / w), off: Math.max(0.04, 0.5 - (from + to) / 2 / w) };
   }
   const distance = (it) => viewOf(it).radius;
@@ -198,7 +198,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
       ${about ? `<p class="hero-focus__meta">${esc(about)}</p>` : ''}
       <dl class="facts hero-focus__facts">
         ${facts.map(([n, k, unit]) => `<div><dt>${k}</dt><dd>${fmt.format(n)}${unit}</dd></div>`).join('')}
-        <div class="stage-row${p.completed ? ' stage-row--done' : ''}"><dt>${esc(count)}</dt><dd>${esc(stage)}<span class="stage-row__track" aria-hidden="true" style="--now:${st}"><span class="stage-row__fill"></span></span></dd></div>
+        <div class="stage-row${p.completed ? ' stage-row--done' : ''}"><dt>${esc(count)}</dt><dd>${esc(stage)}<span class="stage-row__track" aria-hidden="true" style="--now:${st}"><i></i><span class="stage-row__fill"></span></span></dd></div>
       </dl>
       ${p.page ? `<a class="btn btn--go hero-focus__go" href="${esc(p.url)}">לעמוד הפרויקט</a>` : ''}`;
   }
@@ -454,30 +454,28 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
 
   /* ---------------------------------------------------------------- labels */
 
-  // Major city names at the national level, from where LOG works.
-  const cities = (() => {
+  // Major city names at the national level, from where LOG works: of the group on the map, so no name stands without a sign.
+  let cities = [], labelNodes = [];
+  function nameCities() {
     const m = new Map();
-    for (const it of all) {
+    for (const it of shown()) {
       const c = it.p.city;
       if (!c) continue;
       const e = m.get(c) || { name: c, x: 0, z: 0, n: 0 };
       e.x += it.x; e.z += it.z; e.n++;
       m.set(c, e);
     }
-    // A name stands clear beside its signs, on their row: out to the sea on the coast, to the east inland, where
-    // others lie to the west. The point it hangs from is the last of them on that side.
-    return [...m.values()].map((e) => ({ ...e, x: e.x / e.n, z: e.z / e.n })).sort((a, b) => b.n - a.n).slice(0, 12).map((c) => {
-      const row = all.filter((it) => Math.abs(it.z - c.z) < 7000).map((it) => it.x);
-      const inland = row.some((x) => x < c.x - 25000);
-      const near = row.filter((x) => Math.abs(x - c.x) < (inland ? 10000 : 25000));
-      return { ...c, side: inland ? 1 : -1, x: inland ? Math.max(c.x, ...near) : Math.min(c.x, ...near) };
-    });
-  })();
-  labelsEl.innerHTML = cities.map((c) => `<span class="hero-label">${esc(c.name)}</span>`).join('');
-  const labelNodes = [...labelsEl.children];
+    // Out to the sea on the coast, to the east inland, where others lie to the west.
+    cities = [...m.values()].map((e) => ({ ...e, x: e.x / e.n, z: e.z / e.n })).sort((a, b) => b.n - a.n).slice(0, 12)
+      .map((c) => ({ ...c, side: all.some((it) => Math.abs(it.z - c.z) < 7000 && it.x < c.x - 25000) ? 1 : -1 }));
+    labelNodes.forEach((n) => labelSizes.unobserve(n));
+    labelsEl.innerHTML = cities.map((c) => `<span class="hero-label">${esc(c.name)}</span>`).join('');
+    labelNodes = [...labelsEl.children];
+    labelNodes.forEach((n) => labelSizes.observe(n));
+  }
   // Each name's width, kept by a ResizeObserver so the frame never measures: a name is held inside the window by it.
   const labelSizes = new ResizeObserver((entries) => entries.forEach((e) => { e.target._w = e.borderBoxSize?.[0]?.inlineSize ?? e.target.offsetWidth; }));
-  labelNodes.forEach((n) => labelSizes.observe(n));
+  nameCities();
   /**
    * How far a point on screen lies under the drive's first legend, 0 → 1. Wide windows have the legend in the
    * bottom start corner (the page is right to left), narrow ones across the bottom; the names thin out towards it.
@@ -488,7 +486,8 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     return Math.min(1, Math.max(0, (1 - d) / 0.38, (y / H - 0.56) / 0.06)); // and nothing under the sheet's line
   }
   const EDGE = 10; // px a name keeps from the window's side
-  function layoutLabels(r) {
+  /** `marks`: the signs as they stand in this frame; a name hangs on its own city's sign. In the opening's flight there are none yet. */
+  function layoutLabels(r, marks = null) {
     const op = r > 120000 ? Math.min(1, (r - 120000) / 90000) : 0;
     labelsEl.style.opacity = op;
     if (!op) return;
@@ -498,22 +497,38 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     const { w: W, h: H } = scene.size();
     // Two names never overlap: the city with more projects keeps its place, a smaller one beside it waits until
     // the camera is near enough for both.
-    const taken = [];
+    const taken = [], edge = headerEdge(), rests = !scene.moving() && !scene.zooming();
     cities.forEach((c, i) => {
-      const s = scene.toScreen(c.x, c.z), node = labelNodes[i];
+      const node = labelNodes[i], mid = scene.toScreen(c.x, c.z);
+      let s = mid && { ...mid, r: RING }, most = 0;
+      if (mid && marks) {
+        s = null;
+        for (const m of marks) {
+          const own = m.items.filter(({ it }) => it.p.city === c.name).length;
+          if (own > most || (own && own === most && Math.hypot(m.x - mid.x, m.y - mid.y) < Math.hypot(s.x - mid.x, s.y - mid.y))) { most = own; s = m; }
+        }
+      }
       node.style.display = s ? '' : 'none';
       if (!s) return;
       // A name whose place nears the window's edge stays whole inside it; it leaves as the place itself does.
-      const half = (node._w || 90) / 2 + EDGE;
-      let at = s.x + c.side * (half + 7);
-      if (at < half || at > W - half) at = s.x - c.side * (half + 7); // no room on its side: it stands on the other, never on its sign
-      const x = half * 2 < W ? Math.min(W - half, Math.max(half, at)) : at;
-      const y = s.y;
+      const half = (node._w || 90) / 2 + EDGE, y = s.y;
       const under = hero.classList.contains('is-driving') ? null : tools();
-      const clash = (under && x - half < under.right && y > under.top - 14 && y < under.bottom + 14) || taken.some((t) => Math.abs(t.x - x) < t.half + half - EDGE && Math.abs(t.y - y) < 20);
+      const stands = (side) => {
+        const x = s.x + side * (half + s.r - 3);
+        const clash = x < half || x > W - half || (under && x - half < under.right && y > under.top - 14 && y < under.bottom + 14)
+          || taken.some((t) => Math.abs(t.x - x) < t.half + half - EDGE && Math.abs(t.y - y) < 20)
+          || marks?.some((m) => m !== s && Math.abs(m.y - y) < m.r + 9 && Math.abs(m.x - x) < m.r + half - EDGE);
+        return { x, clash };
+      };
+      // Its own side first; with a neighbour's sign or name there, the other. With no room on either it waits.
+      const first = rests || !c.now ? c.side : c.now; // on the move it keeps the side it has: it never hops to and fro
+      let at = stands(first);
+      c.now = first;
+      if (at.clash) { const other = stands(-first); if (!other.clash) { at = other; c.now = -first; } }
+      const { x, clash } = at;
       if (!clash) taken.push({ x, y, half });
       const out = Math.max(-s.x, s.x - W, 0);
-      const keep = clash ? 0 : (veil ? 1 - veil * underLegend(x, y, W, H) : 1) * Math.max(0, 1 - out / 24);
+      const keep = clash ? 0 : (veil ? 1 - veil * underLegend(x, y, W, H) : 1) * Math.max(0, 1 - out / 24) * Math.min(1, Math.max(0, (y - 10 - edge) / 14));
       node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
       const o = keep < 1 ? keep.toFixed(2) : '';
       if (node._o !== o) { node._o = o; node.style.opacity = o; }
@@ -599,6 +614,8 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
       if (b._side !== side) { b._side = side; b.dataset.lean = side; }
       const place = `translate(${px(c.x)}px, ${px(c.y)}px)`;
       if (b._place !== place) { b._place = place; b.style.transform = place; }
+      const clear = Math.min(1, Math.max(0, (c.y - c.r - headerEdge()) / 10)), o = clear < 1 ? clear.toFixed(2) : ''; // it fades out before the header, never cut in half by it
+      if (b._o !== o) { b._o = o; b.style.opacity = o; }
       if (b.hidden) b.hidden = false;
     }
     for (const [id, b] of pins) if (!seen.has(id) && !b.hidden) b.hidden = true;
@@ -606,7 +623,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     light((over && planAt(over)) || (pointed && !pointed.hidden && !focus && pointed._item?.open >= 0.5 ? pointed._item : null));
     if (lit) pinOf(lit)?.classList.add('is-lit');
 
-    layoutLabels(r);
+    layoutLabels(r, marks);
     if (compass) { compass.style.setProperty('--rot', `${(-scene.theta() * 180) / Math.PI}deg`); wayBack(); }
   });
 
@@ -647,6 +664,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
       if (focus && !pred(focus.p)) closeProject({ fly: false });
       else if (!focus) closePanel();
       scene.setPlans(features.filter((f) => pred(f.properties)));
+      nameCities();
       if (!fit) return;
       if (focus) closeProject({ fly: false });
       // The old group's signs leave at once and the new one's land as the camera gets there; its grounds come up under them.

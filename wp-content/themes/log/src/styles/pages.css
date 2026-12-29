@@ -24,7 +24,7 @@
 body:not(.home) .section { padding-block: 0; }
 body:not(.home) .section > .container { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--col-g); padding-block: var(--gap-page); }
 body:not(.home) .section > .container > * { grid-column: 1 / -1; }
-body:not(.home) .section > .container::before { content: ''; position: absolute; top: 0; inset-inline: calc(50% - 50vw); height: var(--line-w); background: var(--rule); transform-origin: 100% 50%; }
+body:not(.home) .section > .container::before { content: ''; position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--rule); transform-origin: 100% 50%; }
 body.is-control .section > .container::before { background: var(--hair-strong); } /* the structural line on night */
 body:not(.home) :is(.opener, .opener-hang) + .section > .container::before { content: none; } /* the opener's own edge is the line */
 @media (prefers-reduced-motion: no-preference) {
@@ -78,9 +78,8 @@ body.is-control {
 .stage-row__track i { display: none; }
 /* The marker starts at a dot, as every line that counts does. */
 .stage-row__track::before { content: ''; position: absolute; z-index: 2; inset-inline-start: 0; top: calc((var(--line-w) - var(--dot-s)) / 2); width: var(--dot-s); height: var(--dot-s); border-radius: 50%; background: var(--works); }
-.stage-row--done .stage-row__track::before { background: var(--ink); }
 .stage-row__track::after { /* a tick at the end of each stage; the dot is the start */
-  content: ''; position: absolute; inset: -5px 0; pointer-events: none;
+  content: ''; position: absolute; inset: calc((var(--line-w) - var(--tick-s)) / 2) 0; pointer-events: none;
   background: linear-gradient(to left, transparent calc(100% - var(--line-w)), var(--rule) 0) right / 25% 100% repeat-x;
 }
 /* The orange is whole over the stages behind the project. Over the stage it is in it fades, tick to tick, into the
@@ -104,12 +103,16 @@ body.is-control {
   -webkit-mask: linear-gradient(var(--to), #000 calc(var(--passed) + var(--stage) * .5), transparent);
   mask: linear-gradient(var(--to), #000 calc(var(--passed) + var(--stage) * .5), transparent);
 }
-.stage-row--done .stage-row__fill { background: var(--works); --works: var(--ink); }
+/* A finished project's line is orange from end to end and reaches a dot of its own: it has arrived. Its word is in ink. */
+.stage-row--done .stage-row__fill { background: var(--works); }
+.stage-row--done .stage-row__track i:last-of-type { display: block; position: absolute; z-index: 2; inset-inline-end: 0; top: calc((var(--line-w) - var(--dot-s)) / 2); width: var(--dot-s); height: var(--dot-s); border-radius: 50%; background: var(--works); }
 .stage-row--done .stage-row__fill::before, .stage-row--done .stage-row__fill::after { content: none; }
 .stage-row__label { font: var(--type-label); color: var(--slate); }
+.stage-row--done .stage-row__track::after { clip-path: inset(0 0 0 var(--dot-s)); } /* its last tick is the dot */
+.stage-row--done .stage-row__label { color: var(--ink); }
 .opener .stage-row__track { --rule: color-mix(in srgb, var(--night-ink) 32%, transparent); }
 .opener .stage-row__label { color: var(--legend-muted); }
-.opener .stage-row--done .stage-row__fill { --works: var(--legend); }
+.opener .stage-row--done .stage-row__label { color: var(--legend); }
 
 /*
  * Numbered steps stand on an axis, as the brand book draws one (sheet 6): the line runs from edge to edge of the window, a
@@ -118,9 +121,9 @@ body.is-control {
  */
 .stage { display: block; font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--slate); }
 :is(.process, .square-roles, .build-rail) { --axis: var(--rule); position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: clamp(1.25rem, 2.6vw, 2.5rem); margin: 0; }
-:is(.process, .square-roles, .build-rail)::before { content: ''; position: absolute; top: var(--axis-y); inset-inline: calc(50% - 50vw); height: var(--line-w); background: var(--axis); transform-origin: 100% 50%; }
+:is(.process, .square-roles, .build-rail)::before { content: ''; position: absolute; top: var(--axis-y); inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--axis); transform-origin: 100% 50%; }
 :is(.process, .square-roles, .build-rail) li { position: relative; }
-:is(.process, .square-roles, .build-rail) li::before { content: ''; position: absolute; top: calc(var(--axis-y) + var(--line-w) / 2 - 7px); inset-inline-start: 0; width: var(--line-w); height: 14px; background: var(--axis); }
+:is(.process, .square-roles, .build-rail) li::before { content: ''; position: absolute; top: calc(var(--axis-y) + (var(--line-w) - var(--tick)) / 2); inset-inline-start: 0; width: var(--line-w); height: var(--tick); background: var(--axis); }
 :is(.process, .square-roles, .build-rail) li:first-child::before { top: calc(var(--axis-y) + (var(--line-w) - var(--dot)) / 2); width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--works); }
 :is(.process, .square-roles) .stage { height: calc(var(--axis-y) + 1.6rem); }
 :is(.process, .square-roles) li:first-child .stage { color: var(--works-deep); }
@@ -131,7 +134,7 @@ body.is-control {
   :is(.process, .square-roles) { grid-auto-flow: row; grid-auto-columns: auto; row-gap: 1.75rem; }
   :is(.process, .square-roles)::before { top: .7rem; bottom: 0; inset-inline: calc((var(--dot) - var(--line-w)) / 2) auto; width: var(--line-w); height: auto; }
   :is(.process, .square-roles) li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: baseline; padding-inline-start: 1.9rem; }
-  :is(.process, .square-roles) li::before { top: .82rem; inset-inline-start: calc(var(--dot) / 2 - 7px); width: 14px; height: var(--line-w); }
+  :is(.process, .square-roles) li::before { top: .82rem; inset-inline-start: calc((var(--dot) - var(--tick)) / 2); width: var(--tick); height: var(--line-w); }
   :is(.process, .square-roles) li:first-child::before { top: calc(.82rem + (var(--line-w) - var(--dot)) / 2); inset-inline-start: 0; }
   :is(.process, .square-roles) .stage { height: auto; }
   :is(.process, .square-roles) h3 { margin: 0; }
@@ -140,7 +143,7 @@ body.is-control {
 .process--compact { grid-auto-flow: row; grid-auto-columns: auto; row-gap: 1.75rem; }
 .process--compact::before { top: .7rem; bottom: 0; inset-inline: calc((var(--dot) - var(--line-w)) / 2) auto; width: var(--line-w); height: auto; }
 .process--compact li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: baseline; padding-inline-start: 1.9rem; }
-.process--compact li::before { top: .82rem; inset-inline-start: calc(var(--dot) / 2 - 7px); width: 14px; height: var(--line-w); }
+.process--compact li::before { top: .82rem; inset-inline-start: calc((var(--dot) - var(--tick)) / 2); width: var(--tick); height: var(--line-w); }
 .process--compact li:first-child::before { top: calc(.82rem + (var(--line-w) - var(--dot)) / 2); inset-inline-start: 0; }
 .process--compact .stage { height: auto; }
 .process--compact h3 { margin: 0; }
@@ -255,8 +258,9 @@ body.is-control {
 .filters { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; align-items: flex-end; padding-block: 2rem 2rem; margin-bottom: 2.75rem; border-bottom: var(--line-w) solid var(--rule); }
 .filters__group { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color: var(--slate); }
-/* What opens a list is the site's plus, on paper and on the forms (base.css draws the field). */
-:is(.field, .filters) select { background-image: var(--icon-plus-ink); background-size: 12px 12px; }
+/* A field that opens a list carries a dot, orange once you point at it or a choice is made, as on the projects' bar (base.css draws the field). */
+:is(.field, .filters) select { --pick: var(--slate); background-image: radial-gradient(circle closest-side, var(--pick) 88%, transparent); background-size: 8px 8px; }
+:is(.field, .filters) select:is(:hover, :focus-visible) { --pick: var(--works); }
 .filters select { min-width: 12rem; font-family: var(--font-text); font-weight: var(--fw-regular); }
 .filters__search { flex: 1 1 18rem; }
 .filters select, .filters__search input { height: 3.5rem; padding-block: 0; } /* one height along the row */
@@ -361,8 +365,8 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .timeline li { position: relative; padding: .6rem 0; padding-inline-start: 1.75rem; }
 .timeline li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: calc(var(--tl-x) - var(--line-w) / 2); top: var(--tl-y); width: var(--line-w); height: 100%; background: var(--rule); }
 .timeline li:has(+ .is-pending)::before { background: repeating-linear-gradient(to bottom, var(--works) 0 var(--dash), transparent 0 calc(var(--dash) + var(--dash-gap))); }
-.timeline li::after { content: ''; position: absolute; inset-inline-start: calc(var(--tl-x) - 6px); top: calc(var(--tl-y) - var(--line-w) / 2); width: 12px; height: var(--line-w); background: var(--slate); }
-.timeline li.is-now::after { inset-inline-start: calc(var(--tl-x) - var(--dot) * .7); top: calc(var(--tl-y) - var(--dot) * .7); width: calc(var(--dot) * 1.4); height: calc(var(--dot) * 1.4); border-radius: 50%; background: var(--works); }
+.timeline li::after { content: ''; position: absolute; inset-inline-start: calc(var(--tl-x) - var(--tick-s) / 2); top: var(--tl-y); width: var(--tick-s); height: var(--line-w); background: var(--slate); }
+.timeline li.is-now::after { inset-inline-start: calc(var(--tl-x) - var(--dot-l) / 2); top: calc(var(--tl-y) + (var(--line-w) - var(--dot-l)) / 2); width: var(--dot-l); height: var(--dot-l); border-radius: 50%; background: var(--works); }
 .timeline li.is-pending { color: var(--slate); }
 .timeline__year { margin-inline-end: .75rem; font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--ink); }
 .timeline .is-now .timeline__year { color: var(--works-deep); }
@@ -404,7 +408,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .project__facts .btn { margin-top: .75rem; width: 100%; }
 
 /* Lightbox */
-.lightbox { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
+.lightbox { border: 0; padding: 0; background: transparent; max-width: 100%; max-height: 100%; width: 100%; height: 100%; }
 .lightbox::backdrop { background: color-mix(in srgb, var(--night-deep) 96%, transparent); }
 .lightbox__figure { margin: 0; position: absolute; inset: 0; display: grid; place-items: center; grid-template-rows: 1fr auto; padding: 4rem 5rem 3rem; }
 .lightbox__figure img { max-width: 100%; max-height: calc(100vh - 9rem); object-fit: contain; }
@@ -490,7 +494,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 }
 .logo-run {
   --fade: clamp(2rem, 5vw, 5rem);
-  align-self: stretch; display: flex; align-items: center; overflow: hidden; padding-block: 2.25rem; margin-inline-end: calc(50% - 50vw); border-inline-start: var(--rule-w) solid var(--rule-soft);
+  align-self: stretch; display: flex; align-items: center; overflow: hidden; padding-block: 2.25rem; margin-inline-end: calc(50% - var(--page) / 2); border-inline-start: var(--rule-w) solid var(--rule-soft);
   -webkit-mask: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 2px), #000 0); mask: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 2px), #000 0);
 }
 .logo-run__track { display: flex; width: max-content; animation: logo-run calc(var(--count) * 3.2s) linear infinite; }
@@ -508,7 +512,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
   .section--clients { --logo-h: 38px; }
   .section--clients > .container { grid-template-columns: minmax(0, 1fr); }
   .home .section--clients .section__title.section__title { padding-top: 1.5rem; }
-  .logo-run { margin-inline: calc(50% - 50vw); padding-block: 1.1rem 1.5rem; border: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+  .logo-run { margin-inline: calc(50% - var(--page) / 2); padding-block: 1.1rem 1.5rem; border: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
   .logo-run { -webkit-mask: none; mask: none; margin-inline: 0; }
@@ -617,7 +621,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .search-jump span { color: var(--legend-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .search-page { padding-block: 0; }
 .search-group { position: relative; padding-block: var(--gap-page); scroll-margin-top: calc(var(--header-h) + 1rem); }
-.search-group + .search-group::before { content: ''; position: absolute; top: 0; inset-inline: calc(50% - 50vw); height: var(--line-w); background: var(--rule); }
+.search-group + .search-group::before { content: ''; position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--rule); }
 .search-group h2 { display: flex; align-items: baseline; gap: .6em; font-size: var(--fs-h3); }
 .search-group h2 span { color: var(--slate); font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); font-variant-numeric: tabular-nums; }
 .results li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.5rem; padding: 1.1rem 0; border-bottom: var(--rule-w) solid var(--rule); }
@@ -655,8 +659,8 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 
 /*
  * The end of the road, set like the openers. "Let's talk" stands on a thin line that runs from one edge of the window
- * to the other. Under it, on the page's own two columns and on one set of rows, the level-2 pages (number, name, what
- * lies down that road), asked "לאן עכשיו?" the way the home map asks "לאן?", and where LOG is. A hair on one side meets
+ * to the other. Under it, on the page's own two columns and on one set of rows, how to talk to LOG, large, and on
+ * the narrow third the level-2 pages (name, what lies down that road), asked "לאן עכשיו?" the way the home map asks "לאן?" (itay, 29.12.2026). A hair on one side meets
  * the hair on the other at the same height (LOG, 28.12.2026). The
  * page's last orange dot sits where the hair between the columns meets the line.
  */
@@ -679,52 +683,53 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 /* The junction: the line bleeds to both edges of the window; the dot stands over the hair between the columns. */
 .site-footer__junction {
   --x: calc(100% - var(--at)); background: var(--line-ink); /* --at counts from the start side */
-  --at: calc(50vw + var(--band-w) / 2 - var(--third) - var(--g) / 2) !important;
-  width: 100vw; margin-inline: calc(50% - 50vw);
+  --at: calc((var(--page) + var(--band-w)) / 2 - var(--third) - var(--g) / 2 - var(--line-w) / 2) !important; /* the middle of the hair */
+  width: var(--page); margin-inline: calc(50% - var(--page) / 2);
 }
 .site-footer__junction .ln__x { display: none; }
 .site-footer__board::after { content: ''; position: absolute; top: calc(-1 * var(--gap-foot)); bottom: 0; inset-inline-end: calc(var(--third) + var(--g) / 2); width: var(--rule-w); background: var(--hair); }
-/* The contact page is the talk itself: no call, so no line over nothing. */
-.site-footer:not(:has(.site-footer__lead)) .site-footer__board { margin-top: var(--gap-section); }
-.site-footer:not(:has(.site-footer__lead)) .site-footer__board::after { display: none; }
-.site-footer:not(:has(.site-footer__lead)) .site-footer__brand { align-self: start; }
+/* The contact page is the talk itself: no call, so no line over nothing, and the ways on lie in one row. */
+.site-footer__board--on { margin-top: var(--gap-section); }
+.site-footer__board--on::after { display: none; }
 
-/* The board: a row for the two questions and a row for every page, shared by both columns. */
+/* The board: a row for the two opening words and a row for every way to reach LOG, shared with the ways on beside it. */
 .site-footer__board {
-  --row: clamp(3.75rem, 4.8vw, 4.5rem);
+  --row: clamp(4.5rem, 5.4vw, 5.5rem);
   position: relative; margin-top: var(--gap-foot); display: grid; grid-template-columns: minmax(0, 1fr) var(--third); grid-template-rows: auto repeat(var(--rows), minmax(var(--row), auto)); column-gap: var(--g);
 }
 .site-footer__col { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
-.site-footer__col > ul { display: grid; grid-row: 2 / span var(--rows); grid-template-rows: subgrid; }
-.site-footer__col--us > ul { grid-row: 2 / span var(--used); }
+.site-footer__col > ul { display: grid; grid-row: 2 / -1; grid-template-rows: subgrid; }
 .site-footer__ask { margin: 0; padding-bottom: .5rem; color: var(--legend-muted); font: var(--type-legend); }
 .site-footer__col > ul > li { min-width: 0; border-bottom: var(--rule-w) solid var(--hair); }
-.site-footer__col:not(.site-footer__col--us) > ul > li:last-child { border-bottom: 0; }
+.site-footer__col > ul > li:last-child { border-bottom: 0; }
 .site-footer__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--row); font: var(--type-name); text-decoration: none; }
 a.site-footer__row { height: 100%; }
 li.site-footer__row { color: var(--legend); text-wrap: balance; }
-.site-footer__row > a:not(.office__nav) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.site-footer__row a:not(.office__nav, .social a):is(:hover, :focus-visible) { color: var(--works); }
+.site-footer__row a:not(.btn, .office__nav, .social a) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+a.site-footer__row:is(:hover, :focus-visible) .site-footer__dest, .site-footer__row a:not(.btn, .office__nav, .social a):is(:hover, :focus-visible) { color: var(--works); }
+/* The number and the address are what the page's end is for: they are its large figures. */
+.site-footer__row--large > a { font: var(--fw-light) var(--fs-h1)/1 var(--font-figure); letter-spacing: var(--track-figure); transition: color var(--t-touch) var(--ease-out); }
 .site-footer__row .office__nav { flex: none; margin: 0; }
-.site-footer__row .social { margin-block: 0; gap: .25rem; }
-.site-footer__row > .social:last-child { margin-inline: 0 -8px; }
-.site-footer__board .shield { margin: 0; color: var(--legend-muted); } /* grey, as in the menu: the footer's orange is the junction's dot */
-.site-footer__dest { flex: 1; white-space: nowrap; font: var(--type-h4); letter-spacing: var(--track-heading); }
+.site-footer__row .social { margin-block: 0; margin-inline: 0 -8px; gap: .25rem; }
+.site-footer__also { margin-inline-start: 1.5rem; font: var(--type-legend); }
+.site-footer__dest { white-space: nowrap; transition: color var(--t-touch) var(--ease-out); }
 .site-footer__what { font: var(--type-label); color: var(--legend-muted); font-variant-numeric: tabular-nums; text-align: end; text-wrap: balance; }
-
-/* LOG signs at the foot of its own column, in the rows its details leave. */
-.site-footer__brand { grid-row: calc(var(--used) + 2) / -1; align-self: end; padding-block: 1.25rem .9rem; }
-.site-footer .logo { --logo-w: 7.5rem; }
-/* With one row left it is a row like the others: the logo at its start, the line, small, at its end. */
 @media (min-width: 901px) {
-  .site-footer__brand--row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; align-self: stretch; padding-block: 0; }
-  .site-footer__brand--row .logo { --logo-w: 6.25rem; flex: none; }
-  .site-footer__brand--row .site-footer__line { margin: 0; font: var(--type-label); text-align: end; text-wrap: balance; }
+  .site-footer__board--on { grid-template: none; }
+  .site-footer__board--on :is(.site-footer__col, .site-footer__col > ul) { grid-row: auto; grid-template-rows: none; }
+  .site-footer__board--on .site-footer__col > ul { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--g); }
+  .site-footer__board--on .site-footer__col > ul > li { border: 0; }
+  .site-footer__board--on .site-footer__row { flex-direction: column; align-items: flex-start; justify-content: flex-start; min-height: 0; padding-top: .75rem; gap: .3rem; }
+  .site-footer__board--on .site-footer__what { text-align: start; }
 }
-.site-footer__line { margin: .75rem 0 0; font: var(--type-name); color: var(--legend-muted); }
+
+/* LOG signs under the board: the logo at one edge, the line at the other. */
+.site-footer__brand { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: var(--gap-foot); }
+.site-footer .logo { --logo-w: 6.25rem; flex: none; }
+.site-footer__line { margin: 0; font: var(--type-legend); color: var(--legend-muted); text-align: end; }
 
 /* One thin line closes the footer over the small print. It is grey: the footer's orange is the junction's dot. */
-.site-footer__end { --ln-c: var(--hair); margin-top: var(--gap-foot); }
+.site-footer__end { --ln-c: var(--hair); margin-top: 1.75rem; }
 .site-footer__list { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
 .site-footer__list a, .site-footer .link-button { color: var(--legend); font: var(--type-legend); text-decoration: none; }
 .site-footer__list a:hover, .site-footer .link-button:hover { color: var(--works); }
@@ -735,9 +740,9 @@ li.site-footer__row { color: var(--legend); text-wrap: balance; }
 
 @media (max-width: 900px) {
   .site-footer { padding-bottom: calc(2.25rem + 58px + env(safe-area-inset-bottom)); } /* room for the lane bar */
-  .site-footer__board { --row: 3.75rem; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 2.75rem; }
-  .site-footer__col, .site-footer__col > ul { grid-row: auto !important; grid-template-rows: none; }
-  .site-footer__brand { grid-row: auto; padding-block: 2.5rem 0; }
+  .site-footer__board { --row: 3.75rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 3rem; }
+  .site-footer__col, .site-footer__col > ul { grid-row: auto; grid-template-rows: none; }
+  .site-footer__col--us { --row: 5rem; }
   .site-footer__junction .ln__dot, .site-footer__board::after { display: none; }
   .site-footer__junction { --x: 0px; --line-fade: 46vw; }
 }

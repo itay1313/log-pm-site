@@ -15,7 +15,7 @@
  * set for paper and one for night. For a visitor who asked for less transparency, or with no backdrop filter, it is as
  * readable: the legend stands on the ground itself. A search field (.search-form) is a longer drop of the same glass.
  */
-:is(.btn, .hero-area, .hero-zoom, .hero-compass, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .search-form) {
+:is(.btn, .hero-panel, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .search-form) {
   --k-line: var(--ink);
   --k-edge: color-mix(in srgb, var(--k-line) 20%, transparent);
   --k-edge-w: 1px;
@@ -39,7 +39,7 @@
 /* On night grounds, and on anything that lies on a photograph, the legend is white and the glass is lit from its rim.
    :where(), so the ground adds no weight and the primary's stronger rim and the pointer's whole one still win. */
 :where(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, .bk-night, .bk-buttons__ground--place, body:is(.is-control, .post-type-archive-log_project, .single-log_project)) :is(.btn, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .search-form),
-:is(.hero-area, .hero-zoom, .hero-compass) {
+.hero-panel {
   --k-line: var(--night-ink);
   --k-edge: color-mix(in srgb, var(--k-line) 17%, transparent);
   --k-body: linear-gradient(to bottom, color-mix(in srgb, var(--night-ink) 13%, transparent), color-mix(in srgb, var(--night-ink) 5%, transparent) 55%, color-mix(in srgb, var(--night-ink) 8%, transparent));
@@ -49,14 +49,14 @@
   --k-shade: 0 10px 20px -12px color-mix(in srgb, var(--night-deep) 80%, transparent);
 }
 /* Over the map the glass is a touch darker: roads and roofs run under the words. */
-:is(.hero-area, .hero-zoom, .hero-compass) { background: color-mix(in srgb, var(--night) 46%, transparent); }
+.hero-panel { background: color-mix(in srgb, var(--night) 84%, transparent); }
 /* Over a picture that moves (the home page's map and road, the projects map) the glass has a tint and no blur: a blur is
    worked out again for every frame, and on a small GPU the few buttons took as long as the whole map. */
-:is(.hero-area, .hero-zoom, .hero-compass, .hero .btn) { -webkit-backdrop-filter: none; backdrop-filter: none; }
-:is(.btn, .hero-area):active { scale: .98; }
+:is(.hero-panel, .hero .btn) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn:active { scale: .98; }
 @media (prefers-reduced-transparency: reduce) {
   :is(.btn, .search-form) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :is(.hero-area, .hero-zoom, .hero-compass) { background: var(--night); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .hero-panel { background: var(--night); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /*

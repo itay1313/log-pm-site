@@ -36,7 +36,7 @@ $class  = trim( 'opener ' . ( $media ? 'opener--place ' : '' ) . ( $side ? '' : 
 <<?php echo $tag; ?> class="<?php echo esc_attr( $class ); ?>">
 	<?php if ( $media ) : ?><div class="opener__place"><?php echo $media; // phpcs:ignore WordPress.Security.EscapeOutput -- printed by the template's own callable ?></div><?php endif; ?>
 	<div class="opener__top container">
-		<?php if ( $n !== '' ) : ?><p class="opener__n" aria-hidden="true"><?php echo esc_html( $n ); ?></p><?php endif; ?>
+		<?php if ( $n !== '' ) : ?><p class="opener__n" aria-hidden="true"><?php foreach ( str_split( (string) $n ) as $d ) : ?><span<?php echo str_contains( '035689', $d ) ? ' class="is-round"' : ''; ?>><?php echo esc_html( $d ); ?></span><?php endforeach; ?></p><?php endif; ?>
 		<?php if ( $kicker ) : ?><div class="opener__kicker"><?php echo $kicker; // phpcs:ignore WordPress.Security.EscapeOutput ?></div><?php endif; ?>
 		<h1 class="opener__title"><?php echo $args['title'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped by the caller (log_title(), esc_html()) ?></h1>
 	</div>

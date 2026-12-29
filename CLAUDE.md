@@ -12,6 +12,7 @@ The repo is https://github.com/itay1313/log-pm-site. `main` is the restore point
 
 **During**
 - Commit each logical step on its own, with a message that says what changed and why. Never commit to `main` directly.
+- Touched a line, a dot, a divider or a page's width? Run `node tools/check-joints.mjs http://localhost:8899` before the PR (LOG is allergic to joints that miss). It measures every meeting on every kind of page and must end with 0 faults.
 - Never commit secrets: passwords stay in the Keychain, API tokens in the WordPress settings page.
 
 **End of session**
