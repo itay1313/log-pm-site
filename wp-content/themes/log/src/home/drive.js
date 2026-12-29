@@ -100,8 +100,7 @@ export async function initDrive(hero, map, features) {
   const inner = chapter.querySelector('.drive-country__inner');
   const title = chapter.querySelector('.section__title');
   const prose = chapter.querySelector('.section__prose');
-  const figureList = chapter.querySelector('.drive-figures');
-  const figures = [...chapter.querySelectorAll('.drive-figures dd[data-count]')].map((dd) => ({ dd, n: Number(dd.dataset.count) }));
+  const figure = chapter.querySelector('.drive-figure'), count = figure?.querySelector('[data-count]');
 
   const home = scene.homeView();
   const country = () => (phone.matches ? TALL : WIDE).radius;
@@ -115,7 +114,7 @@ export async function initDrive(hero, map, features) {
   // Sentences and paragraphs leave by opacity only, so a screen reader still has all of them.
   const paras = [...prose.querySelectorAll('p')];
   const beats = Math.max(1, paras.length);
-  const words = SplitText.create(title, { type: 'words' }).words.filter((w) => !w.closest('.shield') && !w.closest('.period'));
+  const words = SplitText.create(title, { type: 'words' }).words;
   const sentences = [];
   for (const w of words) {
     const open = sentences.at(-1);
@@ -123,8 +122,7 @@ export async function initDrive(hero, map, features) {
     if (/[.!?]$/.test(w.textContent.trim())) sentences.at(-1).done = true;
   }
   const beatAt = (i) => lerp(AT.beats[0], AT.beats[1], i / beats);
-  // One slot per sentence, all in the same place on the line (drive.css). A sentence alone on screen is a headline
-  // of its own, so each closes on the orange period, as the last one already does.
+  // One slot per sentence, all in the same place on the line (drive.css).
   const slots = sentences.length === beats && beats > 1 ? sentences.map(({ words: own }) => {
     const top = (n) => (n.parentNode === title ? n : top(n.parentNode));
     const nodes = [...new Set(own.map(top))];
@@ -132,21 +130,14 @@ export async function initDrive(hero, map, features) {
     slot.className = 'motto-beat';
     nodes[0].before(slot);
     slot.append(...nodes);
-    const last = own.at(-1);
-    if (!slot.querySelector('.period--dot') && last.childElementCount === 0 && /\.$/.test(last.textContent.trim())) {
-      last.textContent = last.textContent.trim().slice(0, -1);
-      const period = document.createElement('span');
-      period.className = 'period period--dot';
-      period.textContent = '.';
-      last.append(period);
-    }
+    const last = own.at(-1); // alone on the line it is a headline, and a headline has no full stop
+    if (!last.childElementCount) last.textContent = last.textContent.trim().replace(/\.$/, '');
     return slot;
   }) : null;
   if (slots) chapter.classList.add('is-beats');
   // The opener's pieces (front-page.php, drive.css).
   const sheet = {
     h: chapter.querySelector('.sheet-cross__h'), v: chapter.querySelector('.sheet-cross__v'), dot: chapter.querySelector('.sheet-cross__dot'),
-    periods: [...title.querySelectorAll('.period--dot')],
   };
   // The map's city names step out from under the legend while it reads (map3d.js fades the ones under it).
   const mapLabels = hero.querySelector('.hero-labels');
@@ -256,8 +247,8 @@ export async function initDrive(hero, map, features) {
 
     const lit = span(AT.beacons, p1) * (1 - span([0.04, 0.14], p2));
     scene.lightBeacons(lit);
-    for (const { dd, n } of figures) say(dd, fmt.format(Math.round(n * span(AT.beacons, p1))));
-    put(figureList, 'opacity', span([AT.beacons[0], AT.beacons[0] + 0.05], p1).toFixed(3)); // they come in already counting: no zeros on screen
+    if (count) say(count, fmt.format(Math.round(count.dataset.count * span(AT.beacons, p1))));
+    if (figure) put(figure, 'opacity', span([AT.beacons[0], AT.beacons[0] + 0.05], p1).toFixed(3)); // they come in already counting: no zeros on screen
 
     // The scrim leaves with its chapter: by the time the legend has scrolled off, the next chapter's has taken over.
     const scrim = (span([0.12, 0.34], p1) * (1 - span([0.02, 0.16], p2))).toFixed(3);
@@ -301,7 +292,6 @@ export async function initDrive(hero, map, features) {
     put(sheet.h, 'transform', `scaleX(${draw})`);
     put(sheet.v, 'transform', `scaleY(${draw})`);
     put(sheet.dot, 'scale', land);
-    for (const period of sheet.periods) put(period, 'scale', land);
   }
 
   const track = (el, set) => ScrollTrigger.create({
@@ -357,33 +347,24 @@ function buildChapter(el, scene, features, hero) {
     </div>`);
   const lede = el.querySelector('.section__lede');
 
-  // The rail: the four steps as numbers on one line along the bottom, lit as far as the work has come. It only keeps
-  // the place. The step's name and sentence are said once, under the title, so the rail carries no names and is
-  // hidden from assistive tech: the list is the content.
-  const rail = document.createElement('ol');
+  // The rail: one line along the bottom and one dot, which goes along it with the work. It only keeps the place: the step's
+  // name and sentence are said once, under the title, so it says nothing and is hidden from assistive tech.
+  const rail = document.createElement('div');
   rail.className = 'build-rail';
   rail.setAttribute('aria-hidden', 'true');
-  const stops = steps.map((li, i) => {
-    const stop = document.createElement('li');
-    const n = document.createElement('span');
-    n.className = 'build-rail__n';
-    n.textContent = String(i + 1).padStart(2, '0');
-    stop.append(n);
-    rail.append(stop);
-    return { stop, state: '' };
-  });
+  rail.innerHTML = '<i class="build-rail__h"></i><i class="build-rail__dot"></i>';
+  const [, bead] = rail.children;
   innerEl.append(rail);
+  let run = 0; // how far the dot goes
+  new ResizeObserver(() => { run = rail.offsetWidth - bead.offsetWidth; }).observe(rail);
 
-  // The title comes up onto the page word by word as the chapter arrives, and its orange period lands last.
+  // The title comes up onto the page word by word as the chapter arrives.
   const title = el.querySelector('.section__title');
   if (title) {
     const split = SplitText.create(title, { type: 'words' });
-    const dot = title.querySelector('.period--dot');
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 45%', toggleActions: 'play none none reverse' } });
-    tl.from(split.words.filter((w) => !w.closest('.period')), { yPercent: 70, opacity: 0, duration: 1, stagger: 0.07, ease: 'expo.out' });
-    if (dot) tl.from(dot, { scale: 0, transformOrigin: '50% 80%', duration: T.land, ease: EASE.land }, '-=0.55');
-    const more = [el.querySelector('.chapter-n'), projectLine].filter(Boolean);
-    tl.from(more, { opacity: 0, y: 12, duration: 0.8, stagger: 0.08, ease: 'expo.out' }, 0.15);
+    tl.from(split.words, { yPercent: 70, opacity: 0, duration: 1, stagger: 0.07, ease: 'expo.out' });
+    tl.from(projectLine, { opacity: 0, y: 12, duration: 0.8, ease: 'expo.out' }, 0.15);
   }
 
   const box = { shift: 0.13 };
@@ -476,15 +457,9 @@ function buildChapter(el, scene, features, hero) {
       put(li, 'transform', `translateY(${((1 - inn) * 22 - out * 16).toFixed(1)}px)`);
     });
     put(lede, 'opacity', span(BUILD.lede, q).toFixed(3));
-    // The rail: the orange grows along the axis with the scroll, a step's stretch for every step.
-    let gone = 0;
-    stops.forEach((s, i) => {
-      const [a, b] = BUILD.steps[i];
-      gone += span([a, b], q) / stops.length;
-      const state = q >= b ? 'is-done' : q >= a ? 'is-now' : '';
-      if (state !== s.state) { s.stop.className = state; s.state = state; }
-    });
-    mark(rail, '--p', gone.toFixed(4));
+    // The dot goes along the line with the scroll, a stretch for every step.
+    const gone = BUILD.steps.reduce((sum, at) => sum + span(at, q), 0) / BUILD.steps.length;
+    put(bead, 'transform', `translateX(${(-gone * run).toFixed(1)}px)`);
     put(rail, 'opacity', span([0.1, 0.2], q).toFixed(3));
   }
 

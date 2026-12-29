@@ -925,15 +925,15 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   let lift = 0; // the same upwards, as a fraction of the height: a phone's words stand under the picture
   /**
    * The view that frames a set of local points: their width against the window's, their depth against the height,
-   * whichever asks for more distance. `clear` is the share of the width, from the end side, that something stands on;
-   * `top` the share of the height the header and what hangs under it cover.
+   * whichever asks for more distance. `top` is the share of the height the header and what hangs under it cover,
+   * `foot` the share the tools' line and its words take.
    */
-  function frameFor(points, { near = 0, clear = 0, top = 0.08 } = {}) {
+  function frameFor(points, { near = 0, foot = 0, top = 0.08 } = {}) {
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
     for (const [x, z] of points) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
     const tan = 2 * Math.tan((camera.fov * Math.PI) / 360), aspect = size.w / size.h;
-    const radius = Math.min(HIGHEST, Math.max(near || HOME_WIDE.radius, Math.max((maxX - minX) / (aspect * (1 - clear)) * 1.35, ((maxZ - minZ) * 1.38) / (1 - top), near ? 0 : 5400) / tan));
-    return { tx: (minX + maxX) / 2 - (clear / 2) * radius * tan * aspect, tz: (minZ + maxZ) / 2 - (top / 2) * radius * tan, radius, phi: tiltAt(radius), theta: 0 };
+    const radius = Math.min(HIGHEST, Math.max(near || HOME_WIDE.radius, Math.max((maxX - minX) / aspect * 1.35, ((maxZ - minZ) * 1.38) / (1 - top - foot), near ? 0 : 5400) / tan));
+    return { tx: (minX + maxX) / 2, tz: (minZ + maxZ) / 2 - ((top - foot) / 2) * radius * tan, radius, phi: tiltAt(radius), theta: 0 };
   }
   let restRadius = HOME.radius; // how far back the last named view stands (home, or a group in the window): where zooming out ends and the page begins
   function applyShift() {
@@ -1161,7 +1161,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       siteCity = false;
     },
 
-    /** Frame a set of local points. `clear` is the share of the width, from the end side, that something stands on. */
+    /** Frame a set of local points (frameFor). */
     fit(points, { duration = 2, ...how } = {}) {
       if (!points.length) return Promise.resolve();
       const to = frameFor(points, how);

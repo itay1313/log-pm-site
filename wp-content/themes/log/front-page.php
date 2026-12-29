@@ -62,22 +62,13 @@ $has_domains = (bool) $areas;
 </section>
 
 <?php
-// Chapter 1 of the drive, set like a chapter opener in the brand book: the motto stands heavy on one thin line that
-// crosses the window. It is grey from the start side and turns orange at the dot, over LOG's figures; under the line a
-// hair parts the text from them. Nothing is drawn over the country above the line.
-// $chapters: how many numbered chapters the drive has (the practice areas only when there are any).
-$chapters = 3 + ( $has_domains ? 1 : 0 );
-// The number says where you are on its own: no circle beside it (the CEO: a circle only where it marks something).
-$chapter  = static fn( int $n ) => sprintf(
-	'<p class="chapter-n" aria-hidden="true"><span><b>%02d</b> / %02d</span></p>',
-	$n,
-	$chapters
-);
+// Chapter 1 of the drive, set like LOG's own page: the motto stands heavy on one thin line that crosses the window, and
+// under the line stand the text and one figure. One dot, where the line meets the hair between them. Nothing is drawn over
+// the country above the line.
 ?>
 <section class="section section--who section--night drive-country" id="who" data-section="who" aria-labelledby="who-title">
 	<div class="drive-country__inner container">
 		<div class="sheet-top">
-			<?php echo $chapter( 1 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<h2 class="section__title" id="who-title"><?php echo log_title( log_text( 'who_title', 'מתכננים. מחברים. מובילים.' ) ); ?></h2>
 		</div>
 		<div class="sheet-band">
@@ -86,17 +77,11 @@ $chapter  = static fn( int $n ) => sprintf(
 				<div class="section__prose">
 					<?php echo wpautop( esc_html( log_text( 'who_text', "לוג מנהלת ומקדמת תהליכי תכנון עירוני בכל קנה מידה, מהמתחם ועד תכניות ארציות.\n\nאנחנו עובדים עם רשויות, משרדי ממשלה ויזמים, ומחברים בין התכנון, מוסדות התכנון והשטח.\n\nלצד ניהול הפרויקטים, לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית." ) ) ); ?>
 				</div>
-				<ul class="link-row">
-					<li><a href="<?php echo esc_url( home_url( '/about/#expertise' ) ); ?>"><?php echo esc_html( log_text( 'who_link_expertise', 'המומחיות שלנו' ) ); ?></a></li>
-					<li><a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"><?php echo esc_html( log_text( 'who_link_about', 'אודות' ) ); ?></a></li>
-					<li><a href="<?php echo esc_url( $projects_url ); ?>"><?php echo esc_html( log_text( 'who_link_projects', 'הפרויקטים' ) ); ?></a></li>
-				</ul>
+				<p class="link-row"><a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"><?php echo esc_html( log_text( 'who_link_about', 'אודות' ) ); ?></a></p>
 			</div>
-			<dl class="drive-figures">
-				<?php foreach ( [ 'projects' => log_text( 'figure_projects', 'פרויקטים' ), 'units' => log_text( 'figure_units', 'יחידות דיור' ) ] as $key => $label ) : if ( empty( $stats[ $key ] ) ) { continue; } ?>
-					<div><dt><?php echo esc_html( $label ); ?></dt><dd data-count="<?php echo (int) $stats[ $key ]; ?>"><?php echo log_number( $stats[ $key ] ); ?></dd></div>
-				<?php endforeach; ?>
-			</dl>
+			<?php if ( ! empty( $stats['projects'] ) ) : ?>
+				<p class="drive-figure"><b data-count="<?php echo (int) $stats['projects']; ?>"><?php echo log_number( $stats['projects'] ); ?></b> <span><?php echo esc_html( log_text( 'figure_projects', 'פרויקטים' ) ); ?></span></p>
+			<?php endif; ?>
 		</div>
 	</div>
 </section>
@@ -109,13 +94,12 @@ $drive_project = (int) log_field( 'drive_project' );
 <section class="section section--process drive-build" data-section="process" aria-labelledby="process-title"<?php echo $drive_project ? ' data-project="' . $drive_project . '"' : ''; ?>>
 	<div class="drive-build__inner container">
 		<div class="build-head">
-			<?php echo $chapter( 2 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<h2 class="section__title" id="process-title"><?php echo log_title( log_text( 'process_title', 'איך אנחנו עובדים' ) ); ?></h2>
 			<p class="build-project" hidden></p>
 		</div>
 		<ol class="process">
 			<?php foreach ( array_slice( $process, 0, 4 ) as $i => $step ) : ?>
-				<li><?php echo log_step_number( $i + 1 ); ?><h3><?php echo esc_html( $step['name'] ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
+				<li><h3><?php echo esc_html( $step['name'] ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
 			<?php endforeach; ?>
 		</ol>
 		<p class="section__lede"><?php echo esc_html( log_text( 'process_tagline', 'נתונים, GIS, כלי עבודה ושיתוף בין אנשי מקצוע הם חלק מהעבודה, לא תוספת לה.' ) ); ?></p>
@@ -124,13 +108,12 @@ $drive_project = (int) log_field( 'drive_project' );
 </div>
 
 <?php
-// The practice areas (src/home/areas.js, areas.css): the rows on the start third, and on the other two a town in the thin
+// The practice areas (src/home/areas.js, areas.css): the areas' names on the start third, and on the other two a town in the thin
 // line with a plan in it for every area (inc/planned-city.php). The plan of the row at hand is the orange one.
 if ( $areas ) : ?>
 <section class="section section--domains areas" data-section="domains" aria-labelledby="domains-title">
 	<div class="container areas__inner">
 		<div class="areas__words">
-			<?php echo $chapter( 3 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<h2 class="section__title" id="domains-title"><?php echo log_title( log_text( 'domains_title', 'תחומי פעילות' ) ); ?></h2>
 		</div>
 		<div class="areas__city"><?php echo log_planned_city(); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_planned_city() ?></div>
@@ -139,8 +122,6 @@ if ( $areas ) : ?>
 				<li class="domain" data-area="<?php echo esc_attr( $a['key'] ); ?>">
 					<a class="domain__link" href="<?php echo esc_url( add_query_arg( $a['param'], $a['key'], $projects_url ) ); ?>">
 						<h3 class="domain__name"><?php echo esc_html( $a['name'] ); ?></h3>
-						<?php if ( $a['line'] ) : ?><p class="domain__line"><?php echo esc_html( $a['line'] ); ?></p><?php endif; ?>
-						<p class="domain__count"><?php echo $a['count'] === 1 ? 'פרויקט אחד' : esc_html( sprintf( '%s פרויקטים', number_format_i18n( $a['count'] ) ) ); ?></p>
 					</a>
 				</li>
 			<?php endforeach; ?>
@@ -160,20 +141,12 @@ $roles = log_control_roles();
 			<canvas class="square-world__land" aria-hidden="true"></canvas>
 			<div class="square-world__body">
 				<div class="square-world__lead">
-				<?php echo $chapter( $chapters ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				<h2 class="section__title" id="control-title"><?php echo log_title( log_text( 'control_title', 'חברת הבקרה' ) ); ?></h2>
 				<div class="square-world__say">
 					<p class="section__lede"><?php echo esc_html( log_text( 'control_text', 'לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית: מעקב וניתוח ארצי, התרת חסמים, וחיבור בין השטח לממשל.' ) ); ?></p>
 					<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/control/' ) ); ?>"><?php echo esc_html( log_text( 'control_cta', 'לעמוד חברת הבקרה' ) ); ?></a>
 				</div>
 				</div>
-				<?php if ( $roles ) : ?>
-					<ol class="square-roles">
-						<?php foreach ( $roles as $i => $r ) : ?>
-							<li style="--i: <?php echo (int) $i; ?>"><?php echo log_step_number( $i + 1 ); ?><h3><?php echo esc_html( $r['name'] ?? '' ); ?></h3><?php if ( ! empty( $r['text'] ) ) : ?><p><?php echo esc_html( $r['text'] ); ?></p><?php endif; ?></li>
-						<?php endforeach; ?>
-					</ol>
-				<?php endif; ?>
 			</div>
 		</div>
 	</div>

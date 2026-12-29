@@ -73,6 +73,7 @@ export async function initHero(hero) {
   }
   function setArea(next, { silent = false } = {}) {
     area = next;
+    slide();
     open = null; // the group is looked at from above: a project that was open lets go
     mark();
     const n = features.filter((f) => pred(f.properties)).length;
@@ -84,9 +85,17 @@ export async function initHero(hero) {
   }
   buttons.forEach((b) => b.addEventListener('click', () => setArea(b.dataset.area === area ? '' : b.dataset.area)));
   mark();
-  // The needles come up to each group's share of the projects as the map lands.
-  const needles = () => buttons.forEach((b) => b.style.setProperty('--v', (features.filter((f) => f.properties.area === b.dataset.area).length / Math.max(1, features.length)).toFixed(3)));
-  if (still) needles(); else gates.landed.passed.then(needles);
+  // The dot goes to stand over the group that was chosen, and back to the crossing.
+  const rail = hero.querySelector('.hero-rail'), dot = rail?.querySelector('.hero-rail__dot');
+  function slide() {
+    const on = buttons.find((b) => b.dataset.area === area);
+    if (!dot) return;
+    const at = on?.getBoundingClientRect();
+    rail.style.setProperty('--slide', at ? `${Math.round(at.left + at.width / 2 - rail.getBoundingClientRect().left - dot.offsetLeft - dot.offsetWidth / 2)}px` : '0px');
+  }
+  slide();
+  addEventListener('resize', slide);
+  document.fonts.ready.then(slide);
 
   /* ---------------------------------------------------------------- without the map: the list */
 

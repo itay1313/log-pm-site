@@ -13,22 +13,17 @@
 }
 html.drive-on .drive { overflow-x: clip; } /* the overlays span the viewport; clip, so sticky still works */
 
-/* The figures: big Light numbers, each under the thin line. The line is white: the page's orange is spent on its dot. */
-.drive-figures { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); margin: 0; align-self: end; }
-.drive-figures > div { display: flex; flex-direction: column-reverse; gap: .4rem; padding-top: .85rem; border-top: var(--line-w) solid var(--hair-strong); }
-.drive-figures dt { font: var(--type-label); color: var(--legend-muted); }
-.drive-figures dd { margin: 0; font: var(--fw-light) var(--fs-h1)/.88 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; }
+/* One figure, with its word (LOG, 29.12.2026: one number to a page). */
+.drive-figure { display: flex; align-items: baseline; gap: .5em; margin: 0; align-self: end; font: var(--type-legend); color: var(--legend-muted); }
+.drive-figure b { font: var(--fw-headline) var(--fs-h1)/.8 var(--font-headline); font-variant-numeric: tabular-nums; color: var(--legend); }
 
 html.drive-on .hero { position: sticky; top: 0; }
 html.drive-on .drive-country { --drive-len: 320vh; height: var(--drive-len); padding: 0; z-index: 6; background: transparent; pointer-events: none; }
 html.drive-on .drive-country a { pointer-events: auto; }
 /*
- * The chapter is set like a chapter opener in the brand book, with the country where the photograph would be. One thin
- * line crosses the window: the motto stands heavy on it on the start side, the country stands clear above it on the
- * end side. The line is grey from the start side and turns orange at the dot: under the orange stand LOG's figures,
- * under the grey the text, one paragraph at a time, and a hair parts them. The motto reads the same way: one sentence
- * stands on the line, large, and the others are under it, out of sight (drive.js swaps them with the paragraphs, and
- * draws the lines and the dot in).
+ * The chapter is set like every opener on the site (opener.css), with the country where the title's air would be. One thin
+ * grey line crosses the window: the motto stands heavy on it, one sentence at a time, and under it the text of that sentence
+ * and one figure, a hair between them. The one dot is where the lines meet (drive.js draws them in).
  */
 html.drive-on .drive-country__inner {
   --g: var(--col-g);                                                   /* between the text and the figures */
@@ -43,7 +38,6 @@ html.drive-on .drive-country .section__title {
   position: relative; z-index: 1; max-width: 8ch; margin: 0; font-size: clamp(3.25rem, 6.6vw, 6rem); line-height: .88; letter-spacing: var(--track-headline);
   text-shadow: 0 2px 40px color-mix(in srgb, var(--night-deep) 60%, transparent);
 }
-html.drive-on .drive-country .section__title .period--dot { transform-origin: 50% 50%; }
 /* One sentence at a time: they share one place on the line, and the top's overflow hides the ones under it. Alone,
    a sentence has the room to stand larger than the three did together. */
 html.drive-on .drive-country.is-beats .section__title { display: grid; max-width: 11ch; font-size: clamp(3.5rem, 8.6vw, 7.75rem); }
@@ -51,24 +45,13 @@ html.drive-on .drive-country .motto-beat { grid-area: 1 / 1; align-self: end; wi
 /* Under the line: the text on the start side, the figures on the end side. */
 html.drive-on .sheet-band { position: relative; grid-template-columns: minmax(0, 1fr) var(--fig-w); column-gap: var(--g); align-items: start; padding: 1.6rem 0 var(--screen-pad); }
 html.drive-on .sheet-cross { display: block; position: absolute; inset: 0; pointer-events: none; }
-html.drive-on .sheet-cross__h {
-  --x: calc((var(--page) - var(--band-w)) / 2 + var(--cross) + var(--line-w) / 2); /* the crossing, from the window's left edge */
-  position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w);
-  background: var(--line-ink);
-  transform-origin: 100% 50%;
-}
-html.drive-on .sheet-cross__v { position: absolute; left: var(--cross); top: 0; bottom: var(--screen-pad); width: var(--rule-w); background: var(--hair-strong); transform-origin: 50% 0; }
-html.drive-on .sheet-cross__dot {
-  position: absolute; left: var(--cross); top: 0; width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2 + var(--line-w) / 2) calc(var(--dot) / -2 + var(--rule-w) / 2);
-  border-radius: 50%; background: var(--works);
-}
+html.drive-on .sheet-cross__h { position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--hair-strong); transform-origin: 100% 50%; }
+html.drive-on .sheet-cross__v { position: absolute; left: var(--cross); top: 0; bottom: var(--screen-pad); width: var(--line-w); background: var(--hair-strong); transform-origin: 50% 0; }
+html.drive-on .sheet-cross__dot { position: absolute; left: var(--cross); top: 0; width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
 html.drive-on .drive-country .section__prose { display: grid; max-width: 34rem; font-size: var(--fs-lead); line-height: 1.55; }
 html.drive-on .drive-country .section__prose p { grid-area: 1 / 1; margin: 0; will-change: opacity, transform; }
 html.drive-on .drive-country .link-row { margin-top: 1.6rem; }
-/* The figures stand under the line past its dot: no rule of their own. */
-html.drive-on .drive-figures { display: flex; justify-content: flex-start; align-items: flex-start; gap: clamp(1.5rem, 3vw, 3rem); align-self: start; }
-html.drive-on .drive-figures > div { min-width: 0; padding-top: .2rem; border-top: 0; gap: .5rem; }
-html.drive-on .drive-figures dd { text-shadow: 0 2px 24px color-mix(in srgb, var(--night-deep) 60%, transparent); }
+html.drive-on .drive-figure { align-self: start; padding-top: .35rem; }
 /* Night under the band and behind the motto keeps both readable over the country; no panel. It runs one more
    screen below the legend and thins out there, so when the chapter scrolls away the scrim leaves as a fade and
    never as an edge across the map. */
@@ -86,21 +69,18 @@ html.drive-on .drive-country__inner::before {
 .hero.is-driving :is(.hero-panel, .hero-next) { pointer-events: none; }
 
 @media (max-width: 900px) {
-  .drive-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html.drive-on .drive-country { --drive-len: 260vh; }
   /* A narrow window: the same sheet in one column. The motto above the line; under it the text,
-     then the figures side by side over a hair. The second line and its dot stay home, as in the book on a phone. */
+     then the figure. */
   html.drive-on .drive-country__inner { --fig-w: 38vw; }
   html.drive-on .drive-country .section__title { font-size: clamp(2.75rem, 12.5vw, 4rem); }
   /* The one sentence takes most of a narrow window's width, so the night
      under the legend reaches up past the sentence. */
   html.drive-on .drive-country.is-beats .section__title { font-size: clamp(3rem, 16.5vw, 6.5rem); }
   html.drive-on .sheet-band { grid-template-columns: minmax(0, 1fr); row-gap: 1.1rem; padding: 1.1rem 0 var(--screen-foot); }
-  html.drive-on .sheet-cross__h { --x: 0px; --line-fade: 46vw; }
-  html.drive-on .sheet-cross__v, html.drive-on .sheet-cross__dot { display: none; }
+  html.drive-on .sheet-cross__v { display: none; }
   html.drive-on .drive-country .section__prose { font-size: var(--fs-base); }
   html.drive-on .drive-country .link-row { margin-top: 1rem; gap: .5rem; }
-  html.drive-on .drive-figures { display: grid; padding-top: .9rem; border-top: var(--rule-w) solid var(--hair); }
   html.drive-on .drive-country__inner::before {
     background:
       linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 94%, transparent) 0%, color-mix(in srgb, var(--night-deep) 90%, transparent) 44%, color-mix(in srgb, var(--night-deep) 74%, transparent) 58%, transparent 76%) top / 100% 50% no-repeat,
@@ -114,12 +94,13 @@ html.drive-on .drive-country__inner::before {
 /*
  * Without the drive this is the "how we work" section on paper. Live (drive.js found a plan with a boundary),
  * it turns night over the map, and the text is one block in the top start corner: the large title, and right
- * under it the one step being shown, its name and its sentence. The real plan's name is a caption beside the
- * chapter's number. Nothing else is written on the screen: the rail along the bottom is numbers on a line.
+ * under it the one step being shown, its name and its sentence. The real plan's name is a caption over the title.
+ * Nothing else is written on the screen: along the bottom there is one line, and one dot that goes along it.
  * The plan's figures stand with the step they belong to; on the map there is only the plan.
  */
 .build-project { margin: 0; font: var(--type-legend); color: var(--slate); }
-.build-project strong { color: var(--works); font-weight: var(--fw-medium); }
+.build-project strong { color: var(--legend); font-weight: var(--fw-medium); transition: color var(--t-touch); }
+@media (hover: hover) { .build-project a:hover strong { color: var(--works); } }
 
 html.drive-on .drive > .section { z-index: 6; }
 html.drive-on .drive-build.is-live {
@@ -149,39 +130,23 @@ html.drive-on .drive-build.is-live .drive-build__inner::after {
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24vh), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 24vh), transparent);
 }
 html.drive-on .drive-build.is-live .section__title { max-width: 12ch; margin-bottom: 0; font-size: var(--fs-h2); text-shadow: 0 2px 30px color-mix(in srgb, var(--night-deep) 50%, transparent); }
-/* The plan's name is a caption on the number's line, a hair between them, so under the title there is only the step. */
-html.drive-on .drive-build.is-live .build-head { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: .9rem 1rem; }
-html.drive-on .drive-build.is-live .build-head .chapter-n { margin: 0; }
-html.drive-on .drive-build.is-live .build-head .section__title { grid-row: 2; grid-column: 1 / -1; }
-html.drive-on .drive-build.is-live .build-project { grid-row: 1; grid-column: 2; padding-inline-start: 1rem; border-inline-start: var(--rule-w) solid var(--hair-strong); font-size: var(--fs-small); line-height: 1.25; }
+/* The plan's name is a caption over the title, so under the title there is only the step. */
+html.drive-on .drive-build.is-live .build-head { display: grid; gap: .9rem; }
+html.drive-on .drive-build.is-live .build-head .section__title { grid-row: 2; }
+html.drive-on .drive-build.is-live .build-project { grid-row: 1; line-height: 1.25; }
 
 /* One step at a time, all four in the same place right under the title; drive.js moves them in and out. */
-html.drive-on .drive-build.is-live .process::before { display: none; }
-html.drive-on .drive-build.is-live .process { display: grid; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); align-self: start; width: min(100%, 31rem); margin: clamp(1.1rem, 3vh, 1.9rem) 0 0; }
-html.drive-on .drive-build.is-live .process li::before { display: none; }
+html.drive-on .drive-build.is-live .process::before, html.drive-on .drive-build.is-live .process::after { content: none; }
+html.drive-on .drive-build.is-live .process { display: grid; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); align-self: start; width: min(100%, 31rem); padding: 0; margin: clamp(1.1rem, 3vh, 1.9rem) 0 0; }
 html.drive-on .drive-build.is-live .process li { grid-area: 1 / 1; align-self: start; padding: 0; visibility: hidden; will-change: opacity, transform; }
-html.drive-on .drive-build.is-live .process li .stage { display: none; } /* the rail carries the numbers */
 html.drive-on .drive-build.is-live .process li h3 { margin-bottom: .35rem; font-size: var(--fs-h4); line-height: var(--lh-title); letter-spacing: var(--track-heading); }
 html.drive-on .drive-build.is-live .process li p { max-width: 34ch; font-size: var(--fs-lead); line-height: 1.5; color: var(--legend); }
 html.drive-on .drive-build.is-live .process li p.build-note { grid-column: 1 / -1; margin-top: 1rem; font: var(--fw-medium) var(--fs-small)/1.4 var(--font-display); color: var(--legend-muted); }
 html.drive-on .drive-build.is-live .process li p.build-note b { font-weight: var(--fw-medium); color: var(--legend); }
-/*
- * The rail: the four steps on the same axis as every other steps on the site (pages.css), along the bottom of the window. It
- * starts at the orange dot and turns orange as far as the work has come, and the step on screen has its number in orange
- * (drive.js sets --p on the rail). It carries no names: the step's name is said once, under the title.
- */
-.build-rail { --axis: var(--hair-strong); --axis-y: 2.3rem; z-index: 1; width: 100%; height: 3.2rem; column-gap: 0; }
-.build-rail li { z-index: 1; color: var(--legend-muted); transition: color var(--t-touch) var(--ease-out); }
-/* One orange line lies on the axis and grows with the work; its last third always thins out into the grey, and at the last step
-   it is gone exactly at the window's edge (LOG, 29.12.2026). */
-.build-rail::after {
-  content: ''; position: absolute; top: var(--axis-y); inset-inline: 0 calc(50% - var(--page) / 2); height: var(--line-w); transform: scaleX(var(--p, 0)); transform-origin: 100% 50%;
-  background: linear-gradient(to left, var(--works) 66%, color-mix(in srgb, var(--works) 62%, transparent) 78%, color-mix(in srgb, var(--works) 20%, transparent) 90%, transparent);
-}
-.build-rail__n { display: block; font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; }
-.build-rail li.is-done { color: var(--legend); }
-.build-rail li.is-now { color: var(--works); }
-.build-rail li:is(.is-done, .is-now)::before { background: var(--works); }
+/* The rail: one line along the foot of the window, and one dot that goes along it with the work (drive.js). */
+.build-rail { position: relative; z-index: 1; width: 100%; height: var(--dot-x); }
+.build-rail__h { position: absolute; top: calc((var(--dot-x) - var(--line-w)) / 2); inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--hair-strong); }
+.build-rail__dot { position: absolute; top: 0; inset-inline-start: 0; width: var(--dot-x); height: var(--dot-x); border-radius: 50%; background: var(--works); will-change: transform; }
 html.drive-on .drive-build.is-live .section__lede { max-width: 40ch; margin: 0 0 1.75rem; font-size: var(--fs-base); opacity: 0; }
 
 /* The plan's figures, with the text: the number and what it counts, one line of text, then the way on. */
@@ -200,11 +165,9 @@ html.drive-on .drive-build.is-live .process li .build-facts { grid-column: 1 / -
   }
   /* A phone keeps the map in the middle: the title and the plan's name above it, the step under it, over the rail. */
   html.drive-on .drive-build.is-live .section__title { margin-bottom: .3em; }
-  html.drive-on .drive-build.is-live .build-head { display: block; }
-  html.drive-on .drive-build.is-live .build-head .chapter-n { margin-bottom: .9rem; }
-  html.drive-on .drive-build.is-live .build-project { padding: 0; border: 0; font-size: var(--fs-base); }
+  html.drive-on .drive-build.is-live .build-head { gap: .5rem; }
   html.drive-on .drive-build.is-live .process { align-self: end; margin: 0 0 1rem; }
-  html.drive-on .drive-build.is-live .process li { display: block; align-self: end; } /* no number column: the rail has the numbers */
+  html.drive-on .drive-build.is-live .process li { display: block; align-self: end; }
   html.drive-on .drive-build.is-live .process li h3 { font-size: var(--fs-h4); }
   html.drive-on .drive-build.is-live .process li p { font-size: var(--fs-base); }
   html.drive-on .drive-build.is-live .section__lede { display: none; }

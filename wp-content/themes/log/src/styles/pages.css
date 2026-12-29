@@ -88,8 +88,6 @@ body.is-control {
 .sheet-cross { display: none; }
 .sheet-band { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(2.5rem, 8vw, 9rem); align-items: center; }
 /* The chapter's place in the drive, as the book writes it over a chapter: the number in orange, of how many. */
-.chapter-n { display: flex; margin: 0 0 .9rem; font: var(--fw-medium) var(--fs-small)/1 var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--slate); } /* read from the right, as the book's folio: this chapter first, then how many */
-.chapter-n b { font-weight: var(--fw-medium); color: var(--works-deep); } /* a night world swaps it to the bright orange */
 @media (max-width: 900px) { .sheet-band { grid-template-columns: 1fr; row-gap: 3rem; } }
 
 /*
@@ -127,9 +125,7 @@ body.is-control {
 .square-world__say { display: grid; justify-items: start; max-width: 33rem; margin-bottom: clamp(2.5rem, 7vh, 4.75rem); }
 .section--control .section__lede { margin: 0 0 1.75rem; text-wrap: balance; color: var(--legend); }
 
-.square-roles { --axis: var(--hair-strong); }
-.square-roles li:first-child .stage { color: var(--works); }
-@media (max-width: 900px) { .square-world__say { margin-bottom: 1.75rem; } .square-roles { row-gap: 1.1rem; } }
+@media (max-width: 900px) { .square-world__say { margin-bottom: 1.75rem; } }
 @media (max-width: 760px) { .square-world.has-land .square-world__body { padding-top: clamp(13rem, 58vw, 20rem); } } /* no room beside the words: the drawing stands over them */
 
 /* ------------------------------------------------------------------ project tiles */

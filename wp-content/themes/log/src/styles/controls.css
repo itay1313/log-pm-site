@@ -49,3 +49,6 @@
 .file__pick { border-radius: 0; border: 0; padding: 0; }
 .form__success, .notice { border: 0; padding-top: 0; }
 .form__context { border: 0; padding-bottom: 0; }
+
+/* Over the map there is no panel: the tools stand on the page's own line (hero.css). */
+.hero-panel { border-radius: 0; background: none; box-shadow: none; transition: none; }

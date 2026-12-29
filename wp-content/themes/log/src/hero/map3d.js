@@ -70,14 +70,13 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
   hero.classList.add('is-ready');
   window.LOGhero = scene;
 
-  // Where the panel stands, for a narrow window, where they would lie on the country: the group is framed beside
-  // them and no city's name runs under them. Read once per size, never in the frame.
+  // Where the tools' line runs: a group is framed over it and no city's name stands under it. Read once per size, never in the frame.
   const areas = hero.querySelector('.hero-panel');
   let toolsAt = null;
   function tools() {
     if (toolsAt) return toolsAt;
     const s = stage.getBoundingClientRect(), a = areas.getBoundingClientRect();
-    return (toolsAt = { left: a.left - s.left, right: a.right - s.left, top: a.top - s.top, bottom: a.bottom - s.top, share: under.matches ? Math.min(0.5, (a.right - s.left) / s.width) : 0 });
+    return (toolsAt = { left: a.left - s.left, right: a.right - s.left, top: a.top - s.top, bottom: s.height, foot: areas.matches('.hero-panel--low') ? 0 : (s.bottom - a.top) / s.height });
   }
   let edgeAt = null; // where the header ends and the signs are cut (hero.css); read once per size as well
   const headerEdge = () => (edgeAt ??= parseFloat(getComputedStyle(pinsEl).clipPath.replace('inset(', '')) || 0);
@@ -97,7 +96,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
   /** Between the tools on the end side and the words on the start side: half its width, and how far its middle is off the window's (shares of the width). */
   function stand() {
     const { w } = scene.size(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const from = tools().left + 15.5 * rem /* the panel with its dials folded, and air */, to = w - parseFloat(getComputedStyle(panel).paddingInlineStart || 0) - 32 * rem;
+    const from = tools().left, to = w - parseFloat(getComputedStyle(panel).paddingInlineStart || 0) - 32 * rem;
     return { half: Math.max(0.16, (to - from) / 2 / w), off: Math.max(0.04, 0.5 - (from + to) / 2 / w) };
   }
   const distance = (it) => viewOf(it).radius;
@@ -188,7 +187,6 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
 
   const back = '<button type="button" class="back-link hero-focus__back">חזרה למפה</button>';
   function project({ p }) {
-    const st = p.completed ? 4 : Math.min(4, Math.max(1, Number(p.stageNumber) || 1));
     const place = [...new Set([p.city, p.authorityName].filter(Boolean))].filter((s) => !p.title.includes(s)); // a name that says its city doesn't need it twice
     const about = [p.domainName, ...place].filter(Boolean).join(' · ');
     const facts = [[p.units, 'יחידות דיור', ''], [p.dunam, 'שטח', ' דונם'], [p.sqm, 'תעסוקה ומסחר', ' מ"ר']].filter(([n]) => n).slice(0, 2);
@@ -198,7 +196,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
       ${about ? `<p class="hero-focus__meta">${esc(about)}</p>` : ''}
       <dl class="facts hero-focus__facts">
         ${facts.map(([n, k, unit]) => `<div><dt>${k}</dt><dd>${fmt.format(n)}${unit}</dd></div>`).join('')}
-        <div class="stage-row${p.completed ? ' stage-row--done' : ''}"><dt>${esc(count)}</dt><dd>${esc(stage)}<span class="stage-row__track" aria-hidden="true" style="--now:${st}"><i></i><span class="stage-row__fill"></span></span></dd></div>
+        <div><dt>${esc(count)}</dt><dd>${esc(stage)}</dd></div>
       </dl>
       ${p.page ? `<a class="btn btn--go hero-focus__go" href="${esc(p.url)}">לעמוד הפרויקט</a>` : ''}`;
   }
@@ -219,16 +217,14 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     hero.classList.add('has-words');
     const parts = [...panel.children].flatMap((el) => (el.matches('dl') ? [...el.children] : el)); // the facts arrive row by row
     if (reduced) { gsap.set(panel, { '--scrim': 1 }); return; }
-    // The night comes up first; then what is read first: the name rises, the facts follow, and the stage's line runs last,
-    // as the camera lands.
-    const title = panel.querySelector('.hero-focus__title'), fill = panel.querySelector('.stage-row__fill');
+    // The night comes up first; then what is read first: the name rises and the facts follow as the camera lands.
+    const title = panel.querySelector('.hero-focus__title');
     const rest = parts.filter((el) => el !== title);
     const lines = SplitText.create(title, { type: 'lines', mask: 'lines' }).lines;
     telling = gsap.timeline({ delay })
       .fromTo(panel, { '--scrim': 0 }, { '--scrim': 1, duration: T.enter, ease: 'none' }, 0)
       .fromTo(lines, { yPercent: 112 }, { yPercent: 0, duration: T.scene, stagger: step(lines.length), ease: EASE.out }, 0.15)
       .fromTo(rest, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: T.enter, stagger: step(rest.length), ease: EASE.out, clearProps: 'transform' }, 0.3);
-    if (fill) telling.fromTo(fill, { scaleX: 0 }, { scaleX: 1, transformOrigin: '100% 50%', duration: T.scene, ease: EASE.line }, 0.6);
     if (COARSE.matches) telling.call(() => panel.querySelector('.hero-focus__go')?.classList.add('is-lit')); // a finger never points: the light goes round the button once, last of all
     gsap.set(rest, { opacity: 0 });
     gsap.set(lines, { yPercent: 112 });
@@ -677,7 +673,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
       }
       const pts = shown();
       const rest = title ? features.filter((f) => pred(f.properties) && (f.properties.national || !f.geometry)).map((f) => ({ id: f.id, p: f.properties })) : [];
-      if (every) scene.home(); else if (pts.length) scene.fit(pts.flatMap(corners), { clear: tools().share, ...topOf() }); else if (home === 'country') scene.home(); else scene.country();
+      if (every) scene.home(); else if (pts.length) scene.fit(pts.flatMap(corners), { foot: tools().foot, ...topOf() }); else if (home === 'country') scene.home(); else scene.country();
       if (title && !pts.length) tell(rest.length ? list(title, rest) : `${back}<h2 class="hero-focus__title">${esc(title)}</h2><p class="hero-focus__meta">עדיין אין במפה פרויקטים בקבוצה הזו.</p>`, 0.6);
     },
     focusSlug(slug, opts = {}) {

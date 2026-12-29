@@ -6,7 +6,7 @@
  * hands the orange on, and it stays there. The drawing doesn't move.
  *
  * The control company: its chapter stays in the window for a screen or so of scroll, while the orange line goes down over
- * the country in dots and lights it (src/control/scan.js), and then the three roles are laid under it.
+ * the country in dots and lights it (src/control/scan.js).
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -36,11 +36,9 @@ const SCAN = [0.12, 0.8]; // the scan's share of the chapter's scroll, from its 
 export function initSquare(square, still) {
   const scan = initScan(square);
   if (still) { scan?.to(1); return; }
-  const roles = square.querySelector('.square-roles');
   const go = ({ progress }) => {
     const v = gsap.utils.clamp(0, 1, (progress - SCAN[0]) / (SCAN[1] - SCAN[0]));
     scan?.to(v);
-    roles?.classList.toggle('is-in', v > 0.55);
   };
   const run = ScrollTrigger.create({ trigger: square, start: 'top 50%', end: 'bottom bottom', onUpdate: go, onRefresh: go });
   // The keyboard goes to the chapter's link: its moment comes with it.
