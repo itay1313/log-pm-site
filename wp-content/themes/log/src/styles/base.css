@@ -18,6 +18,7 @@
   --page: 100vw;                                                 /* the page's real width. header.php sets it, without the scrollbar, which vw counts; nothing else is measured in 100vw (lint.mjs) */
   /* What crosses a line shares its middle: header.php sets these with the line's own parity in the screen's pixels, so a dot
      or a tick is never half a pixel to one side of its line. Place it at (line - itself) / 2 from the line's edge. */
+  --dot-x: 22px;                                                 /* the page's one dot, where its lines cross: a sixtieth of the page's width */
   --dot-s: 8px; --dot-l: 14px; --tick: 14px; --tick-s: 12px;     /* on a row's hair; the milestone reached; through an axis; through a small line */
   --gutter: clamp(20px, 5vw, 88px);
   --container: 1600px;
@@ -83,12 +84,8 @@ body:has(.cookie-banner:not([hidden])) { --foot-clear: min(17.5rem, 45vh); }
 h1, h2, h3, h4 { font-family: var(--font-display); line-height: var(--lh-heading); margin: 0 0 .5em; letter-spacing: var(--track-heading); text-wrap: balance; }
 /* Headlines are Rubik Black, short, closed by a period (log_title()). Big figures stay light: --font-figure. */
 h1, h2 { font-family: var(--font-headline); font-weight: var(--fw-headline); letter-spacing: var(--track-headline); }
-/* The last word holds its period (no period alone on a line). The orange one is the page's junction: one per page,
-   and the headline's rise ends with it landing (motion.js). */
-.title-end, .tied { white-space: nowrap; }
-/* Round, like the book's: Rubik's period is a soft square. The period stays in the text, inside a small round box
-   that sits on the baseline (overflow: hidden puts an inline-block's baseline at its foot). */
-.period--dot { display: inline-block; width: .2em; height: .2em; margin-inline-start: .05em; overflow: hidden; border-radius: 50%; background: var(--works); color: transparent; line-height: 0; vertical-align: baseline; }
+/* A dash stays with the word before it (log_name()). */
+.tied { white-space: nowrap; }
 h1 { font-size: var(--fs-h1); line-height: var(--lh-display); }
 h2 { font-size: var(--fs-h2); line-height: var(--lh-display); }
 h3 { font-size: var(--fs-title); font-weight: var(--fw-medium); letter-spacing: var(--track-title); line-height: var(--lh-title); }
@@ -112,19 +109,6 @@ dd, .num, [data-count], .tnum { font-variant-numeric: tabular-nums; }
 /* ------------------------------------------------------------------ controls */
 
 /* Buttons are clear glass with a line around it, on every ground (buttons.css, which the brand book shares). */
-
-/*
- * The route number: a page's number in the header order, set at the start of its heading and its menu row the way
- * the brand book numbers a chapter ("07 · הקו הדק"): an orange figure, no plate around it. Deep orange on paper,
- * where bright orange can't be read; a night world swaps it back to --works.
- */
-.shield {
-  display: inline-block; vertical-align: top; margin: .3em 0 0; margin-inline-end: .55em;
-  font: var(--fw-medium) var(--fs-small)/1 var(--font-display); letter-spacing: 0; font-variant-numeric: tabular-nums;
-  color: var(--works-deep);
-}
-/* Title bands, the menu and the home map are navy without being night worlds: they take the bright orange. */
-:is(.hero, .page-header, .about-hero, .careers-hero, .gantry) .shield { color: var(--works); }
 
 .icon { display: inline-block; width: 12px; height: 12px; background: currentColor; vertical-align: middle; }
 .icon--close { -webkit-mask: var(--icon-close) center / contain no-repeat; mask: var(--icon-close) center / contain no-repeat; }
@@ -242,10 +226,9 @@ html:dir(ltr) .field::after { transform-origin: 0 50%; }
 .check > span:not(.field__hint) { flex: 1; min-width: 0; }
 .check .field__hint { display: block; width: 100%; }
 .hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
-/* What closes the form stands on one line: the consent where reading starts, the button where it ends. */
-.form__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
-.form__foot .check { flex: 1 1 20rem; margin: 0; }
-.form__foot .btn { flex: none; }
+/* What closes the form: the consent, and under it the button, where every button stands. */
+.form__foot { display: grid; justify-items: start; gap: 1.5rem; }
+.form__foot .check { margin: 0; }
 .form__error { color: var(--danger); margin: .75rem 0; }
 .form__success { font: var(--type-title); padding: 1.25rem 0; border-top: var(--line-w) solid var(--rule); }
 .form__context { color: var(--slate); margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: var(--rule-w) solid var(--rule); }
@@ -264,6 +247,5 @@ html:dir(ltr) .field::after { transform-origin: 0 50%; }
 .search-form input:focus { outline: none; } /* the caret and the glass's own rim say it */
 .search-form input::placeholder { color: inherit; opacity: .72; }
 .search-form input::-webkit-search-cancel-button { display: none; }
-.search-form .btn { flex: none; min-height: 44px; padding: 0 1.4em; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 .filters select, .filters__search input { border-radius: var(--r-control); padding-inline: 1.35em; }

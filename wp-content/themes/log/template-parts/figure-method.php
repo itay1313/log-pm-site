@@ -2,7 +2,7 @@
 /**
  * One step of the control company's method, drawn with the same twenty-eight dots every time: records as they come in,
  * the same records in order, what they show once they are counted, and the finding that goes back. The dot that is stuck
- * is one of them all along; it turns orange when it is found, and leads the last line.
+ * is one of them all along; it turns orange when it is found, the one orange dot in the row, and leads the last line.
  * Each dot keeps its place in the list, so src/control/method.js can bring it from the step before to this one.
  * A drawing, not data. $args['step']: 0 to 3.
  */
@@ -46,5 +46,5 @@ if ( $step > 1 ) {
 }
 ?>
 <svg class="method__figure" viewBox="0 0 <?php echo (int) $w; ?> <?php echo (int) $h; ?>" aria-hidden="true" focusable="false" data-method-figure>
-	<?php foreach ( $dots as $i => [ $x, $y, $r, $a ] ) : ?><circle<?php echo $step > 1 && $i === $found ? ' class="is-found"' : ''; ?> cx="<?php echo round( $x, 1 ); ?>" cy="<?php echo round( $y, 1 ); ?>" r="<?php echo round( $r, 1 ); ?>" opacity="<?php echo round( $a, 2 ); ?>"/><?php endforeach; ?>
+	<?php foreach ( $dots as $i => [ $x, $y, $r, $a ] ) : ?><circle<?php echo 2 === $step && $i === $found ? ' class="is-found"' : ''; ?> cx="<?php echo round( $x, 1 ); ?>" cy="<?php echo round( $y, 1 ); ?>" r="<?php echo round( $r, 1 ); ?>" opacity="<?php echo round( $a, 2 ); ?>"/><?php endforeach; ?>
 </svg>

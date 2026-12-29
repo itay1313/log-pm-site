@@ -2,7 +2,7 @@
 /**
  * Project page (spec v6 §10). One template; blocks without content don't render, headings included.
  * Who gets here is decided in log-core (projects.php): every public project. A project without a story yet
- * still reads as a page: the hero, its numbers, the plan lit on its city, and the details. The page is night, like the list it
+ * still reads as a page: the hero, the plan lit on its city, and the details. The page is night, like the list it
  * comes from (LOG, 24.12.2026).
  */
 get_header();
@@ -15,17 +15,15 @@ while ( have_posts() ) : the_post();
 		'ההתקדמות והתוצאות'             => log_field( 'solution', $pid ),
 		'השלב הבא'                      => $stage['completed'] ? null : log_field( 'next_step', $pid ),
 	];
-	$years   = log_project_years( $pid );
-	$numbers = array_filter( [
-		'יחידות דיור'  => log_field( 'units', $pid ),
-		'מ"ר'          => log_field( 'sqm_employment', $pid ),
-		'דונם'         => log_field( 'dunam', $pid ),
-		'שנים בתהליך'  => $years,
-	] );
 	$auth  = log_first_term( $pid, 'log_authority' );
 	$city  = log_field( 'is_national', $pid ) ? 'פריסה ארצית' : log_field( 'city', $pid );
-	// The numbers row above already says how much; the details say who, where and which plan, each once.
+	// One list says it all, each thing once: how much, who, where and which plan.
+	$much = static fn( string $key, string $unit = '' ) => ( $n = (float) log_field( $key, $pid ) ) ? number_format_i18n( $n ) . $unit : null;
 	$facts = array_filter( [
+		'יחידות דיור' => $much( 'units' ),
+		'שטח'         => $much( 'dunam', ' דונם' ),
+		'תעסוקה ומסחר' => $much( 'sqm_employment', ' מ"ר' ),
+		'שנים בתהליך' => log_project_years( $pid ),
 		'לקוח'        => ( $c = log_field( 'client', $pid ) ) ? get_the_title( $c ) : null,
 		'רשות'        => $auth?->name,
 		'מיקום'       => $city === $auth?->name ? null : $city,
@@ -36,8 +34,8 @@ while ( have_posts() ) : the_post();
 		<?php
 		get_template_part( 'template-parts/opener', null, [
 			'class'  => 'opener--tall project__hero',
-			'n'      => '', // a place stands behind the sheet here: nothing is drawn over it
-			'title'  => log_name( get_the_title() ),
+			'title'  => get_the_title(),
+			'name'   => true,
 			'media'  => static function () use ( $pid ) {
 				if ( $video = log_field( 'video', $pid ) ) : ?>
 					<video class="project__media" src="<?php echo esc_url( $video['url'] ); ?>" muted loop playsinline preload="metadata" poster="<?php echo esc_url( get_the_post_thumbnail_url( $pid, 'log-wide' ) ); ?>" aria-hidden="true"></video>
@@ -51,26 +49,12 @@ while ( have_posts() ) : the_post();
 			'kicker' => static function () {
 				?><a class="back-link" href="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>" data-back data-back-home="חזרה למפה">חזרה לפרויקטים</a><?php
 			},
-			'body'   => static function () use ( $pid ) {
-				printf( '<p class="project__meta">%s</p>', log_project_meta_line( $pid ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_project_meta_line()
+			'body'   => static function () use ( $pid, $stage ) {
+				printf( '<p class="project__meta">%s</p><p class="opener__meta">%s</p>', log_project_meta_line( $pid ), esc_html( $stage['name'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_project_meta_line()
 				echo log_field( 'video', $pid ) ? '' : log_standin_note( [ $pid ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_standin_note()
-			},
-			// Where the project stands is what this page counts: the four stages, filled as far as it has come.
-			'side'   => static function () use ( $stage ) {
-				echo log_stage_row( $stage, 'project__stage' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_stage_row()
 			},
 		] );
 		?>
-
-		<?php if ( $numbers ) : ?>
-			<div class="container">
-				<dl class="project__numbers">
-					<?php foreach ( $numbers as $label => $n ) : ?>
-						<div><dt><?php echo esc_html( $label ); ?></dt><dd><?php echo log_number( $n ); ?></dd></div>
-					<?php endforeach; ?>
-				</dl>
-			</div>
-		<?php endif; ?>
 
 		<?php
 		// The plan on its city, lit the way the big map lights it (src/hero/project-map.js). Edge to edge, with no frame: the
@@ -118,8 +102,7 @@ while ( have_posts() ) : the_post();
 					<section class="milestones">
 						<h2>אבני דרך</h2>
 						<?php
-						// Where the project is: the last milestone that has happened. The book's axis (chapter 12): one tick per
-						// milestone, the dot only there, and the line dashed on to what is still a plan.
+						// Where the project is: the last milestone that has happened.
 						$now = -1;
 						foreach ( $ms as $i => $m ) {
 							if ( empty( $m['pending'] ) ) {
@@ -162,7 +145,6 @@ while ( have_posts() ) : the_post();
 					<h3>שותפים</h3>
 					<ul class="partners"><?php foreach ( $partners as $p ) : ?><li><?php echo esc_html( $p['name'] ); ?><?php if ( $p['role'] ) : ?> <span>· <?php echo esc_html( $p['role'] ); ?></span><?php endif; ?></li><?php endforeach; ?></ul>
 				<?php endif; ?>
-				<button type="button" class="btn btn--ghost" data-copy-link>העתקת קישור לפרויקט</button>
 			</aside>
 		</div>
 
@@ -186,17 +168,10 @@ while ( have_posts() ) : the_post();
 					<div class="grid grid--projects">
 						<?php while ( $related->have_posts() ) : $related->the_post(); get_template_part( 'template-parts/card-project' ); endwhile; wp_reset_postdata(); ?>
 					</div>
-					<a class="btn" href="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>">לכל הפרויקטים</a>
+					<a class="btn btn--primary" href="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>">לכל הפרויקטים</a>
 				</div>
 			</section>
 		<?php endif; ?>
-
-		<section class="section section--cta">
-			<div class="container">
-				<h2 class="section__title"><?php echo log_title( 'רוצים פרויקט דומה?' ); ?></h2>
-				<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/contact/?topic=business&project=' . get_post_field( 'post_name', $pid ) ) ); ?>">בואו נדבר</a>
-			</div>
-		</section>
 	</article>
 	<?php
 endwhile;

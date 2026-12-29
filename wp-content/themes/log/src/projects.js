@@ -84,11 +84,13 @@ export function initProjects() {
       const n = {};
       for (const el of cards) if (match(state, el.dataset, k)) n[el.dataset[k]] = (n[el.dataset[k]] || 0) + 1;
       setOptionCounts(sel, n);
-      sel.classList.toggle('is-set', !!sel.value);
+      sel.parentElement.classList.toggle('is-set', !!sel.value);
+      sel.previousElementSibling.textContent = sel.value ? sel.selectedOptions[0].textContent : '';
     }
     const on = isOn(state), picked = FILTERS.filter((k) => state[k]).length;
     page.classList.toggle('is-filtered', on); // the featured projects stand only over the whole list
-    count.textContent = on ? (!shown ? 'לא נמצאו פרויקטים' : shown === 1 ? 'פרויקט אחד' : `${shown.toLocaleString('he-IL')} פרויקטים`) : '';
+    const said = Object.values(selects).filter((sel) => sel.value).map((sel) => sel.selectedOptions[0].textContent); // the words in the row stay as they are, so what was chosen is said here
+    count.textContent = on ? [...said, !shown ? 'לא נמצאו פרויקטים' : shown === 1 ? 'פרויקט אחד' : `${shown.toLocaleString('he-IL')} פרויקטים`].join(', ') : '';
     clear.hidden = !on;
     openBtn.dataset.count = picked || '';
     empty.hidden = shown > 0;
@@ -168,7 +170,7 @@ export function initProjects() {
       if (open && map) { map.close({ fly: false }); }
       open = null;
       setView(next);
-      const to = next === 'map' ? 0 : Math.max(0, dock.offsetTop - parseFloat(getComputedStyle(dock).top) + 1);
+      const to = next === 'map' ? 0 : Math.max(0, rest() + 1);
       if (window.LOGlenis) window.LOGlenis.scrollTo(to, { immediate: true, force: true }); else scrollTo(0, to);
       writeUrl({ push: true });
       if (still) return;
@@ -204,6 +206,13 @@ export function initProjects() {
     if (s.view !== view || (s.view === 'map' && !loading)) setView(s.view);
   }
   function changed() { limit = PAGE; const n = apply(); writeUrl({ push: true }); return n; }
+
+  // Once the row has reached the header it stands on the page's own night, so the cards leave under one edge.
+  let at = 0;
+  const rest = () => (at = page.querySelector('.opener').getBoundingClientRect().bottom + scrollY - dock.offsetHeight - parseFloat(getComputedStyle(dock).top));
+  const stick = () => dock.classList.toggle('is-stuck', view === 'grid' && scrollY > at);
+  addEventListener('scroll', stick, { passive: true });
+  new ResizeObserver(() => { rest(); stick(); }).observe(page);
 
   let typing = 0;
   search.addEventListener('input', () => {

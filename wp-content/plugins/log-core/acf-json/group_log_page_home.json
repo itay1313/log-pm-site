@@ -10,11 +10,8 @@
     { "key": "field_lh_tab_who", "label": "מי אנחנו", "name": "", "type": "tab" },
     { "key": "field_lh_who_title", "label": "כותרת", "name": "who_title", "type": "text", "default_value": "מתכננים. מחברים. מובילים." },
     { "key": "field_lh_who_text", "label": "שלוש פסקאות", "name": "who_text", "type": "textarea", "rows": 8, "instructions": "שורה ריקה בין פסקה לפסקה.", "default_value": "לוג מנהלת ומקדמת תהליכי תכנון עירוני בכל קנה מידה, מהמתחם ועד תכניות ארציות.\n\nאנחנו עובדים עם רשויות, משרדי ממשלה ויזמים, ומחברים בין התכנון, מוסדות התכנון והשטח.\n\nלצד ניהול הפרויקטים, לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית." },
-    { "key": "field_lh_who_l1", "label": "קישור ראשון", "name": "who_link_expertise", "type": "text", "wrapper": { "width": "33" }, "instructions": "מוביל אל המומחיות, בעמוד אודות.", "default_value": "המומחיות שלנו" },
-    { "key": "field_lh_who_l2", "label": "קישור שני", "name": "who_link_about", "type": "text", "wrapper": { "width": "33" }, "instructions": "מוביל לעמוד אודות.", "default_value": "אודות" },
-    { "key": "field_lh_who_l3", "label": "קישור שלישי", "name": "who_link_projects", "type": "text", "wrapper": { "width": "34" }, "instructions": "מוביל אל הפרויקטים.", "default_value": "הפרויקטים" },
+    { "key": "field_lh_who_l2", "label": "קישור", "name": "who_link_about", "type": "text", "wrapper": { "width": "33" }, "instructions": "מוביל לעמוד אודות.", "default_value": "אודות" },
     { "key": "field_lh_fig_projects", "label": "מתחת למספר הפרויקטים", "name": "figure_projects", "type": "text", "wrapper": { "width": "50" }, "instructions": "המספר נספר לבד מהפרויקטים המאושרים.", "default_value": "פרויקטים" },
-    { "key": "field_lh_fig_units", "label": "מתחת למספר יחידות הדיור", "name": "figure_units", "type": "text", "wrapper": { "width": "50" }, "instructions": "המספר מסתכם לבד מהפרויקטים המאושרים.", "default_value": "יחידות דיור" },
 
     { "key": "field_lh_tab_domains", "label": "תחומי פעילות", "name": "", "type": "tab" },
     { "key": "field_lh_domains_title", "label": "כותרת", "name": "domains_title", "type": "text", "instructions": "הכרטיסים עצמם מגיעים מ\"פרויקטים ← תחומי פעילות\": שם, משפט וסדר. תחום בלי פרויקטים מפורסמים לא מוצג.", "default_value": "תחומי פעילות" },

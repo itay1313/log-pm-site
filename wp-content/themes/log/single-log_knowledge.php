@@ -24,7 +24,7 @@ while ( have_posts() ) : the_post();
 				<?php if ( has_post_thumbnail() ) : ?><figure class="knowledge-item__media"><?php the_post_thumbnail( 'log-wide' ); ?></figure><?php endif; ?>
 				<div class="prose"><?php the_content(); ?></div>
 			</div>
-			<aside class="article__side" aria-label="להורדה ולשיתוף">
+			<aside class="article__side" aria-label="להורדה">
 				<?php if ( $files = log_field( 'files', $kid ) ) : ?>
 					<h2 class="article__side-title">להורדה</h2>
 					<ul class="downloads">
@@ -33,10 +33,7 @@ while ( have_posts() ) : the_post();
 						<?php endforeach; ?>
 					</ul>
 				<?php endif; ?>
-				<div class="article__actions">
-					<?php if ( $external ) : ?><a class="btn" href="<?php echo esc_url( $external ); ?>" target="_blank" rel="noopener">לכתבה המקורית</a><?php endif; ?>
-					<button type="button" class="btn btn--ghost" data-copy-link>העתקת קישור</button>
-				</div>
+				<?php if ( $external ) : ?><a class="btn btn--primary" href="<?php echo esc_url( $external ); ?>" target="_blank" rel="noopener">לכתבה המקורית</a><?php endif; ?>
 			</aside>
 		</div>
 

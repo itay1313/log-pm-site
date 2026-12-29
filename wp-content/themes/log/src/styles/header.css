@@ -4,7 +4,8 @@
   position: fixed; inset-inline: 0; top: 0; z-index: 60; color: var(--legend);
   transition: background-color var(--t-touch) var(--ease-out), box-shadow var(--t-touch) var(--ease-out);
 }
-.site-header.is-solid { background-color: var(--plate); box-shadow: 0 var(--rule-w) 0 var(--hair); }
+/* A hundredth short of opaque: under a header that is wholly opaque Chromium leaves out a strip of the live map, as high as the header, at the window's foot. */
+.site-header.is-solid { background-color: color-mix(in srgb, var(--plate) 99%, transparent); }
 body.admin-bar .site-header { top: var(--wp-admin--admin-bar--height, 0px); }
 /* On a phone (600px and under) WordPress lets its bar scroll away with the page. The header is fixed under it, so it
    would hang 46px down with the page showing above it: the bar holds its place there too, as at every other width. */
@@ -51,14 +52,13 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
 .twin-nav:not(:has(.twin-nav__item:is(:hover, :focus-visible))) .is-active .twin-nav__half path, .twin-nav .twin-nav__item:is(:hover, :focus-visible) .twin-nav__half path { stroke: var(--works); }
 .twin-nav__name { font: var(--fw-medium) var(--fs-base)/1.2 var(--font-display); color: var(--legend); }
 
-/* Phones: menu and logo on top; the two worlds ride the bottom edge of the screen. */
+/* Phones: menu and logo on top, side by side as on every width; the two worlds ride the bottom edge of the screen. */
 @media (max-width: 900px) {
   :root { --header-h: 68px; }
   .site-header__logo .logo { --logo-w: 5.25rem; }
-  .site-header__inner, .gantry__top { justify-content: space-between; } /* the menu under the thumb's side, the logo across from it */
   .twin-nav {
     position: fixed; z-index: 55; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
-    background: var(--plate); box-shadow: 0 calc(-1 * var(--rule-w)) 0 var(--plate-line); padding-bottom: env(safe-area-inset-bottom);
+    /* no line over it: the page has its one */ background: var(--plate); padding-bottom: env(safe-area-inset-bottom);
     transition: translate var(--t-land) var(--ease-out);
   }
   .twin-nav .twin-nav__item { gap: .25rem; padding: .5rem var(--gutter); min-height: 58px; }
@@ -73,7 +73,7 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
 
 /*
  * The names stand in a column on the start side, the drawing beside them. There is one line on the sheet: the name you
- * point at stands on it, it turns orange where the words end, and it stops at the one orange dot, inside the drawing.
+ * point at stands on it, and it stops at the one orange dot, inside the drawing.
  * Line, dot and drawing are one canvas behind the words (src/menu.js); without it the menu is the names. Two sizes only,
  * the headline and the text. The top bar has the header's own measures, so nothing jumps when the menu opens.
  */
@@ -95,30 +95,25 @@ body.admin-bar .gantry__sheet { padding-top: var(--wp-admin--admin-bar--height, 
 .gantry__stage { grid-column: 2; grid-row: 1 / -1; margin-block: var(--screen-pad); }
 
 .gantry__nav { grid-column: 1; grid-row: 2; align-self: center; padding-block: 1rem; }
-.dest__row { display: grid; grid-template-columns: max-content max-content; align-content: end; align-items: baseline; column-gap: clamp(1rem, 2vw, 2rem); min-height: var(--pitch); padding-bottom: .7rem; color: var(--legend); text-decoration: none; }
+.dest__row { display: grid; align-content: end; justify-content: start; min-height: var(--pitch); padding-bottom: .7rem; color: var(--legend); text-decoration: none; }
 .dest__name { overflow: hidden; padding-top: .1em; font: var(--fw-headline) var(--fs-headline)/1 var(--font-headline); letter-spacing: var(--track-headline); white-space: nowrap; }
 .dest__name > span { display: inline-block; }
-/* What lies down the road stands on the same line, beside its name. It shows with the line; where you are always shows. */
-.dest__dist { font: var(--type-legend); color: var(--legend); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity var(--t-touch) var(--ease-out); }
-.dest__row:is(.is-on, [aria-current]) .dest__dist { opacity: 1; }
 .dest__name { transition: color var(--t-touch) var(--ease-out); }
 .dest:has(.is-on) .dest__row:not(.is-on) .dest__name { color: color-mix(in srgb, var(--night-muted) 66%, var(--night)); }
-.dest__row:not(.is-on) .dest__dist { color: var(--legend-muted); }
 .dest__row:focus-visible { outline-offset: 4px; }
 
-/* The foot: the search in its drop of glass, and beside it, on the same middle line, how to reach LOG. */
+/* The foot: the search, and beside it, on the same middle line, how to reach LOG. */
 .gantry__foot { grid-column: 1; grid-row: 3; display: flex; align-items: center; gap: clamp(1.75rem, 3.2vw, 3.25rem); padding-bottom: var(--screen-pad); font: var(--type-legend); }
 .gantry__foot .search-form { flex: 0 1 25rem; min-width: 17rem; -webkit-backdrop-filter: none; backdrop-filter: none; } /* the field of dots moves behind it */
 .gantry__reach { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(1.5rem, 2.6vw, 2.5rem); }
 .gantry__reach a { display: inline-flex; align-items: center; min-height: 44px; color: var(--legend); text-decoration: none; white-space: nowrap; transition: color var(--t-touch); }
-.gantry__reach a:is(:hover, :focus-visible) { color: var(--works); }
+.gantry__reach a:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
 
 /* A phone: the names keep the start side and the drawing stands beside them, in what the longest name leaves. */
 @media (max-width: 1040px) {
   .gantry__sheet { --beside: 0; --pitch: clamp(3.5rem, 10.4svh, 5.75rem); grid-template-columns: minmax(0, 1fr); }
   .gantry__stage { grid-column: 1; grid-row: 2; margin-block: 1rem; pointer-events: none; }
   .gantry__nav { position: relative; }
-  .dest__dist { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .gantry__foot { flex-direction: column; align-items: stretch; gap: .75rem; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
   .gantry__foot .search-form { flex: none; min-width: 0; max-width: none; }
   .gantry__reach { justify-content: space-between; }

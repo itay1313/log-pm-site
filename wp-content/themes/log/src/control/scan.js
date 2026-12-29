@@ -1,21 +1,22 @@
 /**
  * The home page's chapter on the control company opens on the same drawing as the company's own page (control.js): the
- * country in dots, still dim, and the orange line that goes down over it and lights it. Here it does that one thing. The
- * line then runs back into its dot, and the dot comes down on the roles' axis and goes along it to the first role, where the
- * axis starts.
+ * country in dots, still dim, and the line that goes down over it and lights it. Here it does that one thing, and
+ * the line then runs back into its dot, which goes up to stand in the country, where LOG's offices are: the one orange dot.
  *
  * areas.js leads it with the scroll; where nothing moves (main.js) it stands lit. It is a drawing and not data, so it
  * is hidden from screen readers, and it takes only the room the chapter's words leave it.
  */
 import { gsap } from 'gsap';
 import { country, lamp } from './country.js';
-import { color } from '../tokens/tokens.js';
+import { toLocal } from '../hero/geo.js';
+import { alpha, color } from '../tokens/tokens.js';
 import { EASE, T } from '../motion-values.js';
 import { lineW } from '../lines/weight.js';
 
 const ROWS = 54; // as on the control company's page
 const LEAST = 130; // px: a country smaller than this is a stain, so it isn't drawn
 const REST = 0.34; // how much of its light a dot gives up once the scan has gone by: the title stays the brightest thing
+const TLV = [34.78, 32.07]; // Tel Aviv
 const AIR = 18; // px between the drawing and the words beside it
 
 const { clamp, interpolate: lerp } = gsap.utils;
@@ -32,13 +33,13 @@ export function initScan(square) {
   const body = square.querySelector('.square-world__body');
   const title = square.querySelector('.section__title');
   const say = square.querySelector('.square-world__say');
-  const number = square.querySelector('.chapter-n');
-  const roles = [...square.querySelectorAll('.square-roles > li')];
-  const { dots, cols } = country(ROWS);
+  const { dots, cols, box: [boxX, boxY], cell } = country(ROWS);
+  const [ex, ny] = toLocal(...TLV);
+  const home = dots.reduce((a, d) => (near(d) < near(a) ? d : a), dots[0]);
+  function near(d) { return Math.hypot(d.c - (ex - boxX) / cell, d.r - (ny - boxY) / cell); }
   canvas.closest('.square-world').classList.add('has-land');
 
   let g = null, v = 0;
-  const S = { gone: 0 }; // the circle takes the dot that landed on it
 
   /** Where the words leave room: the largest country that stands clear of all of them. */
   function measure() {
@@ -64,7 +65,7 @@ export function initScan(square) {
     };
     const place = box(body.getBoundingClientRect());
     const h = reach(title), s = box(say.getBoundingClientRect());
-    const n = box((number?.offsetHeight ? number : title).getBoundingClientRect());
+    const n = box(title.getBoundingClientRect());
 
     // Over the words, beside the title, or beside all of the lead: whichever lets it stand tallest.
     const free = [[n.top - AIR, at.width], [s.top - AIR, h], [s.bottom, Math.min(h, s.left)]];
@@ -73,18 +74,12 @@ export function initScan(square) {
       const k = Math.min(end / ROWS, (side - AIR - place.left) / cols);
       if (k > step) { step = k; foot = end; }
     }
-    const row = roles.length > 1 && roles[0].offsetTop === roles[roles.length - 1].offsetTop;
-    const last = row ? box(roles[roles.length - 1].getBoundingClientRect()) : null;
-    const first = row ? box(roles[0].getBoundingClientRect()) : null;
-    const css = row ? getComputedStyle(roles[0], '::before') : null; // the first step's dot, which this one becomes
     const w = cols * step;
-    // On a wide window it stands over the last role, in the middle of its column.
-    const x = last ? clamp(place.left, h - AIR - w, last.left + (last.width - w) / 2) : Math.max(place.left, Math.min(place.left + 12, h - AIR - w)); // a little in
+    // On a wide window it stands over the end third, in the middle of it.
+    const third = place.width / 3, x = step && innerWidth > 900 ? clamp(place.left, h - AIR - w, place.left + (third - w) / 2) : Math.max(place.left, Math.min(place.left + 12, h - AIR - w)); // a little in
     g = {
-      w: at.width, h: at.height, s: step, x, y: foot - ROWS * step, r: clamp(1, 5, step * 0.28), dot: Math.max(5, step * 0.38),
+      w: at.width, h: at.height, s: step, x, y: foot - ROWS * step, r: clamp(1, 5, step * 0.28), dot: parseFloat(getComputedStyle(square).getPropertyValue('--dot-x')) / 2 || 11,
       end: x + w + AIR / 2,
-      land: first ? first.top + parseFloat(css.top) + parseFloat(css.height) / 2 : 0, // on the axis,
-      home: first ? first.right - parseFloat(css.width) / 2 : 0, // and where it starts
       shown: step * ROWS >= LEAST,
     };
   }
@@ -93,7 +88,7 @@ export function initScan(square) {
     const { s, x: x0, y: y0, r } = g;
     ctx.clearRect(0, 0, g.w, g.h);
     if (!g.shown) return;
-    const come = ease(span(0, 0.16, v)), down = span(0.08, 0.8, v), back = ease(span(0.72, 0.86, v)), drop = ease(span(0.76, 0.88, v)), along = g.land ? ease(span(0.86, 1, v)) : 0;
+    const come = ease(span(0, 0.16, v)), down = span(0.08, 0.8, v), back = ease(span(0.72, 0.86, v)), drop = ease(span(0.76, 0.88, v)), rise = ease(span(0.84, 1, v));
     const south = y0 + (ROWS + 1) * s, scanY = lerp(y0 - s, south, down);
     ctx.fillStyle = color.nightInk;
     for (const d of dots) {
@@ -102,17 +97,15 @@ export function initScan(square) {
     }
     ctx.globalAlpha = 1;
     // The line comes in from the window's edge to its dot, and at the end runs back into it.
-    const y = g.land ? lerp(scanY, g.land, drop) : scanY, left = g.end * come * (1 - back);
-    if (left > 1) { ctx.strokeStyle = color.works; ctx.lineWidth = weight; ctx.beginPath(); ctx.moveTo(g.end * come, y); ctx.lineTo(g.end * back, y); ctx.stroke(); }
-    const size = g.dot * span(0, 0.06, v) * (1 - S.gone);
-    if (size > 0.1) { ctx.fillStyle = color.works; ctx.beginPath(); ctx.arc(lerp(g.end * come, g.home, along), y, size, 0, Math.PI * 2); ctx.fill(); }
+    const y = scanY, left = g.end * come * (1 - back);
+    if (left > 1) { ctx.strokeStyle = alpha(color.nightInk, 0.38); ctx.lineWidth = weight; ctx.beginPath(); ctx.moveTo(g.end * come, y); ctx.lineTo(g.end * back, y); ctx.stroke(); }
+    const size = g.dot * span(0, 0.06, v);
+    if (size > 0.1) { ctx.fillStyle = color.works; ctx.beginPath(); ctx.arc(lerp(g.end * come, x0 + home.c * s, rise), lerp(y, y0 + home.r * s, rise), size, 0, Math.PI * 2); ctx.fill(); }
   }
 
   const to = (next) => {
     if (next === v) return;
-    if ((next >= 1) !== (v >= 1)) gsap.to(S, { gone: +(next >= 1), duration: T.land, ease: EASE.travel, overwrite: true, onUpdate: draw });
     v = next;
-    square.classList.toggle('is-landed', v >= 1); // the page's own dot takes over (areas.css)
     draw();
   };
   const again = () => { measure(); draw(); };

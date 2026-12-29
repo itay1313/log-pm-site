@@ -15,22 +15,15 @@
 .section > .container > .btn, .section > .container > a.btn { justify-self: start; margin-top: 1.75rem; }
 
 /*
- * Below the opener an inner page is a run of sections, each a sheet of the brand book: one thin line from edge to edge of
- * the window, the title at the start edge, the sentence that belongs to it right under it, and the content under both, on
- * the same start edge and out to the other one. What stands in columns stands on the page's thirds. The air over the title
- * is the air under the content. With motion the line draws from the start side as the section comes into view (motion.js
- * sets .is-in).
+ * Below the opener an inner page is a run of sections with nothing between them but air (LOG, 29.12.2026): the title at the
+ * start edge, the sentence that belongs to it right under it, and the content under both, on the same start edge and out to
+ * the other one. What stands in columns stands on the page's thirds. The air over the title is the air under the content.
  */
 body:not(.home) .section { padding-block: 0; }
-body:not(.home) .section > .container { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--col-g); padding-block: var(--gap-page); }
+body:not(.home) .section > .container { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--col-g); padding-block: calc(var(--gap-section) / 2); }
 body:not(.home) .section > .container > * { grid-column: 1 / -1; }
-body:not(.home) .section > .container::before { content: ''; position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--rule); transform-origin: 100% 50%; }
-body.is-control .section > .container::before { background: var(--hair-strong); } /* the structural line on night */
-body:not(.home) :is(.opener, .opener-hang) + .section > .container::before { content: none; } /* the opener's own edge is the line */
-@media (prefers-reduced-motion: no-preference) {
-  html.js-motion body:not(.home) .section > .container::before { transform: scaleX(0); transition: transform var(--t-scene) var(--ease-in-out); }
-  html.js-motion body:not(.home) .section.is-in > .container::before { transform: none; }
-}
+body:not(.home) :is(.section:first-child, .opener + .section) > .container { padding-top: var(--gap-page); }
+body:not(.home) .section:last-of-type > .container { padding-bottom: var(--gap-section); }
 body:not(.home) .opener-hang:has(.opener-hang__media > *) + .section > .container { padding-top: 0; } /* the picture's own gap */
 .opener + .container > .filters:first-child, .opener + .filters { padding-top: var(--gap-page); }
 body:not(.home) .section__title { max-width: 20ch; margin-bottom: .4em; }
@@ -66,90 +59,24 @@ body.is-control {
 
 .cta-row { display: flex; flex-wrap: wrap; gap: .75rem; }
 
-/* ------------------------------------------------------------------ the stage row: four lane dashes, lit to "now" */
-
-.stage-row { display: grid; gap: .5rem; }
-/* The stage row speaks the line system: the stages behind the project are a solid orange line, the ones ahead are
-   dashed grey (they don't exist yet), and the four stages are marked by short ticks across the line. */
-.stage-row__track {
-  position: relative; display: block; height: var(--line-w); margin-block: 5px;
-  background: repeating-linear-gradient(to left, var(--rule) 0 var(--dash), transparent 0 calc(var(--dash) + var(--dash-gap)));
-}
-.stage-row__track i { display: none; }
-/* The marker starts at a dot, as every line that counts does. */
-.stage-row__track::before { content: ''; position: absolute; z-index: 2; inset-inline-start: 0; top: calc((var(--line-w) - var(--dot-s)) / 2); width: var(--dot-s); height: var(--dot-s); border-radius: 50%; background: var(--works); }
-.stage-row__track::after { /* a tick at the end of each stage; the dot is the start */
-  content: ''; position: absolute; inset: calc((var(--line-w) - var(--tick-s)) / 2) 0; pointer-events: none;
-  background: linear-gradient(to left, transparent calc(100% - var(--line-w)), var(--rule) 0) right / 25% 100% repeat-x;
-}
-/* The orange is whole over the stages behind the project. Over the stage it is in it fades, tick to tick, into the
-   dashes of what is still ahead (LOG, 24.12.2026: "the orange, let its end be a gradient too, where it meets the
-   dashes"). The dashes under it keep the last of the colour, so the orange turns into them and leaves no smear; it goes
-   through the logo's deep orange, because bright orange thinned over night is brown. */
-.stage-row__fill {
-  --to: to left; --passed: calc(100% - 100% / var(--now, 1)); --stage: calc(100% / var(--now, 1));
-  position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 0; width: calc(var(--now, 1) * 25%);
-}
-.stage-row__fill:dir(ltr) { --to: to right; }
-.stage-row__fill::before, .stage-row__fill::after { content: ''; position: absolute; inset: 0; }
-.stage-row__fill::before {
-  background: linear-gradient(var(--to), var(--works) calc(var(--passed) + var(--stage) * .08),
-    color-mix(in srgb, color-mix(in srgb, var(--works), var(--logo-orange-deep)) 80%, transparent) calc(var(--passed) + var(--stage) * .34),
-    color-mix(in srgb, var(--logo-orange-deep) 48%, transparent) calc(var(--passed) + var(--stage) * .6),
-    color-mix(in srgb, var(--logo-orange-deep) 16%, transparent) calc(var(--passed) + var(--stage) * .82), transparent);
-}
-.stage-row__fill::after {
-  background: repeating-linear-gradient(var(--to), color-mix(in srgb, var(--works) 60%, transparent) 0 var(--dash), transparent 0 calc(var(--dash) + var(--dash-gap)));
-  -webkit-mask: linear-gradient(var(--to), #000 calc(var(--passed) + var(--stage) * .5), transparent);
-  mask: linear-gradient(var(--to), #000 calc(var(--passed) + var(--stage) * .5), transparent);
-}
-/* A finished project's line is orange from end to end and reaches a dot of its own: it has arrived. Its word is in ink. */
-.stage-row--done .stage-row__fill { background: var(--works); }
-.stage-row--done .stage-row__track i:last-of-type { display: block; position: absolute; z-index: 2; inset-inline-end: 0; top: calc((var(--line-w) - var(--dot-s)) / 2); width: var(--dot-s); height: var(--dot-s); border-radius: 50%; background: var(--works); }
-.stage-row--done .stage-row__fill::before, .stage-row--done .stage-row__fill::after { content: none; }
-.stage-row__label { font: var(--type-label); color: var(--slate); }
-.stage-row--done .stage-row__track::after { clip-path: inset(0 0 0 var(--dot-s)); } /* its last tick is the dot */
-.stage-row--done .stage-row__label { color: var(--ink); }
-.opener .stage-row__track { --rule: color-mix(in srgb, var(--night-ink) 32%, transparent); }
-.opener .stage-row__label { color: var(--legend-muted); }
-.opener .stage-row--done .stage-row__label { color: var(--legend); }
+/* Where a project stands is said in a word (inc/helpers.php): quietly, and in ink once it is finished. */
+.stage-word { margin: 0; font: var(--type-label); color: var(--slate); }
+.stage-word--done { color: var(--ink); }
 
 /*
- * Numbered steps stand on an axis, as the brand book draws one (sheet 6): the line runs from edge to edge of the window, a
- * step's number stands over it, a tick goes through it, the words hang under it, and all three share one start edge. The
- * axis starts at the orange dot, on the first step. One step, one column: never two in one place (LOG, 27.12.2026).
+ * Steps stand on one line that starts at one dot, on the first of them; their names hang under it (LOG, 29.12.2026: no
+ * numbers, no ticks). One step, one column: never two in one place (LOG, 27.12.2026).
  */
-.stage { display: block; font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--slate); }
-:is(.process, .square-roles, .build-rail) { --axis: var(--rule); position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: clamp(1.25rem, 2.6vw, 2.5rem); margin: 0; }
-:is(.process, .square-roles, .build-rail)::before { content: ''; position: absolute; top: var(--axis-y); inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--axis); transform-origin: 100% 50%; }
-:is(.process, .square-roles, .build-rail) li { position: relative; }
-:is(.process, .square-roles, .build-rail) li::before { content: ''; position: absolute; top: calc(var(--axis-y) + (var(--line-w) - var(--tick)) / 2); inset-inline-start: 0; width: var(--line-w); height: var(--tick); background: var(--axis); }
-:is(.process, .square-roles, .build-rail) li:first-child::before { top: calc(var(--axis-y) + (var(--line-w) - var(--dot)) / 2); width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--works); }
-:is(.process, .square-roles) .stage { height: calc(var(--axis-y) + 1.6rem); }
-:is(.process, .square-roles) li:first-child .stage { color: var(--works-deep); }
-:is(.process, .square-roles) h3 { margin: 0 0 .5rem; font: var(--type-h4); letter-spacing: var(--track-heading); text-wrap: balance; }
-:is(.process, .square-roles) p { max-width: 30ch; margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--slate); }
-/* Where the axis has no room across, it stands up and the numbers go beside the names: a narrow window, and a column of a page. */
-@media (max-width: 900px) {
-  :is(.process, .square-roles) { grid-auto-flow: row; grid-auto-columns: auto; row-gap: 1.75rem; }
-  :is(.process, .square-roles)::before { top: .7rem; bottom: 0; inset-inline: calc((var(--dot) - var(--line-w)) / 2) auto; width: var(--line-w); height: auto; }
-  :is(.process, .square-roles) li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: baseline; padding-inline-start: 1.9rem; }
-  :is(.process, .square-roles) li::before { top: .82rem; inset-inline-start: calc((var(--dot) - var(--tick)) / 2); width: var(--tick); height: var(--line-w); }
-  :is(.process, .square-roles) li:first-child::before { top: calc(.82rem + (var(--line-w) - var(--dot)) / 2); inset-inline-start: 0; }
-  :is(.process, .square-roles) .stage { height: auto; }
-  :is(.process, .square-roles) h3 { margin: 0; }
-  :is(.process, .square-roles) p { grid-column: 2; margin-top: .25rem; }
-}
-.process--compact { grid-auto-flow: row; grid-auto-columns: auto; row-gap: 1.75rem; }
-.process--compact::before { top: .7rem; bottom: 0; inset-inline: calc((var(--dot) - var(--line-w)) / 2) auto; width: var(--line-w); height: auto; }
-.process--compact li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: baseline; padding-inline-start: 1.9rem; }
-.process--compact li::before { top: .82rem; inset-inline-start: calc((var(--dot) - var(--tick)) / 2); width: var(--tick); height: var(--line-w); }
-.process--compact li:first-child::before { top: calc(.82rem + (var(--line-w) - var(--dot)) / 2); inset-inline-start: 0; }
-.process--compact .stage { height: auto; }
-.process--compact h3 { margin: 0; }
-.process--compact p { grid-column: 2; margin-top: .25rem; }
-.process--compact { margin-top: 1.75rem; row-gap: 1.25rem; }
-.process--compact h3 { font: var(--type-name); }
+.process { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--col-g); margin: 0; padding-top: 3rem; }
+.process::before { content: ''; position: absolute; top: calc(var(--dot-x) / 2 - var(--line-w) / 2); inset-inline: 0 calc(50% - var(--page) / 2); height: var(--line-w); background: var(--rule); }
+.process::after { content: ''; position: absolute; top: 0; inset-inline-start: 0; width: var(--dot-x); height: var(--dot-x); border-radius: 50%; background: var(--works); }
+.process h3 { margin: 0 0 .5rem; font: var(--type-h4); letter-spacing: var(--track-heading); text-wrap: balance; }
+.process p { max-width: 30ch; margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--slate); }
+/* Where there is no room across they stand one under the other, in words alone. */
+@media (max-width: 1000px) { .process:not(.process--compact) { grid-auto-flow: row; row-gap: 1.75rem; } }
+.process--compact { grid-auto-flow: row; row-gap: 1.25rem; padding-top: .5rem; }
+.process--compact::before, .process--compact::after { content: none; }
+.process--compact h3 { margin: 0; font: var(--type-name); }
 .process--compact p { max-width: 52ch; }
 
 /* ------------------------------------------------------------------ home sections */
@@ -161,26 +88,13 @@ body.is-control {
 .sheet-cross { display: none; }
 .sheet-band { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(2.5rem, 8vw, 9rem); align-items: center; }
 /* The chapter's place in the drive, as the book writes it over a chapter: the number in orange, of how many. */
-.chapter-n { display: flex; margin: 0 0 .9rem; font: var(--fw-medium) var(--fs-small)/1 var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--slate); } /* read from the right, as the book's folio: this chapter first, then how many */
-.chapter-n b { font-weight: var(--fw-medium); color: var(--works-deep); } /* a night world swaps it to the bright orange */
 @media (max-width: 900px) { .sheet-band { grid-template-columns: 1fr; row-gap: 3rem; } }
 
-/*
- * Every row that leads somewhere answers a pointer the same way, here and in the menu (.dest__row): where other sites put an
- * arrow, the orange line starts at its dot on the start edge and stretches left into a gradient (LOG, 27.12.2026). It lies on
- * the hair under the row, and the words stand still.
- */
-:is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .results li, .national__list li:has(a), .knowledge-list li:has(a), .downloads li:has(a), .site-footer__board a) { position: relative; }
-:is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .results li, .national__list li:has(a), .knowledge-list li:has(a), .downloads li:has(a), .site-footer__board a)::before, :is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .results li, .national__list li:has(a), .knowledge-list li:has(a), .downloads li:has(a), .site-footer__board a)::after { content: ''; position: absolute; z-index: 1; inset-inline-start: 0; pointer-events: none; transition: transform var(--t-land) var(--ease-out); }
-:is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .results li, .national__list li:has(a), .knowledge-list li:has(a), .downloads li:has(a), .site-footer__board a)::before { bottom: calc(-1 * var(--line-w)); width: 100%; height: var(--line-w); background: var(--line-out); transform: scaleX(0); transform-origin: 100% 50%; }
-:is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .results li, .national__list li:has(a), .knowledge-list li:has(a), .downloads li:has(a), .site-footer__board a)::after { bottom: calc((var(--dot-s) + var(--line-w)) / -2); width: var(--dot-s); height: var(--dot-s); border-radius: 50%; background: var(--works); transform: scale(0); }
-:is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .results li, .national__list li:has(a), .knowledge-list li:has(a), .downloads li:has(a), .site-footer__board a):is(:hover, :focus-visible, :has(:focus-visible))::before, :is(.domain__link, .jobs__item a, .grid--knowledge .card__link, .results li, .national__list li:has(a), .knowledge-list li:has(a), .downloads li:has(a), .site-footer__board a):is(:hover, :focus-visible, :has(:focus-visible))::after { transform: none; }
-.site-footer__cta { position: relative; }
+/* Every row that leads somewhere answers a pointer the same way: its name steps back a little. No line and no orange come, at rest or under the pointer (LOG, 29.12.2026). */
+:is(.jobs__title, .card__title, .results__title, .national__list a, .knowledge-list a, .downloads a) { transition: color var(--t-touch); }
+:is(.jobs__item a, .card__link[href]):is(:hover, :focus-visible) :is(.jobs__title, .card__title), :is(.results__title, .national__list a, .knowledge-list a, .downloads a):is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
 
 /* Destination rows: practice areas, jobs. */
-.domain, .jobs__item { border-bottom: var(--rule-w) solid var(--rule); } /* between two rows only: none over the first, none under the last */
-.jobs__item:last-child { border-bottom: 0; }
-.jobs__item:first-child a { padding-top: 0; }
 .domain__link, .jobs__item a {
   display: grid; align-items: baseline; column-gap: var(--col-g);
   padding: clamp(1.25rem, 2.2vw, 1.9rem) 0; color: var(--ink); text-decoration: none;
@@ -207,9 +121,7 @@ body.is-control {
 .square-world__say { display: grid; justify-items: start; max-width: 33rem; margin-bottom: clamp(2.5rem, 7vh, 4.75rem); }
 .section--control .section__lede { margin: 0 0 1.75rem; text-wrap: balance; color: var(--legend); }
 
-.square-roles { --axis: var(--hair-strong); }
-.square-roles li:first-child .stage { color: var(--works); }
-@media (max-width: 900px) { .square-world__say { margin-bottom: 1.75rem; } .square-roles { row-gap: 1.1rem; } }
+@media (max-width: 900px) { .square-world__say { margin-bottom: 1.75rem; } }
 @media (max-width: 760px) { .square-world.has-land .square-world__body { padding-top: clamp(13rem, 58vw, 20rem); } } /* no room beside the words: the drawing stands over them */
 
 /* ------------------------------------------------------------------ project tiles */
@@ -230,32 +142,23 @@ body.is-control {
 .card__meta { order: -1; font: var(--type-label); color: var(--slate); margin: 0; }
 .card__title { font: var(--type-h4); letter-spacing: var(--track-heading); margin: 0; }
 /* The stage's name and the one number share the last line, one at each edge of the tile. */
-.card--project .card__body { grid-template-columns: minmax(0, 1fr) auto; column-gap: .5rem; }
-.card--project .card__body > *, .card__stage .stage-row__track { grid-column: 1 / -1; }
-.card__stage { display: contents; }
-.card__stage .stage-row__track { margin: .75rem 0 .15rem; }
 .card--project .card__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the place comes first, so what a narrow tile cuts is the domain */
-.card--project .stage-row__label { grid-column: 1; align-self: baseline; }
-.card--project .card__figure { grid-column: 2; align-self: baseline; font: var(--type-label); color: var(--slate); margin: 0; white-space: nowrap; }
-.card__figure strong { color: var(--ink); font: var(--type-name); font-variant-numeric: tabular-nums; }
 .card--nopage .card__link { cursor: default; }
 .card__map { margin-top: .9rem; }
 .card--lead { grid-column: 1 / -1; }
 @media (max-width: 560px) {
-  .grid--projects { gap: 0; border-top: var(--line-w) solid var(--rule); }
-  .grid--projects .card { padding: 1rem 0; border-bottom: var(--rule-w) solid var(--rule); }
+  .grid--projects { gap: 2rem; }
   .grid--projects .card__link { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1rem; align-items: start; }
   .grid--projects .card__media { margin: 0; aspect-ratio: 1; }
   .grid--projects .card__body { gap: .2rem; }
   .grid--projects .card--project .card__meta { white-space: normal; } /* a list row has the height for a second line: nothing is cut */
   .grid--projects .card__title { font-size: var(--fs-title); }
-  .grid--projects .card__stage .stage-row__track { margin: .5rem 0 .1rem; }
   .grid--projects .card__map { margin: .6rem 0 0; margin-inline-start: 7.5rem; }
 }
 
 /* ------------------------------------------------------------------ filters (projects list, knowledge) */
 
-.filters { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; align-items: flex-end; padding-block: 2rem 2rem; margin-bottom: 2.75rem; border-bottom: var(--line-w) solid var(--rule); }
+.filters { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; align-items: flex-end; padding-block: 2rem 0; margin-bottom: 2.75rem; }
 .filters__group { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color: var(--slate); }
 /* A field that opens a list carries a dot, orange once you point at it or a choice is made, as on the projects' bar (base.css draws the field). */
@@ -269,7 +172,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .chip { font: var(--type-legend); padding: .6rem 1.25rem; border: 0; border-radius: var(--r-control); background: transparent; color: var(--slate); cursor: pointer; box-shadow: inset 0 0 0 var(--line-w) var(--rule); transition: color var(--t-touch), box-shadow var(--t-touch); }
 .chip.is-active { color: var(--ink); box-shadow: inset 0 0 0 var(--line-w) var(--ink); }
 .featured { padding-top: var(--gap-page); margin-bottom: var(--gap-section); }
-.featured__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.75rem; margin-bottom: clamp(1.5rem, 2.6vw, 2.25rem); }
+.featured__head { display: grid; justify-items: start; gap: .5rem; margin-bottom: clamp(1.5rem, 2.6vw, 2.25rem); }
 .featured__title { font-size: var(--fs-h2); margin: 0; }
 /* The first leads on a row of its own; the rest share the next row evenly, however many there are. */
 .featured__grid { display: flex; flex-wrap: wrap; gap: 2.75rem 1.75rem; }
@@ -282,7 +185,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
   .featured__grid .card--featured:first-child .card__link { grid-template-columns: 1fr; gap: 1.1rem; }
   .featured__grid .card--featured:nth-child(n + 3) { display: none; } /* two are enough before the search: all of them stand in the list under it */
 }
-.projects-more { text-align: center; margin: 3.5rem 0 0; }
+.projects-more { margin: 3.5rem 0 0; }
 .projects-more:has(> [hidden]) { display: none; }
 .list-end { padding-bottom: var(--gap-section); } /* a list's page ends like every other: one section gap above the footer */
 @media (max-width: 700px) {
@@ -294,10 +197,9 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 /* National plans: they have no place on the map, so they are listed under it. */
 .national__title { font-size: var(--fs-h4); margin-bottom: .3rem; }
 .national__lede { color: var(--slate); margin-bottom: 1rem; }
-:is(.national__list, .knowledge-list, .downloads, .facts, .partners, .results, .page-index ol) > :last-child, .page-index li:last-child a { border-bottom: 0; }
-.national__list li, .knowledge-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 0; border-bottom: var(--rule-w) solid var(--rule); font: var(--type-name); }
+.national__list li, .knowledge-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; font: var(--type-name); }
 .national__list a, .knowledge-list a { text-decoration: none; }
-.national__list a:hover, .knowledge-list a:hover { color: var(--works-deep); }
+.national__list a:hover, .knowledge-list a:hover { color: color-mix(in srgb, currentColor 64%, transparent); }
 .national__list .meta, .knowledge-list .meta { font: var(--type-meta); color: var(--slate); }
 
 /* ------------------------------------------------------------------ project page */
@@ -310,23 +212,13 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 @media (max-width: 760px) { /* the words take more of a phone's height */
   .project__hero .opener__place::after { background: linear-gradient(0deg, var(--night) 0%, color-mix(in srgb, var(--night) 88%, transparent) 40%, color-mix(in srgb, var(--night) 60%, transparent) 54%, color-mix(in srgb, var(--night) 26%, transparent) 68%, color-mix(in srgb, var(--night) 28%, transparent) 76%, color-mix(in srgb, var(--night) 46%, transparent) 86%, color-mix(in srgb, var(--night) 74%, transparent) 100%); }
 }
-.project__hero .stage-row__label { color: var(--legend); }
 .project__hero .standin-note { color: var(--legend-muted); }
-.project__hero .opener__text { max-width: 30rem; width: 100%; }
-.project__hero .opener__text > * { width: 100%; }
 .project__meta { font: var(--type-name); color: var(--legend); margin: 0; }
-.project__stage { width: min(100%, 17rem); margin: 0; }
 .project__pause { position: absolute; z-index: 3; top: 1.25rem; inset-inline-end: var(--edge-x); font: var(--type-label); color: var(--legend); background: var(--plate); border: 0; border-radius: var(--r-control); padding: .65rem 1rem; cursor: pointer; }
 /* The project's figures: Light numbers, each under the thin line. No plate. */
-.project__numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); column-gap: clamp(1.5rem, 3vw, 3rem); margin: var(--gap-page) 0 0; }
-.project__numbers div { display: flex; flex-direction: column; padding: 1rem 0 1.25rem; border-top: var(--line-w) solid var(--rule); }
-
-.project__numbers dd { margin: 0; font: var(--fw-light) var(--fs-h1)/1 var(--font-figure); letter-spacing: var(--track-figure); }
-.project__numbers dt { font: var(--type-label); color: var(--slate); margin-top: .5rem; }
-@media (max-width: 600px) { .project__numbers { grid-template-columns: 1fr 1fr; } }
 .project__layout, .job__layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--third); gap: var(--col-g); padding-block: var(--gap-page) var(--gap-section); }
 @media (max-width: 860px) { .project__layout, .job__layout { grid-template-columns: 1fr; } }
-@media (min-width: 861px) { .project__facts, .job__side { position: sticky; top: calc(var(--header-edge) + 32px); align-self: start; } }
+@media (min-width: 861px) { .project__facts { position: sticky; top: calc(var(--header-edge) + 32px); align-self: start; } }
 .project__layout--short { grid-template-columns: 1fr; gap: 2.5rem; }
 .project__layout--short .story-block { max-width: 52ch; margin-bottom: 0; }
 .project__layout--short .story-block p { font: var(--fw-light) var(--fs-h4)/1.35 var(--font-figure); letter-spacing: var(--track-heading); }
@@ -341,32 +233,23 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .story-block h2 { margin-bottom: .55em; }
 .story-block h3 { font-size: var(--fs-lead); margin-top: 1.25rem; }
 .story-block p { font-size: var(--fs-lead); line-height: var(--lh-prose); }
-.story-block ul li, .prose ul li { position: relative; padding-inline-start: 1.4em; margin-bottom: .4em; }
-.story-block ul li::before, .prose ul li::before { content: ''; position: absolute; inset-inline-start: 0; top: .7em; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.story-block ul li, .prose ul li { margin-bottom: .6em; } /* rows and air, no bullets: a dot on LOG's page is the one on the crossing */
 /* A quote, as the book sets one (chapter 02): the words in Rubik Light, large, with no quotation marks of the font,
    under the thin line; whose words they are in small beneath. */
-.pull-quote { margin: 0 0 3.5rem; padding-top: 1.75rem; border-top: var(--line-w) solid var(--rule); }
+.pull-quote { margin: 0 0 3.5rem; }
 .pull-quote p { margin: 0; font: var(--fw-light) var(--fs-h4)/1.35 var(--font-headline); letter-spacing: -0.01em; color: var(--ink); text-wrap: pretty; }
 .pull-quote footer { margin-top: 1.25rem; }
 .pull-quote cite { font: var(--fw-medium) var(--fs-base)/1.4 var(--font-display); font-style: normal; color: var(--slate); }
 .facts { display: grid; gap: 0; }
-.facts div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .85rem 0; border-bottom: var(--rule-w) solid var(--rule); }
+.facts div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .55rem 0; }
 .facts dt { font: var(--type-label); color: var(--slate); }
 .facts dd { margin: 0; font: var(--type-legend); }
 .facts--inline { display: flex; flex-wrap: wrap; gap: .5rem 2rem; border: 0; margin-bottom: 1rem; }
 .facts--inline div { display: block; border: 0; padding: 0; }
 .partners { margin-top: .5rem; }
-.partners li { padding: .6rem 0; border-bottom: var(--rule-w) solid var(--rule-soft); font: var(--type-legend); }
+.partners li { padding: .5rem 0; font: var(--type-legend); }
 .partners li span { color: var(--slate); font: var(--fw-regular) var(--fs-base) var(--font-text); }
-/* Milestones on the book's axis (chapter 12), standing up: the same tick through the line at every milestone, the dot
-   only at the one the project has reached (.is-now), the line grey up to there and dashed orange on to what is still
-   a plan. Each milestone draws the line from its tick down to the next one's. */
-.timeline { --tl-x: 6px; --tl-y: calc(.6rem + .68em); position: relative; margin-inline-start: .3rem; }
-.timeline li { position: relative; padding: .6rem 0; padding-inline-start: 1.75rem; }
-.timeline li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: calc(var(--tl-x) - var(--line-w) / 2); top: var(--tl-y); width: var(--line-w); height: 100%; background: var(--rule); }
-.timeline li:has(+ .is-pending)::before { background: repeating-linear-gradient(to bottom, var(--works) 0 var(--dash), transparent 0 calc(var(--dash) + var(--dash-gap))); }
-.timeline li::after { content: ''; position: absolute; inset-inline-start: calc(var(--tl-x) - var(--tick-s) / 2); top: var(--tl-y); width: var(--tick-s); height: var(--line-w); background: var(--slate); }
-.timeline li.is-now::after { inset-inline-start: calc(var(--tl-x) - var(--dot-l) / 2); top: calc(var(--tl-y) + (var(--line-w) - var(--dot-l)) / 2); width: var(--dot-l); height: var(--dot-l); border-radius: 50%; background: var(--works); }
+.timeline li { padding: .6rem 0; } /* a project's dates: rows, the present one in orange */
 .timeline li.is-pending { color: var(--slate); }
 .timeline__year { margin-inline-end: .75rem; font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--ink); }
 .timeline .is-now .timeline__year { color: var(--works-deep); }
@@ -405,7 +288,9 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .plan.no-webgl .plan__cta { position: static; }
 @media (max-width: 760px) { .plan { height: clamp(380px, 62svh, 560px); } .plan__stage { -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); } .plan__cta { bottom: .75rem; } } /* colour-ok: a mask */
 .plan-on + .project__layout { padding-top: calc(var(--gap-page) / 2); }
-.project__facts .btn { margin-top: .75rem; width: 100%; }
+/* A project opens on its picture, which starts under the header: what stands on it doesn't, and the line is at every page's height. */
+.has-cover .project__hero { min-height: 100svh; }
+.has-cover .project__hero .opener__top { min-height: 55svh; padding-top: calc(var(--header-edge) + clamp(24px, 3vw, 48px)); }
 
 /* Lightbox */
 .lightbox { border: 0; padding: 0; background: transparent; max-width: 100%; max-height: 100%; width: 100%; height: 100%; }
@@ -424,8 +309,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 
 /* A page's figures: Light numbers, each under the thin line */
 .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); column-gap: clamp(1.5rem, 3vw, 3rem); margin-top: 2rem; }
-.numbers div { display: flex; flex-direction: column-reverse; padding: 1rem 0 1.5rem; border-top: var(--line-w) solid var(--rule); }
-
+.numbers div { display: flex; flex-direction: column-reverse; padding: 0; }
 .numbers dd { margin: 0; font: var(--fw-light) var(--fs-h1)/1 var(--font-figure); letter-spacing: var(--track-figure); }
 .numbers dt { color: var(--slate); font-family: var(--font-display); margin-top: .5rem; }
 .numbers dt small { display: block; font-size: var(--fs-micro); }
@@ -437,35 +321,32 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .people { display: grid; grid-template-columns: repeat(auto-fill, 176px); justify-content: space-between; gap: 2.75rem 1.5rem; } /* the first and the last circle of a row stand on the page's two edges */
 .person__photo { margin: 0 0 1.1rem; line-height: 0; }
 .person__photo .circ { --circ-n: 176; }
+.person__photo .circ { --ln-c: var(--rule); }
+.person__photo .circ :is(.circ__on, .circ__off) { --ln-c: var(--rule); }
 .person__photo .circ__in { font-size: var(--fs-h1); }
 .person__photo .circ__in:not(:has(> img)) { color: var(--slate); }
 @media (max-width: 560px) { .people { grid-template-columns: repeat(2, minmax(0, 1fr)); } .person__photo .circ { --circ-n: 148; } }
 .person__name { font-size: var(--fs-lead); font-weight: var(--fw-medium); margin-bottom: .15rem; }
 .person__role { color: var(--slate); font-size: var(--fs-base); margin: 0; }
 
-.expertise { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--col-g); }
-.expertise li { padding: 1.6rem 0; border-top: var(--line-w) solid var(--rule); }
-.expertise li:nth-child(-n + 3) { padding-top: 0; border-top: 0; }
+.expertise { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.25rem, 3.6vw, 3.5rem) var(--col-g); }
 .expertise h3 { font: var(--type-h4); margin: 0; }
 .expertise p { margin: .4rem 0 0; max-width: 34ch; color: var(--slate); }
-@media (max-width: 900px) { .expertise { grid-template-columns: minmax(0, 1fr); } .expertise li { padding: 1rem 0; } .expertise li:nth-child(-n + 3):not(:first-child) { padding-top: 1rem; border-top: var(--line-w) solid var(--rule); } }
+@media (max-width: 900px) { .expertise { grid-template-columns: minmax(0, 1fr); row-gap: 1.75rem; } }
 .vision__short { font: var(--type-h1); letter-spacing: var(--track-headline); margin: 0 0 .4em; }
 .section--vision .section__lede { max-width: 30ch; font: var(--fw-light) var(--fs-h4)/1.3 var(--font-figure); letter-spacing: var(--track-heading); color: var(--ink); }
 @media (min-width: 1000px) { .section--vision .section__lede { font-size: var(--fs-h3); line-height: 1.25; } }
 /* Values: the book's sheet of them. The number and the name on the first third, its line and its practice on the other two. */
-.values__item { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--col-g); align-items: baseline; padding: clamp(1.25rem, 2.2vw, 1.8rem) 0; border-bottom: var(--rule-w) solid var(--rule); }
+.values__item { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--col-g); align-items: baseline; padding: clamp(1rem, 1.6vw, 1.4rem) 0; }
 .values__item:first-child { padding-top: 0; }
-.values__item:last-child { border-bottom: 0; padding-bottom: 0; }
-.values__n { grid-area: 1 / 1; font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--slate); }
+.values__item:last-child { padding-bottom: 0; }
 .values__item h3 { grid-area: 1 / 1; margin: 0; font: var(--type-h4); letter-spacing: var(--track-heading); }
-.values__n + h3 { padding-inline-start: 3.25rem; }
 .values__item p { color: var(--slate); margin: 0; font-size: var(--fs-base); }
 .values__item h3 + p:last-child { grid-column: 2 / -1; }
 .values__item .values__practice { color: var(--ink); }
-@media (max-width: 760px) { .values__item { grid-template-columns: minmax(0, 1fr); row-gap: .4rem; } .values__item > p, .values__item h3 + p:last-child { grid-column: 1; } .values__n ~ p { padding-inline-start: 3.25rem; } }
+@media (max-width: 760px) { .values__item { grid-template-columns: minmax(0, 1fr); row-gap: .4rem; } .values__item > p, .values__item h3 + p:last-child { grid-column: 1; } }
 .offices { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
-.offices__item { display: grid; margin: 0; padding-top: 1.1rem; border-top: var(--rule-w) solid var(--rule); }
-.offices__item:first-child { padding-top: 0; border-top: 0; }
+.offices__item { display: grid; margin: 0; }
 .offices__gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.5rem, 1vw, 1rem); }
 .offices__gallery img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
 .offices__item figcaption { order: -1; margin-bottom: .9rem; font: var(--type-h4); letter-spacing: var(--track-heading); }
@@ -474,8 +355,8 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
   .offices__item figcaption { margin: 0; }
 }
 @media (max-width: 560px) { .offices__gallery img { aspect-ratio: 1; } }
-.partners-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
-.partners-row li { display: inline-flex; align-items: center; gap: .6em; padding: .7rem 1.1rem; border-radius: var(--r-control); font: var(--type-name); box-shadow: inset 0 0 0 var(--line-w) var(--rule); }
+.partners-row { display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; margin-top: 1.75rem; }
+.partners-row li { display: inline-flex; align-items: center; gap: .6em; font: var(--type-name); }
 
 /*
  * Client logos: one slim strip. The title is a label at the start, a hair stands after it (the crossing of the line
@@ -485,16 +366,14 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .section--clients { --logo-h: 44px; overflow: clip; }
 .section--clients > .container { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
 .home .section--clients { padding-block: 0; }
-.home .section--clients::before { content: ''; position: absolute; top: 0; inset-inline: 0; height: var(--rule-w); background: var(--hair); }
 .section--clients .section__title.section__title { max-width: none; margin: 0; padding-inline-end: clamp(1.5rem, 3vw, 3rem); font: var(--type-h4); letter-spacing: var(--track-heading); white-space: nowrap; }
-/* On an inner page the strip is a band between its own line and the next section's. */
 @media (min-width: 761px) {
   body:not(.home) .section--clients > .container { grid-template-columns: auto minmax(0, 1fr); column-gap: 0; align-items: center; padding-block: 0; }
   body:not(.home) .section--clients > .container > :is(.section__title, .logo-run) { grid-column: auto; margin-bottom: 0; }
 }
 .logo-run {
   --fade: clamp(2rem, 5vw, 5rem);
-  align-self: stretch; display: flex; align-items: center; overflow: hidden; padding-block: 2.25rem; margin-inline-end: calc(50% - var(--page) / 2); border-inline-start: var(--rule-w) solid var(--rule-soft);
+  align-self: stretch; display: flex; align-items: center; overflow: hidden; padding-block: 2.25rem; margin-inline-end: calc(50% - var(--page) / 2);
   -webkit-mask: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 2px), #000 0); mask: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 2px), #000 0);
 }
 .logo-run__track { display: flex; width: max-content; animation: logo-run calc(var(--count) * 3.2s) linear infinite; }
@@ -528,9 +407,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .careers-video video { width: 100%; aspect-ratio: 16 / 9; background: var(--plate); }
 .careers-video figcaption { margin-top: .5rem; color: var(--slate); font-size: var(--fs-small); }
 .job__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-.job__side { padding: 0; }
-.job__side-title { font: var(--type-title); margin-bottom: 1rem; }
-.job__side .btn { margin-top: 1.25rem; width: 100%; }
+.job .process + .btn { margin-top: 2.5rem; }
 .job__closed { padding-block: 1.5rem 5rem; }
 .apply-dialog { width: min(700px, calc(100% - 2 * var(--gutter))); max-height: calc(100dvh - 2 * var(--gutter)); padding: 8px; border: 0; background: var(--legend); color: var(--ink); box-shadow: inset 0 0 0 var(--line-w) var(--ink), 0 40px 80px -20px color-mix(in srgb, var(--night-deep) 60%, transparent); }
 .apply-dialog::backdrop { background: color-mix(in srgb, var(--night-deep) 78%, transparent); }
@@ -549,12 +426,10 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
    its picture when it has one. Items with and without a picture then sit in one even list. */
 .knowledge-featured { margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 .grid--knowledge { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
-.grid--knowledge .card { border-bottom: var(--rule-w) solid var(--rule); }
 .grid--knowledge .card__link {
   display: grid; grid-template-columns: var(--third) minmax(0, 1fr) 9.5rem; grid-template-rows: auto auto; column-gap: var(--col-g); align-items: center;
   padding: clamp(1.1rem, 2vw, 1.6rem) 0;
 }
-.grid--knowledge .card:last-child { border-bottom: 0; }
 .grid--knowledge .card__body { display: contents; }
 .grid--knowledge .card__meta { grid-column: 1; grid-row: 1 / span 2; align-self: start; padding-top: .3rem; justify-content: start; }
 .grid--knowledge .card__title { grid-column: 2; grid-row: 1; align-self: end; }
@@ -578,17 +453,15 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 @media (max-width: 860px) { .article__layout { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 861px) { .article__side { position: sticky; top: calc(var(--header-edge) + 32px); align-self: start; } }
 .article__side-title { margin: 2rem 0 .75rem; font: var(--type-title); }
-.article__actions { display: grid; gap: .75rem; margin-top: 1.5rem; }
-.article__actions:first-child { justify-items: start; margin-top: 0; } /* nothing over it to be as wide as */
 .knowledge-item__excerpt { font: var(--fw-light) var(--fs-h4)/1.35 var(--font-figure); letter-spacing: var(--track-heading); max-width: 46ch; margin: 0 0 2.25rem; }
 .knowledge-item__media { margin: 0 0 2.25rem; }
 .knowledge-item__media img { width: 100%; }
-.downloads li { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: var(--rule-w) solid var(--rule); }
+.downloads li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; }
 .downloads span { color: var(--slate); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .prose { max-width: 66ch; font-size: var(--fs-lead); line-height: var(--lh-prose); }
 .prose h2 { margin-top: 2em; }
 .prose ol li { list-style: decimal; margin-inline-start: 1.25em; }
-.prose blockquote { margin: 2.25rem 0; padding: 1.5rem 0 0; border-top: var(--line-w) solid var(--rule); font: var(--fw-subhead) var(--fs-h4)/1.25 var(--font-display); letter-spacing: var(--track-title); }
+.prose blockquote { margin: 2.25rem 0; padding: 0; font: var(--fw-subhead) var(--fs-h4)/1.25 var(--font-display); letter-spacing: var(--track-title); }
 .prose > :first-child { margin-top: 0; }
 .prose h2[id] { scroll-margin-top: calc(var(--header-h) + 1.75rem); }
 
@@ -599,7 +472,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .page-body { padding-block: var(--gap-page) var(--gap-section); }
 .page-index { display: none; }
 .page-index ol { margin: 0; }
-.page-index a { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline; padding-block: .7rem .65rem; border-bottom: var(--rule-w) solid var(--rule); font: var(--type-label); color: var(--slate); text-decoration: none; transition: color var(--t-touch) var(--ease-out); }
+.page-index a { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline; padding-block: .6rem; font: var(--type-label); color: var(--slate); text-decoration: none; transition: color var(--t-touch) var(--ease-out); }
 .page-index a:is(:hover, :focus-visible) { color: var(--ink); }
 .page-index span { font: var(--fw-regular) var(--fs-small)/1 var(--font-figure); font-variant-numeric: tabular-nums; }
 @media (min-width: 1000px) {
@@ -616,18 +489,18 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .news__placeholder { display: block; width: 100%; height: 100%; background: var(--plate); }
 .news__text { font-size: var(--fs-base); margin: 1rem 0 0; color: var(--ink); }
 
-.search-jump { display: flex; flex-wrap: wrap; gap: .5rem; }
-.search-jump a { display: inline-flex; gap: .5rem; align-items: baseline; padding: .55rem 1rem; border-radius: var(--r-control); color: var(--legend); font: var(--type-legend); text-decoration: none; box-shadow: inset 0 0 0 var(--line-w) var(--hair-strong); }
+.search-jump { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+.search-jump a { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px; color: var(--legend); font: var(--type-legend); }
+.search-jump a:hover { color: color-mix(in srgb, currentColor 64%, transparent); }
 .search-jump span { color: var(--legend-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .search-page { padding-block: 0; }
 .search-group { position: relative; padding-block: var(--gap-page); scroll-margin-top: calc(var(--header-h) + 1rem); }
-.search-group + .search-group::before { content: ''; position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--rule); }
 .search-group h2 { display: flex; align-items: baseline; gap: .6em; font-size: var(--fs-h3); }
 .search-group h2 span { color: var(--slate); font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); font-variant-numeric: tabular-nums; }
-.results li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.5rem; padding: 1.1rem 0; border-bottom: var(--rule-w) solid var(--rule); }
+.results li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.5rem; padding: .9rem 0; }
 .results__type { grid-row: span 2; align-self: start; justify-self: start; padding-top: .3rem; color: var(--slate); font: var(--type-label); }
 .results__title { font: var(--type-title); color: var(--ink); text-decoration: none; }
-.results__title:hover { color: var(--works-deep); }
+.results__title:hover { color: color-mix(in srgb, currentColor 64%, transparent); }
 .results__line { font-size: var(--fs-base); color: var(--slate); }
 @media (min-width: 1000px) { .results li { grid-template-columns: var(--third) minmax(0, 1fr); column-gap: var(--col-g); } }
 @media (max-width: 600px) { .results li { grid-template-columns: 1fr; row-gap: .4rem; } .results__type { grid-row: auto; } }
@@ -637,11 +510,10 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 @media (max-width: 860px) { .contact { grid-template-columns: 1fr; } }
 .contact .form { max-width: none; }
 .contact__side { display: grid; gap: 2rem; align-content: start; }
-.office { font-style: normal; display: grid; gap: .35rem; padding: 1.25rem 0 0; border-top: var(--line-w) solid var(--rule); }
+.office { font-style: normal; display: grid; gap: .35rem; }
 .office__name { font: var(--type-title); }
-.office a:not(.office__nav) { text-decoration: none; }
-.office a:not(.office__nav):hover { color: var(--works-deep); }
-.office__nav { margin-top: .6rem; }
+.office a { text-decoration: none; }
+.office a:hover { color: color-mix(in srgb, currentColor 64%, transparent); }
 .office__email { display: block; }
 /* The networks, in the book's thin line. The drawing starts on the column's edge; its target is larger than it. */
 .social { display: flex; gap: .5rem; margin: .5rem 0 0; margin-inline-start: -8px; }
@@ -649,7 +521,6 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .social svg { width: 28px; height: 28px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.57; stroke-linecap: round; stroke-linejoin: round; } /* 1.5px at this size */
 .social__dot { stroke-width: 4.6; }
 
-.not-found__links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
 .pagination { margin-block: 3.5rem; }
 .pagination .nav-links { display: flex; gap: .4rem; justify-content: center; }
 .pagination a, .pagination span { min-width: 2.75rem; padding: .6em 1em; border-radius: var(--r-control); text-align: center; text-decoration: none; font: var(--type-legend); box-shadow: inset 0 0 0 var(--line-w) var(--rule); }
@@ -658,112 +529,68 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 /* ------------------------------------------------------------------ footer: the last junction */
 
 /*
- * The end of the road, set like the openers. "Let's talk" stands on a thin line that runs from one edge of the window
- * to the other. Under it, on the page's own two columns and on one set of rows, how to talk to LOG, large, and on
- * the narrow third the level-2 pages (name, what lies down that road), asked "לאן עכשיו?" the way the home map asks "לאן?" (itay, 29.12.2026). A hair on one side meets
- * the hair on the other at the same height (LOG, 28.12.2026). The
- * page's last orange dot sits where the hair between the columns meets the line.
+ * The end of the road, set as the page began (opener.css): the call at the title's size on one line, one dot where the line
+ * meets the hair, how to reach LOG on the two thirds and where to go next on the last one. Words and air: no film, no rows of
+ * lines, no captions (LOG, 29.12.2026). The number and the address are the large figures, because the talk is what the page
+ * ends for (itay, 29.12.2026).
  */
-.site-footer { position: relative; overflow: clip; padding-block: 0 2rem; } /* the small print has the same air under it as over it */
-.site-footer a:not(.btn) { color: var(--legend); }
-.site-footer__inner {
-  --g: var(--col-g);
-  width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto;
-  --gap-foot: clamp(3rem, 5vw, 4.5rem);
-  display: grid; grid-template-columns: minmax(0, 1fr); /* bounded: the junction is as wide as the window, and Safari grew the column to it */
+.site-footer {
+  --g: var(--col-g); --off: calc(var(--band-w) * .025); --cross: calc(var(--third) + var(--g) / 2);
+  position: relative; overflow: clip; padding-block: clamp(120px, 15vw, 240px) 2rem;
 }
-
-.site-footer__lead { grid-column: 1 / -1; padding-top: clamp(96px, 13vw, 200px); }
-.site-footer__cta {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: clamp(1rem, 4vw, 3rem); padding-bottom: clamp(1.25rem, 2.4vw, 2.25rem);
-  color: var(--legend); text-decoration: none;
-}
-.site-footer__cta-text { font: var(--fw-headline) var(--fs-h1)/var(--lh-display) var(--font-headline); letter-spacing: var(--track-headline); transition: color var(--t-touch) var(--ease-out); }
+.site-footer a:not(.btn) { color: var(--legend); transition: color var(--t-touch) var(--ease-out); }
+.site-footer a:not(.btn):is(:hover, :focus-visible), .site-footer .link-button:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
+.site-footer__inner { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); }
+.site-footer__cta { display: block; width: fit-content; }
 .site-footer__cta:focus-visible { outline-offset: 8px; }
-/* The junction: the line bleeds to both edges of the window; the dot stands over the hair between the columns. */
-.site-footer__junction {
-  --x: calc(100% - var(--at)); background: var(--line-ink); /* --at counts from the start side */
-  --at: calc((var(--page) + var(--band-w)) / 2 - var(--third) - var(--g) / 2 - var(--line-w) / 2) !important; /* the middle of the hair */
-  width: var(--page); margin-inline: calc(50% - var(--page) / 2);
-}
-.site-footer__junction .ln__x { display: none; }
-.site-footer__board::after { content: ''; position: absolute; top: calc(-1 * var(--gap-foot)); bottom: 0; inset-inline-end: calc(var(--third) + var(--g) / 2); width: var(--rule-w); background: var(--hair); }
-/* The contact page is the talk itself: no call, so no line over nothing, and the ways on lie in one row. */
-.site-footer__board--on { margin-top: var(--gap-section); }
-.site-footer__board--on::after { display: none; }
+.site-footer__cta-text { display: block; margin-bottom: calc(var(--off) - .1175em); margin-inline-start: -.023em; font: var(--fw-headline) calc((var(--band-w) - var(--third) - var(--g)) / 7.05)/.92 var(--font-headline); white-space: nowrap; }
+.site-footer__board { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--third); column-gap: var(--g); padding-top: calc(var(--off) - .25em); }
+.site-footer__h { position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--hair-strong); transform-origin: 100% 50%; }
+.site-footer__v { position: absolute; left: var(--cross); top: 0; bottom: 0; width: var(--line-w); background: var(--hair-strong); transform-origin: 50% 0; }
+.site-footer__dot { position: absolute; left: var(--cross); top: 0; width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
+.site-footer__us { display: grid; justify-items: start; align-content: start; }
+.site-footer__large { display: block; padding-block: .12em; font: var(--fw-light) var(--fs-h1)/1.1 var(--font-figure); letter-spacing: var(--track-figure); }
+.site-footer__large:first-child { margin-top: -.12em; }
+.site-footer__where { display: flex; align-items: center; min-height: 44px; margin-top: 1rem; font: var(--type-legend); }
+.site-footer__write { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
+.site-footer .social { margin: 0; gap: .25rem; }
+.site-footer__on ul { display: grid; justify-items: start; }
+.site-footer__ask { margin: 0 0 .6rem; color: var(--legend-muted); font: var(--type-legend); }
+.site-footer__on a { display: flex; align-items: center; min-height: 48px; font: var(--type-h4); }
+/* The contact page has just said it all: only the ways on are left, in one row. */
+.site-footer--on { padding-top: 0; }
+.site-footer--on .site-footer__board { grid-template-columns: minmax(0, 1fr); padding-top: var(--gap-section); }
+.site-footer--on .site-footer__on ul { display: flex; flex-wrap: wrap; gap: 0 clamp(2rem, 5vw, 5rem); }
 
-/* The board: a row for the two opening words and a row for every way to reach LOG, shared with the ways on beside it. */
-.site-footer__board {
-  --row: clamp(4.5rem, 5.4vw, 5.5rem);
-  position: relative; margin-top: var(--gap-foot); display: grid; grid-template-columns: minmax(0, 1fr) var(--third); grid-template-rows: auto repeat(var(--rows), minmax(var(--row), auto)); column-gap: var(--g);
-}
-.site-footer__col { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
-.site-footer__col > ul { display: grid; grid-row: 2 / -1; grid-template-rows: subgrid; }
-.site-footer__ask { margin: 0; padding-bottom: .5rem; color: var(--legend-muted); font: var(--type-legend); }
-.site-footer__col > ul > li { min-width: 0; border-bottom: var(--rule-w) solid var(--hair); }
-.site-footer__col > ul > li:last-child { border-bottom: 0; }
-.site-footer__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--row); font: var(--type-name); text-decoration: none; }
-a.site-footer__row { height: 100%; }
-li.site-footer__row { color: var(--legend); text-wrap: balance; }
-.site-footer__row a:not(.btn, .office__nav, .social a) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-a.site-footer__row:is(:hover, :focus-visible) .site-footer__dest, .site-footer__row a:not(.btn, .office__nav, .social a):is(:hover, :focus-visible) { color: var(--works); }
-/* The number and the address are what the page's end is for: they are its large figures. */
-.site-footer__row--large > a { font: var(--fw-light) var(--fs-h1)/1 var(--font-figure); letter-spacing: var(--track-figure); transition: color var(--t-touch) var(--ease-out); }
-.site-footer__row .office__nav { flex: none; margin: 0; }
-.site-footer__row .social { margin-block: 0; margin-inline: 0 -8px; gap: .25rem; }
-.site-footer__also { margin-inline-start: 1.5rem; font: var(--type-legend); }
-.site-footer__dest { white-space: nowrap; transition: color var(--t-touch) var(--ease-out); }
-.site-footer__what { font: var(--type-label); color: var(--legend-muted); font-variant-numeric: tabular-nums; text-align: end; text-wrap: balance; }
-@media (min-width: 901px) {
-  .site-footer__board--on { grid-template: none; }
-  .site-footer__board--on :is(.site-footer__col, .site-footer__col > ul) { grid-row: auto; grid-template-rows: none; }
-  .site-footer__board--on .site-footer__col > ul { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--g); }
-  .site-footer__board--on .site-footer__col > ul > li { border: 0; }
-  .site-footer__board--on .site-footer__row { flex-direction: column; align-items: flex-start; justify-content: flex-start; min-height: 0; padding-top: .75rem; gap: .3rem; }
-  .site-footer__board--on .site-footer__what { text-align: start; }
-}
-
-/* LOG signs under the board: the logo at one edge, the line at the other. */
-.site-footer__brand { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: var(--gap-foot); }
-.site-footer .logo { --logo-w: 6.25rem; flex: none; }
-.site-footer__line { margin: 0; font: var(--type-legend); color: var(--legend-muted); text-align: end; }
-
-/* One thin line closes the footer over the small print. It is grey: the footer's orange is the junction's dot. */
-.site-footer__end { --ln-c: var(--hair); margin-top: 1.75rem; }
-.site-footer__list { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
-.site-footer__list a, .site-footer .link-button { color: var(--legend); font: var(--type-legend); text-decoration: none; }
-.site-footer__list a:hover, .site-footer .link-button:hover { color: var(--works); }
-.site-footer__copy { color: var(--legend-muted); display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0; font-size: var(--fs-small); }
-.site-footer__credit a { color: var(--legend); font-weight: var(--fw-medium); }
-.site-footer__credit a:hover, .site-footer__credit a:focus-visible { color: var(--works); }
-.site-footer__nav { margin-top: 1.75rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.site-footer__nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 2rem; margin-top: clamp(5rem, 9vw, 9rem); font-size: var(--fs-small); }
+.site-footer__list { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+.site-footer__list :is(a, .link-button) { display: inline-flex; align-items: center; min-height: 44px; color: var(--legend-muted) !important; font: var(--type-label); transition: color var(--t-touch); }
+.site-footer__list :is(a, .link-button):is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent) !important; }
+.site-footer__copy { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0; color: var(--legend-muted); }
+.site-footer .site-footer__copy a { color: inherit; }
 
 @media (max-width: 900px) {
-  .site-footer { padding-bottom: calc(2.25rem + 58px + env(safe-area-inset-bottom)); } /* room for the lane bar */
-  .site-footer__board { --row: 3.75rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 3rem; }
-  .site-footer__col, .site-footer__col > ul { grid-row: auto; grid-template-rows: none; }
-  .site-footer__col--us { --row: 5rem; }
-  .site-footer__junction .ln__dot, .site-footer__board::after { display: none; }
-  .site-footer__junction { --x: 0px; --line-fade: 46vw; }
+  .site-footer { --off: 22px; --cross: calc(var(--third) + var(--g) / 2); padding-bottom: calc(1.5rem + 58px + env(safe-area-inset-bottom)); } /* room for the lane bar */
+  .site-footer__cta-text { font-size: calc(var(--band-w) / 7.05); }
+  .site-footer__board { grid-template-columns: minmax(0, 1fr); row-gap: 3.5rem; }
+  .site-footer__v { display: none; }
 }
 
 /* A finger needs 44px. On a touch screen the small links get it as room round the word; the word itself stays. */
 @media (pointer: coarse) {
-  :is(.link-more, .link-row a, .back-link, .office a, .check, .chip, .results__title, .search-jump a, .site-header__logo, .site-footer__list a, .site-footer .link-button) { min-height: 44px; }
-  :is(.office a, .results__title, .site-footer__list a, .site-footer .link-button, .site-header__logo) { display: inline-flex; align-items: center; }
+  :is(.link-more, .link-row a, .back-link, .office a, .check, .chip, .results__title, .search-jump a, .site-header__logo) { min-height: 44px; }
+  :is(.office a, .results__title, .site-header__logo) { display: inline-flex; align-items: center; }
   .check { align-items: center; }
   .office { gap: 0; }
   .office__address { margin-bottom: .35rem; }
   .link-more { margin-top: 1.25rem; }
-  .site-footer__list { row-gap: 0; }
-    }
+}
 
 /* Cookie banner: low, compact, a raised night sheet (the night tokens come from .sheet--night); accept and decline
    are outlined at the same weight. It is the quietest thing on the page, never the brightest. */
-.cookie-banner { position: fixed; z-index: 90; inset-inline-start: var(--edge-x); bottom: var(--gutter); width: min(28rem, calc(100% - 2 * var(--gutter))); display: grid; gap: 1rem; padding: 1.35rem 1.5rem 1.5rem; background-color: var(--plate-2); box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--night-deep) 70%, transparent), 0 2px 8px color-mix(in srgb, var(--night-deep) 30%, transparent); }
-/* Over the map it stands clear of the way on (.hero-next, 44px at the window's foot), and comes down when the map is left. */
-@media (min-width: 901px) { .cookie-banner { transition: translate var(--t-land) var(--ease-out); } body.at-map .cookie-banner { translate: 0 calc(var(--gutter) - var(--screen-pad) - 44px - .75rem); } }
+.cookie-banner { position: fixed; z-index: 90; inset-inline-start: var(--edge-x); bottom: var(--gutter); width: min(28rem, calc(100% - 2 * var(--gutter))); display: grid; gap: 1rem; padding: 1.35rem 1.5rem 1.5rem; background-color: var(--plate-2); }
+/* Over the map it stands clear of the tools' line and the words under it, and comes down when the map is left. */
+@media (min-width: 901px) { .cookie-banner { transition: translate var(--t-land) var(--ease-out); } body.at-map .cookie-banner { translate: 0 calc(var(--gutter) - var(--screen-pad) - 44px - 1.4rem - 1rem); } }
 .cookie-banner__text { margin: 0; font-size: var(--fs-small); }
-.cookie-banner__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-.cookie-banner__actions .btn { padding: .85em 1em; }
+.cookie-banner__actions { display: flex; gap: 2.5rem; margin-block: -.5rem -.75rem; }
 @media (max-width: 900px) { .cookie-banner { inset-inline: 8px; width: auto; bottom: calc(66px + env(safe-area-inset-bottom)); padding: 1rem 1.1rem 1.1rem; gap: .75rem; } body.at-map .cookie-banner { bottom: 8px; } }

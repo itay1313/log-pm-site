@@ -7,13 +7,11 @@
 get_header();
 $all = new WP_Query( [ 'post_type' => 'log_knowledge', 'posts_per_page' => -1, 'no_found_rows' => true ] );
 get_template_part( 'template-parts/opener', null, [
-	'title' => log_title( log_text( 'knowledge_title', 'מרכז ידע', 'option' ), true ),
+	'title' => log_title( log_text( 'knowledge_title', 'מרכז ידע', 'option' ) ),
 	'body'  => static function () {
 		?><p class="opener__lede"><?php echo esc_html( log_text( 'knowledge_lede', 'מאמרים, ניירות עמדה, חדשות החברה ואזכורים בתקשורת.', 'option' ) ); ?></p><?php
 	},
-	'side'  => $all->post_count ? static function () use ( $all ) {
-		printf( '<p class="opener__figure"><b>%s</b><span>%s</span></p>', esc_html( number_format_i18n( $all->post_count ) ), $all->post_count === 1 ? 'פריט' : 'פריטים' );
-	} : null,
+	'count' => $all->post_count ? [ $all->post_count, $all->post_count === 1 ? 'פריט' : 'פריטים' ] : null,
 ] );
 $featured = null;
 foreach ( $all->posts as $p ) {

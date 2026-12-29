@@ -31,22 +31,16 @@ $jobs = new WP_Query( [
 	<?php
 	get_template_part( 'template-parts/opener', null, [
 		'tag'   => 'div',
-		'title' => log_title( log_text( 'careers_title', 'בואו לעשות שינוי בקריירה שלכם ובתכנון פני המדינה.', 'option' ), true ),
-		'media' => static function () {
-			get_template_part( 'template-parts/video-bg', null, [ 'name' => 'careers-build' ] );
-		},
+		'title' => log_title( log_text( 'careers_title', 'בואו לעשות שינוי בקריירה שלכם ובתכנון פני המדינה.', 'option' ) ),
 		'body'  => static function () {
 			?>
 			<p class="opener__lede"><?php echo esc_html( log_text( 'careers_lede', 'בלוג תעבדו לצד מיטב אנשי המקצוע, תקבלו אחריות אמיתית על תהליכים מהותיים ותהיו חלק מארגון שמאמין בצמיחה מקצועית ואישית.', 'option' ) ); ?></p>
 			<div class="cta-row">
 				<a class="btn btn--primary" href="#jobs"><?php echo esc_html( log_text( 'careers_btn_jobs', 'למשרות הפתוחות', 'option' ) ); ?></a>
-				<a class="btn" href="#path"><?php echo esc_html( log_text( 'careers_btn_path', 'איך מתקבלים', 'option' ) ); ?></a>
 			</div>
 			<?php
 		},
-		'side'  => $jobs->post_count ? static function () use ( $jobs ) {
-			printf( '<p class="opener__figure"><b>%s</b><span>%s</span></p>', esc_html( number_format_i18n( $jobs->post_count ) ), $jobs->post_count === 1 ? 'משרה פתוחה' : 'משרות פתוחות' );
-		} : null,
+		'count' => $jobs->post_count ? [ $jobs->post_count, $jobs->post_count === 1 ? 'משרה פתוחה' : 'משרות פתוחות' ] : null,
 	] );
 	?>
 	<figure class="opener-hang__media careers-hero__media">
@@ -98,8 +92,8 @@ $jobs = new WP_Query( [
 	<div class="container">
 		<h2 class="section__title"><?php echo log_title( log_text( 'careers_path_title', 'מסלול הגיוס', 'option' ) ); ?></h2>
 		<ol class="process">
-			<?php foreach ( $path as $i => $step ) : ?>
-				<li><?php echo log_step_number( $i + 1 ); ?><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
+			<?php foreach ( $path as $step ) : ?>
+				<li><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
 			<?php endforeach; ?>
 		</ol>
 	</div>

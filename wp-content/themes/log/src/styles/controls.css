@@ -1,0 +1,56 @@
+/* ------------------------------------------------------------------ what is pressed, on the site */
+
+/*
+ * LOG's own page (29.12.2026) presses plain words: the views, the lists, the search. So the site has two things to press and
+ * no more. The page's one action is a capsule drawn by the thin line, flat, with nothing inside it but its word. Every other
+ * way on is the word itself, in ink, that steps back a little under the pointer: LOG doesn't want words that turn orange (28.12.2026). No glass, no glow, no shadow. (buttons.css is the
+ * shared family; the brand book still shows its glass.)
+ */
+:is(.btn, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .search-form) {
+  --k-line: var(--ink); --k-edge: color-mix(in srgb, var(--k-line) 46%, transparent);
+  background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; transition: color var(--t-touch), box-shadow var(--t-touch);
+}
+:where(.sheet--night, .section--control, .section--night, .site-footer, .gantry, .hero, .opener, body:is(.is-control, .post-type-archive-log_project, .single-log_project)) :is(.btn, .link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .search-form) { --k-line: var(--night-ink); background: none; }
+.btn { box-shadow: inset 0 0 0 var(--line-w) var(--k-edge); }
+.btn:is(:hover, :focus-visible) { --k-edge: var(--k-line); }
+
+/* A word: 44px to press, its first letter on the page's edge. */
+:is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta),
+.cookie-banner__actions .btn {
+  justify-content: flex-start; min-height: 44px; padding: 0; border-radius: 0; box-shadow: none; font: var(--type-legend); line-height: 1.2;
+}
+:is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta):is(:hover, :focus-visible), .plan:is(:hover, :focus-visible) .plan__cta,
+.cookie-banner__actions .btn:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
+:is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .btn):active { scale: none; }
+.link-row { gap: .25rem 2rem; }
+
+/* The search, the same everywhere: its sign and the place to write. Enter sends it, and a hidden button says so. */
+.search-form { gap: .6em; max-width: 30rem; min-height: 44px; padding: 0; border-radius: 0; }
+.search-form .icon { margin-inline-start: -2px; opacity: 1; transition: color var(--t-touch); }
+.search-form:focus-within .icon { color: var(--works); }
+.search-form input { padding: 0; }
+.search-form input::placeholder { opacity: 1; }
+.search-form input:focus::placeholder { opacity: .7; }
+
+/* A list's filters are words too: the one that is on is in ink. */
+:is(.filters--chips, .type-tabs) { gap: 0 1.75rem; }
+.chip { min-height: 44px; padding: 0; border-radius: 0; box-shadow: none; }
+.chip.is-active { box-shadow: none; }
+@media (hover: hover) { .chip:hover { color: color-mix(in srgb, currentColor 64%, transparent); } }
+:is(.filters select, .filters__search input) { min-height: 44px; padding: 0; border: 0; border-radius: 0; background-color: transparent; font: var(--type-legend); }
+.filters__search input::placeholder { color: inherit; opacity: 1; }
+.filters__search input::-webkit-search-cancel-button { display: none; }
+
+/* A form: light fields on the paper, a little air between them, and a line only round the one you are in. */
+.form__grid { gap: .5rem; background: none; border: 0; border-radius: 0; }
+.form__grid > * { border-radius: 0 !important; }
+.field::after { content: none; }
+.choice span { padding-inline: 1.1rem; border-radius: 0; box-shadow: none; background: var(--paper); }
+.choice:hover span { box-shadow: none; color: color-mix(in srgb, currentColor 64%, transparent); }
+.choice input:checked + span { color: var(--night-ink); }
+.file__pick { border-radius: 0; border: 0; padding: 0; }
+.form__success, .notice { border: 0; padding-top: 0; }
+.form__context { border: 0; padding-bottom: 0; }
+
+/* Over the map there is no panel: the tools stand on the page's own line (hero.css). */
+.hero-panel { border-radius: 0; background: none; box-shadow: none; transition: none; }

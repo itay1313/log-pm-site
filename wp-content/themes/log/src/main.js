@@ -1,3 +1,4 @@
+import { initRest } from './rest.js';
 import './styles/main.css';
 import { initConsent, track } from './consent.js';
 
@@ -129,20 +130,6 @@ if (applyDialog?.showModal) {
   if (location.hash === '#apply') open();
 }
 
-// Copy link buttons (job, knowledge item)
-for (const btn of document.querySelectorAll('[data-copy-link]')) {
-  btn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      const label = btn.textContent;
-      btn.textContent = 'הקישור הועתק';
-      setTimeout(() => (btn.textContent = label), 1800);
-    } catch {
-      prompt('העתיקו את הקישור:', location.href);
-    }
-  });
-}
-
 // Tabs (clients by body type): arrow keys move between tabs, one panel shown at a time.
 for (const wrap of document.querySelectorAll('[data-tabs]')) {
   const tabs = [...wrap.querySelectorAll('[role=tab]')];
@@ -234,6 +221,6 @@ document.querySelectorAll('.logo-run').forEach((el) => strips.observe(el));
 
 // Background videos: a few navy-graded loops behind white-text bands (template-parts/video-bg.php).
 {
-  const vbg = [...document.querySelectorAll('[data-vbg]')];
-  if (vbg.length) import('./video-bg.js').then((m) => m.initVideoBg(vbg)).catch(() => {});
+  const rest = document.querySelector('[data-rest]');
+  if (rest) initRest(rest);
 }

@@ -11,26 +11,23 @@ $total  = array_sum( array_map( static fn( $g ) => count( $g['items'] ), $groups
 
 get_template_part( 'template-parts/opener', null, [
 	'class' => 'opener--compact opener--search',
-	'n'     => '',
 	'title' => $query !== '' ? esc_html( sprintf( 'חיפוש: %s', $query ) ) : 'חיפוש באתר',
 	'body'  => static function () use ( $groups ) {
 		get_search_form();
-		if ( $groups ) : ?>
+		if ( count( $groups ) > 1 ) : ?>
 			<nav class="search-jump" aria-label="קפיצה לסוג תוצאה">
-				<?php foreach ( $groups as $key => $g ) : ?><a href="#results-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $g['label'] ); ?> <span><?php echo count( $g['items'] ); ?></span></a><?php endforeach; ?>
+				<?php foreach ( $groups as $key => $g ) : ?><a href="#results-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $g['label'] ); ?></a><?php endforeach; ?>
 			</nav>
 		<?php endif;
 	},
-	'side'  => $query !== '' ? static function () use ( $total ) {
-		printf( '<p class="opener__figure" aria-live="polite"><b>%s</b><span>%s</span></p>', esc_html( number_format_i18n( $total ) ), $total === 1 ? 'תוצאה' : 'תוצאות' );
-	} : null,
+	'count' => $total ? [ $total, $total === 1 ? 'תוצאה' : 'תוצאות' ] : null,
 ] );
 ?>
 <div class="container search-page" data-search-term="<?php echo esc_attr( $query ); ?>" data-search-results="<?php echo (int) $total; ?>">
 	<?php if ( $groups ) : ?>
 		<?php foreach ( $groups as $key => $g ) : ?>
 			<section class="search-group" id="results-<?php echo esc_attr( $key ); ?>">
-				<h2><?php echo esc_html( $g['label'] ); ?> <span><?php echo count( $g['items'] ); ?></span></h2>
+				<h2><?php echo esc_html( $g['label'] ); ?></h2>
 				<?php // Not "search-results": WordPress puts that class on the body of this page, and every list on it would follow. ?>
 				<ul class="results">
 					<?php foreach ( $g['items'] as $it ) : ?>

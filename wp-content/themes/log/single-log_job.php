@@ -1,9 +1,9 @@
 <?php
 /**
  * Job page (spec v6 §14): also made to be sent directly as a link.
- * Header: back to all jobs, title, one line (team, place, scope, as in the list of jobs), apply, copy link. Then: about the role, what you'll do,
+ * Header: back to all jobs, title, one line (team, place, scope, as in the list of jobs), apply. Then: about the role, what you'll do,
  * who you'll work with, what matters (requirements and advantages), what awaits you, how hiring works,
- * job details (sticky beside the text on desktop), more open jobs.
+ * apply again, more open jobs. What the job is (team, place, scope, start, number) is said once, under its title.
  * Applying opens a dialog over the page. A closed job keeps its address: it says so and lists the open
  * jobs, with no form (noindex and sitemap rules in log-core).
  */
@@ -15,13 +15,10 @@ while ( have_posts() ) : the_post();
 	$scope = [ 'full' => 'משרה מלאה', 'part' => 'משרה חלקית', 'student' => 'סטודנט.ית' ][ log_field( 'scope', $jid, 'full' ) ] ?? '';
 	$team  = log_field( 'team', $jid );
 	$jobs_url = get_post_type_archive_link( 'log_job' ) . '#jobs';
-	$details = array_filter( [
-		'מיקום'       => $loc,
-		'היקף'        => $scope,
-		'צוות'        => $team,
-		'תחילת עבודה' => log_field( 'start_date', $jid ),
-		'מספר משרה'   => log_field( 'job_number', $jid ),
-	] );
+	$start = log_field( 'start_date', $jid );
+	$number = log_field( 'job_number', $jid );
+	$meta  = array_filter( [ $team, $loc, $scope, $start ? 'תחילת עבודה: ' . $start : '', $number ? 'משרה ' . $number : '' ] );
+
 	$path = log_careers_path();
 	$others = new WP_Query( [
 		'post_type'      => 'log_job',
@@ -34,25 +31,19 @@ while ( have_posts() ) : the_post();
 	?>
 	<article class="job" data-job="<?php echo (int) $jid; ?>">
 		<?php
-		$number = (string) log_field( 'job_number', $jid );
 		get_template_part( 'template-parts/opener', null, [
 			'class'  => 'opener--compact job__header',
-			'title'  => esc_html( get_the_title() ),
+			'title'  => get_the_title(),
+			'name'   => true,
 			'kicker' => static function () use ( $jobs_url ) {
 				?><a class="back-link" href="<?php echo esc_url( $jobs_url ); ?>">לכל המשרות</a><?php
 			},
-			'body'   => static function () use ( $team, $loc, $scope, $open ) {
+			'body'   => static function () use ( $meta, $open ) {
 				?>
-				<p class="opener__meta"><?php echo esc_html( implode( ' · ', array_filter( [ $team, $loc, $scope ] ) ) ); ?></p>
-				<div class="job__actions">
-					<?php if ( $open ) : ?><button type="button" class="btn btn--primary" data-apply>הגשת מועמדות</button><?php endif; ?>
-					<button type="button" class="btn btn--ghost" data-copy-link>העתקת קישור למשרה</button>
-				</div>
+				<p class="opener__meta"><?php echo esc_html( implode( ' · ', $meta ) ); ?></p>
+				<?php if ( $open ) : ?><div class="job__actions"><button type="button" class="btn btn--primary" data-apply>הגשת מועמדות</button></div><?php endif; ?>
 				<?php
 			},
-			'side'   => $number !== '' ? static function () use ( $number ) {
-				printf( '<p class="opener__ref">מספר משרה<b>%s</b></p>', esc_html( $number ) );
-			} : null,
 		] );
 		?>
 
@@ -98,20 +89,13 @@ while ( have_posts() ) : the_post();
 					<section class="story-block">
 						<h2>איך מתקבלים</h2>
 						<ol class="process process--compact">
-							<?php foreach ( $path as $i => $step ) : ?>
-								<li><?php echo log_step_number( $i + 1 ); ?><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
+							<?php foreach ( $path as $step ) : ?>
+								<li><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
 							<?php endforeach; ?>
 						</ol>
+						<button type="button" class="btn btn--primary" data-apply>הגשת מועמדות</button>
 					</section>
 				</div>
-
-				<aside class="job__side" aria-label="פרטי המשרה">
-					<h2 class="job__side-title">פרטי המשרה</h2>
-					<dl class="facts">
-						<?php foreach ( $details as $k => $v ) : ?><div><dt><?php echo esc_html( $k ); ?></dt><dd><?php echo esc_html( $v ); ?></dd></div><?php endforeach; ?>
-					</dl>
-					<button type="button" class="btn btn--primary" data-apply>הגשת מועמדות</button>
-				</aside>
 			</div>
 
 			<?php if ( $others->have_posts() ) : ?>

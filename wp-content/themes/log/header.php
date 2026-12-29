@@ -7,7 +7,7 @@
 	<meta name="color-scheme" content="dark">
 	<meta name="theme-color" content="<?php echo is_front_page() ? '#0b131b' : '#13212f'; ?>">
 	<?php // --page: the page's real width, scrollbar not counted. --line-w: whole pixels of this screen. The dots and ticks take the line's parity, so each sits exactly on its middle (base.css). ?>
-	<script>(function(h){var s=h.style,o=0,q=0;function w(){var d=devicePixelRatio||1,p=h.getBoundingClientRect().width,n=Math.max(1,Math.round(1.4*d)),k,m,v={dot:10,'dot-s':8,'dot-l':14,tick:14,'tick-s':12};if(p&&p!==o)s.setProperty('--page',(o=p)+'px');if(d===q)return;q=d;s.setProperty('--line-w',n/d+'px');s.setProperty('--circ-w',100*n/d);for(k in v){m=Math.round(v[k]*d);s.setProperty('--'+k,(m+(m-n&1))/d+'px')}}w();addEventListener('resize',w);if(window.ResizeObserver)new ResizeObserver(w).observe(h);try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('motion');if(!sessionStorage.getItem('log-logo'))h.classList.add('logo-intro')<?php echo is_front_page() ? ";if(!sessionStorage.getItem('log-ra'))h.classList.add('ra-intro')" : ''; ?>}var c=sessionStorage.getItem('log-cover');if(c!==null){h.style.setProperty('--cover-title',JSON.stringify(c));h.classList.add('is-covered')}}catch(e){}})(document.documentElement)</script>
+	<script>(function(h){var s=h.style,o=0,q=0;function w(){var d=devicePixelRatio||1,p=h.getBoundingClientRect().width,n=Math.max(1,Math.round(1.4*d)),k,m,v={dot:10,'dot-s':8,'dot-l':14,tick:14,'tick-s':12};if(p&&(p!==o||d!==q)){s.setProperty('--page',(o=p)+'px');m=Math.round(Math.min(27,Math.max(16,.017*Math.min(1600,p-2*Math.min(88,Math.max(20,.05*p)))))*d);s.setProperty('--dot-x',(m+(m-n&1))/d+'px')}if(d===q)return;q=d;s.setProperty('--line-w',n/d+'px');s.setProperty('--circ-w',100*n/d);for(k in v){m=Math.round(v[k]*d);s.setProperty('--'+k,(m+(m-n&1))/d+'px')}}w();addEventListener('resize',w);if(window.ResizeObserver)new ResizeObserver(w).observe(h);try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('motion');if(!sessionStorage.getItem('log-logo'))h.classList.add('logo-intro')<?php echo is_front_page() ? ";if(!sessionStorage.getItem('log-ra'))h.classList.add('ra-intro')" : ''; ?>}var c=sessionStorage.getItem('log-cover');if(c!==null){h.style.setProperty('--cover-title',JSON.stringify(c));h.classList.add('is-covered')}}catch(e){}})(document.documentElement)</script>
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
@@ -28,8 +28,7 @@ if ( is_front_page() ) {
  * 27.12.2026). The header hangs over every page: transparent over the map and the title band, a solid navy bar once the
  * page moves. On phones the two worlds leave the header and ride the bottom edge of the screen.
  */
-$nav       = log_nav_items();
-$distances = log_nav_distances();
+$nav = log_nav_items();
 ?>
 <header class="site-header" id="top">
 	<div class="site-header__inner">
@@ -59,11 +58,10 @@ $distances = log_nav_distances();
 
 			<nav class="gantry__nav" aria-label="ניווט ראשי">
 				<ul class="dest">
-					<?php foreach ( $nav as $i => [ $label, $url, $current, $draw ] ) : ?>
+					<?php foreach ( $nav as [ $label, $url, $current, $draw ] ) : ?>
 						<li>
 							<a class="dest__row" href="<?php echo esc_url( $url ); ?>" data-draw="<?php echo esc_attr( $draw ); ?>"<?php echo $current ? ' aria-current="page"' : ''; ?>>
 								<span class="dest__name"><span><?php echo esc_html( $label ); ?></span></span>
-								<span class="dest__dist"><?php echo esc_html( $current ? 'אתם כאן' : ( $draw === 'contact' ? '' : ( $distances[ $i ] ?? '' ) ) ); ?></span>
 							</a>
 						</li>
 					<?php endforeach; ?>

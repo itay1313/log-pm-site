@@ -16,7 +16,7 @@ $privacy = get_privacy_policy_url();
 <?php
 get_template_part( 'template-parts/opener', null, [
 	'class' => 'opener--compact',
-	'title' => log_title( log_text( 'hero_title', 'דברו איתנו' ), true ),
+	'title' => log_title( log_text( 'hero_title', 'דברו איתנו' ) ),
 ] );
 ?>
 

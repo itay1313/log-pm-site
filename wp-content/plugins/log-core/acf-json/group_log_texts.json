@@ -9,9 +9,8 @@
 
     { "key": "field_lt_tab_careers", "label": "קריירה", "name": "", "type": "tab" },
     { "key": "field_lt_careers_title", "label": "כותרת", "name": "careers_title", "type": "text", "default_value": "בואו לעשות שינוי בקריירה שלכם ובתכנון פני המדינה." },
-    { "key": "field_lt_careers_lede", "label": "משפט פתיחה", "name": "careers_lede", "type": "textarea", "rows": 2, "instructions": "על מה שמחכה לעובדים בלוג. מתחת: \"למשרות הפתוחות\" ו\"איך מתקבלים\".", "default_value": "בלוג תעבדו לצד מיטב אנשי המקצוע, תקבלו אחריות אמיתית על תהליכים מהותיים ותהיו חלק מארגון שמאמין בצמיחה מקצועית ואישית." },
+    { "key": "field_lt_careers_lede", "label": "משפט פתיחה", "name": "careers_lede", "type": "textarea", "rows": 2, "instructions": "על מה שמחכה לעובדים בלוג. מתחת: \"למשרות הפתוחות\".", "default_value": "בלוג תעבדו לצד מיטב אנשי המקצוע, תקבלו אחריות אמיתית על תהליכים מהותיים ותהיו חלק מארגון שמאמין בצמיחה מקצועית ואישית." },
     { "key": "field_lt_careers_btn_jobs", "label": "כפתור אל המשרות", "name": "careers_btn_jobs", "type": "text", "wrapper": { "width": "50" }, "default_value": "למשרות הפתוחות" },
-    { "key": "field_lt_careers_btn_path", "label": "כפתור אל מסלול הגיוס", "name": "careers_btn_path", "type": "text", "wrapper": { "width": "50" }, "default_value": "איך מתקבלים" },
     { "key": "field_lt_careers_image", "label": "תמונת צוות", "name": "careers_image", "type": "image", "return_format": "array", "preview_size": "medium" },
     { "key": "field_lt_careers_culture_title", "label": "איך זה נראה · כותרת", "name": "careers_culture_title", "type": "text", "default_value": "איך זה נראה" },
     { "key": "field_lt_careers_gallery", "label": "תמונות: עובדים, משרדים, אווירה", "name": "careers_gallery", "type": "gallery", "return_format": "array", "preview_size": "medium" },
@@ -46,7 +45,6 @@
 
     { "key": "field_lt_tab_header", "label": "כותרת ותחתית", "name": "", "type": "tab" },
     { "key": "field_lt_header_cta", "label": "הזמנה לשיחה (בפוטר)", "name": "header_cta", "type": "text", "wrapper": { "width": "50" }, "default_value": "בואו נדבר" },
-    { "key": "field_lt_footer_line", "label": "משפט בתחתית", "name": "footer_line", "type": "text", "wrapper": { "width": "50" }, "default_value": "מתכננים. מחברים. מובילים." },
     { "key": "field_lt_twin_projects", "label": "כפתור צמוד · ניהול פרויקטים", "name": "twin_projects", "type": "text", "wrapper": { "width": "50" }, "default_value": "ניהול פרויקטים" },
     { "key": "field_lt_twin_control", "label": "כפתור צמוד · חברת הבקרה", "name": "twin_control", "type": "text", "wrapper": { "width": "50" }, "default_value": "חברת הבקרה" },
     { "key": "field_lt_cookie_text", "label": "באנר עוגיות · טקסט", "name": "cookie_text", "type": "text", "default_value": "אנחנו משתמשים בעוגיות מדידה כדי להבין איך משתמשים באתר. הן נטענות רק אם תאשרו." }
