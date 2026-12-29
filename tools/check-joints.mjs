@@ -3,7 +3,8 @@
  * whose window shows a scrollbar). Opens each kind of page at many widths, with and without a scrollbar, on screens of
  * different density, and fails when a dot isn't centred on its line, when a line stops short of the one it meets or runs
  * past it, or when two hairs that should be one height are a pixel apart. It also holds LOG's own page as the measure of clean
- * (LOG, 29.12.2026): never two orange dots, nor two lines across the window, on one screen. Positions are compared after rounding to the screen's own pixels, as
+ * (LOG, 29.12.2026): never two orange dots, nor two lines across the window, on one screen; the logo stands in one place on
+ * every page; and every button is one kind. Positions are compared after rounding to the screen's own pixels, as
  * the browser paints them.
  *
  *   node tools/check-joints.mjs http://localhost:8899            all pages, all windows
@@ -111,7 +112,10 @@ function measure() {
     if (dy <= Math.max(eps, 1 / dpr + .02) || dy > 4) continue;
     say(Math.min(a.r, b.r) > Math.max(a.l, b.l) ? 'two lines almost on each other' : 'side by side, not one height', a, b, dy, a);
   }
-  return { out, n: [dots.length, hs.length, vs.length], over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  const logo = document.querySelector('.site-header__logo .logo')?.getBoundingClientRect();
+  const kinds = [...document.querySelectorAll('main .btn, .site-footer .btn')].filter(shown).filter((b) => b.offsetHeight).map((b) => { const s = getComputedStyle(b); return [b.offsetHeight, s.paddingInlineStart, s.fontSize, s.borderTopLeftRadius].join(' '); });
+  if (new Set(kinds).size > 1) say('buttons of two kinds', { n: [...new Set(kinds)].join(' and ') }, { n: '' }, kinds.length, { x: 0, y: 0 });
+  return { out, logo: logo && [logo.x, logo.y, logo.width].map((v) => +v.toFixed(1)), n: [dots.length, hs.length, vs.length], over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 }
 
 // A real screen's density comes with the browser (--force-device-scale-factor): Playwright's own emulation rounds to CSS
@@ -153,6 +157,7 @@ const run = async ({ w, dpr, bar }) => {
   if (!bar && engine === 'chromium') await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'html{scrollbar-width:none!important;scrollbar-gutter:auto!important}'; document.head.append(s); dispatchEvent(new Event('resize')); }));
   const page = await ctx.newPage();
   await ctx.sized?.(page);
+  let home;
   for (const path of paths) {
     const got = await page.goto(base + path, { waitUntil: 'load' });
     if (got.status() >= 400 && !path.includes('no-such')) note(path, { kind: 'page is missing', a: '', b: '', d: got.status() }, w, dpr, bar);
@@ -161,6 +166,8 @@ const run = async ({ w, dpr, bar }) => {
     await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
     const r = await page.evaluate(measure);
     views++; dots += r.n[0];
+    home ??= r.logo;
+    if (String(r.logo) !== String(home)) r.out.push({ kind: 'the logo moved', a: String(home), b: String(r.logo), d: 1 });
     if (r.over > 0) r.out.push({ kind: 'page slides sideways', a: '', b: '', d: r.over });
     for (const o of r.out) note(path, o, w, dpr, bar);
   }
