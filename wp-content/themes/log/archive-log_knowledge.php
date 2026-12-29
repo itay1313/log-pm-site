@@ -51,6 +51,7 @@ rsort( $years );
 			</section>
 		<?php endif; ?>
 
+		<h2 class="screen-reader-text">כל הפריטים</h2>
 		<div class="grid grid--knowledge" id="knowledge-grid">
 			<?php foreach ( $all->posts as $post ) : if ( $featured && $post->ID === $featured->ID ) { continue; } setup_postdata( $post );
 				get_template_part( 'template-parts/card-knowledge' );

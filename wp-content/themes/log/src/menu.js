@@ -255,9 +255,10 @@ export function initMenu(menu) {
   }
 
   const tick = (_, ms) => {
-    if (now.live) clock += Math.min(ms, 50) / 1000;
+    const live = now.live && !document.documentElement.classList.contains('films-off'); // the footer's pause button rests it too
+    if (live) clock += Math.min(ms, 50) / 1000;
     const busy = S.move < 1 || gsap.isTweening(L) || gsap.isTweening(S);
-    if (busy || now.live || dirty) draw();
+    if (busy || live || dirty) draw();
     dirty = busy; // one more frame after the last move, so it comes to rest where it should
   };
   // Another window size: the same drawing, standing finished in its new measures.

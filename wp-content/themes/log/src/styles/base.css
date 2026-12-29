@@ -66,6 +66,12 @@ body {
 ::selection { background: var(--works); color: var(--plate); }
 input, textarea { caret-color: var(--works); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* What the keyboard reaches never stops under the header, the phone's bottom bar or the cookie banner. The map is left
+   out: a step inside it must not scroll the page off it. */
+body { --foot-clear: 1.5rem; }
+@media (max-width: 900px) { body { --foot-clear: 90px; } }
+body:has(.cookie-banner:not([hidden])) { --foot-clear: min(17.5rem, 45vh); }
+:where(.site-main, .site-footer) :where(a, button, input, select, textarea, summary, [tabindex]):where(:not(.hero *)) { scroll-margin-block: calc(var(--header-edge) + 1.5rem) var(--foot-clear); }
 /* The focus ring: deep orange holds 3.5:1 on paper and on navy; navy grounds get the bright orange. */
 :root { --focus: var(--works-deep); }
 :is(.site-header, .gantry, .hero, .drive, .areas, .opener, .section--night, .section--control, .site-footer) { --focus: var(--works); }

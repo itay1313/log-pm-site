@@ -319,7 +319,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .project__pause { position: absolute; z-index: 3; top: 1.25rem; inset-inline-end: var(--edge-x); font: var(--type-label); color: var(--legend); background: var(--plate); border: 0; border-radius: var(--r-control); padding: .65rem 1rem; cursor: pointer; }
 /* The project's figures: Light numbers, each under the thin line. No plate. */
 .project__numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); column-gap: clamp(1.5rem, 3vw, 3rem); margin: var(--gap-page) 0 0; }
-.project__numbers div { display: flex; flex-direction: column-reverse; padding: 1rem 0 1.25rem; border-top: var(--line-w) solid var(--rule); }
+.project__numbers div { display: flex; flex-direction: column; padding: 1rem 0 1.25rem; border-top: var(--line-w) solid var(--rule); }
 
 .project__numbers dd { margin: 0; font: var(--fw-light) var(--fs-h1)/1 var(--font-figure); letter-spacing: var(--track-figure); }
 .project__numbers dt { font: var(--type-label); color: var(--slate); margin-top: .5rem; }

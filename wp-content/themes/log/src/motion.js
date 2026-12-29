@@ -164,11 +164,18 @@ function sections() {
   pieces.forEach((el) => el.classList.add(el.matches(PICTURES) ? 'waits-rolled' : 'waits'));
   ScrollTrigger.batch(pieces, {
     start: START, once: true, interval: 0.06,
-    onEnter: (batch) => {
+    onEnter: (all) => {
+      const batch = all.filter((el) => el.matches('.waits, .waits-rolled')); // the keyboard may have brought one in already
       const past = batch.filter((el) => el.getBoundingClientRect().bottom < 0);
       come(past); // jumped over: it stands there when the visitor comes back up
       arrive(batch.filter((el) => !past.includes(el)));
     },
+  });
+
+  // The keyboard reaches a row before the scroll does: what holds the focus is never held back.
+  document.addEventListener('focusin', (e) => {
+    const held = e.target.closest?.('.waits, .waits-rolled');
+    if (held) come([held]);
   });
 
   // Figures count once, from 70% of their value, so nothing ever reads as missing (fx/count.js).

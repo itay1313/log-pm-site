@@ -30,7 +30,7 @@ export function initVideoBg(nodes) {
     else video.pause();
   };
   const sync = () => {
-    document.documentElement.classList.toggle('films-off', stopped); // the clients' strip rests with them (pages.css)
+    document.documentElement.classList.toggle('films-off', stopped || lean); // the clients' strip rests with them (pages.css)
     items.forEach((it) => {
       it.btn.hidden = still.matches || lean;
       it.btn.setAttribute('aria-pressed', String(stopped));

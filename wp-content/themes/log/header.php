@@ -20,6 +20,7 @@ if ( is_front_page() ) {
 }
 ?>
 <a class="skip-link" href="#main">דילוג לתוכן</a>
+<?php get_template_part( 'template-parts/cookie-banner' ); // here and not at the foot: it lies over the page, so the keyboard meets it first ?>
 
 <?php
 /**
