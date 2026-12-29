@@ -90,13 +90,9 @@ body.is-control {
 /* The chapter's place in the drive, as the book writes it over a chapter: the number in orange, of how many. */
 @media (max-width: 900px) { .sheet-band { grid-template-columns: 1fr; row-gap: 3rem; } }
 
-/*
- * Every row that leads somewhere answers a pointer the same way: the orange line stretches left under it into a gradient
- * (LOG, 27.12.2026). At rest there is no line there, and between two rows there is only air.
- */
-.jobs__item a, .grid--knowledge .card__link, .results li, .national__list li, .knowledge-list li, .downloads li { position: relative; }
-:is(.jobs__item a, .grid--knowledge .card__link, .results li:has(a), .national__list li:has(a), .knowledge-list li:has(a), .downloads li:has(a))::before { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: var(--line-w); pointer-events: none; background: var(--line-out); transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--t-land) var(--ease-out); }
-:is(.jobs__item a, .grid--knowledge .card__link, .results li, .national__list li, .knowledge-list li, .downloads li):is(:hover, :focus-visible, :has(:focus-visible))::before { transform: none; }
+/* Every row that leads somewhere answers a pointer the same way: its name turns orange. No line comes, at rest or under the pointer (LOG, 29.12.2026). */
+:is(.jobs__title, .card__title, .results__title, .national__list a, .knowledge-list a, .downloads a) { transition: color var(--t-touch); }
+:is(.jobs__item a, .card__link[href]):is(:hover, :focus-visible) :is(.jobs__title, .card__title), :is(.results__title, .national__list a, .knowledge-list a, .downloads a):is(:hover, :focus-visible) { color: var(--works-deep); }
 
 /* Destination rows: practice areas, jobs. */
 .domain__link, .jobs__item a {
@@ -146,12 +142,7 @@ body.is-control {
 .card__meta { order: -1; font: var(--type-label); color: var(--slate); margin: 0; }
 .card__title { font: var(--type-h4); letter-spacing: var(--track-heading); margin: 0; }
 /* The stage's name and the one number share the last line, one at each edge of the tile. */
-.card--project .card__body { grid-template-columns: minmax(0, 1fr) auto; column-gap: .5rem; }
-.card--project .card__body > * { grid-column: 1 / -1; }
 .card--project .card__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the place comes first, so what a narrow tile cuts is the domain */
-.card--project .card__stage { grid-column: 1; align-self: baseline; }
-.card--project .card__figure { grid-column: 2; align-self: baseline; font: var(--type-label); color: var(--slate); margin: 0; white-space: nowrap; }
-.card__figure strong { color: var(--ink); font: var(--type-name); font-variant-numeric: tabular-nums; }
 .card--nopage .card__link { cursor: default; }
 .card__map { margin-top: .9rem; }
 .card--lead { grid-column: 1 / -1; }
@@ -181,7 +172,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .chip { font: var(--type-legend); padding: .6rem 1.25rem; border: 0; border-radius: var(--r-control); background: transparent; color: var(--slate); cursor: pointer; box-shadow: inset 0 0 0 var(--line-w) var(--rule); transition: color var(--t-touch), box-shadow var(--t-touch); }
 .chip.is-active { color: var(--ink); box-shadow: inset 0 0 0 var(--line-w) var(--ink); }
 .featured { padding-top: var(--gap-page); margin-bottom: var(--gap-section); }
-.featured__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.75rem; margin-bottom: clamp(1.5rem, 2.6vw, 2.25rem); }
+.featured__head { display: grid; justify-items: start; gap: .5rem; margin-bottom: clamp(1.5rem, 2.6vw, 2.25rem); }
 .featured__title { font-size: var(--fs-h2); margin: 0; }
 /* The first leads on a row of its own; the rest share the next row evenly, however many there are. */
 .featured__grid { display: flex; flex-wrap: wrap; gap: 2.75rem 1.75rem; }
@@ -194,7 +185,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
   .featured__grid .card--featured:first-child .card__link { grid-template-columns: 1fr; gap: 1.1rem; }
   .featured__grid .card--featured:nth-child(n + 3) { display: none; } /* two are enough before the search: all of them stand in the list under it */
 }
-.projects-more { text-align: center; margin: 3.5rem 0 0; }
+.projects-more { margin: 3.5rem 0 0; }
 .projects-more:has(> [hidden]) { display: none; }
 .list-end { padding-bottom: var(--gap-section); } /* a list's page ends like every other: one section gap above the footer */
 @media (max-width: 700px) {
@@ -227,7 +218,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 /* The project's figures: Light numbers, each under the thin line. No plate. */
 .project__layout, .job__layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--third); gap: var(--col-g); padding-block: var(--gap-page) var(--gap-section); }
 @media (max-width: 860px) { .project__layout, .job__layout { grid-template-columns: 1fr; } }
-@media (min-width: 861px) { .project__facts, .job__side { position: sticky; top: calc(var(--header-edge) + 32px); align-self: start; } }
+@media (min-width: 861px) { .project__facts { position: sticky; top: calc(var(--header-edge) + 32px); align-self: start; } }
 .project__layout--short { grid-template-columns: 1fr; gap: 2.5rem; }
 .project__layout--short .story-block { max-width: 52ch; margin-bottom: 0; }
 .project__layout--short .story-block p { font: var(--fw-light) var(--fs-h4)/1.35 var(--font-figure); letter-spacing: var(--track-heading); }
@@ -242,8 +233,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .story-block h2 { margin-bottom: .55em; }
 .story-block h3 { font-size: var(--fs-lead); margin-top: 1.25rem; }
 .story-block p { font-size: var(--fs-lead); line-height: var(--lh-prose); }
-.story-block ul li, .prose ul li { position: relative; padding-inline-start: 1.4em; margin-bottom: .4em; }
-.story-block ul li::before, .prose ul li::before { content: ''; position: absolute; inset-inline-start: 0; top: .7em; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.story-block ul li, .prose ul li { margin-bottom: .6em; } /* rows and air, no bullets: a dot on LOG's page is the one on the crossing */
 /* A quote, as the book sets one (chapter 02): the words in Rubik Light, large, with no quotation marks of the font,
    under the thin line; whose words they are in small beneath. */
 .pull-quote { margin: 0 0 3.5rem; }
@@ -259,7 +249,6 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .partners { margin-top: .5rem; }
 .partners li { padding: .5rem 0; font: var(--type-legend); }
 .partners li span { color: var(--slate); font: var(--fw-regular) var(--fs-base) var(--font-text); }
-/* Milestones on one line standing up, with one dot, at the one the project has reached; what is still ahead is said quietly. */
 .timeline li { padding: .6rem 0; } /* a project's dates: rows, the present one in orange */
 .timeline li.is-pending { color: var(--slate); }
 .timeline__year { margin-inline-end: .75rem; font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--ink); }
@@ -418,8 +407,6 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .careers-video video { width: 100%; aspect-ratio: 16 / 9; background: var(--plate); }
 .careers-video figcaption { margin-top: .5rem; color: var(--slate); font-size: var(--fs-small); }
 .job__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-.job__side { padding: 0; }
-.job__side-title { font: var(--type-title); margin-bottom: 1rem; }
 .job .process + .btn { margin-top: 2.5rem; }
 .job__closed { padding-block: 1.5rem 5rem; }
 .apply-dialog { width: min(700px, calc(100% - 2 * var(--gutter))); max-height: calc(100dvh - 2 * var(--gutter)); padding: 8px; border: 0; background: var(--legend); color: var(--ink); box-shadow: inset 0 0 0 var(--line-w) var(--ink), 0 40px 80px -20px color-mix(in srgb, var(--night-deep) 60%, transparent); }
@@ -525,9 +512,8 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .contact__side { display: grid; gap: 2rem; align-content: start; }
 .office { font-style: normal; display: grid; gap: .35rem; }
 .office__name { font: var(--type-title); }
-.office a:not(.office__nav) { text-decoration: none; }
-.office a:not(.office__nav):hover { color: var(--works-deep); }
-.office__nav { margin-top: .6rem; }
+.office a { text-decoration: none; }
+.office a:hover { color: var(--works-deep); }
 .office__email { display: block; }
 /* The networks, in the book's thin line. The drawing starts on the column's edge; its target is larger than it. */
 .social { display: flex; gap: .5rem; margin: .5rem 0 0; margin-inline-start: -8px; }

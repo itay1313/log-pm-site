@@ -1,16 +1,13 @@
 <?php
 /**
- * Project tile (spec v6 §9): image · place and domain on one line · name · stage · one meaningful number on the
- * stage's line. Four lines, no more.
+ * Project tile: the picture, the name, and one line of place and domain. Nothing else (LOG, 29.12.2026): the stage, the
+ * number of homes and the rest are on the project's own page, and the filters find by them.
  * With a full page the whole card links to it; without one, the card shows what's known
  * and a small "לראות במפה" link to the project on the home map.
  * data-* attributes feed the client-side search and filters (projects.js).
  */
 $id     = get_the_ID();
-$stage  = log_project_stage( $id );
 $page   = log_project_has_page( $id );
-$units  = log_field( 'units', $id );
-$sqm    = log_field( 'sqm_employment', $id );
 $domain = log_first_term( $id, 'log_domain' );
 $place  = log_project_place( $id );
 $tag    = $page ? 'a' : 'div';
@@ -34,13 +31,6 @@ $sizes  = [ 'sizes' => match ( $args['featured'] ?? '' ) {
 		<div class="card__body">
 			<p class="card__meta"><?php echo esc_html( implode( ' · ', array_filter( [ $place, $domain?->name ] ) ) ); ?></p>
 			<h3 class="card__title"><?php echo log_name( get_the_title() ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_name() ?></h3>
-			<?php echo log_stage_word( [ 'label' => $stage['name'] ] + $stage, 'card__stage' ); ?>
-			<?php if ( ! $stage['completed'] ) : ?><span class="screen-reader-text">שלב <?php echo (int) $stage['number']; ?> מתוך 4</span><?php endif; ?>
-			<?php if ( $units ) : ?>
-				<p class="card__figure"><strong><?php echo log_number( $units ); ?></strong> יח"ד</p>
-			<?php elseif ( $sqm ) : ?>
-				<p class="card__figure"><strong><?php echo log_number( $sqm ); ?></strong> מ"ר</p>
-			<?php endif; ?>
 		</div>
 	</<?php echo $tag; ?>>
 	<?php if ( ! $page ) : ?>

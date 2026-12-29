@@ -226,10 +226,9 @@ html:dir(ltr) .field::after { transform-origin: 0 50%; }
 .check > span:not(.field__hint) { flex: 1; min-width: 0; }
 .check .field__hint { display: block; width: 100%; }
 .hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
-/* What closes the form stands on one line: the consent where reading starts, the button where it ends. */
-.form__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
-.form__foot .check { flex: 1 1 20rem; margin: 0; }
-.form__foot .btn { flex: none; }
+/* What closes the form: the consent, and under it the button, where every button stands. */
+.form__foot { display: grid; justify-items: start; gap: 1.5rem; }
+.form__foot .check { margin: 0; }
 .form__error { color: var(--danger); margin: .75rem 0; }
 .form__success { font: var(--type-title); padding: 1.25rem 0; border-top: var(--line-w) solid var(--rule); }
 .form__context { color: var(--slate); margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: var(--rule-w) solid var(--rule); }
