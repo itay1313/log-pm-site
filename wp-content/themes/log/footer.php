@@ -14,7 +14,7 @@ $legal = array_filter( [
 ?>
 <?php
 $contact = is_page( 'contact' ); // that page has just said how to reach LOG
-$form    = home_url( is_page( 'control' ) ? '/contact/?topic=control' : '/contact/' );
+$form    = home_url( is_page( 'control' ) ? '/contact/?topic=control' : ( is_singular( 'log_project' ) ? '/contact/?topic=business&project=' . get_post_field( 'post_name', get_queried_object_id() ) : '/contact/' ) ); // the form knows what the talk is about
 $offices = log_offices();
 $tel     = static fn( string $n ): string => 'tel:' . preg_replace( '/[^\d+]/', '', $n );
 $main    = current( array_filter( array_column( $offices, 'phone' ) ) );

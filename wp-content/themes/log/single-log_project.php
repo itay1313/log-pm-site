@@ -102,8 +102,7 @@ while ( have_posts() ) : the_post();
 					<section class="milestones">
 						<h2>אבני דרך</h2>
 						<?php
-						// Where the project is: the last milestone that has happened. The book's axis (chapter 12): one tick per
-						// milestone, the dot only there, and the line dashed on to what is still a plan.
+						// Where the project is: the last milestone that has happened.
 						$now = -1;
 						foreach ( $ms as $i => $m ) {
 							if ( empty( $m['pending'] ) ) {
@@ -146,7 +145,6 @@ while ( have_posts() ) : the_post();
 					<h3>שותפים</h3>
 					<ul class="partners"><?php foreach ( $partners as $p ) : ?><li><?php echo esc_html( $p['name'] ); ?><?php if ( $p['role'] ) : ?> <span>· <?php echo esc_html( $p['role'] ); ?></span><?php endif; ?></li><?php endforeach; ?></ul>
 				<?php endif; ?>
-				<button type="button" class="btn btn--ghost" data-copy-link>העתקת קישור לפרויקט</button>
 			</aside>
 		</div>
 
@@ -170,17 +168,10 @@ while ( have_posts() ) : the_post();
 					<div class="grid grid--projects">
 						<?php while ( $related->have_posts() ) : $related->the_post(); get_template_part( 'template-parts/card-project' ); endwhile; wp_reset_postdata(); ?>
 					</div>
-					<a class="btn" href="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>">לכל הפרויקטים</a>
+					<a class="btn btn--primary" href="<?php echo esc_url( get_post_type_archive_link( 'log_project' ) ); ?>">לכל הפרויקטים</a>
 				</div>
 			</section>
 		<?php endif; ?>
-
-		<section class="section section--cta">
-			<div class="container">
-				<h2 class="section__title"><?php echo log_title( 'רוצים פרויקט דומה?' ); ?></h2>
-				<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/contact/?topic=business&project=' . get_post_field( 'post_name', $pid ) ) ); ?>">בואו נדבר</a>
-			</div>
-		</section>
 	</article>
 	<?php
 endwhile;

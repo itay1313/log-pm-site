@@ -205,8 +205,9 @@ body > * { width: var(--band); margin-inline: auto; }
 :focus-visible { outline: 3px solid var(--works); outline-offset: 3px; }
 
 /* The logo: the theme's log_logo(), white and orange on night (the same hooks as the theme's header.css). */
-.head { display: flex; align-items: center; height: 84px; }
-.logo { --logo-w: 6.5rem; --logo-a: var(--legend); --logo-b: var(--works); --logo-b-deep: var(--logo-orange-deep); display: inline-grid; width: var(--logo-w); color: var(--logo-a); }
+/* It stands where it stands on every page, beside the place of the menu's button (LOG, 29.12.2026: the logo never moves). */
+.head { display: flex; align-items: center; height: 84px; padding-inline-start: calc(28px + clamp(1.25rem, 2vw, 2rem)); }
+.logo { --logo-w: 6.25rem; --logo-a: var(--legend); --logo-b: var(--works); --logo-b-deep: var(--logo-orange-deep); display: inline-grid; width: var(--logo-w); color: var(--logo-a); }
 .logo__mark { display: block; width: 100%; height: auto; }
 .logo--text { width: auto; font: 700 1.5rem/1 var(--font-display); }
 
@@ -232,6 +233,7 @@ h1 { align-self: end; margin: 0 0 calc(var(--band) * .025 - .1175em); font: 900 
 @media (max-width: 900px) {
   :root { --dot: 17px; }
   .head, .foot { min-height: 0; height: 68px; }
+  .logo { --logo-w: 5.25rem; }
   .sheet { grid-template-rows: calc(48vh - 68px) auto; }
   h1 { margin-bottom: 16px; font-size: min(calc(var(--band) / 7.05), 6rem); }
   .band { padding-top: 22px; }

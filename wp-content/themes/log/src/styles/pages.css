@@ -260,10 +260,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .partners li { padding: .5rem 0; font: var(--type-legend); }
 .partners li span { color: var(--slate); font: var(--fw-regular) var(--fs-base) var(--font-text); }
 /* Milestones on one line standing up, with one dot, at the one the project has reached; what is still ahead is said quietly. */
-.timeline { --tl-x: calc(var(--dot-l) / 2); --tl-y: calc(.6rem + .68em); position: relative; }
-.timeline li { position: relative; padding: .6rem 0; padding-inline-start: 2.25rem; }
-.timeline li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: calc(var(--tl-x) - var(--line-w) / 2); top: var(--tl-y); width: var(--line-w); height: 100%; background: var(--rule); }
-.timeline li.is-now::after { content: ''; position: absolute; inset-inline-start: 0; top: calc(var(--tl-y) + (var(--line-w) - var(--dot-l)) / 2); width: var(--dot-l); height: var(--dot-l); border-radius: 50%; background: var(--works); }
+.timeline li { padding: .6rem 0; } /* a project's dates: rows, the present one in orange */
 .timeline li.is-pending { color: var(--slate); }
 .timeline__year { margin-inline-end: .75rem; font: var(--fw-light) var(--fs-h4)/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--ink); }
 .timeline .is-now .timeline__year { color: var(--works-deep); }
@@ -302,7 +299,6 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .plan.no-webgl .plan__cta { position: static; }
 @media (max-width: 760px) { .plan { height: clamp(380px, 62svh, 560px); } .plan__stage { -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); } .plan__cta { bottom: .75rem; } } /* colour-ok: a mask */
 .plan-on + .project__layout { padding-top: calc(var(--gap-page) / 2); }
-.project__facts .btn { margin-top: .75rem; }
 /* A project opens on its picture, which starts under the header: what stands on it doesn't, and the line is at every page's height. */
 .has-cover .project__hero { min-height: 100svh; }
 .has-cover .project__hero .opener__top { min-height: 55svh; padding-top: calc(var(--header-edge) + clamp(24px, 3vw, 48px)); }
@@ -424,7 +420,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .job__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .job__side { padding: 0; }
 .job__side-title { font: var(--type-title); margin-bottom: 1rem; }
-.job__side .btn { margin-top: 1.25rem; width: 100%; }
+.job .process + .btn { margin-top: 2.5rem; }
 .job__closed { padding-block: 1.5rem 5rem; }
 .apply-dialog { width: min(700px, calc(100% - 2 * var(--gutter))); max-height: calc(100dvh - 2 * var(--gutter)); padding: 8px; border: 0; background: var(--legend); color: var(--ink); box-shadow: inset 0 0 0 var(--line-w) var(--ink), 0 40px 80px -20px color-mix(in srgb, var(--night-deep) 60%, transparent); }
 .apply-dialog::backdrop { background: color-mix(in srgb, var(--night-deep) 78%, transparent); }
@@ -470,8 +466,6 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 @media (max-width: 860px) { .article__layout { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 861px) { .article__side { position: sticky; top: calc(var(--header-edge) + 32px); align-self: start; } }
 .article__side-title { margin: 2rem 0 .75rem; font: var(--type-title); }
-.article__actions { display: grid; gap: .75rem; margin-top: 1.5rem; }
-.article__actions:first-child { justify-items: start; margin-top: 0; } /* nothing over it to be as wide as */
 .knowledge-item__excerpt { font: var(--fw-light) var(--fs-h4)/1.35 var(--font-figure); letter-spacing: var(--track-heading); max-width: 46ch; margin: 0 0 2.25rem; }
 .knowledge-item__media { margin: 0 0 2.25rem; }
 .knowledge-item__media img { width: 100%; }
@@ -541,7 +535,6 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .social svg { width: 28px; height: 28px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.57; stroke-linecap: round; stroke-linejoin: round; } /* 1.5px at this size */
 .social__dot { stroke-width: 4.6; }
 
-.not-found__links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
 .pagination { margin-block: 3.5rem; }
 .pagination .nav-links { display: flex; gap: .4rem; justify-content: center; }
 .pagination a, .pagination span { min-width: 2.75rem; padding: .6em 1em; border-radius: var(--r-control); text-align: center; text-decoration: none; font: var(--type-legend); box-shadow: inset 0 0 0 var(--line-w) var(--rule); }

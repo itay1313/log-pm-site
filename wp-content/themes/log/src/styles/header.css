@@ -52,11 +52,10 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
 .twin-nav:not(:has(.twin-nav__item:is(:hover, :focus-visible))) .is-active .twin-nav__half path, .twin-nav .twin-nav__item:is(:hover, :focus-visible) .twin-nav__half path { stroke: var(--works); }
 .twin-nav__name { font: var(--fw-medium) var(--fs-base)/1.2 var(--font-display); color: var(--legend); }
 
-/* Phones: menu and logo on top; the two worlds ride the bottom edge of the screen. */
+/* Phones: menu and logo on top, side by side as on every width; the two worlds ride the bottom edge of the screen. */
 @media (max-width: 900px) {
   :root { --header-h: 68px; }
   .site-header__logo .logo { --logo-w: 5.25rem; }
-  .site-header__inner, .gantry__top { justify-content: space-between; } /* the menu under the thumb's side, the logo across from it */
   .twin-nav {
     position: fixed; z-index: 55; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
     /* no line over it: the page has its one */ background: var(--plate); padding-bottom: env(safe-area-inset-bottom);

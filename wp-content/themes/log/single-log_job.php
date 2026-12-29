@@ -44,10 +44,7 @@ while ( have_posts() ) : the_post();
 			'body'   => static function () use ( $team, $loc, $scope, $open ) {
 				?>
 				<p class="opener__meta"><?php echo esc_html( implode( ' · ', array_filter( [ $team, $loc, $scope ] ) ) ); ?></p>
-				<div class="job__actions">
-					<?php if ( $open ) : ?><button type="button" class="btn btn--primary" data-apply>הגשת מועמדות</button><?php endif; ?>
-					<button type="button" class="btn btn--ghost" data-copy-link>העתקת קישור למשרה</button>
-				</div>
+				<?php if ( $open ) : ?><div class="job__actions"><button type="button" class="btn btn--primary" data-apply>הגשת מועמדות</button></div><?php endif; ?>
 				<?php
 			},
 		] );
@@ -99,6 +96,7 @@ while ( have_posts() ) : the_post();
 								<li><h3><?php echo esc_html( $step['name'] ?? '' ); ?></h3><?php if ( ! empty( $step['text'] ) ) : ?><p><?php echo esc_html( $step['text'] ); ?></p><?php endif; ?></li>
 							<?php endforeach; ?>
 						</ol>
+						<button type="button" class="btn btn--primary" data-apply>הגשת מועמדות</button>
 					</section>
 				</div>
 
@@ -107,7 +105,6 @@ while ( have_posts() ) : the_post();
 					<dl class="facts">
 						<?php foreach ( $details as $k => $v ) : ?><div><dt><?php echo esc_html( $k ); ?></dt><dd><?php echo esc_html( $v ); ?></dd></div><?php endforeach; ?>
 					</dl>
-					<button type="button" class="btn btn--primary" data-apply>הגשת מועמדות</button>
 				</aside>
 			</div>
 

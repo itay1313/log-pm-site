@@ -37,7 +37,6 @@ $jobs = new WP_Query( [
 			<p class="opener__lede"><?php echo esc_html( log_text( 'careers_lede', 'בלוג תעבדו לצד מיטב אנשי המקצוע, תקבלו אחריות אמיתית על תהליכים מהותיים ותהיו חלק מארגון שמאמין בצמיחה מקצועית ואישית.', 'option' ) ); ?></p>
 			<div class="cta-row">
 				<a class="btn btn--primary" href="#jobs"><?php echo esc_html( log_text( 'careers_btn_jobs', 'למשרות הפתוחות', 'option' ) ); ?></a>
-				<a class="btn" href="#path"><?php echo esc_html( log_text( 'careers_btn_path', 'איך מתקבלים', 'option' ) ); ?></a>
 			</div>
 			<?php
 		},

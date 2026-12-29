@@ -248,6 +248,5 @@ html:dir(ltr) .field::after { transform-origin: 0 50%; }
 .search-form input:focus { outline: none; } /* the caret and the glass's own rim say it */
 .search-form input::placeholder { color: inherit; opacity: .72; }
 .search-form input::-webkit-search-cancel-button { display: none; }
-.search-form .btn { flex: none; min-height: 44px; padding: 0 1.4em; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 .filters select, .filters__search input { border-radius: var(--r-control); padding-inline: 1.35em; }

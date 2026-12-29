@@ -16,16 +16,15 @@
 
 /* A word: 44px to press, its first letter on the page's edge. */
 :is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta),
-:is(.cta-row, .job__actions, .project__facts, .cookie-banner__actions) .btn:not(.btn--primary), .not-found__links li + li .btn, .article__actions .btn--ghost, .search-form .btn {
+.cookie-banner__actions .btn {
   justify-content: flex-start; min-height: 44px; padding: 0; border-radius: 0; box-shadow: none; font: var(--type-legend); line-height: 1.2;
 }
 :is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta):is(:hover, :focus-visible), .plan:is(:hover, :focus-visible) .plan__cta,
-:is(.cta-row, .job__actions, .project__facts, .cookie-banner__actions) .btn:not(.btn--primary):is(:hover, :focus-visible), .not-found__links li + li .btn:is(:hover, :focus-visible), .article__actions .btn--ghost:is(:hover, :focus-visible), .search-form .btn:is(:hover, :focus-visible) { color: var(--works-deep); }
+.cookie-banner__actions .btn:is(:hover, :focus-visible) { color: var(--works-deep); }
 :is(.link-more, :where(.link-row a), .back-link, .office__nav, .card__map, .plan__cta, .btn):active { scale: none; }
-:is(.cta-row, .job__actions, .not-found__links) { align-items: center; gap: .75rem 2rem; }
 .link-row { gap: .25rem 2rem; }
 
-/* The search: its sign, the place to write, and a word. */
+/* The search, the same everywhere: its sign and the place to write. Enter sends it, and a hidden button says so. */
 .search-form { gap: .6em; max-width: 30rem; min-height: 44px; padding: 0; border-radius: 0; }
 .search-form .icon { margin-inline-start: -2px; opacity: 1; transition: color var(--t-touch); }
 .search-form:focus-within .icon { color: var(--works); }
