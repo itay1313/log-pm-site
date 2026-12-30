@@ -21,6 +21,8 @@ $main    = current( array_filter( array_column( $offices, 'phone' ) ) );
 $email   = log_option( 'email' );
 ?>
 <footer class="site-footer<?php echo $contact ? ' site-footer--on' : ''; ?>">
+	<?php // The city at night under the last words, on every page that has no film of its own. ?>
+	<?php if ( ! $contact && ! is_front_page() && ! is_post_type_archive( 'log_job' ) ) { get_template_part( 'template-parts/video-bg', null, [ 'name' => 'footer-city', 'focus' => '50% 60%' ] ); } ?>
 	<div class="site-footer__inner">
 		<?php // The page's end is the talk itself (itay, 29.12.2026), set as the page began: the call on the line, how to reach LOG on the wide side, where to go next on the narrow one. ?>
 		<?php if ( ! $contact ) : ?>

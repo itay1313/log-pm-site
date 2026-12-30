@@ -32,6 +32,9 @@ $jobs = new WP_Query( [
 	get_template_part( 'template-parts/opener', null, [
 		'tag'   => 'div',
 		'title' => log_title( log_text( 'careers_title', 'בואו לעשות שינוי בקריירה שלכם ובתכנון פני המדינה.', 'option' ) ),
+		'media' => static function () {
+			get_template_part( 'template-parts/video-bg', null, [ 'name' => 'careers-build' ] );
+		},
 		'body'  => static function () {
 			?>
 			<p class="opener__lede"><?php echo esc_html( log_text( 'careers_lede', 'בלוג תעבדו לצד מיטב אנשי המקצוע, תקבלו אחריות אמיתית על תהליכים מהותיים ותהיו חלק מארגון שמאמין בצמיחה מקצועית ואישית.', 'option' ) ); ?></p>

@@ -1,5 +1,5 @@
 /**
- * "עצירת התנועה" in the footer: what moves by itself on the site (the clients' strip, the menu's drawings) stops at a press and
+ * "עצירת התנועה" in the footer: what moves by itself on the site (the films, the clients' strip, the menu's drawings) stops at a press and
  * the choice is kept for later visits (WCAG 2.2.2). With reduced motion nothing moves, so there is nothing to stop.
  */
 const KEY = 'log-bg-video'; // the name it had when it stopped films: a choice already made still holds
@@ -10,6 +10,7 @@ export function initRest(btn) {
   const say = () => {
     document.documentElement.classList.toggle('films-off', off);
     btn.setAttribute('aria-pressed', String(off));
+    document.dispatchEvent(new CustomEvent('log:rest'));
   };
   btn.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
   btn.addEventListener('click', () => {

@@ -6,7 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
-export { gsap };
+export { gsap, ScrollTrigger };
 
 export const { clamp, interpolate: lerp } = gsap.utils;
 export const unit = clamp(0, 1);

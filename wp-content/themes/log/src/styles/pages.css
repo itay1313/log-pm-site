@@ -545,7 +545,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .site-footer__v { position: absolute; left: var(--cross); top: 0; bottom: 0; width: var(--line-w); background: var(--hair-strong); transform-origin: 50% 0; }
 .site-footer__dot { position: absolute; left: var(--cross); top: 0; width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
 .site-footer__us { display: grid; justify-items: start; align-content: start; }
-:is(.site-footer__large, .reach-large) { display: block; padding-block: .12em; font: var(--fw-light) var(--fs-h1)/1.1 var(--font-figure); letter-spacing: var(--track-figure); }
+:is(.site-footer__large, .reach-large) { display: block; padding-block: .12em; font: var(--fw-regular) var(--fs-h1)/1.1 var(--font-figure); letter-spacing: var(--track-figure); }
 .site-footer__large:first-child { margin-top: -.12em; }
 .site-footer__where { display: flex; align-items: center; min-height: 44px; margin-top: 1rem; font: var(--type-legend); }
 .site-footer__write { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }

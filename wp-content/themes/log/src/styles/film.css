@@ -1,0 +1,51 @@
+/* ------------------------------------------------------------------ films behind text, and home's city */
+
+/*
+ * A film is a place, so it keeps its colour: the one thing on a page that is not drawn. One to a page (template-parts/video-bg.php).
+ * Night lies over it only where words stand; contrast is measured with tools/video-contrast.py at the lightest frame.
+ */
+.vbg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: var(--plate); }
+.vbg__video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--vbg-focus, 50% 50%); }
+.vbg__video:not([poster]) { visibility: hidden; } /* no script, no film: the band stays night */
+.vbg::after { content: ''; position: absolute; inset: 0; background: var(--vbg-scrim, none); }
+
+/* Under "בואו נדבר": the sky stands over the words and the city goes out into the night under the line. */
+.site-footer { isolation: isolate; }
+.site-footer > .vbg {
+  z-index: -1; inset: 0 0 auto; height: clamp(440px, 78vh, 860px);
+  --vbg-scrim: linear-gradient(var(--plate) 0, color-mix(in srgb, var(--night) 20%, transparent) 26%, color-mix(in srgb, var(--night) 30%, transparent) 50%, color-mix(in srgb, var(--night) 82%, transparent) 76%, var(--plate) 100%);
+}
+
+@media (min-width: 901px) { .site-footer .vbg__video { scale: 1.15; transform-origin: 100% 60%; } } /* no lit tower stands beside the sheet's own hair */
+
+/* The careers opening: the towers stand on the figure's side, and night gathers under the words. */
+.careers-hero .opener__place::after { background: linear-gradient(270deg, color-mix(in srgb, var(--night) 72%, transparent), color-mix(in srgb, var(--night) 22%, transparent) 78%), linear-gradient(transparent 70%, var(--plate)); }
+.careers-hero .opener__place + .opener__top .opener__n, .careers-hero .opener__place + .opener__top .opener__count, .careers-hero .opener__place ~ .opener__band .opener__word { color: color-mix(in srgb, var(--legend) 16%, transparent); }
+
+/*
+ * Home: the drawings end and the city itself is there. The film stands in a frame as large as a drawing, and the scroll
+ * opens the frame to the whole window (src/home/film.js). The frame is four sides of night that step back, so only
+ * transforms move over the film. Without motion the window is open from the start.
+ */
+.section.city { --ink: var(--legend); --focus: var(--works); z-index: 8; padding: 0; isolation: isolate; background: var(--plate); color: var(--legend); }
+.city__stage { position: relative; height: 100vh; height: 100svh; min-height: 34rem; overflow: clip; --vbg-scrim: linear-gradient(color-mix(in srgb, var(--night-deep) 40%, transparent), transparent 24% 48%, color-mix(in srgb, var(--night-deep) 78%, transparent)); }
+.city.is-live { height: 240vh; }
+.city.is-live .city__stage { position: sticky; top: 0; min-height: 0; }
+.city__side { display: none; position: absolute; background: var(--plate); will-change: transform; }
+.is-live .city__side { display: block; }
+.city__side--top { inset: 0 0 auto; height: 18%; transform-origin: 50% 0; }
+.city__side--foot { inset: auto 0 0; height: 20%; transform-origin: 50% 100%; }
+.city__side--start { inset: 0 0 0 auto; width: calc(50% - var(--band-w) / 2 + var(--third)); transform-origin: 100% 50%; }
+.city__side--end { inset: 0 auto 0 0; width: calc(50% - var(--band-w) / 2); transform-origin: 0 50%; }
+.section > .city__stage > .city__words, .city__words { position: absolute; inset-inline: calc(50% - var(--band-w) / 2); bottom: clamp(5.5rem, 15vh, 9rem); width: auto; margin: 0; }
+.city .section__title { max-width: none; margin: 0 0 .24em; font-size: clamp(3.5rem, 8.6vw, 7.75rem); line-height: .92; letter-spacing: var(--track-headline); text-wrap: wrap; }
+.city__line { position: absolute; inset: 100% 0 auto; height: var(--line-w); }
+.city__h { position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--hair-strong); transform-origin: 100% 50%; }
+.city__dot { position: absolute; top: 0; left: calc(var(--third) + var(--col-g) / 2); width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
+@media (max-width: 900px) {
+  .city__side--start { width: var(--gutter); }
+  .city__side--end { width: var(--gutter); }
+  .city .section__title { font-size: clamp(2.75rem, 14.4vw, 6.5rem); }
+  .city__side--top { height: 14%; }
+  .city__words { bottom: calc(var(--foot-clear, 0px) + 3.5rem); }
+}

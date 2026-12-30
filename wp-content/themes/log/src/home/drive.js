@@ -323,7 +323,7 @@ function buildChapter(el, scene, features, hero) {
   const innerEl = el.querySelector('.drive-build__inner');
   const shade = layer(innerEl, 'drive-shade'), night = layer(innerEl, 'drive-fall');
   const projectLine = el.querySelector('.build-project');
-  projectLine.innerHTML = `על תכנית אמיתית: <a href="${esc(href)}"><strong>${esc(p.title)}</strong></a>${p.city ? `, ${esc(p.city)}` : ''}`;
+  projectLine.innerHTML = `על תכנית אמיתית: ${esc(p.title)}${p.city ? `, ${esc(p.city)}` : ''}`;
   projectLine.hidden = false;
   const steps = [...el.querySelectorAll('.process li')];
   // Step 3 raises the buildings standing in the plan area today (OpenStreetMap's), not the plan's own massing.

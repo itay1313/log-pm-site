@@ -5,7 +5,8 @@ Both licenses allow commercial use with no credit required; they don't allow res
 
 | Files | Where it plays | Source | License | Command |
 |---|---|---|---|---|
-| `footer-city-*` | Footer, under "בואו נדבר" (every page but contact) | Pexels 39370152, twilight cityscape from above | Pexels License | `SAT=0.5 tools/video-bg.sh night.mp4 footer-city 4 14 0.5 0.9` |
+| `footer-city-*` | Footer, under "בואו נדבר" (every page but home, careers and contact) | Pexels 39370152, twilight cityscape from above | Pexels License | `SAT=0.5 tools/video-bg.sh night.mp4 footer-city 4 14 0.5 0.9` |
+| `home-city-*` | Home, the city's chapter | the same clip as `footer-city`, graded lighter and in colour | Pexels License | made from `footer-city-1600.mp4` with ffmpeg: `eq=gamma=1.75:saturation=1.75`, curve `0/0 0.17/0.075 0.5/0.52 1/1`, deband; redo it from the original when it is at hand |
 | `careers-build-*` | Careers opening | Pexels 12757594, tower and crane at sunset | Pexels License | `SAT=0.55 tools/video-bg.sh crane.mp4 careers-build 1 14 0.5 0.9` |
 
 Pages: pexels.com/video/stunning-twilight-cityscape-from-above-39370152,
