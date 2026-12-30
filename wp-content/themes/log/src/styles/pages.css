@@ -571,8 +571,14 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .site-footer__on a { display: flex; align-items: center; min-height: 48px; font: var(--type-h4); }
 /* The contact page has just said it all: only the ways on are left, in one row. */
 .site-footer--on { padding-top: 0; }
-.site-footer--on .site-footer__board { grid-template-columns: minmax(0, 1fr); padding-top: var(--gap-section); }
-.site-footer--on .site-footer__on ul { display: flex; flex-wrap: wrap; gap: 0 clamp(2rem, 5vw, 5rem); }
+.site-footer--on .site-footer__board { grid-template-columns: minmax(0, 1fr); padding-top: var(--gap-page); }
+.site-footer--on .site-footer__on ul { display: flex; flex-wrap: wrap; gap: 0 clamp(1.75rem, 4vw, 4rem); }
+.site-footer.site-footer--on .site-footer__nav { margin-top: clamp(2rem, 3.5vw, 3.5rem); }
+/* Two rows, both on the page's two edges: the question and the names, and under them the policies and the year. */
+@media (min-width: 761px) {
+  .site-footer--on .site-footer__on { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
+  .site-footer--on .site-footer__ask { margin: 0; }
+}
 
 .site-footer__nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 2rem; margin-top: clamp(5rem, 9vw, 9rem); font-size: var(--fs-small); }
 .site-footer__list { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
