@@ -210,9 +210,9 @@ document.querySelectorAll('.logo-run').forEach((el) => strips.observe(el));
 {
   const areas = document.querySelector('.areas'), square = document.querySelector('.square');
   const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches;
-  // The chapter takes its height now, with the page's first layout, and not in a second one when the script arrives.
-  if (square && !still) document.documentElement.classList.add('scan-on');
-  if (areas || square) import('./home/areas.js').then((m) => { if (areas) m.initAreas(areas); if (square) m.initSquare(square, still); })
+  // The chapters take their height now, with the page's first layout, and not in a second one when the script arrives.
+  if ((areas || square) && !still) document.documentElement.classList.add('scan-on');
+  if (areas || square) import('./home/areas.js').then((m) => { if (areas) m.initAreas(areas, still); if (square) m.initSquare(square, still); })
     .catch((err) => { console.error(err); document.documentElement.classList.remove('scan-on'); });
 }
 

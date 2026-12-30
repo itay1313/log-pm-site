@@ -13,12 +13,12 @@
 }
 html.drive-on .drive { overflow-x: clip; } /* the overlays span the viewport; clip, so sticky still works */
 
-/* One figure with its word (LOG, 29.12.2026), in the tone and at the width of every opener's: ground, not text. */
-.drive-figure { --fig: var(--third); margin: 0; font: var(--fw-headline) calc(var(--fig) / var(--ink-w))/1 var(--font-headline); white-space: nowrap; color: var(--quiet, var(--night-2)); user-select: none; }
-.drive-figure b { font: inherit; }
+/* How many projects: a line of text in the subheads' size (itay, 30.12.2026: the large one in the ground's tone couldn't be read here). */
+.drive-figure { margin: 0; font: var(--fw-regular) var(--fs-subhead)/1.2 var(--font-display); color: var(--legend); white-space: nowrap; }
+.drive-figure b { font-weight: var(--fw-medium); }
 
 html.drive-on .hero { position: sticky; top: 0; }
-html.drive-on .drive-country { --drive-len: 320vh; height: var(--drive-len); padding: 0; z-index: 6; background: transparent; pointer-events: none; }
+html.drive-on .drive-country { --drive-len: 280vh; height: var(--drive-len); padding: 0; z-index: 6; background: transparent; pointer-events: none; }
 html.drive-on .drive-country a { pointer-events: auto; }
 /*
  * The chapter is set like every opener on the site (opener.css), with the country where the title's air would be. One thin
@@ -41,6 +41,8 @@ html.drive-on .drive-country .section__title {
 /* One sentence at a time: they share one place on the line, and the top's overflow hides the ones under it. Alone,
    a sentence has the room to stand larger than the three did together. */
 html.drive-on .drive-country.is-beats .section__title { display: grid; max-width: 11ch; font-size: clamp(3.5rem, 8.6vw, 7.75rem); }
+/* They follow one another like lines on a roll: as one goes up the next comes up under it, so there is always one to read. */
+html.drive-on .drive-country.is-beats .section__title { overflow: clip; overflow-clip-margin: .02em; padding-top: .16em; }
 html.drive-on .drive-country .motto-beat { grid-area: 1 / 1; align-self: end; will-change: transform; }
 /* Under the line: the text on the start side, the figures on the end side. */
 html.drive-on .sheet-band { position: relative; grid-template-columns: minmax(0, 1fr) var(--fig-w); column-gap: var(--g); align-items: start; padding: 1.6rem 0 var(--screen-pad); }
@@ -51,7 +53,6 @@ html.drive-on .sheet-cross__dot { position: absolute; left: var(--cross); top: 0
 html.drive-on .drive-country .section__prose { display: grid; max-width: 34rem; font-size: var(--fs-lead); line-height: 1.55; }
 html.drive-on .drive-country .section__prose p { grid-area: 1 / 1; margin: 0; will-change: opacity, transform; }
 html.drive-on .drive-country .link-row { margin-top: 1.6rem; }
-html.drive-on .drive-figure { align-self: start; margin: 0 -.028em 0 0; }
 /* Night under the band and behind the motto keeps both readable over the country; no panel. It runs one more
    screen below the legend and thins out there, so when the chapter scrolls away the scrim leaves as a fade and
    never as an edge across the map. */
@@ -79,7 +80,6 @@ html.drive-on .drive-country__inner::before {
   html.drive-on .drive-country.is-beats .section__title { font-size: clamp(3rem, 16.5vw, 6.5rem); }
   html.drive-on .sheet-band { grid-template-columns: minmax(0, 1fr); row-gap: 1.1rem; padding: 1.1rem 0 var(--screen-foot); }
   html.drive-on .sheet-cross__v { display: none; }
-  .drive-figure { --fig: min(var(--band-w), 26rem); }
   html.drive-on .drive-country .section__prose { font-size: var(--fs-base); }
   html.drive-on .drive-country .link-row { margin-top: 1rem; gap: .5rem; }
   html.drive-on .drive-country__inner::before {
@@ -106,7 +106,7 @@ html.drive-on .drive-country__inner::before {
 html.drive-on .drive > .section { z-index: 6; }
 html.drive-on .drive-build.is-live {
   --paper: var(--plate); --ink: var(--legend); --slate: var(--legend-muted); --rule: var(--plate-line); --works-deep: var(--works);
-  --drive-len: 460vh; height: var(--drive-len); padding: 0; background: transparent; color: var(--legend); pointer-events: none;
+  --drive-len: 435vh; height: var(--drive-len); padding: 0; background: transparent; color: var(--legend); pointer-events: none;
 }
 html.drive-on .drive-build.is-live a { pointer-events: auto; }
 html.drive-on .drive-build.is-live .drive-build__inner {
@@ -146,8 +146,10 @@ html.drive-on .drive-build.is-live .process li p.build-note b { font-weight: var
 /* The rail: one line along the foot of the window, and one dot that goes along it with the work (drive.js). */
 .build-rail { position: relative; z-index: 1; width: 100%; height: var(--dot-x); }
 .build-rail__h { position: absolute; top: calc((var(--dot-x) - var(--line-w)) / 2); inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--hair-strong); }
+/* The way already gone is orange, and runs out in a fade just past the dot (LOG, 29.12.2026). */
+.build-rail__on { --fade: clamp(4rem, 9vw, 9rem); position: absolute; top: calc((var(--dot-x) - var(--line-w)) / 2); right: calc(-2 * var(--page)); left: calc(100% - var(--dot-x) / 2 - var(--fade)); height: var(--line-w); background: linear-gradient(90deg, transparent, var(--works) var(--fade)); will-change: transform; }
 .build-rail__dot { position: absolute; top: 0; inset-inline-start: 0; width: var(--dot-x); height: var(--dot-x); border-radius: 50%; background: var(--works); will-change: transform; }
-html.drive-on .drive-build.is-live .section__lede { max-width: 40ch; margin: 0 0 1.75rem; font-size: var(--fs-base); opacity: 0; }
+html.drive-on .drive-build.is-live .process li .section__lede { margin: .75rem 0 0; }
 
 /* The plan's figures, with the text: the number and what it counts, one line of text, then the way on. */
 html.drive-on .drive-build.is-live .process li .build-figure { display: flex; align-items: baseline; gap: .55rem; max-width: none; margin: clamp(1.25rem, 3.2vh, 2rem) 0 0; color: var(--legend-muted); }
@@ -156,7 +158,7 @@ html.drive-on .drive-build.is-live .process li .build-facts { grid-column: 1 / -
 .build-facts .link-row { margin-top: clamp(1.1rem, 2.8vh, 1.75rem); }
 
 @media (max-width: 760px) {
-  html.drive-on .drive-build.is-live { --drive-len: 380vh; }
+  html.drive-on .drive-build.is-live { --drive-len: 395vh; }
   html.drive-on .drive-build.is-live .drive-build__inner { padding-top: calc(var(--header-h) + 1rem); }
   html.drive-on .drive-build.is-live .drive-build__inner::before {
     background:
@@ -170,5 +172,5 @@ html.drive-on .drive-build.is-live .process li .build-facts { grid-column: 1 / -
   html.drive-on .drive-build.is-live .process li { display: block; align-self: end; }
   html.drive-on .drive-build.is-live .process li h3 { font-size: var(--fs-h4); }
   html.drive-on .drive-build.is-live .process li p { font-size: var(--fs-base); }
-  html.drive-on .drive-build.is-live .section__lede { display: none; }
+  html.drive-on .drive-build.is-live .process li .section__lede { display: none; }
 }
