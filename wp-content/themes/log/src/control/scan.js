@@ -38,7 +38,7 @@ export function initScan(square, roles, still) {
     line.style.transform = `translateY(${y}px)`;
     roles.forEach((li, j) => {
       const on = still ? '1' : unit(1 - Math.abs(f - j) * 1.6).toFixed(3);
-      if (li._on !== on) { li._on = on; li.style.setProperty('--on', on); }
+      if (li._on !== on) { li._on = on; li.style.setProperty('--on', on); li.classList.toggle('is-on', on > 0.5); }
     });
     ctx.clearRect(0, 0, g.w, g.h);
     ctx.fillStyle = color.nightInk;

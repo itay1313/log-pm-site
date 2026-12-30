@@ -13,12 +13,13 @@ html.scan-on :is(.areas, .square) { height: calc((var(--stops) * .75 + 1) * 100v
 html.scan-on :is(.areas__stage, .square__inner) { position: sticky; top: 0; min-height: 0; pointer-events: auto; }
 html.scan-on .areas + .square, html.scan-on.drive-on .drive:has(.drive-build.is-live) + .areas { --under: calc(var(--stops) * .75 * 7vh); margin-top: calc(-100vh - var(--under)); margin-top: calc(-100svh - var(--under)); } /* it has come up whole (IN in story.js) while the one under it still stands */
 html.scan-on :is(.areas__stage, .square__inner) > * { opacity: var(--come, 1); }
+html.scan-on .is-waiting * { pointer-events: none !important; } /* the chapter before is the one to press */
 html.scan-on .areas { z-index: 7; }
 html.scan-on .square { z-index: 8; }
 
 /* The practice areas: the title and the names on the start third, the drawing on the other two (inc/planned-city.php). */
 .areas__inner { position: relative; z-index: 2; height: 100%; padding-top: calc(var(--header-h) + clamp(3rem, 19vh, 11rem)); pointer-events: none; }
-.areas .domain__link { pointer-events: auto; }
+.areas .domain__name, .areas .is-on .domain__line, .areas:not(.is-live) .domain__line { pointer-events: auto; }
 .areas .section__title { margin: 0 0 clamp(1.5rem, 4vh, 2.5rem); font-size: var(--fs-h2); }
 .areas .domains { position: relative; margin: 0; }
 .areas .domain { border: 0; max-width: calc((100% - 2 * var(--col-g)) / 3); }
@@ -90,6 +91,7 @@ circle.pc-house, circle.pc-house + * { stroke-linecap: round; }
 .square-role h3 { margin: 0; font: var(--fw-medium) var(--fs-subhead)/1.25 var(--font-display); color: color-mix(in srgb, var(--legend) calc(var(--on) * 100%), var(--legend-muted)); }
 .square-role p { max-width: 32em; margin: .35rem 0 0; font-size: var(--fs-base); line-height: 1.45; color: var(--legend); opacity: var(--on); }
 .square-role .btn { position: absolute; top: 1.35rem; left: 0; opacity: var(--on); }
+.is-drawn .square-role:not(.is-on) .btn { pointer-events: none; }
 .square-role .btn:focus-visible { opacity: 1; }
 .square-role p:has(+ .btn) { max-width: calc(100% - 13rem); }
 @media (max-width: 900px) {

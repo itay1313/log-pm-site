@@ -46,7 +46,7 @@ export function story(el, stage, n, to, links = []) {
     const o = over ? span(0, IN * 0.45, p).toFixed(3) : '1', w = over ? span(IN * 0.45, IN, p).toFixed(3) : '1';
     if (o + w !== shade) {
       shade = o + w;
-      stage.style.opacity = o; stage.style.visibility = o === '0.000' ? 'hidden' : '';
+      stage.style.opacity = o; el.classList.toggle('is-waiting', o === '0.000'); // never hidden: the keyboard has to reach its links from the chapter before
       stage.style.setProperty('--come', w);
       if (under) under.style.opacity = over && o === '1.000' ? '0' : ''; // out of sight, still there for the keyboard
     }
