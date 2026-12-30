@@ -9,7 +9,7 @@
  *
  * The control company: the camera goes on up to the whole country (control/scan.js).
  */
-import { story, span, unit, lerp, crisp } from './story.js';
+import { gsap, story, span, unit, lerp, crisp } from './story.js';
 import { initScan } from '../control/scan.js';
 import { alpha, color } from '../tokens/tokens.js';
 import { lineW } from '../lines/weight.js';
@@ -169,9 +169,11 @@ export function initAreas(areas, still) {
 }
 
 export function initSquare(square, still) {
-  const roles = [...square.querySelectorAll('.square-role')], scan = initScan(square, roles);
+  const roles = [...square.querySelectorAll('.square-role')], scan = initScan(square, roles, still);
   if (still) { scan?.to(roles.length - 1, 1); return; }
   const links = roles.map(() => null);
   links[roles.length - 1] = square.querySelector('.square-roles a');
+  // The footer has the page's next line and dot, so this one is gone by the time they come up.
+  gsap.to(square.querySelector('.square-line'), { opacity: 0, ease: 'none', scrollTrigger: { trigger: square, start: 'bottom bottom', end: 'bottom 82%', scrub: true } });
   story(square, square.querySelector('.square__inner'), roles.length, (f, p) => scan?.to(f, span(0.93, 1, p)), links);
 }

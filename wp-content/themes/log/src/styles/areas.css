@@ -81,6 +81,7 @@ circle.pc-house, circle.pc-house + * { stroke-linecap: round; }
 .square .section__title { margin: 0 0 .3em; font-size: var(--fs-h2); }
 .square .section__lede { max-width: none; margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--legend); }
 .square-line { position: absolute; z-index: 1; top: 0; inset-inline: 0; height: var(--line-w); pointer-events: none; will-change: transform; }
+.square:not(.is-drawn) .square-line { display: none; }
 .square-line__h { position: absolute; inset: 0; background: var(--hair-strong); }
 .square-line__dot { position: absolute; top: 0; left: calc(50% - var(--band-w) / 2 + var(--third) + var(--col-g) / 2); width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
 .square-roles { margin: 0; padding: 0; list-style: none; }

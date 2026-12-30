@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+export { gsap };
 
 export const { clamp, interpolate: lerp } = gsap.utils;
 export const unit = clamp(0, 1);
@@ -37,6 +38,7 @@ const restOf = (i, n) => lerp(IN, 1 - OUT, (i * (REST + WAY) + REST / 2) / (n * 
  * of the one before it (areas.css), it comes up out of its night. Focus on a stop's own link brings the stop.
  */
 export function story(el, stage, n, to, links = []) {
+  const before = el.previousElementSibling, under = before?.matches('.areas') ? before : before?.querySelector('.drive-build');
   let over = false, shade = '';
   const go = (self) => {
     const p = self.progress;
@@ -46,6 +48,7 @@ export function story(el, stage, n, to, links = []) {
       shade = o + w;
       stage.style.opacity = o; stage.style.visibility = o === '0.000' ? 'hidden' : '';
       stage.style.setProperty('--come', w);
+      if (under) under.style.opacity = over && o === '1.000' ? '0' : ''; // out of sight, still there for the keyboard
     }
     to(stopAt(p, n), p);
   };

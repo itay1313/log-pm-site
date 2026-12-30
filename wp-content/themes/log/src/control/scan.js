@@ -13,8 +13,8 @@ import { clamp, crisp, lerp, unit } from '../home/story.js';
 const ROWS = 54; // as on the control company's page
 const DIM = 0.2, LIT = 0.62, BRIGHT = 0.96; // a dot the line hasn't reached, one it has gone by, and one it stands on
 
-/** Returns { to(f, all) }: the line at role f (0 is the first), and how far the rest of the country has lit up at the end. */
-export function initScan(square, roles) {
+/** Returns { to(f, all) }: the line at role f (0 is the first), and how far the rest of the country has lit up at the end. `still`: every role is read at once. */
+export function initScan(square, roles, still) {
   const canvas = square.querySelector('.square-world__land'), ctx = canvas?.getContext('2d');
   if (!ctx || !roles.length) return null;
   const world = square.querySelector('.square-world'), line = square.querySelector('.square-line'), end = square.querySelector('.square-world__end');
@@ -37,7 +37,7 @@ export function initScan(square, roles) {
     const i = Math.floor(f), y = crisp(lerp(g.stops[i], g.stops[Math.min(roles.length - 1, i + 1)], f - i));
     line.style.transform = `translateY(${y}px)`;
     roles.forEach((li, j) => {
-      const on = unit(1 - Math.abs(f - j) * 1.6).toFixed(3);
+      const on = still ? '1' : unit(1 - Math.abs(f - j) * 1.6).toFixed(3);
       if (li._on !== on) { li._on = on; li.style.setProperty('--on', on); }
     });
     ctx.clearRect(0, 0, g.w, g.h);
@@ -56,6 +56,7 @@ export function initScan(square, roles) {
     f = next; all = whole;
     draw();
   };
+  square.classList.toggle('is-drawn', !still); // the line is the scroll's; with everything read at once there is nothing for it to pass
   const again = () => { measure(); draw(); };
   again();
   document.fonts.ready.then(again);

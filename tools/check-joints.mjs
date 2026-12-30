@@ -86,7 +86,7 @@ function measure() {
     if (off > 0) say('the word runs over the hair', { n: '.opener__word' }, { n: '.opener__v' }, off, { x: n.getBoundingClientRect().left, y: n.getBoundingClientRect().top + scrollY });
   }
   // One dot and one line to a screen.
-  const wide = hs.filter((h) => h.r - h.l > innerWidth * .9), orange = dots.filter((d) => d.orange), screen = innerHeight * .75;
+  const wide = hs.filter((h) => h.r - h.l > innerWidth * .9).filter((h, i, all) => all.findIndex((o) => o.t === h.t && o.b === h.b) === i), /* a line and its lit part lie on each other: one line */ orange = dots.filter((d) => d.orange), screen = innerHeight * .75;
   for (const [what, all] of [['two dots on one screen', orange], ['two lines on one screen', wide]]) {
     all.sort((a, b) => a.t - b.t).forEach((d, i) => { const e = all[i + 1]; if (e && e.t - d.t < screen && (e.t - d.t > 1 || Math.abs(e.l - d.l) > 4)) say(what, d, e, e.t - d.t, d); });
   }

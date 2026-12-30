@@ -3,7 +3,8 @@
  * The planned city: one calm drawing beside the practice areas on the home page (front-page.php, src/home/areas.js). The
  * brand book's city (inc/city.php) with everything but its line taken away: a town in the thin line, and in it one plan
  * for each practice area. A plan's boundary is a whole line, never dashes: that is how
- * planners draw it (LOG, 28.12.2026). At rest the plans are quiet; the one whose row is at hand turns orange.
+ * planners draw it (LOG, 28.12.2026). areas.js draws it again on a canvas and moves a camera over it with the scroll; this
+ * SVG is what stands there without motion or without the script.
  *
  * It is made up, from a seed, so it is the same town on every load, and it says nothing about a real place: it is hidden
  * from screen readers. Styled in src/styles/areas.css.
