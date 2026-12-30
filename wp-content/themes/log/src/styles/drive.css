@@ -55,9 +55,10 @@ html.drive-on .drive-country .section__prose p { grid-area: 1 / 1; margin: 0; wi
 html.drive-on .drive-country .link-row { margin-top: 1.6rem; }
 /* Night under the band and behind the motto keeps both readable over the country; no panel. It runs one more
    screen below the legend and thins out there, so when the chapter scrolls away the scrim leaves as a fade and
-   never as an edge across the map. */
-html.drive-on .drive-country__inner::before {
-  content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - var(--page) / 2) -100vh; pointer-events: none; opacity: var(--scrim, 0);
+   never as an edge across the map. It is an element of its own (drive.js): its opacity follows the scroll, and as a
+   custom property on the chapter it restyled every word in it on every frame. */
+html.drive-on .drive-country__inner > .drive-shade {
+  position: absolute; z-index: -1; inset: 0 calc(50% - var(--page) / 2) -100vh; pointer-events: none; opacity: 0;
   background:
     radial-gradient(46% 62% at 100% 62%, color-mix(in srgb, var(--night-deep) 82%, transparent) 0%, color-mix(in srgb, var(--night-deep) 50%, transparent) 50%, transparent 100%) top / 100% 50% no-repeat,
     linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 92%, transparent) 0%, color-mix(in srgb, var(--night-deep) 84%, transparent) 30%, color-mix(in srgb, var(--night-deep) 30%, transparent) 46%, transparent 60%) top / 100% 50% no-repeat,
@@ -82,7 +83,7 @@ html.drive-on .drive-country__inner::before {
   html.drive-on .sheet-cross__v { display: none; }
   html.drive-on .drive-country .section__prose { font-size: var(--fs-base); }
   html.drive-on .drive-country .link-row { margin-top: 1rem; gap: .5rem; }
-  html.drive-on .drive-country__inner::before {
+  html.drive-on .drive-country__inner > .drive-shade {
     background:
       linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 94%, transparent) 0%, color-mix(in srgb, var(--night-deep) 90%, transparent) 44%, color-mix(in srgb, var(--night-deep) 74%, transparent) 58%, transparent 76%) top / 100% 50% no-repeat,
       linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 60%, transparent) 0%, transparent 18%) top / 100% 50% no-repeat,
@@ -115,8 +116,8 @@ html.drive-on .drive-build.is-live .drive-build__inner {
 }
 /* The scrim starts a screen above the chapter and thickens into it, the mirror of the one that leaves before it:
    the chapter arrives over the map without its top edge showing. */
-html.drive-on .drive-build.is-live .drive-build__inner::before {
-  content: ''; position: absolute; z-index: -1; inset: -100vh calc(50% - var(--page) / 2) 0; pointer-events: none; opacity: var(--scrim, 0);
+html.drive-on .drive-build.is-live .drive-build__inner > .drive-shade {
+  position: absolute; z-index: -1; inset: -100vh calc(50% - var(--page) / 2) 0; pointer-events: none; opacity: 0;
   background:
     radial-gradient(54% 76% at 100% 20%, color-mix(in srgb, var(--night-deep) 94%, transparent) 0%, color-mix(in srgb, var(--night-deep) 86%, transparent) 46%, transparent 100%) bottom / 100% 50% no-repeat, /* night behind the title and the step: no roof or street runs under the text */
     linear-gradient(270deg, color-mix(in srgb, var(--night-deep) 84%, transparent) 0%, color-mix(in srgb, var(--night-deep) 50%, transparent) 30%, transparent 56%),
@@ -124,9 +125,9 @@ html.drive-on .drive-build.is-live .drive-build__inner::before {
     linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 60%, transparent) 0%, transparent 70%) top / 100% 50% no-repeat;
   -webkit-mask-image: linear-gradient(180deg, transparent 10%, #000 50%); mask-image: linear-gradient(180deg, transparent 10%, #000 50%);
 }
-/* Night falls at the end of the chapter (drive.js sets --fall): the map dims to the night the next chapter stands in. */
-html.drive-on .drive-build.is-live .drive-build__inner::after {
-  content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - var(--page) / 2) -24vh; pointer-events: none; background: var(--night-deep); opacity: var(--fall, 0);
+/* Night falls at the end of the chapter (drive.js lights .drive-fall): the map dims to the night the next chapter stands in. */
+html.drive-on .drive-build.is-live .drive-build__inner > .drive-fall {
+  position: absolute; z-index: -1; inset: 0 calc(50% - var(--page) / 2) -24vh; pointer-events: none; background: var(--night-deep); opacity: 0;
   /* The night hangs a little below the chapter and thins out there, so what follows comes out of it without an edge. */
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24vh), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 24vh), transparent);
 }
@@ -160,7 +161,7 @@ html.drive-on .drive-build.is-live .process li .build-facts { grid-column: 1 / -
 @media (max-width: 760px) {
   html.drive-on .drive-build.is-live { --drive-len: 395vh; }
   html.drive-on .drive-build.is-live .drive-build__inner { padding-top: calc(var(--header-h) + 1rem); }
-  html.drive-on .drive-build.is-live .drive-build__inner::before {
+  html.drive-on .drive-build.is-live .drive-build__inner > .drive-shade {
     background:
       linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 90%, transparent) 0%, color-mix(in srgb, var(--night-deep) 80%, transparent) 21%, transparent 33%, transparent 42%, color-mix(in srgb, var(--night-deep) 90%, transparent) 68%, color-mix(in srgb, var(--night-deep) 94%, transparent) 100%) bottom / 100% 50% no-repeat, /* the step reads over white buildings */
       linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 80%, transparent) 0%, transparent 70%) top / 100% 50% no-repeat;
