@@ -64,8 +64,8 @@ const ease = (t) => t * t * (3 - 2 * t);
 const back = (t) => { const c = 1.7, x = t - 1; return t <= 0 ? 0 : t >= 1 ? 1 : 1 + (c + 1) * x * x * x + c * x * x; };
 /** Write a style only when it changes: most frames of a scroll leave most of the page as it was. */
 const put = (el, prop, value) => { if (el && el[`_${prop}`] !== value) { el[`_${prop}`] = value; el.style[prop] = value; } };
-/** The same for a custom property. */
-const mark = (el, name, value) => { if (el[`_${name}`] !== value) { el[`_${name}`] = value; el.style.setProperty(name, value); } };
+/** A layer of night in the page, behind what `el` holds: only its opacity changes, so nothing around it is restyled. */
+const layer = (el, name) => { const i = document.createElement('i'); i.className = name; i.setAttribute('aria-hidden', 'true'); el.prepend(i); return i; };
 /** The same for a piece of text: replacing a text node lays its line out again, even with the same words. */
 const say = (el, text) => { if (el._text !== text) { el._text = text; el.textContent = text; } };
 const turn = (from, to) => { const d = to - from; return Math.atan2(Math.sin(d), Math.cos(d)); };
@@ -96,7 +96,7 @@ export async function initDrive(hero, map, features) {
   initSmooth(); // motion.js has usually started it already
 
   const tools = [...hero.querySelectorAll('.hero-panel, .hero-next')];
-  const inner = chapter.querySelector('.drive-country__inner');
+  const scrimEl = layer(chapter.querySelector('.drive-country__inner'), 'drive-shade');
   const title = chapter.querySelector('.section__title');
   const prose = chapter.querySelector('.section__prose');
   const figure = chapter.querySelector('.drive-figure');
@@ -250,7 +250,7 @@ export async function initDrive(hero, map, features) {
 
     // The scrim leaves with its chapter: by the time the legend has scrolled off, the next chapter's has taken over.
     const scrim = (span([0.12, 0.34], p1) * (1 - span([0.02, 0.16], p2))).toFixed(3);
-    if (scrim !== inner._scrim) { inner._scrim = scrim; inner.style.setProperty('--scrim', scrim); }
+    put(scrimEl, 'opacity', scrim);
     read(p1);
   }
 
@@ -321,6 +321,7 @@ function buildChapter(el, scene, features, hero) {
   const href = p.page && p.url ? p.url : `${projectsUrl}?view=map&p=${encodeURIComponent(decodeURIComponent(p.slug || ''))}`;
 
   const innerEl = el.querySelector('.drive-build__inner');
+  const shade = layer(innerEl, 'drive-shade'), night = layer(innerEl, 'drive-fall');
   const projectLine = el.querySelector('.build-project');
   projectLine.innerHTML = `על תכנית אמיתית: <a href="${esc(href)}"><strong>${esc(p.title)}</strong></a>${p.city ? `, ${esc(p.city)}` : ''}`;
   projectLine.hidden = false;
@@ -438,11 +439,11 @@ function buildChapter(el, scene, features, hero) {
       tint: span([BUILD.rise[0], BUILD.rise[0] + 0.05], q),
     });
 
-    mark(innerEl, '--scrim', span([0.08, 0.2], q).toFixed(3));
+    put(shade, 'opacity', span([0.08, 0.2], q).toFixed(3));
     // The practice areas come up over the finished plan by themselves (areas.css), so there is no dark screen between the two;
     // with anything else after this chapter, night falls over the site as it ends. Then the map stops drawing.
     const fall = covered ? 0 : ease(span([0.93, 1], q));
-    mark(innerEl, '--fall', fall.toFixed(3));
+    put(night, 'opacity', fall.toFixed(3));
     scene.cover(live && (covered ? q >= 1 : fall > 0.995));
 
     // One step at a time, under the title: it comes up into place and leaves upwards before the next arrives, the
