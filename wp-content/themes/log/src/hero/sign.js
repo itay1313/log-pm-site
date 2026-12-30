@@ -79,8 +79,8 @@ export const SIGN = `<svg class="hero-pin__o" viewBox="-12 -12 24 24" aria-hidde
 /** Draw the O of a sign: the first quarter is the top right one, and they run clockwise, as in the book. */
 export function drawO(node, r, stage) {
   const key = `${r.toFixed(2)}|${stage}`;
-  if (node._o === key) return;
-  node._o = key;
+  if (node._drawn === key) return; // its own name: the frame keeps the sign's opacity in _o
+  node._drawn = key;
   node.style.setProperty('--o', `${r.toFixed(2)}px`); // the halo starts at the ring
   const gap = CUT / r / 2, at = (a) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
   node.querySelectorAll('.hero-pin__o path').forEach((path, i) => {
