@@ -16,7 +16,7 @@
   z-index: -1; inset: 0 calc(50% - var(--page) / 2) auto; height: var(--lights);
   --vbg-scrim: linear-gradient(transparent 55%, var(--plate) 98%);
 }
-.site-footer .vbg__video { position: absolute; bottom: 0; height: calc(var(--lights) / .47); object-position: 0 100%; filter: grayscale(1); opacity: .5; mix-blend-mode: lighten; scale: 1.35; transform-origin: 0 53%; } /* the horizon stays on the line, and no lit tower stands beside the hair */
+.site-footer .vbg__video { position: absolute; bottom: 0; height: calc(var(--lights) / .47); object-position: 0 100%; filter: grayscale(1) contrast(1.35); opacity: .2; mix-blend-mode: screen; scale: 1.35; transform-origin: 0 53%; } /* the horizon stays on the line, and no lit tower stands beside the hair */
 
 /* The careers opening: the towers stand on the figure's side, and night gathers under the words. */
 .careers-hero .opener__place::after { background: linear-gradient(270deg, color-mix(in srgb, var(--night) 72%, transparent), color-mix(in srgb, var(--night) 22%, transparent) 78%), linear-gradient(transparent 70%, var(--plate)); }
