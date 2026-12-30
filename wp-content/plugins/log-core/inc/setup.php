@@ -7,6 +7,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** The year in the copyright line. It says 2027 a little early (itay, 30.12.2026), and from there follows the calendar. */
+function log_copyright_year(): string {
+	return (string) max( 2027, (int) wp_date( 'Y' ) );
+}
+
 add_action( 'admin_menu', function () {
 	add_management_page( 'LOG Setup', 'LOG Setup', 'manage_options', 'log-setup', 'log_setup_page' );
 } );

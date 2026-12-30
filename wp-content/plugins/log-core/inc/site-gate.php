@@ -280,7 +280,7 @@ h1 { align-self: end; margin: 0 0 calc(var(--band) * .025 - .1175em); font: 900 
 		</form>
 	</div>
 </main>
-<footer class="foot">© <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php echo esc_html( $name ); ?></footer>
+<footer class="foot">© <?php echo esc_html( log_copyright_year() ); ?> <?php echo esc_html( $name ); ?></footer>
 </body>
 </html>
 	<?php
