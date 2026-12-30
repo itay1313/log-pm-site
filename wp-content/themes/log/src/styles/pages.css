@@ -108,22 +108,6 @@ body.is-control {
   .domain__line, .jobs__meta { grid-column: 1; grid-row: 2; font-size: var(--fs-small); }
 }
 
-/*
- * The control company on the home page: its own world, a night band with the company's own drawing on it. The country
- * stands in dots on the end side, clear of the words, and the scan goes down over it (src/control/scan.js, which finds
- * the room). Then the legend, one sentence and the way in, and the three roles on the book's axis.
- */
-.section--control { overflow: hidden; }
-.square-world { position: relative; }
-.square-world__land { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.section--control .square-world__body { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
-.section--control .section__title { font-size: var(--fs-h1); margin: 0 0 .4em; }
-.square-world__say { display: grid; justify-items: start; max-width: 33rem; margin-bottom: clamp(2.5rem, 7vh, 4.75rem); }
-.section--control .section__lede { margin: 0 0 1.75rem; text-wrap: balance; color: var(--legend); }
-
-@media (max-width: 900px) { .square-world__say { margin-bottom: 1.75rem; } }
-@media (max-width: 760px) { .square-world.has-land .square-world__body { padding-top: clamp(13rem, 58vw, 20rem); } } /* no room beside the words: the drawing stands over them */
-
 /* ------------------------------------------------------------------ project tiles */
 
 .grid, .grid--projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 3.25rem 1.75rem; }
