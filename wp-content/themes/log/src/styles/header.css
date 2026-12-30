@@ -84,44 +84,50 @@ body:not(.has-cover) .site-main { padding-top: var(--header-h); background: line
 .gantry::backdrop { background: transparent; }
 .gantry__plate { height: 100%; overflow: hidden auto; overscroll-behavior: contain; background: var(--plate); }
 .gantry__sheet {
-  --beside: 1; --pitch: clamp(4.25rem, 11.4svh, 6.75rem);
+  --beside: 1;
   position: relative; isolation: isolate; min-height: 100%; --side: max(var(--gutter), calc((100% - var(--bar, 0px) - var(--container)) / 2)); padding-inline: calc(var(--bar, 0px) + var(--side)) var(--side);
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38%); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: clamp(1.5rem, 4vw, 4rem);
 }
 body.admin-bar .gantry__sheet { padding-top: var(--wp-admin--admin-bar--height, 0px); }
 .gantry__field { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
-.gantry__top { grid-column: 1 / -1; grid-row: 1; min-height: var(--header-h); display: flex; align-items: center; gap: var(--head-gap); }
+.gantry__top { position: relative; z-index: 1; grid-column: 1 / -1; grid-row: 1; min-height: var(--header-h); display: flex; align-items: center; gap: var(--head-gap); }
 /* The drawing has the end side to itself, from the window's head to its foot, with the same air at both. */
 .gantry__stage { grid-column: 2; grid-row: 1 / -1; margin-block: var(--screen-pad); }
 
-.gantry__nav { grid-column: 1; grid-row: 2; align-self: center; padding-block: 1rem; }
-.dest__row { display: grid; align-content: end; justify-content: start; min-height: var(--pitch); padding-bottom: .7rem; color: var(--legend); text-decoration: none; }
-.dest__name { overflow: hidden; padding-top: .1em; font: var(--fw-headline) var(--fs-headline)/1 var(--font-headline); letter-spacing: var(--track-headline); white-space: nowrap; }
+.gantry__nav { grid-column: 1; grid-row: 2; align-self: end; margin-bottom: 6.5svh; }
+/* The names share out all the height between the logo and the foot, as large as it lets them stand (LOG's drawing, 29.12.2026). */
+.dest { --pitch: max(3.5rem, calc((100svh - var(--header-h) - var(--screen-pad) - 44px - 6.5svh) / var(--n, 6))); --name: min(calc(var(--pitch) * .8), 8.4vw); }
+.dest__row { display: grid; grid-auto-flow: column; align-content: end; align-items: baseline; justify-content: start; column-gap: calc(var(--name) * .27); height: var(--pitch); padding-bottom: calc(var(--name) * .04); color: var(--legend); text-decoration: none; }
+.dest__name { overflow: hidden; padding-block: .04em .08em; font: var(--fw-headline) var(--name)/1 var(--font-headline); letter-spacing: var(--track-headline); white-space: nowrap; }
 .dest__name > span { display: inline-block; }
 .dest__name { transition: color var(--t-touch) var(--ease-out); }
-.dest:has(.is-on) .dest__row:not(.is-on) .dest__name { color: color-mix(in srgb, var(--night-muted) 66%, var(--night)); }
+/* LOG draws the others almost at one with the night. They are links, so they stop at the quietest tone that can still be read (3:1). */
+.dest:has(.is-on) .dest__row:not(.is-on) .dest__name { color: color-mix(in srgb, var(--night-muted) 56%, var(--night)); }
+.dest__say { font: var(--type-legend); white-space: nowrap; opacity: 0; transition: opacity var(--t-touch); }
+.is-on .dest__say { opacity: 1; }
 .dest__row:focus-visible { outline-offset: 4px; }
 
 /* The foot: the search, and beside it, on the same middle line, how to reach LOG. */
-.gantry__foot { grid-column: 1; grid-row: 3; display: flex; align-items: center; gap: clamp(1.75rem, 3.2vw, 3.25rem); padding-bottom: var(--screen-pad); font: var(--type-legend); }
-.gantry__foot .search-form { flex: 0 1 25rem; min-width: 17rem; -webkit-backdrop-filter: none; backdrop-filter: none; } /* the field of dots moves behind it */
-.gantry__reach { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(1.5rem, 2.6vw, 2.5rem); }
+.gantry__foot { position: relative; z-index: 1; grid-column: 1; grid-row: 3; display: flex; align-items: center; gap: clamp(1.75rem, 3.2vw, 3.25rem); padding-bottom: var(--screen-pad); font: var(--type-legend); }
+.gantry__foot .search-form { flex: 0 1 25rem; min-width: 14rem; -webkit-backdrop-filter: none; backdrop-filter: none; } /* the field of dots moves behind it */
+.gantry__reach { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(1.5rem, 2.6vw, 2.5rem); }
 .gantry__reach a { display: inline-flex; align-items: center; min-height: 44px; color: var(--legend); text-decoration: none; white-space: nowrap; transition: color var(--t-touch); }
 .gantry__reach a:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
 
 /* A phone: the names keep the start side and the drawing stands beside them, in what the longest name leaves. */
 @media (max-width: 1040px) {
-  .gantry__sheet { --beside: 0; --pitch: clamp(3.5rem, 10.4svh, 5.75rem); grid-template-columns: minmax(0, 1fr); }
+  .gantry__sheet { --beside: 0; grid-template-columns: minmax(0, 1fr); }
   .gantry__stage { grid-column: 1; grid-row: 2; margin-block: 1rem; pointer-events: none; }
-  .gantry__nav { position: relative; }
+  .gantry__nav { position: relative; align-self: center; margin-bottom: 0; padding-block: 1rem; }
+  .dest { --pitch: clamp(3.5rem, 10.4svh, 5.75rem); --name: var(--fs-headline); }
+  .dest__say { display: none; }
   .gantry__foot { flex-direction: column; align-items: stretch; gap: .75rem; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
   .gantry__foot .search-form { flex: none; min-width: 0; max-width: none; }
   .gantry__reach { justify-content: space-between; }
 }
 /* A low window (a phone on its side): the names step down one size, and the sheet scrolls to its foot. */
 @media (max-height: 560px) {
-  .gantry__sheet { --pitch: 3rem; }
-  .dest__name { font-size: var(--fs-subhead); }
+  .dest { --pitch: 3rem; --name: var(--fs-subhead); }
 }
 body.menu-open { overflow: hidden; }
 /* The scrollbar goes while the menu is open. --bar is the room it took (main.js), kept free here and under the menu: else
