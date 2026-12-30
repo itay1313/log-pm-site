@@ -2,13 +2,14 @@
  * The menu's drawing: one line, one orange dot and one field of dots that answers the name you point at.
  *
  * The name stands on the thin line, as a title stands on an opener's. The line comes in from the window's edge and
- * stops at its dot, the middle of one small circle in which the field draws:
- *   projects   the country, with LOG's real projects lit; the dot is one of them
- *   control    lanes that cross one gate: dim before it, bright after it; the dot is the gate
- *   about      the four arcs of the logo's O round one table; the dot is its middle
- *   knowledge  lines of text; the dot closes a sentence
- *   careers    a team in rows with one place open; the dot takes it
- *   contact    circles going out from the dot
+ * stops at its dot, in the middle of what the field draws (LOG's own drawings, 30.12.2026):
+ *   projects   the country, with LOG's real projects in orange; the dot is one of them
+ *   about      the logo's O: four quarters of arcs, orange and white in turn
+ * and in the same four quarters:
+ *   control    lanes that pass through one gate
+ *   knowledge  lines of text
+ *   careers    a team in rows, the middle place open
+ *   contact    rings the light goes out over
  * They are the control company's dots (src/control/), so the menu speaks the language of the pages behind it. The
  * drawing is hidden from screen readers and carries nothing the words don't say. It only runs while the menu is open.
  */
@@ -22,7 +23,6 @@ import { lineW } from './lines/weight.js';
 let weight = 1; // the page's one line weight, read again with the canvas's size
 
 const ROWS = 54; // the country, as on the control company's page
-const CUT = 0.36; // radians between two arcs, the cuts of the logo's O
 const TAU = Math.PI * 2;
 const SPREAD = 0.4; // how much later than the first dot the last one sets out, as a share of the move
 
@@ -38,103 +38,89 @@ const N = land.dots.length;
 /* ------------------------------------------------------------------ the drawings */
 
 /*
- * Every drawing keeps to one small circle, the same for all six (LOG, 27.12.2026), and the dot is its middle. So the line
- * is as long under every name, and only its height changes. Each takes { cx, y, R } and returns where every dot stands:
- * at(i, t) → [x, y, size, light, orange]. `round` says the dots walk to it by angle and not row by row, `live` that it
- * keeps moving.
+ * LOG drew it (30.12.2026): a ring of dots in four quarters, orange and white in turn as in the logo's O, each cut straight
+ * along the two axes, and the orange dot in the middle of the cross the cuts leave. The line runs in through the cut, so it
+ * touches nothing. Every drawing but the country is these four quarters, and only what fills them changes. Each takes
+ * { cx, y, R } and returns where every dot stands: at(i, t) → [x, y, size, light, orange]. `round` says the dots walk to it
+ * by angle and not row by row, `live` that it keeps moving.
  */
-const half = (R, dy) => Math.sqrt(Math.max(0, R * R - dy * dy)); // half the circle's width at that height
-const grain = (R) => clamp(1, 2.4, R * 0.0135);
+const RING = 0.214;  // the circle's half, as a share of the window's height. LOG's larger one is 0.268
+const LAND = 0.71;   // the country's height, the same way
+const GAP = 0.151;   // half of a cut, as a share of the circle's half
+const LIGHT = [0.85, 1]; // how bright a white dot is, and an orange one
+const grain = (R) => clamp(1.1, 2.6, R * 0.0115);
+const works = (dx, dy) => +((dx > 0) === (dy < 0)); // the quarters that are orange: start side up, end side down
+
+/** A drawing from its places round the middle, [dx, dy] each in shares of R. Dots with no place wait unseen on one that has. */
+const quarters = ({ cx, y, R }, places, more = {}, light = (dx, dy) => LIGHT[works(dx, dy)]) => {
+  const r = grain(R), n = Math.min(N, places.length);
+  return { ...more, at: (i, t) => { const [dx, dy] = places[i % n]; return [cx + dx * R, y + dy * R, r, i < n ? light(dx, dy, t) : 0, works(dx, dy)]; } };
+};
+
+/** Arcs of one spacing, every one of them ending on the cuts. */
+function arcs(radii) {
+  const long = radii.map((q) => q * (TAU / 4 - 2 * Math.asin(GAP / q)));
+  const all = long.reduce((a, b) => a + b, 0), out = [];
+  let step = (4 * all) / N, count;
+  do { count = long.map((l) => Math.round(l / step) + 1); step *= 1.005; } while (4 * count.reduce((a, b) => a + b, 0) > N);
+  radii.forEach((q, l) => {
+    const from = Math.asin(GAP / q), wide = TAU / 4 - 2 * from;
+    for (let k = 0; k < 4; k++) for (let m = 0; m < count[l]; m++) { const a = (k * TAU) / 4 + from + (m / (count[l] - 1)) * wide; out.push([Math.cos(a) * q, Math.sin(a) * q]); }
+  });
+  return out;
+}
+
+/** Rows and columns inside the circle, the first of each on the cuts: across every `sx`, down every `sy`. */
+function grid(sx, sy, keep = () => true) {
+  const out = [];
+  for (const up of [-1, 1]) for (let l = 0; GAP + l * sy <= 1; l++) for (const side of [-1, 1]) for (let k = 0; GAP + k * sx <= 1; k++) {
+    const dx = GAP + k * sx, dy = GAP + l * sy;
+    if (Math.hypot(dx, dy) <= 1 && keep(side * dx, up * dy, l)) out.push([side * dx, up * dy]);
+  }
+  return out;
+}
+
+const PLACES = {
+  about: arcs([1, 0.918, 0.836, 0.754, 0.672]),
+  contact: arcs([1, 0.89, 0.78, 0.67, 0.56, 0.45, 0.34]),
+  careers: grid(0.0849, 0.0849),
+  // Lines of text, closer along than down, each ragged at its end.
+  knowledge: grid(0.0606, 0.1213, (dx, dy, l) => dx > 0 || Math.abs(dx) <= Math.sqrt(1 - dy * dy) * (0.55 + 0.45 * chance(l * 5 + (dy > 0 ? 3 : 1)))),
+};
 
 const drawings = {
-  projects({ cx, y, R }, lit) {
-    // The dot is the project nearest to the country's middle, and the country is laid round it.
-    const mid = { r: ROWS / 2, c: land.cols / 2 };
-    const own = (lit.size ? land.dots.filter((d) => lit.has(d)) : land.dots).reduce((a, b) => (Math.hypot(b.r - mid.r, b.c - mid.c) < Math.hypot(a.r - mid.r, a.c - mid.c) ? b : a));
-    const s = (R * 0.92) / Math.max(...land.dots.map((d) => Math.hypot(d.r - own.r, d.c - own.c))), r = Math.max(0.9, s * 0.28); // all of it inside the circle
-    return {
-      at: (i) => { const d = land.dots[i], on = lit.has(d); return [cx + (d.c - own.c) * s, y + (d.r - own.r) * s, on ? r * 1.25 : r, on ? 1 : 0.7, 0]; },
-    };
+  projects({ cx, y, left, right, h, top, foot }, lit) {
+    // The dot is one of the projects, the one that lets the whole country stand between the top bar and the foot.
+    const tall = Math.min((h * LAND) / ROWS, (foot - top) / ROWS);
+    const size = (d) => Math.min(tall, (cx - left) / d.c, (right - cx) / (land.cols - d.c));
+    const mid = (r) => { const row = land.dots.filter((d) => d.r === r); return row.reduce((a, d) => a + d.c, 0) / row.length; }; // well inside the land, not on its shore
+    const cost = (d) => { const s = size(d); return Math.max(0, top - (y - d.r * s)) + Math.max(0, y + (ROWS - d.r) * s - foot) + (tall - s) * ROWS * 0.5 + Math.abs(d.c - mid(d.r)) * 0.5; };
+    const own = (lit.size ? land.dots.filter((d) => lit.has(d)) : land.dots).reduce((a, b) => (cost(b) < cost(a) ? b : a));
+    const s = size(own), r = Math.max(0.9, s * 0.2);
+    return { at: (i) => { const d = land.dots[i]; return [cx + (d.c - own.c) * s, y + (d.r - own.r) * s, r, LIGHT[+lit.has(d)], +lit.has(d)]; } };
   },
 
-  control({ cx, y, R }) {
-    const lanes = 11, gap = (R * 2) / lanes, r = grain(R);
-    const wide = Array.from({ length: lanes }, (_, l) => 2 * half(R, (l - (lanes - 1) / 2) * gap)), all = wide.reduce((a, b) => a + b, 0);
-    const seats = [];
-    wide.forEach((w, l) => { // a lane has as many dots as its length asks for
-      const n = Math.min(N - seats.length, Math.round((N * 0.62 * w) / all));
-      for (let k = 0; k < n; k++) seats.push([l, k / n]);
-    });
+  // Lanes of files that pass through the one gate: they go out at a cut and come up again past it.
+  control(room) {
+    const { cx, y, R } = room, r = grain(R), lanes = 8, sy = (1 - GAP) / lanes, seats = [];
+    const wide = Array.from({ length: lanes }, (_, l) => Math.sqrt(1 - (GAP + l * sy) ** 2) - GAP), all = 4 * wide.reduce((a, b) => a + b, 0), step = all / (N * 0.8);
+    for (const up of [-1, 1]) for (const side of [-1, 1]) wide.forEach((w, l) => { const n = Math.floor(w / step); for (let k = 0; k < n; k++) seats.push([side, up, l, w, n, k]); });
     return {
       live: true,
       at(i, t) {
-        const [l, k] = seats[i % seats.length], w = wide[l], ly = y + (l - (lanes - 1) / 2) * gap;
-        const u = (k + chance(l * 3 + 1) + t * (0.02 + 0.02 * chance(l * 7 + 3))) % 1, x = cx + w / 2 - u * w;
-        if (i >= seats.length) return [x, ly, r, 0, 0];
-        const past = smooth(cx + gap * 0.3, cx - gap * 0.3, x), own = l === (lanes - 1) / 2; // the line itself is this lane up to the gate
-        return [x, ly, r, Math.min(smooth(0, 0.08, u), smooth(0, 0.08, 1 - u)) * lerp(own ? 0 : 0.32, 0.95, past), 0];
+        const [side, up, l, w, n, k] = seats[i % seats.length], pace = 0.012 + 0.014 * chance(l * 7 + (up > 0 ? 3 : 5));
+        const u = ((k + 0.5) / n + (t * pace) / w) % 1; // from the start side to the end side
+        const dx = side > 0 ? GAP + w * (1 - u) : -GAP - w * u, dy = up * (GAP + l * sy);
+        return [cx + dx * R, y + dy * R, r, i < seats.length ? LIGHT[works(dx, dy)] * Math.min(smooth(0, 0.05, u), smooth(0, 0.05, 1 - u)) : 0, works(dx, dy)];
       },
     };
   },
 
-  about({ cx, y, R }) {
-    const rings = 5, d = (R * 0.5) / rings, arc = TAU / 4 - CUT;
-    const radii = Array.from({ length: rings }, (_, q) => R - q * d), all = radii.reduce((a, b) => a + b, 0), seats = [];
-    for (let k = 0; k < 4; k++) {
-      const mine = Math.floor(((k + 1) * N) / 4) - Math.floor((k * N) / 4);
-      let done = 0, sum = 0;
-      for (const rad of radii) {
-        sum += rad;
-        const count = Math.round((mine * sum) / all) - done;
-        done += count;
-        for (let m = 0; m < count; m++) {
-          const a = (k * TAU) / 4 + CUT / 2 + (m / Math.max(1, count - 1)) * arc;
-          seats.push([cx + Math.cos(a) * rad, y + Math.sin(a) * rad]);
-        }
-      }
-    }
-    const r = grain(R);
-    return { round: true, at: (i) => [...seats[i], r, 0.85, 0] };
-  },
-
-  knowledge({ cx, y, R }) {
-    // Lines of text set in a circle, every one ragged at its end. The middle one stops at the dot, and the line is its words.
-    const rows = 13, gap = (R * 2) / rows, seats = [];
-    const lines = Array.from({ length: rows }, (_, l) => { const dy = (l - (rows - 1) / 2) * gap, w = half(R, dy); return { dy, w, long: l === (rows - 1) / 2 ? 0 : w * (1.62 + 0.38 * chance(l + 40)) }; });
-    const s = lines.reduce((a, b) => a + b.long, 0) / N;
-    for (const { dy, w, long } of lines) for (let k = 0; (k + 0.5) * s < long && seats.length < N; k++) seats.push([cx + w - (k + 0.5) * s, y + dy]);
-    const r = grain(R);
-    return { at: (i) => [...seats[i % seats.length], r, i < seats.length ? 0.85 : 0, 0] };
-  },
-
-  careers({ cx, y, R }) {
-    // A team in rows with the middle place open; the places before it in its row are the way in, and the line runs there.
-    const s = R * Math.sqrt(Math.PI / N) * 1.02, reach = Math.ceil(R / s), seats = [];
-    for (let q = -reach; q <= reach; q++) for (let k = -reach; k <= reach; k++) if (Math.hypot(k, q) * s <= R && !(q === 0 && k >= 0)) seats.push([cx + k * s, y + q * s]);
-    const r = grain(R);
-    return { at: (i) => [...seats[i % seats.length], r, i < seats.length ? 0.85 : 0, 0] };
-  },
-
-  contact({ cx, y, R }) {
-    const rings = 7, from = R * 0.2, count = Array.from({ length: rings }, (_, q) => q + 3), all = count.reduce((a, b) => a + b, 0), seats = [];
-    let sum = 0;
-    count.forEach((c, q) => {
-      const first = seats.length;
-      sum += c;
-      const n = Math.round((N * sum) / all) - first;
-      for (let m = 0; m < n; m++) seats.push([q, (m / n) * TAU + q * 0.4]);
-    });
-    const r = grain(R);
-    return {
-      round: true, live: true,
-      at(i, t) {
-        const [q, a] = seats[i], u = (q / rings + t * 0.035) % 1, rad = lerp(from, R, u);
-        const x = Math.cos(a) * rad, up = Math.sin(a) * rad;
-        const clear = x > 0 ? smooth(r * 2, r * 5, Math.abs(up)) : 1; // nothing stands on the line
-        return [cx + x, y + up, r, 0.95 * smooth(0, 0.12, u) * (1 - smooth(0.45, 1, u)) * clear, 0];
-      },
-    };
-  },
+  about: (room) => quarters(room, PLACES.about, { round: true }),
+  knowledge: (room) => quarters(room, PLACES.knowledge),
+  careers: (room) => quarters(room, PLACES.careers),
+  // A call going out: the rings stand, and the light passes over them from the dot outwards.
+  contact: (room) => quarters(room, PLACES.contact, { round: true, live: true }, (dx, dy, t) => lerp(0.3, 0.95, (0.5 + 0.5 * Math.cos((Math.hypot(dx, dy) * 1.5 - t * 0.28) * TAU)) ** 1.5)),
 };
 
 /* ------------------------------------------------------------------ the menu */
@@ -182,12 +168,16 @@ export function initMenu(menu) {
     const lines = rows.map((el) => Math.round((el.getBoundingClientRect().bottom - at.top) * dpr) / dpr - weight / 2); // whole pixels of the screen, so the line is as crisp as the page's own
     g = {
       w: at.width, h: at.height, lines, dot: parseFloat(getComputedStyle(sheet).getPropertyValue('--dot-x')) / 2 || 11,
-      // One circle for all: it has to fit under the first name as well as over the foot.
-      room: { cx: (left + right) / 2, R: Math.min(wide / 2, b.height * 0.36, foot - lines[lines.length - 1], lines[0] - top) },
+      room: {
+        cx: (left + right) / 2, left, right, h: innerHeight, top, foot,
+        R: Math.min(wide / 2, innerHeight * RING),
+      },
     };
   }
 
-  const figure = (i) => (drawings[rows[i].dataset.draw] || drawings.about)({ ...g.room, y: g.lines[i] }, lit);
+  // A drawing stands on its name's line, whole: by the window's foot it closes in rather than be cut.
+  const place = (i) => { const y = g.lines[i]; return { ...g.room, y, R: Math.min(g.room.R, y - 16, g.h - 16 - y) }; };
+  const figure = (i) => (drawings[rows[i].dataset.draw] || drawings.about)(place(i), lit);
 
   /** Points at a name: the line goes over to it and the dots walk into its drawing. */
   function point(i, { first = false } = {}) {
@@ -197,7 +187,7 @@ export function initMenu(menu) {
     now = figure(i);
     here.forEach((d, k) => { from[k] = [...d]; });
     if (first) { // the field opens as the logo's O and leaves it for the drawing
-      const o = drawings.about({ ...g.room, y: g.lines[i] });
+      const o = drawings.about(place(i));
       from.forEach((d, k) => { d.splice(0, 5, ...o.at(k)); d[3] = 0; });
     }
     // Everyone takes the place nearest in order, by row or by angle, so the field walks over and doesn't fly about.
