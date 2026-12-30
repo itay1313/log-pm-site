@@ -1,7 +1,8 @@
 /**
  * The roundabout moment (inc/roundabout.php): an aerial roundabout at night shrinks until its ring is the logo's O,
  * the city falls away, the ring turns into the logo, the O's four quarters lock (counter-clockwise, the way traffic
- * turns here), the orange sweeps across the grey, and four thin lines run out of the O to the edges.
+ * turns here) and the orange sweeps across the grey. It is short on purpose (itay, 30.12.2026): from the first frame to a map
+ * that can be touched there is one move, the camera going up from the roundabout and down again over the country.
  *
  * The stage is fixed over the first screen on the first page of a visit. The page is printed with its first frame already
  * on it, and it waits there for the map (home/opening.js). At the end the map shows through, the logo flies into the
@@ -19,7 +20,7 @@ const LOGO_W = 1005.832; // the logo's viewBox width
 const O = { x: 504.108, y: 190, R: 190 }; // the O's centre and outer radius, in logo units
 const SCENE = 1200; // the drawing spans -SCENE..SCENE both ways
 const TILT = 38, LEVEL = 12; // degrees: how the city lies at the start, and how the ring lies when it becomes the O
-const RISE = { delay: 0.35, duration: 2 }; // seconds: a moment over the city with the traffic moving, then the camera rises
+const RISE = { delay: 0.1, duration: 1.2 }; // seconds
 const MAX_PIXELS = 16e6; // the largest canvas a phone draws
 
 /** Keyframes of a move the browser plays by itself: `at` gives the frame at each moment of the ease, and the ones between are straight lines. */
@@ -56,9 +57,6 @@ function roundabout(stage, { headerLogo, onOpen, onDone }) {
   if (!city || !ring || !traffic || !mark) return null;
 
   const cars = [...traffic.children];
-  const lines = stage.querySelectorAll('.ra__line');
-  const across = stage.querySelectorAll('.ra__line--e, .ra__line--w');
-  const down = stage.querySelectorAll('.ra__line--n, .ra__line--s');
   const quarters = [...mark.querySelectorAll('[data-q]')];
   const rest = [...mark.children].filter((el) => el.tagName !== 'defs' && !el.hasAttribute('data-q'));
   const on = mark.querySelector('[data-sweep="on"]');
@@ -128,7 +126,8 @@ function roundabout(stage, { headerLogo, onOpen, onDone }) {
     const fade = film((v) => ({ opacity: v.city }));
     cars.forEach((car) => move(car, fade, timing));
     if (hurried) moving.forEach((a) => a.updatePlaybackRate(4));
-    rise.finished.then(() => { risen = true; tl.play(); }, () => {});
+    // The rise itself is the wait for the country: only a slow line leaves the O standing for a moment.
+    rise.finished.then(() => within(gates.here.passed, hurried ? 0 : 5)).then(() => { risen = true; tl.play(); }, () => {});
   }
 
   // The first frame: deep in the city, the logo not there yet, the lines not drawn.
@@ -138,8 +137,6 @@ function roundabout(stage, { headerLogo, onOpen, onDone }) {
   Object.assign(traffic.style, { left: `${cx}px`, top: `${cy}px`, transform: `rotate(${TILT}deg)` });
   traffic.style.setProperty('--ra-u', `${s0}px`);
   gsap.set(logo, { opacity: 0 });
-  gsap.set(across, { scaleX: 0 });
-  gsap.set(down, { scaleY: 0 });
   gsap.set(quarters, { svgOrigin: `${O.x} ${O.y}`, rotation: LEVEL });
   gsap.set(rest, { opacity: 0 });
   if (on && off) { gsap.set(on, { attr: { width: 0 } }); gsap.set(off, { attr: { x: 0, width: LOGO_W } }); }
@@ -150,22 +147,19 @@ function roundabout(stage, { headerLogo, onOpen, onDone }) {
   // The ring is the O now: the logo takes over, its letters come up beside it, its quarters lock.
   tl.set(logo, { opacity: 1 })
     .add(() => { moving.forEach((a) => a.cancel()); [drawn, ring, traffic].forEach((el) => el.remove()); }, '<')
-    .to(rest, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: 0.04 }, '<')
+    .to(rest, { opacity: 1, duration: 0.35, ease: 'power1.out', stagger: 0.03 }, '<')
     .to(quarters, { rotation: 0, duration: T.enter, ease: EASE.land }, '<')
-    .addLabel('locked', '-=0.2');
+    .addLabel('locked', 0.3);
   if (on && off) {
     tl.to(on, { attr: { width: LOGO_W }, duration: T.enter, ease: EASE.line }, 'locked')
       .to(off, { attr: { x: LOGO_W, width: 0 }, duration: T.enter, ease: EASE.line }, 'locked');
   }
-  // The roads go on without the city: four thin lines out of the O's cuts, to the edges.
-  tl.to(across, { scaleX: 1, duration: T.enter, ease: EASE.line, stagger: 0.06 }, 'locked+=0.25')
-    .to(down, { scaleY: 1, duration: T.enter, ease: EASE.line, stagger: 0.06 }, 'locked+=0.31')
-    .add(gates.soon.open, 'locked')
-    .addLabel('open', `locked+=${LIFT}`) // the lines are nearly at the edges: the night lifts as they get there
+  tl.add(gates.soon.open, 'locked')
+    .addLabel('open', `locked+=${LIFT}`) // the orange is nearly across: the night lifts as it gets there
     .addPause('open-=0.01', () => within(gates.ready.passed, hurried ? 0 : 4).then(() => tl.play()))
     .add(onOpen, 'open')
-    .to(stage, { backgroundColor: 'transparent', duration: T.enter, ease: EASE.travel }, 'open')
-    .to(lines, { opacity: 0, duration: 0.7, ease: 'power1.in' }, 'open+=0.15');
+    .to(stage, { backgroundColor: `rgba(${ground.match(/[\d.]+/g).slice(0, 3)}, 0)`, // its own dark, clear: GSAP's 'transparent' goes through white
+      duration: T.enter, ease: EASE.travel }, 'open');
   if (headerLogo) {
     tl.add(() => {
       // The stage's logo flies into the header's, then hands over to it.
@@ -183,7 +177,7 @@ function roundabout(stage, { headerLogo, onOpen, onDone }) {
     tl.to(logo, { opacity: 0, duration: 0.6 }, 'open+=0.3');
   }
 
-  within(gates.here.passed, 6).then(goUp);
+  goUp();
   return {
     hurry() {
       if (!hurried) moving.forEach((a) => a.updatePlaybackRate(4));

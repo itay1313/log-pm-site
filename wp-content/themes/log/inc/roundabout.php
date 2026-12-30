@@ -135,13 +135,9 @@ function log_roundabout_traffic(): string {
 
 /**
  * The home's opening, fixed over the page: the city, the ring as it lights up (the O, in its four quarters), the traffic,
- * the four lines that run out of the O, and the logo whose O the ring becomes.
+ * and the logo whose O the ring becomes.
  */
 function log_roundabout(): string {
-	$lines = '';
-	foreach ( [ 'n', 'e', 's', 'w' ] as $dir ) {
-		$lines .= '<i class="ra__line ra__line--' . $dir . '"></i>';
-	}
 	// A quarter of the O: between its two radii (190 and 130), 30 short of each axis.
 	$quarters = '';
 	foreach ( [ 0, 90, 180, 270 ] as $deg ) {
@@ -152,6 +148,5 @@ function log_roundabout(): string {
 		. '<div class="ra__sky"><svg class="ra__city" viewBox="-306.5 -306.5 613 613">' . log_roundabout_city() . '</svg></div>'
 		. '<svg class="ra__o" viewBox="-190 -190 380 380">' . $quarters . '</svg>'
 		. '<div class="ra__traffic">' . log_roundabout_traffic() . '</div>'
-		. '<div class="ra__lines">' . $lines . '</div>'
 		. '<div class="ra__logo">' . log_logo( [ 'variant' => 'night', 'label' => '' ] ) . '</div></div>';
 }
