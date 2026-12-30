@@ -67,7 +67,7 @@ $email   = log_option( 'email' );
 				<li><button type="button" class="link-button" data-cookie-settings>הגדרות עוגיות</button></li>
 				<li><button type="button" class="link-button" data-rest aria-pressed="false" hidden>עצירת התנועה</button></li>
 			</ul>
-			<p class="site-footer__copy">© <?php echo esc_html( date_i18n( 'Y' ) ); ?> לוג ניהול פרויקטים בע"מ<span class="site-footer__credit" dir="ltr">created by <a href="https://itaycode.com" rel="noopener" target="_blank">com-mando</a></span></p>
+			<p class="site-footer__copy">© <?php echo esc_html( log_copyright_year() ); ?> לוג ניהול פרויקטים בע"מ<span class="site-footer__credit" dir="ltr">created by <a href="https://itaycode.com" rel="noopener" target="_blank">com-mando</a></span></p>
 		</nav>
 	</div>
 </footer>
