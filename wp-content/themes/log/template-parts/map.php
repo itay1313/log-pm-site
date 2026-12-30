@@ -12,13 +12,10 @@
 	<div class="hero-labels" aria-hidden="true"></div>
 	<p class="hero__loading" role="status"><?php echo log_ring_glyph(); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_ring_glyph() ?><span>טוענים את המפה…</span></p>
 	<?php
-	// The map's instruments stand as LOG's own page does (29.12.2026): one thin line across the window, words under it, and one
-	// dot. The dot is the instrument: it rests where the lines cross, and goes to stand over the group that was chosen
-	// (hero.js sets --slide). Near, far and whose data it is are bare signs on the words' line; north joins them
-	// only once the map has moved, as the way back.
+	// The map's tools lie on the map (hero.css): the three groups in the site's one button, and the bare signs beside them.
+	// North joins them only once the map has moved, as the way back.
 	?>
 	<div class="hero-panel<?php echo empty( $args['areas'] ) ? ' hero-panel--low' : ''; ?>">
-		<?php if ( ! empty( $args['areas'] ) ) : ?><span class="hero-rail" aria-hidden="true"><i class="hero-rail__h"></i><i class="hero-rail__v"></i><i class="hero-rail__dot"></i></span><?php endif; ?>
 		<div class="hero-bar">
 			<button type="button" class="hero-compass" disabled aria-label="צפון למעלה: חזרה לתצוגת הפתיחה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 V7.5"/><text x="12" y="21" text-anchor="middle">צ</text></svg></button>
 			<?php get_template_part( 'template-parts/map-credit' ); ?>
