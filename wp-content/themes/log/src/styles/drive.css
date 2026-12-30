@@ -13,9 +13,9 @@
 }
 html.drive-on .drive { overflow-x: clip; } /* the overlays span the viewport; clip, so sticky still works */
 
-/* One figure, with its word (LOG, 29.12.2026: one number to a page). */
-.drive-figure { display: flex; align-items: baseline; gap: .5em; margin: 0; align-self: end; font: var(--type-legend); color: var(--legend-muted); }
-.drive-figure b { font: var(--fw-headline) var(--fs-h1)/.8 var(--font-headline); font-variant-numeric: tabular-nums; color: var(--legend); }
+/* One figure with its word (LOG, 29.12.2026), in the tone and at the width of every opener's: ground, not text. */
+.drive-figure { --fig: var(--third); margin: 0; font: var(--fw-headline) calc(var(--fig) / var(--ink-w))/1 var(--font-headline); white-space: nowrap; color: var(--quiet, var(--night-2)); user-select: none; }
+.drive-figure b { font: inherit; }
 
 html.drive-on .hero { position: sticky; top: 0; }
 html.drive-on .drive-country { --drive-len: 320vh; height: var(--drive-len); padding: 0; z-index: 6; background: transparent; pointer-events: none; }
@@ -51,7 +51,7 @@ html.drive-on .sheet-cross__dot { position: absolute; left: var(--cross); top: 0
 html.drive-on .drive-country .section__prose { display: grid; max-width: 34rem; font-size: var(--fs-lead); line-height: 1.55; }
 html.drive-on .drive-country .section__prose p { grid-area: 1 / 1; margin: 0; will-change: opacity, transform; }
 html.drive-on .drive-country .link-row { margin-top: 1.6rem; }
-html.drive-on .drive-figure { align-self: start; padding-top: .35rem; }
+html.drive-on .drive-figure { align-self: start; margin: 0 -.028em 0 0; }
 /* Night under the band and behind the motto keeps both readable over the country; no panel. It runs one more
    screen below the legend and thins out there, so when the chapter scrolls away the scrim leaves as a fade and
    never as an edge across the map. */
@@ -79,6 +79,7 @@ html.drive-on .drive-country__inner::before {
   html.drive-on .drive-country.is-beats .section__title { font-size: clamp(3rem, 16.5vw, 6.5rem); }
   html.drive-on .sheet-band { grid-template-columns: minmax(0, 1fr); row-gap: 1.1rem; padding: 1.1rem 0 var(--screen-foot); }
   html.drive-on .sheet-cross__v { display: none; }
+  .drive-figure { --fig: min(var(--band-w), 26rem); }
   html.drive-on .drive-country .section__prose { font-size: var(--fs-base); }
   html.drive-on .drive-country .link-row { margin-top: 1rem; gap: .5rem; }
   html.drive-on .drive-country__inner::before {

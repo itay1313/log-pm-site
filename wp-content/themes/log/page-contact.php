@@ -1,6 +1,7 @@
 <?php
 /**
- * Contact (spec v6 §15): a title only, one form, and beside it the two offices with LinkedIn and Instagram.
+ * Contact (spec v6 §15): the opener says how to reach LOG (phone and mail large, the offices and the networks in its last
+ * third), and under it stands one form.
  * The form's topic decides who gets the message (log_contact_recipients()).
  * Topic and project arrive prefilled from the address (?topic=control, ?project={slug}) and stay editable.
  * After sending, a success message replaces the form, with a way back home or to the project.
@@ -12,11 +13,29 @@ $topic   = sanitize_key( $_GET['topic'] ?? '' );
 $topic   = isset( $topics[ $topic ] ) ? $topic : '';
 $project = log_project_from_param( wp_unslash( $_GET['project'] ?? '' ) );
 $privacy = get_privacy_policy_url();
+$offices = log_offices();
+$main    = current( array_filter( array_column( $offices, 'phone' ) ) );
+$email   = log_option( 'email' );
 ?>
 <?php
 get_template_part( 'template-parts/opener', null, [
 	'class' => 'opener--compact',
 	'title' => log_title( log_text( 'hero_title', 'דברו איתנו' ) ),
+	'body'  => static function () use ( $main, $email ) {
+		if ( $main ) {
+			printf( '<a class="reach-large" href="tel:%s"><bdi>%s</bdi></a>', esc_attr( preg_replace( '/[^\d+]/', '', $main ) ), esc_html( $main ) );
+		}
+		if ( $email ) {
+			printf( '<a class="reach-large" href="mailto:%1$s"><bdi>%1$s</bdi></a>', esc_attr( $email ) );
+		}
+	},
+	'side'  => static function () use ( $offices, $main ) {
+		foreach ( $offices as $office ) {
+			$office['phone'] = $office['phone'] === $main ? '' : $office['phone']; // it stands large beside them
+			get_template_part( 'template-parts/office', null, $office );
+		}
+		get_template_part( 'template-parts/social' );
+	},
 ] );
 ?>
 
@@ -58,10 +77,5 @@ get_template_part( 'template-parts/opener', null, [
 			</p>
 		</form>
 	</div>
-
-	<aside class="contact__side">
-		<?php foreach ( log_offices() as $office ) { get_template_part( 'template-parts/office', null, $office ); } ?>
-		<?php get_template_part( 'template-parts/social' ); ?>
-	</aside>
 </div>
 <?php get_footer();

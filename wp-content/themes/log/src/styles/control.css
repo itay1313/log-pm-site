@@ -19,13 +19,12 @@
 .control-story__text { position: relative; z-index: 1; }
 
 /* The title's line crosses at a third of the window, like every opener's, and the scan has the country before it. */
-.control-story .opener { grid-template-rows: minmax(0, 56fr) minmax(max-content, 44fr); min-height: var(--hang); }
+.control-story .opener { min-height: var(--hang); }
 /* One grey line crosses the window: up to the crossing it is the page's, and from there it is the drawing's, which goes down over the
    country with the dot (control.js). As it leaves, the page's own part goes (--gone). */
-.control-story .opener { --side-w: inherit; --g: inherit; background: none; }
+.control-story .opener { background: none; }
 .control-story:not(.is-plain) :is(.opener__h, .opener__v) { opacity: calc(1 - var(--gone, 0)); }
 .control-story:not(.is-plain) .opener__h { inset-inline: calc(50% - var(--page) / 2) calc(var(--cross) + var(--line-w)); }
-.control-story .opener__v { display: block; }
 .control-story:not(.is-plain) .opener__dot { visibility: hidden; }
 
 .control-stage { z-index: 2; pointer-events: none; position: sticky; top: var(--header-edge); align-self: start; height: var(--hang); overflow: clip; }

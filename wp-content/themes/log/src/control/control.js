@@ -110,7 +110,9 @@ export function initControl(root) {
     };
     if (beside) { // the crossing of the opener: the dot stands on it
       const v = root.querySelector('.opener__v').getBoundingClientRect();
-      g.end = g.axis = v.left - st.left + v.width / 2;
+      g.end = v.left - st.left + v.width / 2;
+      g.axis += parseFloat(getComputedStyle(opener).getPropertyValue('--g')) / 2 || 0; // the lanes run up to the words
+      land.x = b.x + (g.end - (g.axis - b.x - b.w) - b.x - cols * s) / 2; // the country stands in the last third, as a figure does
     }
     seat();
   }
