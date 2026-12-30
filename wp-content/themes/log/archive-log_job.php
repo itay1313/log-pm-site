@@ -84,7 +84,7 @@ $jobs = new WP_Query( [
 	<div class="container">
 		<h2 class="section__title"><?php echo log_title( log_text( 'careers_people_title', 'האנשים', 'option' ) ); ?></h2>
 		<p class="section__lede"><?php echo esc_html( log_text( 'careers_people_text', 'אדריכלים, מתכננים, כלכלנים ואנשי נתונים, באותו צוות ועל אותן תכניות.', 'option' ) ); ?></p>
-		<a class="link-more" href="<?php echo esc_url( home_url( '/about/#team' ) ); ?>"><?php echo esc_html( log_text( 'careers_people_link', 'להכיר את הצוות', 'option' ) ); ?></a>
+		<?php if ( wp_count_posts( 'log_person' )->publish ) : // the team stands on the About page once there is one ?><a class="link-more" href="<?php echo esc_url( home_url( '/about/#team' ) ); ?>"><?php echo esc_html( log_text( 'careers_people_link', 'להכיר את הצוות', 'option' ) ); ?></a><?php endif; ?>
 	</div>
 </section>
 

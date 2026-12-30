@@ -9,7 +9,7 @@
 $id     = get_the_ID();
 $page   = log_project_has_page( $id );
 $domain = log_first_term( $id, 'log_domain' );
-$place  = log_project_place( $id );
+$line   = implode( ' · ', array_filter( [ log_project_place( $id, true ), $domain?->name ] ) );
 $tag    = $page ? 'a' : 'div';
 // How wide the picture stands: the lead of the featured ones, the others beside it, a tile in the list (a small square on a phone).
 $sizes  = [ 'sizes' => match ( $args['featured'] ?? '' ) {
@@ -29,8 +29,8 @@ $sizes  = [ 'sizes' => match ( $args['featured'] ?? '' ) {
 			<?php endif; ?>
 		</figure>
 		<div class="card__body">
-			<p class="card__meta"><?php echo esc_html( implode( ' · ', array_filter( [ $place, $domain?->name ] ) ) ); ?></p>
 			<h3 class="card__title"><?php echo log_name( get_the_title() ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_name() ?></h3>
+			<?php if ( $line ) : ?><p class="card__meta"><?php echo esc_html( $line ); ?></p><?php endif; ?>
 		</div>
 	</<?php echo $tag; ?>>
 	<?php if ( ! $page ) : ?>
