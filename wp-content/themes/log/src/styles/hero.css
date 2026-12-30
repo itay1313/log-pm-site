@@ -43,7 +43,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 /*
  * The instruments (template-parts/map.php), as LOG drew its own page (29.12.2026): one thin line crosses the window, over it
  * is the map and under it, on the night, plain words: the way on at the start, the three groups on the end third, and between
- * them the bare signs. One dot, on the crossing; a group that is chosen turns orange and the dot goes to stand over it.
+ * them the bare signs. One dot, on the crossing; a group that is chosen turns orange, and the dot stays where the two lines meet.
  */
 .hero { --words-y: calc(44px + 1.4rem); } /* from the line down to the words' foot */
 .hero-panel { position: absolute; z-index: 5; inset: auto calc(50% - var(--band-w) / 2) var(--edge); display: grid; --groups: max(var(--third), 24rem); grid-template-columns: minmax(0, 1fr) var(--groups); column-gap: var(--col-g); align-items: center; height: var(--words-y); padding-top: 1.4rem; color: var(--legend); pointer-events: none; }
@@ -55,7 +55,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-rail > * { position: absolute; top: 0; }
 .hero-rail__h { inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--hair-strong); }
 .hero-rail__v { left: var(--cross); bottom: 0; width: var(--line-w); background: var(--hair-strong); }
-.hero-rail__dot { left: var(--cross); width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); translate: var(--slide, 0px) 0; transition: translate var(--t-enter) var(--ease-in-out); }
+.hero-rail__dot { left: var(--cross); width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
 .hero-areas { grid-column: 2; display: flex; justify-content: space-between; transition: opacity var(--t-touch), visibility var(--t-touch); }
 .hero-area { min-height: 44px; padding: 0; border: 0; background: none; color: var(--legend); font: var(--type-legend); font-size: min(var(--fs-base), calc(var(--groups) / 22.5)); line-height: 1.2; white-space: nowrap; cursor: pointer; transition: color var(--t-touch); }
 .hero-area[aria-pressed=true] { color: var(--works); }

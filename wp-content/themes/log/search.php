@@ -1,6 +1,6 @@
 <?php
 /**
- * Site search (spec v6 §16): results grouped by type with a count per type. Each result: type, title,
+ * Site search (spec v6 §16): results grouped by type with a count per type. Each result: title and
  * one line. A project without a page leads to it on the map. Results come from log_search() in log-core.
  * The opener holds the question (the form, the jump links, how many were found); the paper holds the answers.
  */
@@ -32,7 +32,6 @@ get_template_part( 'template-parts/opener', null, [
 				<ul class="results">
 					<?php foreach ( $g['items'] as $it ) : ?>
 						<li>
-							<span class="results__type"><?php echo esc_html( $it['type'] ); ?></span>
 							<a class="results__title" href="<?php echo esc_url( $it['url'] ); ?>"><?php echo esc_html( $it['title'] ); ?></a>
 							<?php if ( $it['line'] ) : ?><span class="results__line"><?php echo esc_html( $it['line'] ); ?></span><?php endif; ?>
 						</li>

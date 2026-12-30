@@ -109,7 +109,7 @@ while ( have_posts() ) : the_post();
 
 			<dialog class="apply-dialog" id="apply" aria-labelledby="apply-title">
 				<div class="apply-dialog__inner">
-					<button type="button" class="apply-dialog__close" aria-label="סגירת החלון"><i class="icon icon--close" aria-hidden="true"></i></button>
+					<button type="button" class="apply-dialog__close" aria-label="סגירת החלון"><i aria-hidden="true"></i><i aria-hidden="true"></i></button>
 					<h2 class="apply-dialog__title" id="apply-title">הגשת מועמדות: <?php the_title(); ?></h2>
 					<?php get_template_part( 'template-parts/form-apply', null, [ 'job' => $jid ] ); ?>
 				</div>

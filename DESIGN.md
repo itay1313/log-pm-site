@@ -168,12 +168,12 @@ components:
 - **One dot to a screen.** It stands where the two lines of an opener cross, `--dot-x` wide, and nowhere else: none after a headline, none at the end of a line.
 - **One line across and one division.** Both thin and grey from end to end; orange never runs along them. Sections are parted by air and by their titles, not by lines.
 - **One quiet figure**, as large as its third of the page, a step off the ground (`--quiet`), with its word under the line in the same tone and width. It is ground and not text; a hidden sentence says it to a screen reader.
-- **Every page has the same division:** the hair goes down from the dot at the same third on every opener, also where nothing is counted. The third then holds what belongs beside the words: the offices on the contact page, the country on the control company's, the way back at its foot. Nothing stands over a headline.
+- **Every page has the same division:** the hair goes down from the dot at the same third on every opener, also where nothing is counted. The third then holds what belongs beside the words: the offices on the contact page, the country on the control company's, the way back at its foot. Nothing stands over a headline, on the home page's chapters and on tiles too.
 - **The headline is as wide as its two thirds** and stands on the line with the figure, their feet at one height.
 - **What can be a word is a word:** filters, search, the map's groups. No frame, no plate, no glass, no sign beside it.
 - **The logo never moves** (LOG's second mail of that day). It stands beside the menu's button, on the start side, at the same pixel on every page, over the map, in the open menu, on the password page and through every scroll; on a phone too.
 - **A button that is needed has one template:** the same capsule, height, line and word size on every page, always on the start edge under what it belongs to. One to a place, and no second way to do the same thing beside it (no copy-link, no "search" word beside the search, no call over the footer's call).
-- **Each thing is said once.** A project's tile is a picture, a name and one line. What a job is stands under its title and nowhere else. No bullets: a list is rows and air.
+- **Each thing is said once.** A project's tile is a picture, a name and, under it, one line; a city the name already says isn't in the line. What was found in a search stands beside the name of its kind, and no row repeats it. What a job is stands under its title and nowhere else. No bullets: a list is rows and air.
 - **Before adding anything, take something away.** If a screen needs a second dot, a second line or a caption to be understood, its content is wrong.
 - `node tools/check-joints.mjs` fails on two dots or two full lines within one screen, on a logo that moved and on a button of another kind. The map's projects are LOG's O and are not counted; a chart's dots are data.
 
@@ -413,7 +413,7 @@ On the site (`src/styles/controls.css`, over the glass of `buttons.css`, which t
 - **No accessibility widget:** the law asks for an accessible site and a statement in a prominent place, not a button. The statement is linked from every page's footer.
 
 ### The map's groups (home)
-The page's own line with words under it, on night, so roads never run behind a word (`.hero-panel`, `.hero-rail`; it took the place of the instrument panel of the same day, LOG 29.12.2026). "על לוג" at the start, the i, near and far beside the crossing (north joins them once the map has moved), the three groups on the end third (`--groups`). The dot is a pointer: `--slide` in hero.js moves it over the chosen group. With a project open the line and the groups go and the signs stay at the end edge. At 1000px and under the groups stand in a row of their own over the signs, with no vertical. /projects has the signs alone.
+The page's own line with words under it, on night, so roads never run behind a word (`.hero-panel`, `.hero-rail`; it took the place of the instrument panel of the same day, LOG 29.12.2026). "על לוג" at the start, the i, near and far beside the crossing (north joins them once the map has moved), the three groups on the end third (`--groups`). The dot stays on the crossing; the chosen group is the orange word. With a project open the line and the groups go and the signs stay at the end edge. At 1000px and under the groups stand in a row of their own over the signs, with no vertical. /projects has the signs alone.
 
 ### Markers
 A project on the map is LOG's O (itay, 24.12.2026, chosen from three: the client doesn't like dots there and asked for something of theirs; `src/hero/sign.js`). A thin ring of four quarters, one for each stage of the work, as on the book's page about the O: the quarter the project stands in is orange, the ones behind it are bright, the ones to come are dim. 12.5px across in a 1.5px line. No disc, no dot.
@@ -431,7 +431,7 @@ Practice areas, jobs, values, roles, footer destinations: a name and its words, 
 One figure to a screen: an opener's quiet one, the home page's projects. A project's numbers are rows in its facts, not a wall of figures.
 
 ### Chips and tags
-A choice in a form is a grey plate that turns night when chosen. Everywhere else a filter is a word, orange when it is on. No tags.
+A choice is a word everywhere, in a form too, orange when it is on. No tags.
 
 ### Fields
 The site's search is a sign and a place to write (Buttons, above). A field in a row of its own (a filter) is the thin ink line closed around the place to write, 8px corners, light paper inside.
