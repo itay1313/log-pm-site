@@ -56,11 +56,11 @@ export function initControl(root) {
 
   /* ------------------------------------------------------------------ the dots */
 
-  const { dots, cols } = country(ROWS);
+  const { dots, cols, home } = country(ROWS);
   const N = dots.length;
   const perLane = Math.round(N / LANES);
   // The projects that are stuck stand all over the country, never two side by side.
-  const stuck = new Set();
+  const stuck = new Set([dots.indexOf(home)]);
   for (const i of [...dots.keys()].sort((a, b) => chance(a) - chance(b))) {
     if (stuck.size === perLane) break;
     if ([...stuck].every((j) => Math.hypot(dots[i].c - dots[j].c, dots[i].r - dots[j].r) > 2.3)) stuck.add(i);
@@ -76,8 +76,7 @@ export function initControl(root) {
     lane: l, slot: k, of: lane.length, stuck: l === STUCK,
     late: unit(dots[i].r / ROWS), // north first
   })));
-  // The one LOG goes to: a stuck project near the middle of the country.
-  const found = dots[[...stuck].sort((i, j) => Math.abs(dots[i].r - ROWS * 0.42) - Math.abs(dots[j].r - ROWS * 0.42))[0]];
+  const found = home; // the one LOG goes to stands where the dot stands on the home page
   const pace = lanes.map((_, l) => 0.012 + 0.012 * chance(l * 7 + 3)); // of a lane's length a second
   const phase = lanes.map((_, l) => chance(l * 3 + 1));
   phase[STUCK] = 0;

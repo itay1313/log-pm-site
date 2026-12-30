@@ -1,14 +1,13 @@
 /**
  * The home page's chapter on the control company opens on the same drawing as the company's own page (control.js): the
  * country in dots, still dim, and the line that goes down over it and lights it. Here it does that one thing, and
- * the line then runs back into its dot, which goes up to stand in the country, where LOG's offices are: the one orange dot.
+ * the line then runs back into its dot, which goes up to stand in the country, at LOG's own place, the same one as on that page: the one orange dot.
  *
  * areas.js leads it with the scroll; where nothing moves (main.js) it stands lit. It is a drawing and not data, so it
  * is hidden from screen readers, and it takes only the room the chapter's words leave it.
  */
 import { gsap } from 'gsap';
 import { country, lamp } from './country.js';
-import { toLocal } from '../hero/geo.js';
 import { alpha, color } from '../tokens/tokens.js';
 import { EASE, T } from '../motion-values.js';
 import { lineW } from '../lines/weight.js';
@@ -16,7 +15,6 @@ import { lineW } from '../lines/weight.js';
 const ROWS = 54; // as on the control company's page
 const LEAST = 130; // px: a country smaller than this is a stain, so it isn't drawn
 const REST = 0.34; // how much of its light a dot gives up once the scan has gone by: the title stays the brightest thing
-const TLV = [34.78, 32.07]; // Tel Aviv
 const AIR = 18; // px between the drawing and the words beside it
 
 const { clamp, interpolate: lerp } = gsap.utils;
@@ -33,10 +31,7 @@ export function initScan(square) {
   const body = square.querySelector('.square-world__body');
   const title = square.querySelector('.section__title');
   const say = square.querySelector('.square-world__say');
-  const { dots, cols, box: [boxX, boxY], cell } = country(ROWS);
-  const [ex, ny] = toLocal(...TLV);
-  const home = dots.reduce((a, d) => (near(d) < near(a) ? d : a), dots[0]);
-  function near(d) { return Math.hypot(d.c - (ex - boxX) / cell, d.r - (ny - boxY) / cell); }
+  const { dots, cols, home } = country(ROWS);
   canvas.closest('.square-world').classList.add('has-land');
 
   let g = null, v = 0;
