@@ -73,7 +73,7 @@ body.is-control {
 .process h3 { margin: 0 0 .5rem; font: var(--type-h4); letter-spacing: var(--track-heading); text-wrap: balance; }
 .process p { max-width: 30ch; margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--slate); }
 /* Where there is no room across they stand one under the other, in words alone. */
-@media (max-width: 1000px) { .process:not(.process--compact) { grid-auto-flow: row; row-gap: 1.75rem; } }
+@media (max-width: 900px) { .process:not(.process--compact) { grid-auto-flow: row; row-gap: 1.75rem; } }
 .process--compact { grid-auto-flow: row; row-gap: 1.25rem; padding-top: .5rem; }
 .process--compact::before, .process--compact::after { content: none; }
 .process--compact h3 { margin: 0; font: var(--type-name); }
@@ -261,6 +261,12 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 /* The careers pictures are a row of even frames; a project's pictures and diagrams keep their own shape. */
 [data-section=culture] .gallery__grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } /* the row always reaches both edges */
 [data-section=culture] .gallery__grid img { aspect-ratio: 4 / 3; object-fit: cover; }
+/* Five that don't fit in one row stand two over three: no row ends in a hole. */
+@media (min-width: 561px) and (max-width: 1300px) {
+  [data-section=culture] .gallery__grid:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  [data-section=culture] .gallery__grid:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+  [data-section=culture] .gallery__grid:has(> :nth-child(5):last-child) > :nth-child(-n + 2) { grid-column: span 3; }
+}
 @media (max-width: 560px) { .gallery__grid, [data-section=culture] .gallery__grid { grid-template-columns: 1fr 1fr; gap: .5rem; } .gallery__grid figure:first-child { grid-column: 1 / -1; } }
 .gallery__grid figure:focus-visible { outline: 3px solid var(--works); outline-offset: 3px; }
 .gallery__grid figcaption { font-size: var(--fs-small); color: var(--slate); margin-top: .45rem; }

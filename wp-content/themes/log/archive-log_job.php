@@ -80,13 +80,15 @@ $jobs = new WP_Query( [
 </section>
 <?php endif; ?>
 
+<?php if ( wp_count_posts( 'log_person' )->publish ) : // a sentence alone is no section: it comes with the team it leads to ?>
 <section class="section" data-section="people">
 	<div class="container">
 		<h2 class="section__title"><?php echo log_title( log_text( 'careers_people_title', 'האנשים', 'option' ) ); ?></h2>
 		<p class="section__lede"><?php echo esc_html( log_text( 'careers_people_text', 'אדריכלים, מתכננים, כלכלנים ואנשי נתונים, באותו צוות ועל אותן תכניות.', 'option' ) ); ?></p>
-		<?php if ( wp_count_posts( 'log_person' )->publish ) : // the team stands on the About page once there is one ?><a class="link-more" href="<?php echo esc_url( home_url( '/about/#team' ) ); ?>"><?php echo esc_html( log_text( 'careers_people_link', 'להכיר את הצוות', 'option' ) ); ?></a><?php endif; ?>
+		<a class="link-more" href="<?php echo esc_url( home_url( '/about/#team' ) ); ?>"><?php echo esc_html( log_text( 'careers_people_link', 'להכיר את הצוות', 'option' ) ); ?></a>
 	</div>
 </section>
+<?php endif; ?>
 
 <section class="section section--wide" data-section="path" id="path">
 	<div class="container">
