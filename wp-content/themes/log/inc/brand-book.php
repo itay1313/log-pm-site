@@ -184,17 +184,7 @@ function log_bk_quarters( int $on = 0, string $class = '' ): string {
 	return log_o_quarters( $on, trim( 'bk-quarters ' . $class ) );
 }
 
-/**
- * A headline's text with its orange stop, the last word and the stop held together so the dot never starts a line
- * of its own. $html is escaped already.
- */
-function log_bk_dotted( string $html ): string {
-	$at = strrpos( $html, ' ' );
-	$end = $at === false ? $html : substr( $html, $at + 1 );
-	return ( $at === false ? '' : substr( $html, 0, $at + 1 ) ) . '<span class="bk-end">' . $end . '<span class="bk-dot">.</span></span>';
-}
-
-/** A headline. $text comes without its full stop: the stop is added as the page's orange dot. */
+/** A headline. It carries no stop and no dot at its end (LOG, 29.12.2026): the page's one orange dot stands on a line. */
 function log_bk_title( string $text, string $tag = 'h2', string $class = '' ): void {
 	// The empty side of each opening letter in Rubik Black, in thousandths of its size. The headline moves out by it, so
 	// its ink and not its box starts on the sheet's edge, under the label and over the sentence (LOG, 24.12.2026).
@@ -206,7 +196,7 @@ function log_bk_title( string $text, string $tag = 'h2', string $class = '' ): v
 		'<%1$s class="bk-title %2$s" style="--bearing: %4$d">%3$s</%1$s>',
 		tag_escape( $tag ),
 		esc_attr( $class ),
-		log_bk_dotted( wp_kses( $text, [ 'br' => [] ] ) ), // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above
+		wp_kses( $text, [ 'br' => [] ] ), // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above
 		$bearing[ mb_substr( trim( $text ), 0, 1 ) ] ?? 0 // phpcs:ignore WordPress.Security.EscapeOutput -- a number
 	);
 }
@@ -446,7 +436,7 @@ function log_bk_mini( string $type, float $scale = 0.3, array $a = [] ): string 
 		$a['photo'] = $small( $a['photo'] );
 	}
 	$cross = static fn( int $x = LOG_BK_CROSS[0], int $y = LOG_BK_CROSS[1] ) => log_bk_cross( $x, $y );
-	$title = static fn( string $t, string $class = '' ) => '<p class="m-title ' . $class . '">' . log_bk_dotted( esc_html( $t ) ) . '</p>';
+	$title = static fn( string $t, string $class = '' ) => '<p class="m-title ' . $class . '">' . esc_html( $t ) . '</p>';
 	$mark  = '<span class="m-mark">' . log_logo( [ 'variant' => 'color' ] ) . '</span>';
 	$foot  = static fn( int $n ) => log_bk_slide_foot( $n, 24, $a['deck'] ?? 'סיכום פעילות · יולי עד אוקטובר 2026' );
 	$name  = '<p class="m-name"><b>שם פרטי ומשפחה</b><span>תפקיד בלוג</span><i class="ln ln--dot" aria-hidden="true"><i class="ln__dot"></i></i></p>';

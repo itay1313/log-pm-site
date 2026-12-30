@@ -28,7 +28,7 @@ import { drawLines } from '../lines/draw.js';
 import { depthText, maskedText, warpText } from '../fx/text.js';
 import { riso, risoRest } from '../fx/riso.js';
 import { cityPulse, cityRise } from '../fx/city.js';
-import { EASE, RISE, SCRUB, START, T, landing, step } from '../motion-values.js';
+import { EASE, RISE, SCRUB, START, T, step } from '../motion-values.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -357,7 +357,7 @@ addEventListener('click', (e) => {
  * things. With reduced motion it is a still print.
  */
 if (!document.querySelector('.bk-lock')) {
-  for (const page of document.querySelectorAll('.bk-opener, .bk-remember, .bk-page.bk-end')) { // the cover carries the city instead; .bk-end alone is also the last word of every headline
+  for (const page of document.querySelectorAll('.bk-opener, .bk-remember, .bk-page.bk-end')) { // the cover carries the city instead
     const side = document.createElement('canvas');
     side.className = 'bk-riso bk-riso--side';
     side.setAttribute('aria-hidden', 'true');
@@ -460,12 +460,10 @@ function motion() {
     const risen = { opacity: 1, y: 0, clearProps: 'transform,opacity' };
     const lands = { scale: 1, duration: T.land, ease: EASE.land, clearProps: 'transform' };
 
-    /** The headline comes up out of line masks; its orange period lands after its words. */
+    /** The headline comes up out of line masks. */
     function headline(tl, title, at) {
-      const dot = title.querySelector('.bk-dot');
       const split = SplitText.create(title, { type: 'lines', mask: 'lines' });
       tl.from(split.lines, { yPercent: 108, duration: T.scene, stagger: step(split.lines.length), ease: EASE.out }, at);
-      if (dot) tl.from(dot, { ...landing }, '-=0.5');
       tl.add(() => split.revert(), '>');
     }
 
@@ -484,7 +482,6 @@ function motion() {
         undo.push(depth.undo);
         tl.from(depth.stage, { yPercent: 36, opacity: 0, duration: T.scene, ease: EASE.out }, 0.5)
           .fromTo(depth.stage, { '--grow': 1, rotationX: -12, rotationY: 20 }, { '--grow': 0, rotationX: 0, rotationY: 0, duration: 2, ease: 'power3.out' }, 0.5)
-          .from(depth.stage.querySelector('.fx-depth__face .bk-dot'), { ...landing }, 1.4)
           .add(depth.undo, 2.6);
       }
       tl.from(cover.querySelectorAll('.bk-lede, .bk-cover__version'), { ...rise, duration: T.enter, stagger: step(2), ease: EASE.out }, 1.05);

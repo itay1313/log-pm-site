@@ -76,30 +76,29 @@ $when = [
 	</table>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '08', 'זכוכית', 'bk-buttons' ); ?>
-	<?php log_bk_head( '08', 'זכוכית', 'החומר היחיד בשפה, כמו ב־iOS 26: זכוכית שקופה ולא חלבית. מה שמאחוריה נשאר קריא, רק מתעקם מעט.' ); ?>
-	<?php // The site's own buttons (src/styles/buttons.css) and the shared glass (src/styles/glass.css), on the grounds they meet. ?>
+<?php log_bk_open( '08', 'תווית וכפתור', 'bk-buttons' ); ?>
+	<?php log_bk_head( '08', 'תווית וכפתור', 'תווית על צילום יושבת על זכוכית שקופה. כפתור הוא מילה אחת בתוך קו דק.' ); ?>
+	<?php // The shared glass (src/styles/glass.css) under a label on a photograph, and the site's own button and word (src/styles/controls.css) on paper. ?>
 	<div class="bk-buttons__stage" aria-hidden="true">
 		<div class="bk-buttons__ground bk-buttons__ground--place">
 			<?php echo log_bk_photo( 'aerial.jpg', '', 'bk-photo--bleed' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<span class="bk-glass-pin" style="--x: 64%; --y: 34%"><span class="glass glass--dark bk-glass-chip"><b>323</b> דונם</span><i></i><?php echo log_bk_quarters( 3 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 			<span class="glass glass--dark bk-glass-card"><small>אורך התכנית</small><b>710</b><span>מטר</span></span>
-			<span class="bk-buttons__pair"><span class="btn btn--primary">בואו נדבר</span><span class="btn">לכל הפרויקטים</span></span>
 		</div>
 		<div class="bk-buttons__ground bk-buttons__ground--person">
 			<?php echo log_bk_photo( 'person-2.jpg', '', 'bk-photo--bleed' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<span class="glass glass--dark bk-glass-tag"><b>שם פרטי ומשפחה</b><span>מנהלת פרויקט</span></span>
 		</div>
 		<div class="bk-buttons__ground bk-buttons__ground--day">
-			<span class="btn btn--primary">לקריירה בלוג</span>
-			<span class="btn">לכל הפרויקטים</span>
+			<span class="btn">לקריירה בלוג</span>
+			<span class="link-more">לכל הפרויקטים</span>
 		</div>
 	</div>
 	<?php
 	log_bk_rules( [
-		[ 'על צילום', 'תווית, נתון וכפתורים. זכוכית כהה מעט, כדי שטקסט לבן ייקרא גם מעל גג בהיר. כתום רק למה שמתוכנן.' ],
+		[ 'על צילום', 'תווית ונתון. זכוכית כהה מעט, כדי שטקסט לבן ייקרא גם מעל גג בהיר. כתום רק למה שמתוכנן.' ],
 		[ 'על אדם', 'תג שם, מתחת לפנים. קו אור דק בשפה וצל אחד רך, והאור תמיד מלמעלה.' ],
-		[ 'על נייר', 'אותו כפתור, ועומד במקום. האור מצייר אותו. בפעולה הראשית השפה חזקה.' ],
+		[ 'על נייר', 'כפתור אחד לעמוד, בלי מילוי ובלי צל. כל דרך אחרת היא מילה.' ],
 	], 'bk-rules--3' );
 	?>
 <?php log_bk_close(); ?>

@@ -6,12 +6,13 @@
  * inside a miniature (a slide or post drawn live at a fraction of its size) --q is that fraction of it. So a line,
  * a dot, a circle or a chart is the same component at any scale.
  *
- * The rules a sheet follows: its chapter label, one heavy headline that ends in the page's one orange dot,
- * thin lines that run to the edge, and night (--night) for places or day (--paper) for people and reading.
+ * The rules a sheet follows: its chapter label, one heavy headline with nothing after it, the page's one
+ * orange dot on a line, thin lines that run to the edge, and night (--night) for places or day (--paper) for people and reading.
  */
 @import '../styles/tokens.css';
 @import '../styles/glass.css';
 @import '../styles/buttons.css';
+@import '../styles/controls.css';
 @import '../styles/logo.css';
 @import '../styles/lines.css';
 @import '../styles/city.css';
@@ -153,10 +154,6 @@ img, svg { display: block; max-width: 100%; }
   margin-inline-start: calc(var(--bearing, 0) * -.001em); /* the first letter's ink on the edge (log_bk_title) */
   padding-bottom: .06em; /* room for the descenders inside the line mask */
 }
-/* The page's one orange dot is round: Rubik's own period is a soft square. The period stays in the text (it is read),
-   inside a small round box that sits on the baseline (overflow: hidden puts an inline-block's baseline at its foot). */
-.bk-end { white-space: nowrap; }
-.bk-dot { display: inline-block; width: .2em; height: .2em; margin-inline-start: .05em; overflow: hidden; border-radius: 50%; background: var(--works); color: transparent; font-style: normal; line-height: 0; vertical-align: baseline; transform-origin: 50% 50%; }
 .bk-lede { max-width: calc(980 * var(--q)); margin-block-start: calc(8 * var(--q)); margin-inline-start: -.055em; font-size: var(--fs-lede); line-height: 1.45; color: var(--muted); text-wrap: balance; }
 .bk-note { margin-top: auto; padding-top: calc(14 * var(--q)); font-size: var(--fs-p); color: var(--muted); }
 .bk-cap { font: var(--fw-medium) var(--fs-cap)/1.4 var(--font-display); color: var(--muted); }
@@ -318,12 +315,9 @@ img, svg { display: block; max-width: 100%; }
 .bk-buttons__stage { flex: 1; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: calc(24 * var(--u)); margin-top: calc(22 * var(--u)); min-height: 0; }
 .bk-buttons__ground { position: relative; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: calc(16 * var(--u)); padding: calc(28 * var(--u)); overflow: hidden; }
 .bk-buttons__ground--place, .bk-buttons__ground--person { color: var(--night-ink); }
-.bk-buttons__ground--place .btn { background: var(--k-body), color-mix(in srgb, var(--night) var(--on-photo), transparent); }
 .bk-buttons__ground--day { background: var(--paper); }
 .bk-buttons__ground > .bk-photo { position: absolute; inset: 0; z-index: 0; }
 .bk-buttons__ground > :not(.bk-photo) { z-index: 1; }
-.bk-buttons__ground--place .bk-buttons__pair { translate: 0 calc(34 * var(--u)); }
-.bk-buttons__pair { display: flex; gap: calc(14 * var(--u)); }
 /* Glass on a photograph carries enough night for small white text to hold 4.5:1 over the brightest roof (24.12.2026). */
 .bk-book { --on-photo: 66%; }
 .bk-book .glass--dark { --g-tint: color-mix(in srgb, var(--night) var(--on-photo), transparent); }
@@ -1082,7 +1076,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-sig__contact p { display: flex; flex-wrap: wrap; gap: 0 calc(14 * var(--u)); }
 .bk-sig__contact p > * + * { padding-inline-start: calc(14 * var(--u)); border-inline-start: var(--hair) solid var(--rule); }
 .bk-sig__contact small { margin-inline-end: .4em; font-size: 1em; color: var(--muted); }
-.bk-sig__cta { display: inline-block; margin-top: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: var(--r-button); background: var(--night); color: var(--night-ink); font: var(--fw-medium) calc(13 * var(--u))/1.2 var(--font-display); }
+.bk-sig__cta { display: inline-block; margin-top: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: var(--r-button); box-shadow: inset 0 0 0 var(--line-w) color-mix(in srgb, var(--ink) 46%, transparent); font: var(--fw-medium) calc(13 * var(--u))/1.2 var(--font-display); }
 /* The name line runs 1.29 times the mark's width in Assistant and widens the mark with it; the box is set to that
    width so the logo stays inside the card. */
 .bk-sig .logo { --logo-w: calc(114 * var(--u)); }
@@ -1123,7 +1117,6 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   transform: translateZ(calc(var(--i) * var(--grow) * -2.4 * var(--q)));
   color: color-mix(in srgb, var(--works) calc(100% - var(--i) / var(--layers) * 62%), var(--night));
 }
-.fx-depth__layers .bk-dot { background: currentColor; }
 .fx-depth__face { position: relative; display: block; }
 
 /* Masked: a photograph shows through the letters under a flat navy layer (one colour, written as a gradient only
@@ -1144,7 +1137,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-lock__form label { display: grid; gap: 6px; flex: 1; font: var(--type-label); color: var(--night-ink); }
 .bk-lock__form input[type="password"] { min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--night-muted); background: transparent; color: var(--night-ink); font: inherit; font-size: 18px; }
 .bk-lock__form input[type="password"]:focus { outline: none; border-bottom-color: var(--works); }
-.bk-lock__form input[type="submit"] { min-height: 48px; } /* the site's orange glass button (buttons.css) */
+.bk-lock__form input[type="submit"] { min-height: 48px; } /* the site's button (controls.css) */
 
 /* ------------------------------------------------------------------ the opening: what the first load looks like */
 
@@ -1540,8 +1533,6 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   .bk-glass-card { top: 14px; inset-inline-end: 14px; padding: 10px 14px 12px; }
   .bk-glass-card b { font-size: 34px; }
   .bk-buttons__ground--place { min-height: 340px; align-content: end; padding-bottom: 60px; }
-  .bk-buttons__pair { flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .bk-buttons__pair .btn { white-space: nowrap; }
   .bk-glass-pin { top: 34% !important; left: 72% !important; }
   .bk-rules--2 li:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--rule); }
   .bk-circles__kinds, .bk-highlights__row, .bk-scrims__places ul:first-child { grid-template-columns: 1fr 1fr; gap: 20px 12px; }
@@ -1609,7 +1600,6 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   .bk-scale__spec b { text-align: right; }
   .bk-buttons__ground { min-height: 250px; padding: 28px 20px; }
   .bk-page .bk-buttons__ground--place { min-height: 400px; }
-  .bk-buttons__ground--place .bk-buttons__pair { translate: none; }
   .bk-scale__n { font-size: 15px; }
   .bk-scale__n::before { content: attr(data-label) ' '; color: var(--muted); font: var(--fw-medium) 13px var(--font-display); }
   .bk-scale__row--h1 .bk-scale__sample { font-size: 36px; }
