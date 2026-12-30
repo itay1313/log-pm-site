@@ -224,8 +224,12 @@ document.querySelectorAll('.logo-run').forEach((el) => strips.observe(el));
   if (steps.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) import('./control/method.js').then((m) => m.initMethod(steps)).catch(() => {});
 }
 
-// Background videos: a few navy-graded loops behind white-text bands (template-parts/video-bg.php).
+// What moves by itself, and the one switch that stops it: the film behind a band of text (template-parts/video-bg.php) and the rest.
 {
   const rest = document.querySelector('[data-rest]');
   if (rest) initRest(rest);
+  const films = [...document.querySelectorAll('[data-vbg]')];
+  if (films.length) import('./video-bg.js').then((m) => m.initVideoBg(films)).catch(() => {});
+  const city = document.querySelector('.city');
+  if (city && !matchMedia('(prefers-reduced-motion: reduce)').matches) import('./home/film.js').then((m) => m.initCity(city)).catch(() => {});
 }

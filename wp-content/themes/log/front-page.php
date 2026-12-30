@@ -141,6 +141,21 @@ if ( $areas ) : ?>
 <?php endif; ?>
 
 <?php
+// The plan becomes a city: after the drawings, one real place, in colour. The film stands in a frame the size of a drawing
+// and the scroll opens it to the whole window (src/home/film.js, film.css). One sentence, one line, one dot.
+?>
+<section class="section city" data-section="city" aria-labelledby="city-title">
+	<div class="city__stage">
+		<?php get_template_part( 'template-parts/video-bg', null, [ 'name' => 'home-city', 'focus' => '50% 55%' ] ); ?>
+		<i class="city__side city__side--top" aria-hidden="true"></i><i class="city__side city__side--foot" aria-hidden="true"></i><i class="city__side city__side--start" aria-hidden="true"></i><i class="city__side city__side--end" aria-hidden="true"></i>
+		<div class="container city__words">
+			<h2 class="section__title" id="city-title"><?php echo log_title( log_text( 'city_title', 'מאחורי כל קו יש אנשים' ) ); ?></h2>
+			<span class="city__line" aria-hidden="true"><i class="city__h"></i><i class="city__dot"></i></span>
+		</div>
+	</div>
+</section>
+
+<?php
 // The control company's chapter: the country in dots on the end third, and one level line that goes down over it with the scroll
 // (src/control/scan.js). The company's roles stand under the line one after the other; the sentence says whose company it is.
 $roles = log_control_roles();

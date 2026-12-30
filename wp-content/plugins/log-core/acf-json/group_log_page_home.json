@@ -16,6 +16,8 @@
     { "key": "field_lh_tab_domains", "label": "תחומי פעילות", "name": "", "type": "tab" },
     { "key": "field_lh_domains_title", "label": "כותרת", "name": "domains_title", "type": "text", "instructions": "הכרטיסים עצמם מגיעים מ\"פרויקטים ← תחומי פעילות\": שם, משפט וסדר. תחום בלי פרויקטים מפורסמים לא מוצג.", "default_value": "תחומי פעילות" },
 
+    { "key": "field_lh_tab_city", "label": "סרט העיר", "name": "", "type": "tab" },
+    { "key": "field_lh_city_title", "label": "המשפט על הסרט", "name": "city_title", "type": "text", "default_value": "מאחורי כל קו יש אנשים" },
     { "key": "field_lh_tab_control", "label": "חברת הבקרה", "name": "", "type": "tab" },
     { "key": "field_lh_control_title", "label": "כותרת", "name": "control_title", "type": "text", "default_value": "חברת הבקרה" },
     { "key": "field_lh_control_text", "label": "משפט", "name": "control_text", "type": "textarea", "rows": 2, "instructions": "משפט על הפעילות. בלי נתונים: הם בעמוד חברת הבקרה.", "default_value": "לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית: מעקב וניתוח ארצי, התרת חסמים, וחיבור בין השטח לממשל." },
