@@ -4,8 +4,8 @@
   position: fixed; inset-inline: 0; top: 0; z-index: 60; color: var(--legend);
   transition: background-color var(--t-touch) var(--ease-out), box-shadow var(--t-touch) var(--ease-out);
 }
-/* A hundredth short of opaque: under a header that is wholly opaque Chromium leaves out a strip of the live map, as high as the header, at the window's foot. */
-.site-header.is-solid { background-color: color-mix(in srgb, var(--plate) 99%, transparent); }
+/* A breath short of opaque, too little to see through: under a header that is wholly opaque Chromium leaves out a strip of the live map, as high as the header, at the window's foot. */
+.site-header.is-solid { background-color: color-mix(in srgb, var(--plate) 99.6%, transparent); }
 body.admin-bar .site-header { top: var(--wp-admin--admin-bar--height, 0px); }
 /* On a phone (600px and under) WordPress lets its bar scroll away with the page. The header is fixed under it, so it
    would hang 46px down with the page showing above it: the bar holds its place there too, as at every other width. */

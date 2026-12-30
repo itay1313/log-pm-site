@@ -34,7 +34,7 @@ rsort( $years );
 				<button type="button" class="chip is-active" data-type="" aria-pressed="true">הכל</button>
 				<?php foreach ( $types as $t ) : ?><button type="button" class="chip" data-type="<?php echo esc_attr( $t->slug ); ?>" aria-pressed="false"><?php echo esc_html( $t->name ); ?></button><?php endforeach; ?>
 			</div>
-			<label class="filters__search"><span class="screen-reader-text">חיפוש במרכז הידע</span><input type="search" name="q" placeholder="חיפוש" autocomplete="off"></label>
+			<label class="filters__search"><i class="icon icon--search" aria-hidden="true"></i><span class="screen-reader-text">חיפוש במרכז הידע</span><input type="search" name="q" placeholder="חיפוש" autocomplete="off"></label>
 			<?php if ( count( $years ) > 1 ) : ?>
 				<label class="filters__group"><span>שנה</span>
 					<select name="year"><option value="">כל השנים</option><?php foreach ( $years as $y ) : ?><option value="<?php echo esc_attr( $y ); ?>"><?php echo esc_html( $y ); ?></option><?php endforeach; ?></select>

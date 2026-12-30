@@ -95,7 +95,7 @@ html.drive-on .drive-country__inner::before {
 /*
  * Without the drive this is the "how we work" section on paper. Live (drive.js found a plan with a boundary),
  * it turns night over the map, and the text is one block in the top start corner: the large title, and right
- * under it the one step being shown, its name and its sentence. The real plan's name is a caption over the title.
+ * under it the one step being shown, its name and its sentence. The real plan's name stands under the title: nothing stands over one.
  * Nothing else is written on the screen: along the bottom there is one line, and one dot that goes along it.
  * The plan's figures stand with the step they belong to; on the map there is only the plan.
  */
@@ -133,8 +133,7 @@ html.drive-on .drive-build.is-live .drive-build__inner::after {
 html.drive-on .drive-build.is-live .section__title { max-width: 12ch; margin-bottom: 0; font-size: var(--fs-h2); text-shadow: 0 2px 30px color-mix(in srgb, var(--night-deep) 50%, transparent); }
 /* The plan's name is a caption over the title, so under the title there is only the step. */
 html.drive-on .drive-build.is-live .build-head { display: grid; gap: .9rem; }
-html.drive-on .drive-build.is-live .build-head .section__title { grid-row: 2; }
-html.drive-on .drive-build.is-live .build-project { grid-row: 1; line-height: 1.25; }
+html.drive-on .drive-build.is-live .build-project { line-height: 1.25; }
 
 /* One step at a time, all four in the same place right under the title; drive.js moves them in and out. */
 html.drive-on .drive-build.is-live .process::before, html.drive-on .drive-build.is-live .process::after { content: none; }
