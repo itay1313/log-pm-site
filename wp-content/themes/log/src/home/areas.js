@@ -11,7 +11,7 @@
  */
 import { gsap, story, span, unit, lerp, crisp } from './story.js';
 import { initScan } from '../control/scan.js';
-import { alpha, color } from '../tokens/tokens.js';
+import { alpha, color, mix } from '../tokens/tokens.js';
 import { lineW } from '../lines/weight.js';
 
 const TOWN = [40, 30, 1000, 700]; // where the town lies in the drawing, in its own units
@@ -51,7 +51,7 @@ export function initAreas(areas, still) {
   const city = areas.querySelector('.areas__city'), list = areas.querySelector('.domains'), stage = areas.querySelector('.areas__stage');
   const line = areas.querySelector('.areas__line'), dot = areas.querySelector('.areas__dot');
   city.append(canvas);
-  const ground = color.night, faint = alpha(color.nightInk, 0.2), quiet = alpha(color.nightInk, 0.5);
+  const ground = color.night, faint = alpha(color.nightInk, 0.2), quiet = mix(color.night, color.nightInk, 0.5);
 
   /** The town from far off, once, as a picture: the towns beside it are only seen from up there. */
   let far = null;
@@ -87,6 +87,7 @@ export function initAreas(areas, still) {
     });
     list.style.height = `${row * stops.length + Math.max(...tall)}px`;
     m = { dpr, W, H, narrow, row, tall, left: at.left - st.left, top: at.top - st.top, weight: lineW() };
+    pictures();
   }
 
   /** A boundary as it is being drawn: `t` of the way round from its corner. */
@@ -104,14 +105,65 @@ export function initAreas(areas, still) {
     ctx.setLineDash([]);
   }
 
+  /** The camera at f: its height in log space, and everything that slides goes with the height, so the climb is one straight pull. */
+  function camera(at) {
+    const i = Math.min(stops.length - 1, Math.floor(at)), a = stops[i], b = stops[Math.min(stops.length - 1, i + 1)], e = at - i;
+    const k = Math.exp(lerp(Math.log(a.scale), Math.log(b.scale), e));
+    const w = a.scale === b.scale ? e : unit((1 / k - 1 / a.scale) / (1 / b.scale - 1 / a.scale));
+    return { k, X: lerp(a.corner[0], b.corner[0], w), Y: lerp(a.corner[1], b.corner[1], w), px: lerp(a.at[0], b.at[0], w), py: lerp(a.at[1], b.at[1], w) };
+  }
+
+  /**
+   * The town as pictures, one for every height the camera stops at and a few on the way: hundreds of houses drawn anew each
+   * frame held a small laptop at 38 frames a second, and pictures of them run at 60. At a stop the picture is pixel for pixel.
+   * Each holds only what the camera sees while it is in use, and once more with a plan lit where one is.
+   */
+  let levels = [];
+  function town(k, box, lit) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), s = k * m.dpr;
+    c.width = Math.max(1, Math.ceil((box[2] - box[0]) * s)); c.height = Math.max(1, Math.ceil((box[3] - box[1]) * s));
+    g.setTransform(s, 0, 0, s, -box[0] * s, -box[1] * s);
+    g.lineJoin = 'round';
+    g.lineWidth = (m.weight * lerp(0.62, 1, span(0.3, 1.1, k))) / k; // from far off the houses are finer, or the town closes up into a stain
+    for (const t of things) {
+      const own = lit && t.area === lit;
+      if (t.floors) { if (own) { g.strokeStyle = alpha(color.works, 0.5); g.stroke(t.path); } continue; }
+      g.fillStyle = ground; g.fill(t.path);
+      if (own) { g.fillStyle = alpha(color.works, 0.09); g.fill(t.path); }
+      g.strokeStyle = own ? color.works : quiet; g.stroke(t.path);
+    }
+    return c;
+  }
+  function pictures() {
+    const heights = [...new Set(stops.map((s) => s.scale))].sort((a, b) => b - a), all = [];
+    heights.forEach((k, i) => {
+      const next = heights[i + 1], n = next ? Math.ceil(Math.log(k / next) / Math.log(1.42)) : 1;
+      for (let j = 0; j < n; j++) all.push(next ? k * (next / k) ** (j / n) : k);
+    });
+    const seen = all.map(() => ({ box: [Infinity, Infinity, -Infinity, -Infinity], lit: new Set() }));
+    for (let at = 0; at <= stops.length - 1; at = Math.min(at + 0.02, at < stops.length - 1 ? stops.length - 1 : Infinity)) {
+      const c = camera(at), view = [c.X - c.px / c.k, c.Y - c.py / c.k, c.X + (m.W - c.px) / c.k, c.Y + (m.H - c.py) / c.k];
+      all.forEach((k, i) => {
+        if (c.k > (all[i - 1] ?? Infinity) * 1.05 || c.k < (all[i + 1] ?? 0) * 0.95) return;
+        const b = seen[i].box;
+        seen[i].box = [Math.min(b[0], view[0]), Math.min(b[1], view[1]), Math.max(b[2], view[2]), Math.max(b[3], view[3])];
+        stops.forEach((s, j) => { if (s.close && Math.abs(at - j) < 0.65) seen[i].lit.add(s.key); });
+      });
+    }
+    levels = all.map((k, i) => {
+      // From a whole pixel of the picture where the camera stops at this height, so the lines there stay sharp.
+      const stop = stops.find((s) => s.scale === k), s = k * m.dpr, b = seen[i].box;
+      const x0 = Math.max(b[0], TOWN[0] - 60), y0 = Math.max(b[1], TOWN[1] - 60), x1 = Math.min(b[2], TOWN[0] + TOWN[2] + 60), y1 = Math.min(b[3], TOWN[1] + TOWN[3] + 60);
+      const snap = (v, o) => (stop ? (Math.floor(v * s + o) - o) / s : v);
+      const box = stop ? [snap(x0, (stop.at[0] - stop.corner[0] * k) * m.dpr), snap(y0, (stop.at[1] - stop.corner[1] * k) * m.dpr), x1, y1] : [x0, y0, x1, y1];
+      return { k, x: box[0], y: box[1], plain: town(k, box), lit: Object.fromEntries([...seen[i].lit].map((key) => [key, town(k, box, key)])) };
+    });
+  }
+
   function draw() {
     const n = stops.length, i = Math.min(n - 1, Math.floor(f)), a = stops[i], b = stops[Math.min(n - 1, i + 1)], e = f - i;
     const near = (j) => unit(1 - Math.abs(f - j)); // how much stop j is at hand
-    // The camera: its height in log space, and everything that slides goes with the height, so the climb is one straight pull.
-    const k = Math.exp(lerp(Math.log(a.scale), Math.log(b.scale), e));
-    const w = a.scale === b.scale ? e : unit((1 / k - 1 / a.scale) / (1 / b.scale - 1 / a.scale));
-    const X = lerp(a.corner[0], b.corner[0], w), Y = lerp(a.corner[1], b.corner[1], w);
-    const px = lerp(a.at[0], b.at[0], w), py = lerp(a.at[1], b.at[1], w);
+    const { k, X, Y, px, py } = camera(f);
     const { dpr } = m;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = ground; ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -127,20 +179,28 @@ export function initAreas(areas, still) {
       ctx.globalAlpha = 1;
     }
     const lit = Object.fromEntries(stops.filter((s) => s.close).map((s) => [s.key, span(0.35, 0.95, near(stops.indexOf(s)))]));
-    const body = Object.fromEntries(Object.entries(lit).map(([key, v]) => [key, v ? [alpha(color.works, v), alpha(color.works, 0.09 * v), alpha(color.works, 0.5 * v)] : null]));
-    ctx.lineWidth = (m.weight * lerp(0.62, 1, span(0.3, 1.1, k))) / k; // from far off the houses are finer, or the town closes up into a stain
     for (const s of stops) if (s.close && lit[s.key]) boundary(s, lit[s.key], k);
-    ctx.lineWidth = (m.weight * lerp(0.62, 1, span(0.3, 1.1, k))) / k;
-    ctx.strokeStyle = quiet;
-    for (const t of things) {
-      const own = t.area && body[t.area];
-      if (t.floors) { if (own) { ctx.strokeStyle = own[2]; ctx.stroke(t.path); ctx.strokeStyle = quiet; } continue; }
-      ctx.fillStyle = ground; ctx.fill(t.path);
-      if (own) { ctx.fillStyle = own[1]; ctx.fill(t.path); }
-      ctx.stroke(t.path);
-      if (own) { ctx.strokeStyle = own[0]; ctx.stroke(t.path); ctx.strokeStyle = quiet; }
-    }
+    // The picture at this height or just over it, and the next one coming in on it.
+    let l = 0;
+    while (l < levels.length - 1 && levels[l + 1].k >= k * 0.9999) l++;
+    const over = levels[l], under = levels[l + 1];
+    const put = (level, share) => {
+      const size = (c) => [c.width / (level.k * dpr), c.height / (level.k * dpr)];
+      ctx.globalAlpha = share; ctx.drawImage(level.plain, level.x, level.y, ...size(level.plain));
+      for (const [key, c] of Object.entries(level.lit)) if (lit[key]) { ctx.globalAlpha = share * lit[key]; ctx.drawImage(c, level.x, level.y, ...size(c)); }
+      ctx.globalAlpha = 1;
+    };
+    put(over, 1);
+    if (under && over.k > k * 1.0001) put(under, unit((over.k - k) / (over.k - under.k)));
     stops.forEach((s, j) => { const t = span(0.3, 0.96, near(j)); if (!s.close && t) boundary(s, t, k); });
+
+    // The drawing thins out before the words.
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const [x0, y0, x1, y1] of m.narrow ? [[0, 0, 0, m.H * 0.12], [0, m.H, 0, m.H * 0.86]] : [[m.W, 0, m.W * 0.88, 0]]) {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, ground); g.addColorStop(1, alpha(ground, 0));
+      ctx.fillStyle = g; ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) || m.W, Math.abs(y1 - y0) || m.H);
+    }
 
     // The names: the one at hand opens, and the ones under it make room.
     let y = 0;

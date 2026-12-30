@@ -38,6 +38,7 @@ html.scan-on .square { z-index: 8; }
   -webkit-mask-image: linear-gradient(270deg, transparent, #000 12%); mask-image: linear-gradient(270deg, transparent, #000 12%); /* colour-ok: a mask */
 }
 .areas__city canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+html.scan-on .areas__city { -webkit-mask-image: none; mask-image: none; } /* the canvas thins out by itself: a mask over it costs every frame */
 html.scan-on .pc { display: none; }
 :is(.areas__line, .areas__dot) { display: none; position: absolute; z-index: 1; top: 0; left: 0; }
 .areas.is-live :is(.areas__line, .areas__dot) { display: block; }
