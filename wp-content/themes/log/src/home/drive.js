@@ -6,7 +6,7 @@
  *
  * Chapter 1, the whole country: the camera rises straight up from Gush Dan until all of Israel stands on the map's side
  * of the window, upright and north up as on the wall,
- * every project's sign draws itself, rippling out from where the camera stood, the figures count with them,
+ * every project's sign draws itself, rippling out from where the camera stood, the figure comes with them,
  * and the legend reads in beats: one sentence of the headline at a time, alone on the line, with its own paragraph.
  *
  * Chapter 2, the build: the camera dives into one real plan and LOG's four steps happen on it. The boundary
@@ -38,7 +38,7 @@ const DRIFT = 0.06; // the camera keeps coming down this share of its height whi
 const AT = {
   ui: [0, 0.05],        // the map's tools fade
   rise: [0, 0.34],      // the camera climbs to the country while the legend scrolls in
-  beacons: [0.3, 0.6],  // projects light up, the figures count with them
+  beacons: [0.3, 0.6],  // projects light up, the figure comes with them (whole: a page left half way never shows a wrong number)
   sheet: [0.13, 0.31],  // the sheet draws itself as it comes on screen: line, hair, then the dot
   beats: [0.3, 1],      // the paragraphs take turns across this stretch, one beat each
 };
@@ -51,7 +51,6 @@ const BUILD = {
   draw: [0.23, 0.36],   // 1. the boundary draws itself
   fill: [0.42, 0.5],    // 2. the site fills
   rise: [0.62, 0.78],   // 3. the buildings rise floor by floor
-  lede: [0.9, 0.96],
 };
 const RISE_TOP = 320; // scene metres: the tile worker scales heights 1.9×, so this clears any tower
 const FLOOR = 6;      // one floor (3.2 m) in scene metres: the rise steps by it
@@ -65,8 +64,8 @@ const ease = (t) => t * t * (3 - 2 * t);
 const back = (t) => { const c = 1.7, x = t - 1; return t <= 0 ? 0 : t >= 1 ? 1 : 1 + (c + 1) * x * x * x + c * x * x; };
 /** Write a style only when it changes: most frames of a scroll leave most of the page as it was. */
 const put = (el, prop, value) => { if (el && el[`_${prop}`] !== value) { el[`_${prop}`] = value; el.style[prop] = value; } };
-/** The same for a custom property. */
-const mark = (el, name, value) => { if (el[`_${name}`] !== value) { el[`_${name}`] = value; el.style.setProperty(name, value); } };
+/** A layer of night in the page, behind what `el` holds: only its opacity changes, so nothing around it is restyled. */
+const layer = (el, name) => { const i = document.createElement('i'); i.className = name; i.setAttribute('aria-hidden', 'true'); el.prepend(i); return i; };
 /** The same for a piece of text: replacing a text node lays its line out again, even with the same words. */
 const say = (el, text) => { if (el._text !== text) { el._text = text; el.textContent = text; } };
 const turn = (from, to) => { const d = to - from; return Math.atan2(Math.sin(d), Math.cos(d)); };
@@ -97,10 +96,10 @@ export async function initDrive(hero, map, features) {
   initSmooth(); // motion.js has usually started it already
 
   const tools = [...hero.querySelectorAll('.hero-panel, .hero-next')];
-  const inner = chapter.querySelector('.drive-country__inner');
+  const scrimEl = layer(chapter.querySelector('.drive-country__inner'), 'drive-shade');
   const title = chapter.querySelector('.section__title');
   const prose = chapter.querySelector('.section__prose');
-  const figure = chapter.querySelector('.drive-figure'), count = figure?.querySelector('[data-count]');
+  const figure = chapter.querySelector('.drive-figure');
 
   const home = scene.homeView();
   const country = () => (phone.matches ? TALL : WIDE).radius;
@@ -247,12 +246,11 @@ export async function initDrive(hero, map, features) {
 
     const lit = span(AT.beacons, p1) * (1 - span([0.04, 0.14], p2));
     scene.lightBeacons(lit);
-    if (count) say(count, fmt.format(Math.round(count.dataset.count * span(AT.beacons, p1))));
-    if (figure) put(figure, 'opacity', span([AT.beacons[0], AT.beacons[0] + 0.05], p1).toFixed(3)); // they come in already counting: no zeros on screen
+    if (figure) put(figure, 'opacity', span([AT.beacons[0], AT.beacons[0] + 0.05], p1).toFixed(3)); 
 
     // The scrim leaves with its chapter: by the time the legend has scrolled off, the next chapter's has taken over.
     const scrim = (span([0.12, 0.34], p1) * (1 - span([0.02, 0.16], p2))).toFixed(3);
-    if (scrim !== inner._scrim) { inner._scrim = scrim; inner.style.setProperty('--scrim', scrim); }
+    put(scrimEl, 'opacity', scrim);
     read(p1);
   }
 
@@ -265,17 +263,16 @@ export async function initDrive(hero, map, features) {
       put(el, 'opacity', (inn * (1 - out)).toFixed(3));
       put(el, 'transform', `translateY(${((1 - inn) * 22 - out * 16).toFixed(1)}px)`);
     });
-    // The motto: the first sentence comes up onto the line with the sheet. At the end of its beat it sinks back
-    // under the line and the next one rises in its place, so there is never more than one to read.
+    // The motto: the first sentence comes up onto the line with the sheet. At the end of its beat it goes on
+    // up and out as the next one rises under it, so there is always one to read and never two.
     const rise = ease(span([AT.sheet[0], AT.sheet[0] + 0.1], p));
     if (slots) {
       slots.forEach((el, i) => {
         const a = beatAt(i), b = beatAt(i + 1);
-        const inn = i ? ease(span([a, a + BEAT_IN], p)) : rise;
-        const out = i < beats - 1 ? ease(span([b - BEAT_OUT, b], p)) : 0;
-        const under = 1 - inn + out; // how far under the line: 0 standing on it, 1 gone
-        put(el, 'transform', `translateY(${(under * 1.15).toFixed(3)}em)`);
-        put(el, 'opacity', under >= 1 ? '0' : '1');
+        const turned = (at) => ease(span([at - BEAT_OUT, at + BEAT_IN], p)); // the one leaving and the one coming move together
+        const inn = i ? turned(a) : rise, out = i < beats - 1 ? turned(b) : 0;
+        put(el, 'transform', `translateY(${((1 - inn - out) * 1.2).toFixed(3)}em)`);
+        put(el, 'opacity', inn <= 0 ? '0' : (1 - out * out).toFixed(3));
       });
     } else {
       const y = `translateY(${((1 - rise) * 0.55).toFixed(3)}em)`;
@@ -324,8 +321,9 @@ function buildChapter(el, scene, features, hero) {
   const href = p.page && p.url ? p.url : `${projectsUrl}?view=map&p=${encodeURIComponent(decodeURIComponent(p.slug || ''))}`;
 
   const innerEl = el.querySelector('.drive-build__inner');
+  const shade = layer(innerEl, 'drive-shade'), night = layer(innerEl, 'drive-fall');
   const projectLine = el.querySelector('.build-project');
-  projectLine.innerHTML = `על תכנית אמיתית: <a href="${esc(href)}"><strong>${esc(p.title)}</strong></a>${p.city ? `, ${esc(p.city)}` : ''}`;
+  projectLine.innerHTML = `על תכנית אמיתית: ${esc(p.title)}${p.city ? `, ${esc(p.city)}` : ''}`;
   projectLine.hidden = false;
   const steps = [...el.querySelectorAll('.process li')];
   // Step 3 raises the buildings standing in the plan area today (OpenStreetMap's), not the plan's own massing.
@@ -345,15 +343,17 @@ function buildChapter(el, scene, features, hero) {
       ${Number(p.units) ? figure(Number(p.units), 'יחידות דיור') : ''}
       <p class="link-row"><a href="${esc(href)}">${p.page ? 'לעמוד הפרויקט' : 'התכנית במפת הפרויקטים'}</a></p>
     </div>`);
+  // The chapter's closing sentence is read with the last step, right after its own.
   const lede = el.querySelector('.section__lede');
+  if (lede) steps[3]?.querySelector('.build-facts')?.before(lede);
 
   // The rail: one line along the bottom and one dot, which goes along it with the work. It only keeps the place: the step's
   // name and sentence are said once, under the title, so it says nothing and is hidden from assistive tech.
   const rail = document.createElement('div');
   rail.className = 'build-rail';
   rail.setAttribute('aria-hidden', 'true');
-  rail.innerHTML = '<i class="build-rail__h"></i><i class="build-rail__dot"></i>';
-  const [, bead] = rail.children;
+  rail.innerHTML = '<i class="build-rail__h"></i><i class="build-rail__on"></i><i class="build-rail__dot"></i>';
+  const [, trail, bead] = rail.children;
   innerEl.append(rail);
   let run = 0; // how far the dot goes
   new ResizeObserver(() => { run = rail.offsetWidth - bead.offsetWidth; }).observe(rail);
@@ -407,6 +407,7 @@ function buildChapter(el, scene, features, hero) {
     return { tx: a.tx, tz: a.tz, radius: lerp(a.radius, b.radius, t), phi: lerp(a.phi, b.phi, t), theta: lerp(a.theta, b.theta, t) };
   }
 
+  const covered = !!el.closest('.drive').nextElementSibling?.matches('.areas') && document.documentElement.classList.contains('scan-on');
   let wasOnSite = false, wasLive = false;
   function render(q) {
     const live = q > 0;
@@ -438,12 +439,12 @@ function buildChapter(el, scene, features, hero) {
       tint: span([BUILD.rise[0], BUILD.rise[0] + 0.05], q),
     });
 
-    mark(innerEl, '--scrim', span([0.08, 0.2], q).toFixed(3));
-    // Night falls over the site as the chapter ends, so the map hands over to the next chapter at night without a cut, and
-    // stops drawing once the night is whole.
-    const fall = ease(span([0.93, 1], q));
-    mark(innerEl, '--fall', fall.toFixed(3));
-    scene.cover(live && fall > 0.995);
+    put(shade, 'opacity', span([0.08, 0.2], q).toFixed(3));
+    // The practice areas come up over the finished plan by themselves (areas.css), so there is no dark screen between the two;
+    // with anything else after this chapter, night falls over the site as it ends. Then the map stops drawing.
+    const fall = covered ? 0 : ease(span([0.93, 1], q));
+    put(night, 'opacity', fall.toFixed(3));
+    scene.cover(live && (covered ? q >= 1 : fall > 0.995));
 
     // One step at a time, under the title: it comes up into place and leaves upwards before the next arrives, the
     // way the paragraphs of the chapter before it do. Nothing of the other three steps is on screen.
@@ -456,10 +457,11 @@ function buildChapter(el, scene, features, hero) {
       put(li, 'visibility', o > 0.001 ? 'visible' : 'hidden');
       put(li, 'transform', `translateY(${((1 - inn) * 22 - out * 16).toFixed(1)}px)`);
     });
-    put(lede, 'opacity', span(BUILD.lede, q).toFixed(3));
     // The dot goes along the line with the scroll, a stretch for every step.
     const gone = BUILD.steps.reduce((sum, at) => sum + span(at, q), 0) / BUILD.steps.length;
-    put(bead, 'transform', `translateX(${(-gone * run).toFixed(1)}px)`);
+    const along = `translateX(${(-gone * run).toFixed(1)}px)`;
+    put(bead, 'transform', along);
+    put(trail, 'transform', along);
     put(rail, 'opacity', span([0.1, 0.2], q).toFixed(3));
   }
 

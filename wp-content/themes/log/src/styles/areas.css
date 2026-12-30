@@ -1,21 +1,49 @@
 /* ------------------------------------------------------------------ home: the practice areas, and the control company */
 
 /*
- * The practice areas are a sheet of the brand book: the title and the areas' names on the start third, one drawing on the other
- * two. The drawing is a town in the thin line (inc/planned-city.php) with a plan in it for every area; the plan of the
- * row at hand is the orange one. Nothing here moves by itself (LOG, 27.12.2026: the street that stood here went; "a city
- * in the making", in our lines).
+ * Two chapters that stand in the window while the scroll goes through their stops (src/home/story.js). html.scan-on, set where
+ * motion is allowed (main.js), gives them their height; without it each is one still screen with everything on it.
+ *
+ * Between the drive, the areas and the control company nothing passes on an empty screen: each lies over the last screen of
+ * the one before it and comes up out of its night.
  */
-.areas {
-  --ink: var(--legend); --slate: var(--legend-muted); --rule: color-mix(in srgb, var(--night-ink) 24%, transparent); --works-deep: var(--works);
-  isolation: isolate; overflow: clip; display: grid; align-items: center; min-height: 100vh; min-height: 100svh; padding-block: calc(var(--header-h) + var(--screen-pad)) var(--screen-foot); background: var(--plate); color: var(--legend);
-}
-.areas .domains { margin: 1.5rem 0 0; }
-.areas .domain { border: 0; }
-.areas .domain__link { display: block; padding-block: .5rem; }
-.areas .domain__name { font: var(--type-name); transition: color var(--t-touch); }
+:is(.areas, .square) { --ink: var(--legend); --slate: var(--legend-muted); --rule: color-mix(in srgb, var(--night-ink) 24%, transparent); --works-deep: var(--works); isolation: isolate; padding: 0; background: var(--plate); color: var(--legend); }
+:is(.areas__stage, .square__inner) { position: relative; overflow: clip; height: 100vh; height: 100svh; min-height: 34rem; background: var(--plate); }
+html.scan-on :is(.areas, .square) { height: calc((var(--stops) * .75 + 1) * 100vh); overflow: visible; background: none; pointer-events: none; }
+html.scan-on :is(.areas__stage, .square__inner) { position: sticky; top: 0; min-height: 0; pointer-events: auto; }
+html.scan-on .areas + .square, html.scan-on.drive-on .drive:has(.drive-build.is-live) + .areas { --under: calc(var(--stops) * .75 * 7vh); margin-top: calc(-100vh - var(--under)); margin-top: calc(-100svh - var(--under)); } /* it has come up whole (IN in story.js) while the one under it still stands */
+html.scan-on :is(.areas__stage, .square__inner) > * { opacity: var(--come, 1); }
+html.scan-on .is-waiting * { pointer-events: none !important; } /* the chapter before is the one to press */
+html.scan-on .areas { z-index: 7; }
+html.scan-on .square { z-index: 8; }
 
-.areas__city { position: relative; z-index: -1; }
+/* The practice areas: the title and the names on the start third, the drawing on the other two (inc/planned-city.php). */
+.areas__inner { position: relative; z-index: 2; height: 100%; padding-top: calc(var(--header-h) + clamp(3rem, 19vh, 11rem)); pointer-events: none; }
+.areas .domain__name, .areas .is-on .domain__line, .areas:not(.is-live) .domain__line { pointer-events: auto; }
+.areas .section__title { margin: 0 0 clamp(1.5rem, 4vh, 2.5rem); font-size: var(--fs-h2); }
+.areas .domains { position: relative; margin: 0; }
+.areas .domain { border: 0; max-width: calc((100% - 2 * var(--col-g)) / 3); }
+.areas .domain__link { display: block; padding: 0; }
+.areas .domain__name { width: max-content; font: var(--fw-medium) var(--fs-subhead)/1.25 var(--font-display); transition: color var(--t-touch); }
+.areas .domain__line { margin: .35rem 0 0; font-size: var(--fs-base); line-height: 1.45; color: var(--legend); }
+.areas:not(.is-live) .domain + .domain { margin-top: 1.5rem; }
+.areas.is-live .domain { position: absolute; top: 0; inset-inline-start: 0; width: 100%; will-change: transform; }
+.areas.is-live .domain:not(.is-on) .domain__name { color: var(--legend-muted); }
+.areas.is-live .domain:not(.is-on) .domain__line { pointer-events: none; }
+@media (hover: hover) { .areas .domain__link:hover .domain__name { color: color-mix(in srgb, var(--legend) 72%, transparent); } }
+
+/* The drawing runs on to the window's edge; before the words it thins out. */
+.areas__city {
+  position: absolute; inset: 0; right: calc(50% - var(--band-w) / 2 + var(--third));
+  -webkit-mask-image: linear-gradient(270deg, transparent, #000 12%); mask-image: linear-gradient(270deg, transparent, #000 12%); /* colour-ok: a mask */
+}
+.areas__city canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+html.scan-on .areas__city { -webkit-mask-image: none; mask-image: none; } /* the canvas thins out by itself: a mask over it costs every frame */
+html.scan-on .pc { display: none; }
+:is(.areas__line, .areas__dot) { display: none; position: absolute; z-index: 1; top: 0; left: 0; }
+.areas.is-live :is(.areas__line, .areas__dot) { display: block; }
+.areas__line { width: 1px; height: var(--line-w); background: var(--hair-strong); transform-origin: 0 50%; }
+.areas__dot { width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
 .pc { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke-width: var(--line-w); }
 .pc * { vector-effect: non-scaling-stroke; }
 /* Three greys, so the town has a near and a far with one weight of line: the streets, the houses, the plans that wait. */
@@ -32,33 +60,49 @@ circle.pc-house, circle.pc-house + * { stroke-linecap: round; }
 .pc-plan.is-on .pc-house { fill: color-mix(in srgb, var(--works) 9%, var(--night)); }
 .pc-plan.is-on .pc-floors { opacity: .5; }
 
-@media (min-width: 901px) {
-  .areas__inner { --g: clamp(2rem, 5vw, 5rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--g); }
-  :is(.areas__words, .areas .domains) { grid-column: 1; }
-  /* The town takes the other two thirds and its streets run on to the window's edge; before the words they thin out. */
-  .areas__city {
-    --third: calc((min(var(--page) - 2 * var(--gutter), var(--container)) - 2 * clamp(2rem, 5vw, 5rem)) / 3);
-    position: absolute; inset-block: 0; left: 0; right: calc(var(--edge-x) + var(--third) + 1rem); padding-top: var(--header-h);
-    -webkit-mask-image: linear-gradient(270deg, transparent, #000 16%); mask-image: linear-gradient(270deg, transparent, #000 16%); /* colour-ok: a mask */
-  }
-}
+
 @media (max-width: 900px) {
-  .areas { min-height: 0; padding-block: var(--gap-page); }
-  .areas__inner { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .areas__city { height: 74vw; margin: 1.5rem calc(50% - var(--page) / 2) 0; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent); } /* colour-ok: a mask */
-  .areas .domains { margin-top: 1rem; }
+  /* A narrow window: the title, the drawing, and the names under it. The plan's own line is the only one. */
+  .areas__inner { display: flex; flex-direction: column; justify-content: space-between; padding-top: calc(var(--header-h) + 1.5rem); padding-bottom: calc(var(--foot-clear, 0px) + 1.5rem); }
+  .areas .section__title { margin: 0; }
+  .areas .domain { max-width: none; }
+  .areas__city { right: 0; top: calc(var(--header-h) + 5.5rem); bottom: 19rem; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 86%, transparent); } /* colour-ok: a mask */
+  .areas.is-live :is(.areas__line, .areas__dot) { display: none; }
 }
 
 /*
- * The control company opens like a chapter in the book, over its place: plain night, and the country in dots under the
- * header. html.scan-on (src/home/areas.js, where motion is allowed) holds the chapter in the window while the line
- * goes down over the country and lights it. Without it the country stands lit and the chapter is a plain section.
+ * The control company: the country in dots on the end third, one level line across the window, and under the line the role it
+ * stands at (src/control/scan.js moves both). The three roles are always there to read; the one at hand is the bright one.
  */
-html.scan-on .square { height: 230vh; padding: 0; overflow: visible; }
-html.scan-on .square__inner { position: sticky; top: 0; display: grid; height: 100vh; height: 100svh; overflow: clip; overflow-clip-margin: var(--page); }
-html.scan-on .square-world { position: absolute; inset: 0 calc(50% - var(--page) / 2); display: grid; }
-html.scan-on .square-world__land { --from: calc(var(--header-h) + clamp(.75rem, 2.6vh, 2rem)); top: var(--from); height: calc(100% - var(--from)); }
-html.scan-on .square-world.has-land .square-world__body { padding-top: 0; }
-html.scan-on .square-world__body { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; align-self: end; padding-bottom: var(--screen-foot); }
-html.scan-on .square-world__say { margin-bottom: 0; }
-@media (max-width: 760px) and (max-height: 640px) { html.scan-on .square-world__say p { display: none; } }
+.square__inner { display: grid; }
+.square-world { position: relative; }
+.square-world__land { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.square-world__body { position: static; display: block; }
+.square-world__end { position: absolute; top: calc(var(--header-h) + 5vh); bottom: 6vh; left: calc(50% - var(--band-w) / 2); width: var(--third); }
+.square-world__lead { position: absolute; z-index: 1; top: calc(var(--header-h) + 6vh); inset-inline-start: calc(50% - var(--band-w) / 2); width: calc(var(--third) * 1.8); }
+.square .section__title { margin: 0 0 .3em; font-size: var(--fs-h2); }
+.square .section__lede { max-width: none; margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--legend); }
+.square-line { position: absolute; z-index: 1; top: 0; inset-inline: 0; height: var(--line-w); pointer-events: none; will-change: transform; }
+.square:not(.is-drawn) .square-line { display: none; }
+.square-line__h { position: absolute; inset: 0; background: var(--hair-strong); }
+.square-line__dot { position: absolute; top: 0; left: calc(50% - var(--band-w) / 2 + var(--third) + var(--col-g) / 2); width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
+.square-roles { margin: 0; padding: 0; list-style: none; }
+.square-role { --on: 1; position: absolute; z-index: 1; inset-inline-start: calc(50% - var(--band-w) / 2); width: calc(var(--third) * 2 + var(--col-g) / 2 - 2rem); padding-top: 1.35rem; }
+.square-role:nth-child(1) { top: 38%; } .square-role:nth-child(2) { top: 57%; } .square-role:nth-child(3) { top: 76%; }
+.square-role h3 { margin: 0; font: var(--fw-medium) var(--fs-subhead)/1.25 var(--font-display); color: color-mix(in srgb, var(--legend) calc(var(--on) * 100%), var(--legend-muted)); }
+.square-role p { max-width: 32em; margin: .35rem 0 0; font-size: var(--fs-base); line-height: 1.45; color: var(--legend); opacity: var(--on); }
+.square-role .btn { position: absolute; top: 1.35rem; left: 0; opacity: var(--on); }
+.is-drawn .square-role:not(.is-on) .btn { pointer-events: none; }
+.square-role .btn:focus-visible { opacity: 1; }
+.square-role p:has(+ .btn) { max-width: calc(100% - 13rem); }
+@media (max-width: 900px) {
+  /* The country is narrow and stands near the window's edge, so every name has its one line; the last role ends over the bar below. */
+  .square-world { --land: 27%; --first: calc(var(--header-h) + 8.75rem); --last: min(100% - var(--foot-clear, 0px) - 12.75rem, var(--first) + 17rem); }
+  .square-world__end { top: calc(var(--first) - 1.5rem); bottom: auto; height: 19.6rem; left: .5rem; width: var(--land); }
+  .square-line__dot { left: calc(var(--land) + 1rem); }
+  .square-role { width: calc(100% - var(--land) - var(--gutter) - 1.25rem); padding-top: 1rem; }
+  .square-role p:has(+ .btn) { max-width: none; }
+  .square-role .btn { position: static; margin-top: .9rem; white-space: nowrap; }
+  .square-world__lead { top: calc(var(--header-h) + 1.5rem); width: auto; inset-inline-end: calc(50% - var(--band-w) / 2); }
+  .square-role:nth-child(1) { top: var(--first); } .square-role:nth-child(2) { top: calc((var(--first) + var(--last)) / 2); } .square-role:nth-child(3) { top: var(--last); }
+}

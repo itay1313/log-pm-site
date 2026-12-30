@@ -41,42 +41,36 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 @media (prefers-reduced-motion: reduce) { .hero__loading .ring-glyph .circ svg { animation: none; } }
 
 /*
- * The instruments (template-parts/map.php), as LOG drew its own page (29.12.2026): one thin line crosses the window, over it
- * is the map and under it, on the night, plain words: the way on at the start, the three groups on the end third, and between
- * them the bare signs. One dot, on the crossing; a group that is chosen turns orange and the dot goes to stand over it.
+ * The tools (template-parts/map.php) lie on the map itself, in its foot's end corner: the three groups in the site's one
+ * button, and beside them the bare signs. No strip, no line and no dials (itay, 30.12.2026: the map is the whole window
+ * again; LOG, 29.12.2026: few elements, one button). A night that thins upwards keeps the words readable over the streets.
  */
-.hero { --words-y: calc(44px + 1.4rem); } /* from the line down to the words' foot */
-.hero-panel { position: absolute; z-index: 5; inset: auto calc(50% - var(--band-w) / 2) var(--edge); display: grid; --groups: max(var(--third), 24rem); grid-template-columns: minmax(0, 1fr) var(--groups); column-gap: var(--col-g); align-items: center; height: var(--words-y); padding-top: 1.4rem; color: var(--legend); pointer-events: none; }
+.hero::before { content: ''; position: absolute; inset: auto 0 0; z-index: 1; height: 26%; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--night-deep) 62%, transparent)); transition: opacity var(--t-land); }
+.hero-panel { position: absolute; z-index: 5; inset: auto auto var(--edge) calc(50% - var(--band-w) / 2); display: flex; align-items: center; gap: .5rem; pointer-events: none; }
 .hero-panel :is(button, summary, a) { pointer-events: auto; }
-.hero-panel::before { /* the ground under the line */
-  content: ''; position: absolute; z-index: -1; top: 0; bottom: calc(-1 * var(--edge)); inset-inline: calc(50% - var(--page) / 2); background: var(--plate); pointer-events: auto; transition: opacity var(--t-land);
+.hero-areas { display: flex; gap: .5rem; transition: opacity var(--t-touch), visibility var(--t-touch); }
+.hero-area {
+  min-height: 44px; padding: 0 1.15rem; border: 0; border-radius: var(--r-button); background: color-mix(in srgb, var(--night) 66%, transparent); box-shadow: inset 0 0 0 var(--line-w) color-mix(in srgb, var(--night-ink) 46%, transparent);
+  color: var(--legend); font: var(--fw-medium) var(--fs-base)/1.2 var(--font-display); white-space: nowrap; cursor: pointer; transition: color var(--t-touch), box-shadow var(--t-touch);
 }
-.hero-rail { position: absolute; inset: 0; --cross: calc(var(--groups) + var(--col-g) / 2); transition: opacity var(--t-land); }
-.hero-rail > * { position: absolute; top: 0; }
-.hero-rail__h { inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--hair-strong); }
-.hero-rail__v { left: var(--cross); bottom: 0; width: var(--line-w); background: var(--hair-strong); }
-.hero-rail__dot { left: var(--cross); width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); translate: var(--slide, 0px) 0; transition: translate var(--t-enter) var(--ease-in-out); }
-.hero-areas { grid-column: 2; display: flex; justify-content: space-between; transition: opacity var(--t-touch), visibility var(--t-touch); }
-.hero-area { min-height: 44px; padding: 0; border: 0; background: none; color: var(--legend); font: var(--type-legend); font-size: min(var(--fs-base), calc(var(--groups) / 22.5)); line-height: 1.2; white-space: nowrap; cursor: pointer; transition: color var(--t-touch); }
-.hero-area[aria-pressed=true] { color: var(--works); }
-@media (hover: hover) { .hero .hero-area:not([aria-pressed=true]):hover { color: color-mix(in srgb, currentColor 64%, transparent); } }
+.hero-area[aria-pressed=true] { color: var(--works); box-shadow: inset 0 0 0 var(--line-w) var(--works); }
+@media (hover: hover) { .hero-area:not([aria-pressed=true]):hover { box-shadow: inset 0 0 0 var(--line-w) var(--night-ink); } }
+.hero-area:focus-visible { box-shadow: inset 0 0 0 var(--line-w) currentColor; }
 
 /* The signs: whose data, which way is north, and how near. */
-.hero-bar { grid-column: 1; justify-self: end; position: relative; display: flex; align-items: center; margin-left: -14px; color: var(--legend-muted); transition: translate var(--t-enter) var(--ease-in-out); }
+.hero-bar { order: 1; position: relative; display: flex; align-items: center; margin-left: -14px; color: var(--legend-muted); }
 .hero-zoom { display: flex; }
 .hero-zoom button, .hero-compass { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: color var(--t-touch); }
 @media (hover: hover) { .hero-zoom button:hover, .hero-compass.is-away:hover { color: color-mix(in srgb, currentColor 64%, transparent); } }
-/* North is a mark in the opening view; once the map has moved it comes up in ink and is the way back (map3d.js). */
+/* The opening view is north up and says nothing of it. Once the map has moved, north comes up and is the way back (map3d.js). */
 .hero-compass.is-away { color: var(--legend); }
-.hero-compass:not(.is-away) { pointer-events: none; }
+.hero-compass { transition: color var(--t-touch), opacity var(--t-touch), visibility var(--t-touch); }
+.hero-compass:not(.is-away), .hero-bar:has(.map-credit[open]) .hero-compass { opacity: 0; visibility: hidden; }
 .hero-compass svg { display: block; width: 24px; height: 24px; overflow: visible; transform: rotate(var(--rot, 0deg)); }
 .hero-compass path { fill: none; stroke: currentColor; stroke-width: 1.5; }
 .hero-compass text { fill: currentColor; font: var(--fw-medium) 14px var(--font-display); }
 /* On /projects, and with one project up close, only the signs are there, at the page's end edge. */
-.hero-panel--low { grid-template-columns: minmax(0, 1fr); }
-.hero-panel--low::before { content: none; }
-.hero.is-focused .hero-panel::before, .hero.is-focused :is(.hero-areas, .hero-rail) { opacity: 0; visibility: hidden; }
-.hero.is-focused .hero-panel:not(.hero-panel--low) .hero-bar { translate: calc(-1 * (var(--groups) + var(--col-g))) 0; }
+.hero.is-focused .hero-areas { opacity: 0; visibility: hidden; }
 
 /* Whose data the map is (src/hero/credit.js): a quiet i in the panel's last cell, and the words lie over the row when it is open. On a project's page it stands alone. */
 .map-credit { position: absolute; z-index: 5; inset: auto auto 0 calc(100% + 8px); color: var(--legend-muted); font: var(--type-legend); }
@@ -96,6 +90,7 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero-bar .map-credit { position: relative; inset: auto; }
 .hero-bar .map-credit p { inset: 0 auto 0 0; padding: 0 0 0 46px; background: none; }
 .hero-bar .map-note { inset: 0 auto auto calc(100% + .25rem); }
+@media (min-width: 701px) { .hero-panel:not(.hero-panel--low) .map-credit p { inset: auto auto 100% 0; padding: 0 0 0 10px; } .hero-panel:not(.hero-panel--low) .map-credit[open] summary { translate: none; } } /* beside the i stand the groups: its words lie over the row */
 @media (max-width: 760px) { .map-credit p { flex-direction: column; align-items: start; justify-content: center; inset-block: auto 0; padding-block: .3rem; } .map-credit[open] summary { translate: 0 -5px; } } /* the way on stands on the same line */
 
 /* The way on down the page: a word at the start of the same row. */
@@ -190,8 +185,6 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
 .hero.no-webgl .hero__title { max-width: 12em; }
 .hero.no-webgl .hero__lede { max-width: 40ch; color: var(--legend-muted); }
 .hero.no-webgl .hero-panel { position: relative; inset: auto; display: block; height: auto; width: min(100%, 26rem); margin-block: 2rem; padding: 0; }
-.hero.no-webgl .hero-rail { display: none; }
-.hero.no-webgl .hero-panel::before { content: none; }
 .hero.no-webgl { --ink: var(--legend); --slate: var(--legend-muted); --rule: var(--plate-line); }
 .hero.no-webgl .hero-table a { color: var(--legend); }
 @media (max-width: 760px) { .hero-table thead, .hero-table td:nth-child(n+3) { display: none; } }
@@ -216,17 +209,16 @@ body.admin-bar .hero { margin-top: calc(-1 * var(--wp-admin--admin-bar--height, 
   .hero .hero-focus__facts { --row: .25rem; }
   .hero .hero-focus__facts, .hero .hero-focus__go { margin-top: 1.1rem; }
   .hero-focus__list { max-height: 34vh; }
-  /* The groups take the page's width under the line, and the way on and the signs one more row. */
-  .hero-panel { --groups: var(--third); }
-  .hero { --words-y: calc(88px + 1.1rem); --edge: .75rem; }
-  .hero-panel { grid-template-columns: minmax(0, 1fr); align-content: end; row-gap: 0; padding-top: 1.1rem; }
-  .hero-areas { grid-column: 1; grid-row: 1; }
-  .hero-area { font-size: min(var(--fs-base), calc(var(--band-w) / 22.5)); }
-  .hero-bar { grid-column: 1; grid-row: 2; }
-  .hero-panel--low { height: auto; }
-  .hero-rail__v { display: none; }
+  .hero { --edge: .75rem; }
   .hero-panel { transition: opacity var(--t-touch), visibility var(--t-touch); }
   .hero.has-words .hero-panel { opacity: 0 !important; visibility: hidden; }
+}
+
+/* A phone: the groups stand one over the other in the end corner, under the thumb, and the signs under them. */
+@media (max-width: 700px) {
+  .hero::before { height: 40%; }
+  .hero-panel:not(.hero-panel--low) { flex-direction: column; align-items: flex-end; gap: .25rem; }
+  .hero-areas { flex-direction: column; align-items: flex-end; }
 }
 
 /* The map is the whole window: no frame round it, and the header stands where it stands on every other page (LOG, 29.12.2026: the logo never moves). */

@@ -340,7 +340,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
   hero.querySelector('.hero-zoom__in')?.addEventListener('click', () => zoom(0.5));
   hero.querySelector('.hero-zoom__out')?.addEventListener('click', () => zoom(2));
   // The north sign is a button only while there is a way back: the map moved, came nearer, or turned. In the opening view
-  // it is a plain mark, with no frame and nothing to press.
+  // it isn't there (hero.css): the map opens north up.
   let away = null;
   function wayBack() {
     const v = scene.view(), at = scene.homeView();
@@ -485,7 +485,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
   /** `marks`: the signs as they stand in this frame; a name hangs on its own city's sign. In the opening's flight there are none yet. */
   function layoutLabels(r, marks = null) {
     const op = r > 120000 ? Math.min(1, (r - 120000) / 90000) : 0;
-    labelsEl.style.opacity = op;
+    if (labelsEl._o !== op) { labelsEl._o = op; labelsEl.style.opacity = op; }
     if (!op) return;
     // While the drive's first chapter reads, no city name stands behind its text: drive.js sets labelsEl.veil,
     // 0 → 1, as the legend arrives, and a name under the legend fades by that much.
@@ -504,7 +504,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
           if (own > most || (own && own === most && Math.hypot(m.x - mid.x, m.y - mid.y) < Math.hypot(s.x - mid.x, s.y - mid.y))) { most = own; s = m; }
         }
       }
-      node.style.display = s ? '' : 'none';
+      if (node._on !== !!s) { node._on = !!s; node.style.display = s ? '' : 'none'; }
       if (!s) return;
       // A name whose place nears the window's edge stays whole inside it; it leaves as the place itself does.
       const half = (node._w || 90) / 2 + EDGE, y = s.y;
@@ -525,7 +525,8 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
       if (!clash) taken.push({ x, y, half });
       const out = Math.max(-s.x, s.x - W, 0);
       const keep = clash ? 0 : (veil ? 1 - veil * underLegend(x, y, W, H) : 1) * Math.max(0, 1 - out / 24) * Math.min(1, Math.max(0, (y - 10 - edge) / 14));
-      node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+      const place = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+      if (node._place !== place) { node._place = place; node.style.transform = place; }
       const o = keep < 1 ? keep.toFixed(2) : '';
       if (node._o !== o) { node._o = o; node.style.opacity = o; }
     });
@@ -536,6 +537,7 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
   /** Where a sign is on its way from the middle of its plan to the corner. */
   const way = (from, to, k) => (from ? { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k } : to);
   let flying = false; // the opening: the signs are hidden, so they aren't laid out either
+  let hiddenAt = 0; // when the drive put the signs out of sight
   let ripple = false; // the signs land one after another from the middle of the picture out, once the camera is nearly there
   const landDots = () => { ripple = !reduced; };
   function startRipple(W, H) {
@@ -591,6 +593,11 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     }
     const still = !scene.moving() && !scene.zooming(), px = still ? Math.round : (v) => Math.round(v * 10) / 10; // sharp at rest, smooth on the move
     const seen = new Set();
+    // While the scroll holds the camera the signs are out of sight (drive.css), so they rest: moving a hundred of them that
+    // nobody sees took most of every frame. They are back in place in the first frame after the camera is given back.
+    const drives = hero.classList.contains('is-driving');
+    if (!drives) hiddenAt = 0; else hiddenAt ||= performance.now();
+    if (drives && !ripple && performance.now() - hiddenAt > T.touch * 1000 + 50) { layoutLabels(r, marks); return; }
     for (const c of marks) {
       const it = c.items.length === 1 ? c.items[0].it : null, id = c.items[0].it.id;
       const b = pinNode(id);
@@ -620,7 +627,11 @@ export async function mount3D(hero, features, { pred, onFocus, onHere = null, ho
     if (lit) pinOf(lit)?.classList.add('is-lit');
 
     layoutLabels(r, marks);
-    if (compass) { compass.style.setProperty('--rot', `${(-scene.theta() * 180) / Math.PI}deg`); wayBack(); }
+    if (compass) {
+      const rot = `${((-scene.theta() * 180) / Math.PI).toFixed(2)}deg`;
+      if (compass._rot !== rot) { compass._rot = rot; compass.style.setProperty('--rot', rot); }
+      wayBack();
+    }
   });
 
   // Pause when off-screen or hidden

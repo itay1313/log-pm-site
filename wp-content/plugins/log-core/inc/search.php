@@ -58,7 +58,7 @@ function log_search( string $query ): array {
 		$groups['projects']['items'][] = [
 			'type'  => 'פרויקט',
 			'title' => get_the_title( $p ),
-			'line'  => implode( ' · ', array_filter( [ $domain[0] ?? '', $place, log_project_stage( $p->ID )['label'] ] ) ),
+			'line'  => implode( ' · ', array_filter( [ $domain[0] ?? '', str_contains( $p->post_title, $place ) ? '' : $place ] ) ),
 			'url'   => log_project_link( $p->ID ),
 		];
 	}

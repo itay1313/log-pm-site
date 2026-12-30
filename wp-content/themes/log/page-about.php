@@ -125,7 +125,6 @@ if ( ! $galleries ) { // stock, until the page gets LOG's own pictures; one real
 <section class="section section--offices section--wide" data-section="offices">
 	<div class="container">
 		<h2 class="section__title"><?php echo log_title( log_text( 'offices_title', 'המשרדים והחיים בחברה' ) ); ?></h2>
-		<p class="section__lede"><?php echo esc_html( log_text( 'offices_line', 'ירושלים ותל אביב, אירועים ויום עבודה רגיל.' ) ); ?></p>
 		<?php if ( $galleries ) : ?>
 			<div class="offices">
 				<?php foreach ( $galleries as $name => $gallery ) : if ( ! is_array( $gallery ) ) { continue; } ?>

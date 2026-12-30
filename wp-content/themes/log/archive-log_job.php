@@ -32,6 +32,9 @@ $jobs = new WP_Query( [
 	get_template_part( 'template-parts/opener', null, [
 		'tag'   => 'div',
 		'title' => log_title( log_text( 'careers_title', 'בואו לעשות שינוי בקריירה שלכם ובתכנון פני המדינה.', 'option' ) ),
+		'media' => static function () {
+			get_template_part( 'template-parts/video-bg', null, [ 'name' => 'careers-build' ] );
+		},
 		'body'  => static function () {
 			?>
 			<p class="opener__lede"><?php echo esc_html( log_text( 'careers_lede', 'בלוג תעבדו לצד מיטב אנשי המקצוע, תקבלו אחריות אמיתית על תהליכים מהותיים ותהיו חלק מארגון שמאמין בצמיחה מקצועית ואישית.', 'option' ) ); ?></p>
@@ -80,6 +83,7 @@ $jobs = new WP_Query( [
 </section>
 <?php endif; ?>
 
+<?php if ( wp_count_posts( 'log_person' )->publish ) : // a sentence alone is no section: it comes with the team it leads to ?>
 <section class="section" data-section="people">
 	<div class="container">
 		<h2 class="section__title"><?php echo log_title( log_text( 'careers_people_title', 'האנשים', 'option' ) ); ?></h2>
@@ -87,6 +91,7 @@ $jobs = new WP_Query( [
 		<a class="link-more" href="<?php echo esc_url( home_url( '/about/#team' ) ); ?>"><?php echo esc_html( log_text( 'careers_people_link', 'להכיר את הצוות', 'option' ) ); ?></a>
 	</div>
 </section>
+<?php endif; ?>
 
 <section class="section section--wide" data-section="path" id="path">
 	<div class="container">

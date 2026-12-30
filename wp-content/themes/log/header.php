@@ -57,11 +57,13 @@ $nav = log_nav_items();
 			</div>
 
 			<nav class="gantry__nav" aria-label="ניווט ראשי">
-				<ul class="dest">
+				<ul class="dest" style="--n:<?php echo count( $nav ); ?>">
 					<?php foreach ( $nav as [ $label, $url, $current, $draw ] ) : ?>
 						<li>
 							<a class="dest__row" href="<?php echo esc_url( $url ); ?>" data-draw="<?php echo esc_attr( $draw ); ?>"<?php echo $current ? ' aria-current="page"' : ''; ?>>
 								<span class="dest__name"><span><?php echo esc_html( $label ); ?></span></span>
+								<?php $say = $current ? 'אתם כאן' : ( 'projects' === $draw && ( $count = log_site_stats()['projects'] ?? 0 ) ? number_format_i18n( $count ) . ' פרויקטים' : '' ); // LOG's drawing: a small word beside the name the line is under ?>
+								<?php if ( $say ) : ?><span class="dest__say" aria-hidden="true"><?php echo esc_html( $say ); ?></span><?php endif; ?>
 							</a>
 						</li>
 					<?php endforeach; ?>

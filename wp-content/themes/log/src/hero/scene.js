@@ -1047,19 +1047,19 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       ensureAround(hlng, hlat, 'mid');
       ensureAround(hlng, hlat, 'detail');
       if (reduced) { Object.assign(view, HOME); applyView(); introDone = true; onLand?.(); return; }
-      Object.assign(view, { ...NATIONAL, radius: 1300000, phi: 0.02 });
+      Object.assign(view, { ...NATIONAL, radius: 1000000, phi: 0.02 });
       applyView();
       await hold?.();
-      const DUR = 6.8;
-      gsap.to(planIn, { value: 1, duration: 1.8, ease: 'power1.inOut', delay: 1 });
-      gsap.to(mat.sea.uniforms.uOpacity, { value: 1, duration: 2.6, ease: 'power2.out', delay: 0.3 });
-      gsap.to(revealUniforms.uReveal, { value: 750000, duration: 3.4, ease: 'power2.inOut', delay: 0.1 });
+      const DUR = 3.3, k = DUR / 6.8; // seconds; the beats along the way were set for 6.8 and keep their places in it
+      gsap.to(planIn, { value: 1, duration: 1.8 * k, ease: 'power1.inOut', delay: k });
+      gsap.to(mat.sea.uniforms.uOpacity, { value: 1, duration: 2.6 * k, ease: 'power2.out', delay: 0.3 * k });
+      gsap.to(revealUniforms.uReveal, { value: 750000, duration: 3.4 * k, ease: 'power2.inOut' });
       const bu = beaconMat.uniforms;
       if (beacons.geometry.getAttribute('position')) {
         bu.uLit.value = 0; bu.uAlpha.value = 1; beacons.visible = true;
         introBeacons = gsap.timeline()
-          .to(bu.uLit, { value: 1, duration: 2, ease: 'power1.inOut', delay: 0.3 }) // while the whole country is in view
-          .to(bu.uAlpha, { value: 0, duration: 1.4, ease: 'power1.in' }, DUR * 0.62)
+          .to(bu.uLit, { value: 1, duration: 2 * k, ease: 'power1.inOut', delay: 0.3 * k }) // while the whole country is in view
+          .to(bu.uAlpha, { value: 0, duration: 1.4 * k, ease: 'power1.in' }, DUR * 0.62)
           .add(() => { introBeacons = null; beacons.visible = false; bu.uLit.value = 0; bu.uAlpha.value = 1; });
       }
       // The city rises out of the ground in a wave from central Tel Aviv, floor by floor, as a wireframe; its volumes
@@ -1067,8 +1067,8 @@ export async function createScene(container, { reduced = false, home = 'city' } 
       const ud = mat.building.userData;
       ud.growAt.value.set(HX, HZ);
       ud.grow.value = 0;
-      introGrow = gsap.to(ud.grow, { value: 24000, duration: 3.6, delay: DUR * 0.44, ease: 'power2.out', onComplete: () => { ud.grow.value = 1e9; introGrow = null; } });
-      gsap.to(ud.face, { value: 1, duration: 2.6, delay: DUR * 0.58, ease: 'power1.inOut' });
+      introGrow = gsap.to(ud.grow, { value: 24000, duration: 3.6 * k, delay: DUR * 0.44, ease: 'power2.out', onComplete: () => { ud.grow.value = 1e9; introGrow = null; } });
+      gsap.to(ud.face, { value: 1, duration: 2.6 * k, delay: DUR * 0.58, ease: 'power1.inOut' });
       let landed = false;
       const landOnce = () => { if (!landed) { landed = true; onLand?.(); } }; // it was called again as the flight ended, and every sign drew itself twice
       gsap.delayedCall(DUR * 0.7, landOnce);

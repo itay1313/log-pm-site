@@ -38,6 +38,8 @@
 .chip.is-active { box-shadow: none; }
 @media (hover: hover) { .chip:hover { color: color-mix(in srgb, currentColor 64%, transparent); } }
 :is(.filters select, .filters__search input) { min-height: 44px; padding: 0; border: 0; border-radius: 0; background-color: transparent; font: var(--type-legend); }
+.filters__search { display: flex; align-items: center; gap: .6em; }
+.filters__search .icon { flex: none; margin-inline-start: -2px; }
 .filters__search input::placeholder { color: inherit; opacity: 1; }
 .filters__search input::-webkit-search-cancel-button { display: none; }
 
@@ -45,9 +47,10 @@
 .form__grid { gap: .5rem; background: none; border: 0; border-radius: 0; }
 .form__grid > * { border-radius: 0 !important; }
 .field::after { content: none; }
-.choice span { padding-inline: 1.1rem; border-radius: 0; box-shadow: none; background: var(--paper); }
+.choices { gap: 0 1.75rem; padding-block: 0; }
+.choice span { min-height: 44px; padding: 0; border-radius: 0; box-shadow: none; background: none; color: var(--slate); font: var(--type-legend); } /* words, as every filter: the chosen one in orange */
 .choice:hover span { box-shadow: none; color: color-mix(in srgb, currentColor 64%, transparent); }
-.choice input:checked + span { color: var(--night-ink); }
+.choice input:checked + span { background: none; color: var(--works-deep); }
 .file__pick { border-radius: 0; border: 0; padding: 0; }
 .form__success, .notice { border: 0; padding-top: 0; }
 .form__context { border: 0; padding-bottom: 0; }

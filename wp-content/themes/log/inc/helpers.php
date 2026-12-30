@@ -104,13 +104,18 @@ function log_lines_to_list( ?string $text, string $class = '' ): string {
 /**
  * "חולון · עיריית חולון": the city and the authority, once each (ArcGIS often gives the same name).
  */
-function log_project_place( int $id ): string {
+function log_project_place( int $id, bool $beside_name = false ): string {
 	$parts = [ (string) log_field( 'city', $id, '' ) ];
 	$auth  = get_the_terms( $id, 'log_authority' );
 	if ( $auth && ! is_wp_error( $auth ) ) {
 		$parts[] = $auth[0]->name;
 	}
-	return implode( ' · ', array_unique( array_filter( array_map( 'trim', $parts ) ) ) );
+	$parts = array_unique( array_filter( array_map( 'trim', $parts ) ) );
+	if ( $beside_name ) { // under the project's own name a city the name already says isn't said again
+		$name  = get_the_title( $id );
+		$parts = array_filter( $parts, static fn( $p ) => ! str_contains( $name, $p ) );
+	}
+	return implode( ' · ', $parts );
 }
 
 /**
@@ -122,7 +127,7 @@ function log_project_meta_line( int $id ): string {
 	if ( $domain && ! is_wp_error( $domain ) ) {
 		$parts[] = $domain[0]->name;
 	}
-	$parts[] = log_project_place( $id );
+	$parts[] = log_project_place( $id, true );
 	return esc_html( implode( ' · ', array_filter( $parts ) ) );
 }
 
@@ -452,10 +457,9 @@ function log_standins( string $set ): array {
 	return $out;
 }
 
-/** The About page's two opening paragraphs until someone writes them in the page's editor. */
+/** The About page's opening paragraph (who the people are is said once, in the story under it) until someone writes them in the page's editor. */
 function log_about_intro(): string {
-	return "<p>הצוות של לוג רב-תחומי: אדריכלות, תכנון עיר ואזור, מדיניות ציבורית, הנדסה, גיאוגרפיה וחברה.</p>\n"
-		. '<p>אנחנו עובדים משני משרדים, בירושלים ובתל אביב, ומלווים רשויות, משרדי ממשלה ויזמים בכל הארץ.</p>';
+	return '<p>אנחנו עובדים משני משרדים, בירושלים ובתל אביב, ומלווים רשויות, משרדי ממשלה ויזמים בכל הארץ.</p>';
 }
 
 /** The editor opens with the paragraphs that are live, never empty: the same promise the text fields keep (log-core/inc/acf.php). */

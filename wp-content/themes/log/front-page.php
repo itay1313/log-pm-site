@@ -34,7 +34,9 @@ $strategic = array_filter( log_public_projects(), static fn( $p ) => 'strategic'
 if ( $strategic && ! array_filter( $strategic, static fn( $p ) => (bool) log_first_term( $p->ID, 'log_domain' ) ) ) {
 	$areas[] = [ 'key' => 'strategic', 'name' => log_map_areas()['strategic'], 'line' => '', 'count' => count( $strategic ), 'param' => 'area' ];
 }
-$has_domains = (bool) $areas;
+// From the nearest to the farthest: plots, then a town, then the country (src/home/areas.js climbs in this order).
+$scale = [ 'master-plans' => 1, 'national-plans' => 2, 'strategic' => 3 ];
+usort( $areas, static fn( $a, $b ) => ( $scale[ $a['key'] ] ?? 0 ) <=> ( $scale[ $b['key'] ] ?? 0 ) );
 ?>
 <?php
 // The drive: the map stays pinned behind the first chapter and the scroll moves its camera (src/home/drive.js).
@@ -63,8 +65,8 @@ $has_domains = (bool) $areas;
 
 <?php
 // Chapter 1 of the drive, set like LOG's own page: the motto stands heavy on one thin line that crosses the window, and
-// under the line stand the text and one figure. One dot, where the line meets the hair between them. Nothing is drawn over
-// the country above the line.
+// under the line stand the text and, in the last third, how many projects there are, in words that can be read. One dot,
+// where the line meets the hair between them. Nothing is drawn over the country above the line.
 ?>
 <section class="section section--who section--night drive-country" id="who" data-section="who" aria-labelledby="who-title">
 	<div class="drive-country__inner container">
@@ -80,7 +82,7 @@ $has_domains = (bool) $areas;
 				<p class="link-row"><a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"><?php echo esc_html( log_text( 'who_link_about', 'אודות' ) ); ?></a></p>
 			</div>
 			<?php if ( ! empty( $stats['projects'] ) ) : ?>
-				<p class="drive-figure"><b data-count="<?php echo (int) $stats['projects']; ?>"><?php echo log_number( $stats['projects'] ); ?></b> <span><?php echo esc_html( log_text( 'figure_projects', 'פרויקטים' ) ); ?></span></p>
+				<p class="drive-figure"><b><?php echo log_number( $stats['projects'] ); ?></b> <?php echo esc_html( log_text( 'figure_projects', 'פרויקטים' ) ); ?></p>
 			<?php endif; ?>
 		</div>
 	</div>
@@ -108,45 +110,77 @@ $drive_project = (int) log_field( 'drive_project' );
 </div>
 
 <?php
-// The practice areas (src/home/areas.js, areas.css): the areas' names on the start third, and on the other two a town in the thin
-// line with a plan in it for every area (inc/planned-city.php). The plan of the row at hand is the orange one.
+// The practice areas (src/home/areas.js, areas.css): the names on the start third, and on the other two one drawing, a town in the
+// thin line (inc/planned-city.php). Every area is another scale of it: the scroll takes the camera up from one plot to the
+// whole town and to the towns around it. The editor's sentence for an area wins over the short one here.
+$lines = [
+	'urban-renewal' => 'מתחם אחד, בניין אחרי בניין.',
+	'master-plans'  => 'עיר שלמה בקו אחד.',
+	'strategic'     => 'כמה ערים במבט אחד.',
+];
 if ( $areas ) : ?>
-<section class="section section--domains areas" data-section="domains" aria-labelledby="domains-title">
-	<div class="container areas__inner">
-		<div class="areas__words">
-			<h2 class="section__title" id="domains-title"><?php echo log_title( log_text( 'domains_title', 'תחומי פעילות' ) ); ?></h2>
-		</div>
+<section class="section section--domains areas" data-section="domains" aria-labelledby="domains-title" style="--stops:<?php echo count( $areas ); ?>">
+	<div class="areas__stage">
 		<div class="areas__city"><?php echo log_planned_city(); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_planned_city() ?></div>
-		<ul class="domains">
-			<?php foreach ( $areas as $a ) : ?>
-				<li class="domain" data-area="<?php echo esc_attr( $a['key'] ); ?>">
-					<a class="domain__link" href="<?php echo esc_url( add_query_arg( $a['param'], $a['key'], $projects_url ) ); ?>">
-						<h3 class="domain__name"><?php echo esc_html( $a['name'] ); ?></h3>
-					</a>
-				</li>
-			<?php endforeach; ?>
-		</ul>
+		<i class="areas__line" aria-hidden="true"></i><i class="areas__dot" aria-hidden="true"></i>
+		<div class="container areas__inner">
+			<h2 class="section__title" id="domains-title"><?php echo log_title( log_text( 'domains_title', 'תחומי פעילות' ) ); ?></h2>
+			<ul class="domains">
+				<?php foreach ( $areas as $a ) : ?>
+					<li class="domain" data-area="<?php echo esc_attr( $a['key'] ); ?>">
+						<a class="domain__link" href="<?php echo esc_url( add_query_arg( $a['param'], $a['key'], $projects_url ) ); ?>">
+							<h3 class="domain__name"><?php echo esc_html( $a['name'] ); ?></h3>
+							<p class="domain__line"><?php echo esc_html( trim( ( $a['line'] ?: ( $lines[ $a['key'] ] ?? '' ) ) . ' ' . ( 1 === $a['count'] ? 'פרויקט אחד.' : number_format_i18n( $a['count'] ) . ' פרויקטים.' ) ) ); ?></p>
+						</a>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
 	</div>
 </section>
 <?php endif; ?>
 
 <?php
-// The control company's chapter stands on its own drawing: the country in dots, and the line that goes down over
-// it and lights it (src/control/scan.js). Over plain night, with the legend and the company's three roles on one line.
-$roles = log_control_roles();
+// The plan becomes a city: after the drawings, one real place, in colour. The film stands in a frame the size of a drawing
+// and the scroll opens it to the whole window (src/home/film.js, film.css). One sentence, one line, one dot.
 ?>
-<section class="section section--control square" data-section="control" aria-labelledby="control-title">
-	<div class="container square__inner">
+<section class="section city" data-section="city" aria-labelledby="city-title">
+	<div class="city__stage">
+		<?php get_template_part( 'template-parts/video-bg', null, [ 'name' => 'home-city', 'focus' => '50% 55%' ] ); ?>
+		<i class="city__side city__side--top" aria-hidden="true"></i><i class="city__side city__side--foot" aria-hidden="true"></i><i class="city__side city__side--start" aria-hidden="true"></i><i class="city__side city__side--end" aria-hidden="true"></i>
+		<div class="container city__words">
+			<h2 class="section__title" id="city-title"><?php echo log_title( log_text( 'city_title', 'מאחורי כל קו יש אנשים' ) ); ?></h2>
+			<span class="city__line" aria-hidden="true"><i class="city__h"></i><i class="city__dot"></i></span>
+		</div>
+	</div>
+</section>
+
+<?php
+// The control company's chapter: the country in dots on the end third, and one level line that goes down over it with the scroll
+// (src/control/scan.js). The company's roles stand under the line one after the other; the sentence says whose company it is.
+$roles = log_control_roles();
+$whose = trim( strtok( log_text( 'control_text', 'לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית: מעקב וניתוח ארצי, התרת חסמים, וחיבור בין השטח לממשל.' ), ':' ) );
+?>
+<section class="section section--control square" data-section="control" aria-labelledby="control-title" style="--stops:<?php echo count( $roles ); ?>">
+	<div class="square__inner">
 		<div class="square-world">
 			<canvas class="square-world__land" aria-hidden="true"></canvas>
-			<div class="square-world__body">
+			<span class="square-line" aria-hidden="true"><i class="square-line__h"></i><i class="square-line__dot"></i></span>
+			<div class="container square-world__body">
+				<span class="square-world__end" aria-hidden="true"></span>
 				<div class="square-world__lead">
-				<h2 class="section__title" id="control-title"><?php echo log_title( log_text( 'control_title', 'חברת הבקרה' ) ); ?></h2>
-				<div class="square-world__say">
-					<p class="section__lede"><?php echo esc_html( log_text( 'control_text', 'לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית: מעקב וניתוח ארצי, התרת חסמים, וחיבור בין השטח לממשל.' ) ); ?></p>
-					<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/control/' ) ); ?>"><?php echo esc_html( log_text( 'control_cta', 'לעמוד חברת הבקרה' ) ); ?></a>
+					<h2 class="section__title" id="control-title"><?php echo log_title( log_text( 'control_title', 'חברת הבקרה' ) ); ?></h2>
+					<p class="section__lede"><?php echo esc_html( rtrim( $whose, '.' ) . '.' ); ?></p>
 				</div>
-				</div>
+				<ol class="square-roles">
+					<?php foreach ( $roles as $i => $role ) : ?>
+						<li class="square-role">
+							<h3><?php echo esc_html( $role['name'] ); ?></h3>
+							<?php if ( ! empty( $role['text'] ) ) : ?><p><?php echo esc_html( $role['text'] ); ?></p><?php endif; ?>
+							<?php if ( count( $roles ) - 1 === $i ) : ?><a class="btn btn--primary" href="<?php echo esc_url( home_url( '/control/' ) ); ?>"><?php echo esc_html( log_text( 'control_cta', 'לעמוד חברת הבקרה' ) ); ?></a><?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ol>
 			</div>
 		</div>
 	</div>

@@ -3,7 +3,8 @@
  * The planned city: one calm drawing beside the practice areas on the home page (front-page.php, src/home/areas.js). The
  * brand book's city (inc/city.php) with everything but its line taken away: a town in the thin line, and in it one plan
  * for each practice area. A plan's boundary is a whole line, never dashes: that is how
- * planners draw it (LOG, 28.12.2026). At rest the plans are quiet; the one whose row is at hand turns orange.
+ * planners draw it (LOG, 28.12.2026). areas.js draws it again on a canvas and moves a camera over it with the scroll; this
+ * SVG is what stands there without motion or without the script.
  *
  * It is made up, from a seed, so it is the same town on every load, and it says nothing about a real place: it is hidden
  * from screen readers. Styled in src/styles/areas.css.
@@ -65,7 +66,8 @@ function log_planned_city(): string {
 	$house  = static function ( float $x0, float $y0, float $x1, float $y1, int $floors, string $area = '' ) use ( &$things, $pt, $line, $floor, $sa, $ca ): void {
 		$z     = $floors * $floor;
 		$front = [ $pt( $x0, $y1, $z ), $pt( $x1, $y1, $z ), $pt( $x1, $y0, $z ) ];
-		$d     = $line( $pt( $x0, $y1 ), $front[0], $pt( $x0, $y0, $z ), $front[2], $pt( $x1, $y0 ), $pt( $x1, $y1 ) ) . 'Z' . $line( ...$front ) . $line( $front[1], $pt( $x1, $y1 ) );
+		$d     = $line( $pt( $x0, $y1 ), $front[0], $pt( $x0, $y0, $z ), $front[2], $pt( $x1, $y0 ), $pt( $x1, $y1 ) ) . 'Z' . $line( ...array_reverse( $front ) ) . $line( $front[1], $pt( $x1, $y1 ) );
+		// The roof's front edge runs the way the outline does: the other way round it cut a hole in the roof, and the houses behind showed through.
 		$steps = '';
 		for ( $i = 1; $area && $i < $floors; $i++ ) { // a plan counts its storeys; the town around it doesn't
 			$steps .= $line( $pt( $x0, $y1, $i * $floor ), $pt( $x1, $y1, $i * $floor ), $pt( $x1, $y0, $i * $floor ) );

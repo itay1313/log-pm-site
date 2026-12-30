@@ -74,9 +74,14 @@ if (menu?.showModal && menuBtn) {
   const fetchField = () => (field ??= import('./menu.js').then((m) => m.initMenu(menu)).catch(() => null));
   for (const e of ['pointerenter', 'focus', 'touchstart']) menuBtn.addEventListener(e, fetchField, { once: true, passive: true });
   const open = () => {
+    // The scrollbar goes and its room stays (header.css). Measured before and after: innerWidth has no fractions, the page does.
+    const root = document.documentElement, wide = () => root.getBoundingClientRect().width;
+    root.style.removeProperty('--bar');
+    const page = wide();
+    document.body.classList.add('menu-open');
+    root.style.setProperty('--bar', `${wide() - page}px`);
     menu.showModal();
     menuBtn.setAttribute('aria-expanded', 'true');
-    document.body.classList.add('menu-open');
     window.LOGhero?.pause();
     fetchField().then((f) => menu.open && f?.open());
     if (!still()) import('./motion.js').then((m) => m.menuIn(menu)).catch(() => {});
@@ -205,9 +210,9 @@ document.querySelectorAll('.logo-run').forEach((el) => strips.observe(el));
 {
   const areas = document.querySelector('.areas'), square = document.querySelector('.square');
   const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches;
-  // The chapter takes its height now, with the page's first layout, and not in a second one when the script arrives.
-  if (square && !still) document.documentElement.classList.add('scan-on');
-  if (areas || square) import('./home/areas.js').then((m) => { if (areas) m.initAreas(areas); if (square) m.initSquare(square, still); })
+  // The chapters take their height now, with the page's first layout, and not in a second one when the script arrives.
+  if ((areas || square) && !still) document.documentElement.classList.add('scan-on');
+  if (areas || square) import('./home/areas.js').then((m) => { if (areas) m.initAreas(areas, still); if (square) m.initSquare(square, still); })
     .catch((err) => { console.error(err); document.documentElement.classList.remove('scan-on'); });
 }
 
@@ -219,8 +224,12 @@ document.querySelectorAll('.logo-run').forEach((el) => strips.observe(el));
   if (steps.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) import('./control/method.js').then((m) => m.initMethod(steps)).catch(() => {});
 }
 
-// Background videos: a few navy-graded loops behind white-text bands (template-parts/video-bg.php).
+// What moves by itself, and the one switch that stops it: the film behind a band of text (template-parts/video-bg.php) and the rest.
 {
   const rest = document.querySelector('[data-rest]');
   if (rest) initRest(rest);
+  const films = [...document.querySelectorAll('[data-vbg]')];
+  if (films.length) import('./video-bg.js').then((m) => m.initVideoBg(films)).catch(() => {});
+  const city = document.querySelector('.city');
+  if (city && !matchMedia('(prefers-reduced-motion: reduce)').matches) import('./home/film.js').then((m) => m.initCity(city)).catch(() => {});
 }
