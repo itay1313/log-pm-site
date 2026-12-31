@@ -9,14 +9,14 @@
 .vbg__video:not([poster]) { visibility: hidden; } /* no script, no film: the band stays night */
 .vbg::after { content: ''; position: absolute; inset: 0; background: var(--vbg-scrim, none); }
 
-/* Under "בואו נדבר": the sky stands over the words and the city goes out into the night under the line. */
+/* Under "בואו נדבר": only the city's lights, grey and low, from the line down (LOG's drawing, 29.12.2026). The sky and the skyline are over the frame's edge. */
 .site-footer { isolation: isolate; }
-.site-footer > .vbg {
-  z-index: -1; inset: 0 0 auto; height: clamp(440px, 78vh, 860px);
-  --vbg-scrim: linear-gradient(var(--plate) 0, color-mix(in srgb, var(--night) 20%, transparent) 26%, color-mix(in srgb, var(--night) 30%, transparent) 50%, color-mix(in srgb, var(--night) 82%, transparent) 76%, var(--plate) 100%);
+.site-footer .vbg {
+  --lights: max(400px, var(--page) * .27);
+  z-index: -1; inset: 0 calc(50% - var(--page) / 2) auto; height: var(--lights);
+  --vbg-scrim: linear-gradient(transparent 55%, var(--plate) 98%);
 }
-
-@media (min-width: 901px) { .site-footer .vbg__video { scale: 1.15; transform-origin: 100% 60%; } } /* no lit tower stands beside the sheet's own hair */
+.site-footer .vbg__video { position: absolute; bottom: 0; height: calc(var(--lights) / .47); object-position: 0 100%; filter: grayscale(1) contrast(1.35); opacity: .2; mix-blend-mode: screen; scale: 1.35; transform-origin: 0 53%; } /* the horizon stays on the line, and no lit tower stands beside the hair */
 
 /* The careers opening: the towers stand on the figure's side, and night gathers under the words. */
 .careers-hero .opener__place::after { background: linear-gradient(270deg, color-mix(in srgb, var(--night) 72%, transparent), color-mix(in srgb, var(--night) 22%, transparent) 78%), linear-gradient(transparent 70%, var(--plate)); }
