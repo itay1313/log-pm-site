@@ -196,7 +196,8 @@ const move = async ({ w, dpr, bar }) => {
       await page.waitForTimeout(1600);
       const r = await page.evaluate(measure);
       views++; dots += r.n[0];
-      for (const o of r.out) if (o.y > y && o.y < y + 900) note(`${path} (moving)`, o, w, dpr, bar);
+      // Two on one screen are two that are in the window together: what stands under its foot is another moment of the scroll.
+      for (const o of r.out) if (o.y > y && o.y + (o.kind.startsWith('two ') ? o.d : 0) < y + 900) note(`${path} (moving)`, o, w, dpr, bar);
       if (y >= end) break;
     }
   }
