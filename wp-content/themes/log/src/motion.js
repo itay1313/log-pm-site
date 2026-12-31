@@ -122,8 +122,9 @@ function openers() {
       .fromTo(dot, { scale: 0 }, { scale: 1, duration: T.land, ease: EASE.land }, T.scene); // last: the two lines have met
   }
   // What stands under the opener is let go (motion.css); what the first window holds of it follows the headline.
+  // Not the picture that hangs: it unrolls by itself below, and its opacity stays written on it (cleared, it was hidden again for good).
   const below = [...document.querySelectorAll('.opener ~ :not(.hero, dialog)')];
-  const under = below.filter((el) => getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().top < innerHeight);
+  const under = below.filter((el) => !el.matches('.opener-hang__media') && getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().top < innerHeight);
   below.forEach((el) => { el.dataset.in = ''; });
   if (under.length) gsap.fromTo(under, { opacity: 0 }, { opacity: 1, duration: T.enter, delay: wait + 0.6, ease: 'power1.out', clearProps: 'opacity' });
   // The picture that hangs from the opener unrolls after the headline has set out, if it is already in the window.
@@ -135,7 +136,7 @@ function openers() {
 }
 
 const PICTURES = '.card__media, .news__media, .opener-hang__media, .offices__item, .gallery__grid figure';
-const ROWS = '.domain, .jobs__item, .expertise li, .values__item, .process li, .results li, .knowledge-list li, .national__list li, .facts > div, .numbers > div, .timeline li, .office, .partners li';
+const ROWS = '.domain, .jobs__item, .rows > li, .process li, .results li, .knowledge-list li, .national__list li, .facts > div, .numbers > div, .timeline li, .office, .partners li';
 const WORDS = '.site-main .section__lede, .site-main .link-more, .site-main .section__prose, .story-block, .link-row, .section > .container > .btn, .card__body';
 
 function sections() {
