@@ -16,7 +16,7 @@ import { lineW } from '../lines/weight.js';
 
 const TOWN = [40, 30, 1000, 700]; // where the town lies in the drawing, in its own units
 const REGION = [[-610, 170], [-80, -425], [740, -355], [1520, -54], [1660, 366], [1090, 814], [290, 884], [-440, 982], [-760, 625]]; // round several towns
-const AROUND = [[-.8, .32, .64], [.62, -.5, .56], [.62, .42, .6], [-.36, -.76, .5]]; // the towns beside it: how far off, in towns, and how large
+const AROUND = [[-.8, .32, .64], [.62, -.5, .56], [.52, .37, .54], [-.36, -.76, .5]]; // the towns beside it: how far off, in towns, and how large
 const WIDE = ['strategic', 'national-plans'];
 const TOWNWIDE = 'town'; // the plans drawn round the whole town light all of it
 
