@@ -34,8 +34,9 @@
 .opener__br { display: none; }
 .opener__n, .opener__word, .opener__count { margin: 0; white-space: nowrap; user-select: none; pointer-events: none; }
 /* The book's one figure: Assistant Light, light grey, and it stands on the line itself. As wide as its column, or as high as a low window lets it. */
-.opener__n { --size: min(calc(var(--side-w) / var(--ink-w)), 56svh); grid-area: 1 / 2 / span 2; justify-self: start; direction: ltr; height: calc(var(--size) * .639); font: var(--fw-light) var(--size)/1 var(--font-figure); font-variant-numeric: lining-nums; letter-spacing: 0; color: var(--quiet); margin-right: calc(var(--air) * -1em); clip-path: inset(-5% -10% 0); /* a round digit's foot is cut by the line, so every digit stands on it exactly */ }
+.opener__n { --size: min(calc(var(--side-w) / var(--ink-w)), 56svh); grid-area: 1 / 2 / span 2; justify-self: start; direction: ltr; height: calc(var(--size) * .639); font: var(--fw-light) var(--size)/1 var(--font-figure); font-variant-numeric: lining-nums; letter-spacing: 0; color: var(--quiet); margin-right: calc(var(--air) * -1em); }
 .opener__n > span { display: block; margin-top: -.228em; }
+.opener__n .is-round { position: relative; top: -.012em; } /* the touching rule (the book, chapter 07): a round digit is drawn below the baseline, so it is lifted onto the line */
 .opener__count { display: none; }
 /* Under it: what the page says, and the figure's word. At the foot, level with the hair's end: a note, and the way back. */
 .opener__band { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w); grid-template-rows: minmax(0, 1fr) auto; row-gap: 1.5rem; column-gap: var(--g); align-items: start; padding-block: calc(var(--off) - .25em) clamp(32px, 4vw, 64px); }

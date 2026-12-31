@@ -66,7 +66,7 @@ circle.pc-house, circle.pc-house + * { stroke-linecap: round; }
 .pc-plan .pc-house, .pc-ground, .pc-bound, .pc-way, .pc-axes { transition: stroke var(--t-land) var(--ease-out), fill var(--t-land) var(--ease-out); }
 .pc-floors { transition: opacity var(--t-land) var(--ease-out); }
 .pc-plan.is-on, .pc-plan.is-on .pc-house { stroke: var(--works); }
-.pc-plan.is-on .pc-house { fill: color-mix(in srgb, var(--works) 9%, var(--night)); }
+.pc-plan.is-on .pc-house { fill: color-mix(in srgb, var(--works) 32%, var(--night)); }
 .pc-plan.is-on .pc-floors { opacity: .5; }
 
 

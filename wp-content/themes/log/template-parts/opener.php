@@ -46,7 +46,7 @@ $class = trim( 'opener ' . ( $media ? 'opener--place ' : '' ) . ( $args['class']
 <<?php echo $tag; ?> class="<?php echo esc_attr( $class ); ?>">
 	<?php if ( $media ) : ?><div class="opener__place"><?php echo $media; // phpcs:ignore WordPress.Security.EscapeOutput -- printed by the template's own callable ?></div><?php endif; ?>
 	<div class="opener__top container">
-		<?php if ( $count ) : ?><p class="opener__n" aria-hidden="true" style="<?php echo esc_attr( $set ); ?>"><span><?php echo esc_html( $figure ); ?></span></p><?php endif; ?>
+		<?php if ( $count ) : ?><p class="opener__n" aria-hidden="true" style="<?php echo esc_attr( $set ); ?>"><span><?php echo preg_replace( '/[035689]+/', '<span class="is-round">$0</span>', $figure ); // phpcs:ignore WordPress.Security.EscapeOutput -- digits only ?></span></p><?php endif; ?>
 		<?php if ( $count ) : // a narrow window sets both in one line over the title ?><p class="opener__count" aria-hidden="true"><b><?php echo esc_html( $figure ); ?></b> <?php echo esc_html( $word ); ?></p><?php endif; ?>
 		<h1 class="opener__title" style="<?php echo esc_attr( $measure ); ?>"><?php echo $lines; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in log_set_title() ?></h1>
 		<?php if ( $count ) : ?><p class="screen-reader-text"><?php echo esc_html( number_format_i18n( $count[0] ) . ' ' . $word ); ?></p><?php endif; ?>
