@@ -16,10 +16,12 @@ import { lineW } from '../lines/weight.js';
 
 const TOWN = [40, 30, 1000, 700]; // where the town lies in the drawing, in its own units
 const REGION = [[-610, 170], [-80, -425], [740, -355], [1520, -54], [1660, 366], [1090, 814], [290, 884], [-440, 982], [-760, 625]]; // round several towns
-const AROUND = [[-.95, .35, .7], [.75, -.8, .62], [.85, .75, .78], [-.5, -.95, .55]]; // the towns beside it: how far off, in towns, and how large
+const AROUND = [[-.8, .32, .64], [.62, -.5, .56], [.62, .42, .6], [-.36, -.76, .5]]; // the towns beside it: how far off, in towns, and how large
 const WIDE = ['strategic', 'national-plans'];
+const TOWNWIDE = 'town'; // the plans drawn round the whole town light all of it
 
 const points = (d) => [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]);
+const poly = (ps) => { const p = new Path2D(); ps.forEach((q, i) => (i ? p.lineTo(...q) : p.moveTo(...q))); p.closePath(); return p; };
 const boxOf = (ps) => { const xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
 
 export function initAreas(areas, still) {
@@ -38,7 +40,11 @@ export function initAreas(areas, still) {
   const things = [...svg.querySelectorAll('.pc-town .pc-house, .pc-town .pc-floors')].map((el) => {
     const path = new Path2D(el.getAttribute('d') || '');
     if (el.tagName === 'circle') path.arc(+el.getAttribute('cx'), +el.getAttribute('cy'), +el.getAttribute('r'), 0, 2 * Math.PI);
-    return { path, floors: el.matches('.pc-floors'), area: el.closest('.pc-plan')?.dataset.plan };
+    const floors = el.matches('.pc-floors'), ps = floors || el.tagName === 'circle' ? [] : points(el.getAttribute('d'));
+    // A house's path gives its faces: the six corners of its outline, then the roof's near edge from right to left (planned-city.php).
+    const [a, b, c, d, e, h, , n] = ps;
+    const faces = ps.length ? { roof: poly([b, c, d, n]), left: poly([a, b, n, h]), right: poly([n, d, e, h]) } : null;
+    return { path, floors, faces, foot: ps.length ? [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2] : null, area: el.closest('.pc-plan')?.dataset.plan };
   });
   const stops = rows.map((li) => {
     const key = li.dataset.area, drawn = own(key).find((el) => el.matches('.pc-ground, .pc-bound'));
@@ -48,19 +54,32 @@ export function initAreas(areas, still) {
   });
 
   const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { alpha: false });
+  const bounds = own('master-plans')[0], line = bounds && poly(points(bounds.getAttribute('d')));
+  const inTown = (t) => !!line && (t.town ??= t.foot ? ctx.isPointInPath(line, ...t.foot) : t.area === 'open-spaces'); // the trees of a plan stand inside the town
   const city = areas.querySelector('.areas__city'), list = areas.querySelector('.domains'), stage = areas.querySelector('.areas__stage');
   const dot = areas.querySelector('.level__dot');
   city.append(canvas);
-  const ground = color.night, faint = alpha(color.nightInk, 0.2), quiet = mix(color.night, color.nightInk, 0.5);
+  const ground = color.night, faint = alpha(color.nightInk, 0.2), quiet = mix(color.night, color.nightInk, 0.3);
+  // The book (chapter 12): what stands is a dark, quiet volume; what is planned is orange glass, a line to every storey.
+  const stands = { roof: mix(color.night, color.nightInk, 0.15), left: mix(color.night, color.nightInk, 0.045), right: mix(color.night, color.nightInk, 0.09) };
+  const glass = { roof: alpha(color.works, 0.72), left: alpha(color.works, 0.24), right: alpha(color.works, 0.44) };
+  /** One house, a tree or a plan's storeys on `g`. */
+  function build(g, t, planned) {
+    if (t.floors) { if (planned) { g.strokeStyle = alpha(color.works, 0.6); g.stroke(t.path); } return; }
+    g.fillStyle = planned ? alpha(ground, 0.72) : ground; g.fill(t.path);
+    if (t.faces) for (const side of ['left', 'right', 'roof']) { g.fillStyle = (planned ? glass : stands)[side]; g.fill(t.faces[side]); }
+    else { g.fillStyle = planned ? glass.left : stands.right; g.fill(t.path); }
+    g.strokeStyle = planned ? color.worksLight ?? color.works : quiet; g.stroke(t.path);
+  }
 
   /** The town from far off, once, as a picture: the towns beside it are only seen from up there. */
-  let far = null;
-  function picture(dpr) {
+  let far = null, farLit = null;
+  function picture(dpr, planned) {
     const k = 0.34 * dpr, c = document.createElement('canvas'), g = c.getContext('2d');
     c.width = TOWN[2] * k; c.height = TOWN[3] * k;
     g.setTransform(k, 0, 0, k, -TOWN[0] * k, -TOWN[1] * k);
-    g.lineWidth = 0.8 / k; g.strokeStyle = alpha(color.nightInk, 0.42); g.fillStyle = ground;
-    for (const t of things) if (!t.floors) { g.fill(t.path); g.stroke(t.path); }
+    g.lineWidth = 0.5 / k;
+    for (const t of things) if (!t.floors) build(g, t, planned);
     return c;
   }
 
@@ -69,7 +88,7 @@ export function initAreas(areas, still) {
     const dpr = Math.min(2, devicePixelRatio || 1), at = city.getBoundingClientRect();
     const narrow = innerWidth <= 900;
     if (canvas.width !== Math.round(at.width * dpr) || canvas.height !== Math.round(at.height * dpr)) { canvas.width = Math.round(at.width * dpr); canvas.height = Math.round(at.height * dpr); }
-    far ??= picture(dpr);
+    far ??= picture(dpr); farLit ??= picture(dpr, true);
     const W = at.width, H = at.height;
     const d = dot.getBoundingClientRect(), hook = [crisp(d.left + d.width / 2 - at.left), crisp(d.top + d.height / 2 - at.top)];
     const row = Math.max(...stops.map((s) => s.name.offsetHeight)) + (narrow ? 12 : 24);
@@ -124,11 +143,8 @@ export function initAreas(areas, still) {
     g.lineJoin = 'round';
     g.lineWidth = (m.weight * lerp(0.62, 1, span(0.3, 1.1, k))) / k; // from far off the houses are finer, or the town closes up into a stain
     for (const t of things) {
-      const own = lit && t.area === lit;
-      if (t.floors) { if (own) { g.strokeStyle = alpha(color.works, 0.5); g.stroke(t.path); } continue; }
-      g.fillStyle = ground; g.fill(t.path);
-      if (own) { g.fillStyle = alpha(color.works, 0.09); g.fill(t.path); }
-      g.strokeStyle = own ? color.works : quiet; g.stroke(t.path);
+      const own = lit && (lit === TOWNWIDE ? !t.floors && inTown(t) : t.area === lit);
+      build(g, t, own);
     }
     return c;
   }
@@ -145,7 +161,7 @@ export function initAreas(areas, still) {
         if (c.k > (all[i - 1] ?? Infinity) * 1.05 || c.k < (all[i + 1] ?? 0) * 0.95) return;
         const b = seen[i].box;
         seen[i].box = [Math.min(b[0], view[0]), Math.min(b[1], view[1]), Math.max(b[2], view[2]), Math.max(b[3], view[3])];
-        stops.forEach((s, j) => { if (s.close && Math.abs(at - j) < 0.65) seen[i].lit.add(s.key); });
+        stops.forEach((s, j) => { if (Math.abs(at - j) < 0.65) seen[i].lit.add(s.close ? s.key : TOWNWIDE); });
       });
     }
     levels = all.map((k, i) => {
@@ -171,11 +187,16 @@ export function initAreas(areas, still) {
     const wide = Math.max(0, ...stops.map((s, j) => (s.wide ? span(0.15, 0.8, near(j)) : 0)));
     if (wide) {
       const [x, y, tw, th] = TOWN;
-      ctx.globalAlpha = 0.7 * wide;
-      for (const [dx, dy, q] of AROUND) ctx.drawImage(far, x + tw / 2 + dx * tw - (tw * q) / 2, y + th / 2 + dy * th - (th * q) / 2, tw * q, th * q);
+      const lights = Math.max(0, ...stops.map((s, j) => (s.wide ? span(0.6, 1, near(j)) : 0)));
+      for (const [pic, share] of [[far, wide], [farLit, lights]]) {
+        if (!share) continue;
+        ctx.globalAlpha = share;
+        for (const [dx, dy, q] of AROUND) ctx.drawImage(pic, x + tw / 2 + dx * tw - (tw * q) / 2, y + th / 2 + dy * th - (th * q) / 2, tw * q, th * q);
+      }
       ctx.globalAlpha = 1;
     }
     const lit = Object.fromEntries(stops.filter((s) => s.close).map((s) => [s.key, span(0.35, 0.95, near(stops.indexOf(s)))]));
+    lit[TOWNWIDE] = unit(stops.reduce((sum, s, j) => sum + (s.close ? 0 : near(j)), 0) * 1.6 - 0.5); // from the town's own stop on it stays lit
     for (const s of stops) if (s.close && lit[s.key]) boundary(s, lit[s.key], k);
     // The picture at this height or just over it, and the next one coming in on it.
     let l = 0;

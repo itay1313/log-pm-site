@@ -525,8 +525,8 @@ export async function createScene(container, { reduced = false, home = 'city' } 
   });
 
   /**
-   * What a plan may build on open ground (massing.js): drawn, not built. The night's own faces, barely warm, and every edge and
-   * storey a thin orange line, so beside the houses that stand today it reads as a drawing.
+   * What a plan may build on open ground (massing.js): orange glass, as the book draws what is planned (chapter 12):
+   * the light tells one face from the next, and every edge and storey is a thin orange line. What stands today stays dark.
    */
   const plannedMat = new THREE.ShaderMaterial({
     uniforms: { uRise: { value: 0 }, uTall: { value: 1 }, uTint: { value: 0 }, uGrow: { value: 0 }, uColor: { value: new THREE.Color(color.works) }, uFace: { value: new THREE.Color(C.buildingFace) } },
@@ -558,7 +558,7 @@ export async function createScene(container, { reduced = false, home = 'city' } 
         float floors = (1.0 - clamp(abs(fract(fy - 0.5) - 0.5) / ff, 0.0, 1.0)) * 0.4 * (1.0 - smoothstep(0.07, 0.2, ff)) * step(vUp, 0.5);
         // From far up a face is a few pixels wide: the lines would fill it, so they step back and the light on it draws it.
         float far = smoothstep(0.08, 0.4, max(fe.x, fe.y));
-        vec3 face = mix(uFace, uColor, mix(0.05 + 0.1 * vLight, 0.12 + 0.4 * vLight, far));
+        vec3 face = mix(uFace, uColor, mix(0.08 + 0.5 * vLight * vLight, 0.12 + 0.45 * vLight, far));
         gl_FragColor = vec4(mix(face, uColor, max(side, floors) * mix(0.95, 0.35, far)), 1.0);
         ${TO_SCREEN}
       }`,
