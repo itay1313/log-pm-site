@@ -2,6 +2,7 @@
  * Cookie consent and measurement (spec v6 §6, §18, §21).
  * - The choice is kept in localStorage ('yes' | 'no'). No choice yet: the banner shows, once the page has opened: a
  *   visitor's first sight is the page and not a question about it. Nothing is measured before the answer.
+ * - No measurement id in the settings: there is nothing to ask about, so nothing asks. The day an id is entered, it does.
  * - Measurement (GA4, id from settings) loads only after 'yes'. Until then track() is a no-op.
  * - track(name, params) never sends personal details; callers pass ids, topics and places only.
  */
@@ -59,6 +60,6 @@ export function initConsent() {
   document.querySelectorAll('[data-cookie-settings]').forEach((b) => b.addEventListener('click', show));
   const v = read();
   if (v === 'yes') loadMeasurement();
-  else if (v === null && banner) quiet().then(() => { if (read() === null) banner.hidden = false; });
+  else if (v === null && banner && window.LOG?.ga) quiet().then(() => { if (read() === null) banner.hidden = false; });
   window.logTrack = track;
 }
