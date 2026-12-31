@@ -40,11 +40,11 @@ html:dir(ltr) { --step: 6px; }
 /* The line round the field you are in, and round the one that needs a second look. */
 .field { box-shadow: none; }
 .field::after {
-  content: ''; inset: calc(-1 * var(--line-w)); height: auto; border: var(--line-w) solid var(--ink); background: none; transform: none;
-  clip-path: inset(0 0 0 100%); transition: clip-path var(--t-land) var(--ease-out), border-color var(--t-touch);
+  content: ''; inset: calc(-1 * var(--line-w)); height: auto; box-shadow: inset 0 0 0 var(--line-w) var(--ink); background: none; transform: none;
+  clip-path: inset(0 0 0 100%); transition: clip-path var(--t-land) var(--ease-out), box-shadow var(--t-touch);
 }
 .field:not([role]):focus-within::after, .field:has(.is-invalid)::after { clip-path: inset(0); }
-.field:has(.is-invalid)::after { background: none; border-color: var(--danger); }
+.field:has(.is-invalid)::after { background: none; box-shadow: inset 0 0 0 var(--line-w) var(--danger); }
 .field > span:first-child { transition: color var(--t-touch); }
 /* A tick is drawn: the short stroke, then the long one. */
 .check input::before { opacity: 1; clip-path: inset(0 100% 0 0); transition: clip-path var(--t-touch) var(--ease-out); }
