@@ -44,13 +44,15 @@ export function initAreas(areas, still) {
     // A house's path gives its faces: the six corners of its outline, then the roof's near edge from right to left (planned-city.php).
     const [a, b, c, d, e, h, , n] = ps;
     const faces = ps.length ? { roof: poly([b, c, d, n]), left: poly([a, b, n, h]), right: poly([n, d, e, h]) } : null;
-    return { path, floors, faces, foot: ps.length ? [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2] : null, area: el.closest('.pc-plan')?.dataset.plan };
+    return { path, floors, faces, foot: ps.length ? [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2] : null, top: ps.length ? Math.min(...ps.map((q) => q[1])) : null, area: el.closest('.pc-plan')?.dataset.plan };
   });
+  // On a wide window the drawing begins at the line: nothing lit stands behind the title's line or its dot, so a plan's towers end under it.
+  const roofs = (key) => Math.min(...things.filter((t) => t.area === key && t.foot).map((t) => t.top));
   const stops = rows.map((li) => {
     const key = li.dataset.area, drawn = own(key).find((el) => el.matches('.pc-ground, .pc-bound'));
     const wide = WIDE.includes(key), ring = wide || !drawn ? (wide ? REGION : points(own('master-plans')[0].getAttribute('d'))) : points(drawn.getAttribute('d'));
     const box = boxOf(ring);
-    return { li, key, ring, box, close: !!drawn?.matches('.pc-ground'), wide, corner: ring.reduce((a, p) => (p[1] < a[1] ? p : a)), name: li.querySelector('.domain__name'), more: li.querySelector('.domain__line') };
+    return { li, key, ring, box, close: !!drawn?.matches('.pc-ground'), wide, corner: ring.reduce((a, p) => (p[1] < a[1] ? p : a)), rise: drawn?.matches('.pc-ground') ? Math.max(0, box[1] - roofs(key)) : 0, name: li.querySelector('.domain__name'), more: li.querySelector('.domain__line') };
   });
 
   const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { alpha: false });
@@ -99,11 +101,11 @@ export function initAreas(areas, still) {
       // On a wide window the plan hangs from the line by its far corner, where the dot is, clear of the names and of the window's
       // foot; on a phone it stands in the middle, between the line and the words.
       s.scale = narrow ? Math.min((W * (s.close ? 0.78 : 0.92)) / (x1 - x0), (H * (s.close ? 0.5 : 0.86)) / (y1 - y0))
-        : Math.min((W * 0.93 - hook[0]) / (x1 - s.corner[0]), (hook[0] * 0.94) / (s.corner[0] - x0), ((H - hook[1]) * 0.86) / (y1 - y0));
-      s.at = narrow ? [W / 2 + (s.corner[0] - (x0 + x1) / 2) * s.scale, H * (s.close ? 0.6 : 0.5) + (s.corner[1] - (y0 + y1) / 2) * s.scale] : hook;
+        : Math.min((W * 0.93 - hook[0]) / (x1 - s.corner[0]), (hook[0] * 0.94) / (s.corner[0] - x0), ((H - hook[1]) * 0.86) / (y1 - y0 + s.rise * 1.12));
+      s.at = narrow ? [W / 2 + (s.corner[0] - (x0 + x1) / 2) * s.scale, H * (s.close ? 0.6 : 0.5) + (s.corner[1] - (y0 + y1) / 2) * s.scale] : [hook[0], crisp(hook[1] + s.rise * 1.12 * s.scale)];
     });
     list.style.height = `${row * stops.length + Math.max(...tall)}px`;
-    m = { dpr, W, H, narrow, row, tall, weight: lineW() };
+    m = { dpr, W, H, narrow, line: hook[1], row, tall, weight: lineW() };
     pictures();
   }
 
@@ -219,6 +221,8 @@ export function initAreas(areas, still) {
       g.addColorStop(0, ground); g.addColorStop(1, alpha(ground, 0));
       ctx.fillStyle = g; ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) || m.W, Math.abs(y1 - y0) || m.H);
     }
+
+    if (!m.narrow) { ctx.fillStyle = ground; ctx.fillRect(0, 0, m.W, m.line); } // over the line only the title stands
 
     // The names: the one at hand opens, and the ones under it make room.
     let y = 0;

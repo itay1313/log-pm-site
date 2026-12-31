@@ -45,15 +45,6 @@ if (header) {
   solid();
 }
 
-// The book's print on the night of an opener that stands on no photograph (fx/riso.js).
-for (const op of document.querySelectorAll('.opener:not(.opener--place, .control-story *, .control-story)')) {
-  const print = document.createElement('canvas');
-  print.className = 'sheet-print';
-  print.setAttribute('aria-hidden', 'true');
-  op.append(print);
-  import('./fx/riso.js').then((m) => m.riso(print, op, { cell: innerWidth < 700 ? 4 : 6, density: 0.4, still: matchMedia('(prefers-reduced-motion: reduce)').matches }));
-}
-
 // The logo assembles on the first page of a visit. The head script set .logo-intro (motion allowed, not seen yet).
 // On the home the roundabout does it instead (.ra-intro): the aerial ring becomes the O and lands in the header.
 {
