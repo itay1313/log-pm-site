@@ -1,23 +1,24 @@
 /**
- * The home page's chapter on the control company: the country in dots, as on the company's own page (control.js), and one level
- * line that goes down over it. Each of the company's roles stands under the line in its turn; what the line has gone by is
- * lit, and at the end the whole country is. The one dot rides on the line, where the window's last third begins.
+ * The home page's chapter on the control company: the country in dots, as on the company's own page (control.js). The scroll
+ * reads it from north to south, a stretch for each of the company's roles: what has been read is lit, the row at hand is the
+ * brightest, and at the end the whole country is. The page's line stands still, under the title.
  *
  * areas.js leads it with the scroll; where nothing moves (main.js) it stands at its end. The country is a drawing and not
  * data, so it is hidden from screen readers.
  */
 import { country } from './country.js';
 import { color } from '../tokens/tokens.js';
-import { clamp, crisp, lerp, unit } from '../home/story.js';
+import { clamp, lerp, unit } from '../home/story.js';
 
 const ROWS = 54; // as on the control company's page
-const DIM = 0.2, LIT = 0.62, BRIGHT = 0.96; // a dot the line hasn't reached, one it has gone by, and one it stands on
+const DIM = 0.2, LIT = 0.62, BRIGHT = 0.96; // a dot not read yet, one that has been, and one being read
+const FROM = 0.3, TO = 0.86; // where in the country the first role reads and where the last
 
-/** Returns { to(f, all) }: the line at role f (0 is the first), and how far the rest of the country has lit up at the end. `still`: every role is read at once. */
+/** Returns { to(f, all) }: the reading at role f (0 is the first), and how far the rest of the country has lit up at the end. `still`: every role is read at once. */
 export function initScan(square, roles, still) {
   const canvas = square.querySelector('.square-world__land'), ctx = canvas?.getContext('2d');
   if (!ctx || !roles.length) return null;
-  const world = square.querySelector('.square-world'), line = square.querySelector('.square-line'), end = square.querySelector('.square-world__end');
+  const world = square.querySelector('.square-world'), end = square.querySelector('.square-world__end');
   const { dots, cols } = country(ROWS);
 
   let g = null, f = 0, all = 0;
@@ -29,13 +30,11 @@ export function initScan(square, roles, still) {
     const s = Math.min(room.height / ROWS, room.width / cols);
     g = {
       w: at.width, h: at.height, s, x: room.left - at.left + (room.width - cols * s) / 2, y: room.top - at.top + (room.height - ROWS * s) / 2, r: clamp(1, 6, s * 0.3),
-      stops: roles.map((li) => li.offsetTop), // the line lies along the top of its role (areas.css)
     };
   }
 
   function draw() {
-    const i = Math.floor(f), y = crisp(lerp(g.stops[i], g.stops[Math.min(roles.length - 1, i + 1)], f - i));
-    line.style.transform = `translateY(${y}px)`;
+    const y = g.y + ROWS * g.s * lerp(FROM, TO, roles.length > 1 ? f / (roles.length - 1) : 1);
     roles.forEach((li, j) => {
       const on = still ? '1' : unit(1 - Math.abs(f - j) * 1.6).toFixed(3);
       if (li._on !== on) { li._on = on; li.style.setProperty('--on', on); li.classList.toggle('is-on', on > 0.5); }
@@ -56,7 +55,6 @@ export function initScan(square, roles, still) {
     f = next; all = whole;
     draw();
   };
-  square.classList.toggle('is-drawn', !still); // the line is the scroll's; with everything read at once there is nothing for it to pass
   const again = () => { measure(); draw(); };
   again();
   document.fonts.ready.then(again);

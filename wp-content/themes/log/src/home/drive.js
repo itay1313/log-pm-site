@@ -347,7 +347,7 @@ function buildChapter(el, scene, features, hero) {
   const lede = el.querySelector('.section__lede');
   if (lede) steps[3]?.querySelector('.build-facts')?.before(lede);
 
-  // The rail: one line along the bottom and one dot, which goes along it with the work. It only keeps the place: the step's
+  // The rail: the line the title stands on and one dot, which goes along it with the work. It only keeps the place: the step's
   // name and sentence are said once, under the title, so it says nothing and is hidden from assistive tech.
   const rail = document.createElement('div');
   rail.className = 'build-rail';
@@ -387,7 +387,7 @@ function buildChapter(el, scene, features, hero) {
 
   /** The camera: fly in from the country, then a short path round the site, a beat per step. */
   const lens = 2 * Math.tan((scene.camera.fov * Math.PI) / 360);
-  // The whole plan, clear of the rail under it; in an upright window its width decides, with a little air on both sides.
+  // The whole plan, under the title's line; in an upright window its width decides, with a little air on both sides.
   const far = () => Math.min(9000, Math.max(1400, site.span * Math.max(2.1, innerHeight / (innerWidth * lens * 0.78))));
   function view(start, q) {
     const R = far();
@@ -420,7 +420,7 @@ function buildChapter(el, scene, features, hero) {
       if (other || !wasLive) settle();
       // From the country's share of the window to this chapter's.
       const t = ease(span(BUILD.fly, q));
-      if (phone.matches) scene.setShift(0, 0.08 * t); else scene.setShift(lerp(countryShift(), box.shift, t), 0.05 * t); // and up a little, off the rail and a phone's text
+      if (phone.matches) scene.setShift(0, 0.08 * t); else scene.setShift(lerp(countryShift(), box.shift, t), -0.07 * t); // down a little, off the title's line; on a phone up, off the text
     }
     wasLive = live;
     if (mine) scene.showPlans(!live);
@@ -462,7 +462,7 @@ function buildChapter(el, scene, features, hero) {
     const along = `translateX(${(-gone * run).toFixed(1)}px)`;
     put(bead, 'transform', along);
     put(trail, 'transform', along);
-    put(rail, 'opacity', span([0.1, 0.2], q).toFixed(3));
+    put(rail, 'opacity', span([0.155, 0.2], q).toFixed(3)); // the line of the chapter before has left the window by then
   }
 
   return { el, view, render, preload };

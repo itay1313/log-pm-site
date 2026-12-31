@@ -17,11 +17,24 @@ html.scan-on .is-waiting * { pointer-events: none !important; } /* the chapter b
 html.scan-on .areas { z-index: 7; }
 html.scan-on .square { z-index: 8; }
 
+/*
+ * One level (the book: every title starts at the same point; LOG's drawings, 29.12.2026: the title stands on the line). How we
+ * work, the practice areas and the control company share it: the title's foot, the line across the window and the dot at the
+ * page's third are in one place, so from chapter to chapter only what is said and drawn changes.
+ */
+.home { --level: clamp(210px, 31vh, 340px); --level-off: calc(var(--band-w) * .025); --cross-x: calc(50% - var(--band-w) / 2 + var(--third) + var(--col-g) / 2); }
+@media (max-width: 900px) { .home { --level: calc(var(--header-h) + 5.25rem); --level-off: 20px; } }
+.level { position: absolute; z-index: 1; top: var(--level); inset-inline: 0; height: var(--line-w); pointer-events: none; }
+html:not(.scan-on) .level { display: none; } /* everything read at once, without motion: two chapters share a screen, and a screen has one line */
+.level__h { position: absolute; inset: 0; background: var(--hair-strong); }
+.level__dot { position: absolute; top: 0; left: var(--cross-x); width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
+:is(.areas__inner, .square-world__lead) > .section__title { margin: 0 0 calc(var(--level-off) - .1175em); font-size: var(--fs-h2); line-height: .92; }
+
 /* The practice areas: the title and the names on the start third, the drawing on the other two (inc/planned-city.php). */
-.areas__inner { position: relative; z-index: 2; height: 100%; padding-top: calc(var(--header-h) + clamp(3rem, 19vh, 11rem)); pointer-events: none; }
+.areas__inner { position: relative; z-index: 2; height: 100%; display: grid; grid-template-rows: var(--level) auto; align-content: start; pointer-events: none; }
+.areas__inner > .section__title { align-self: end; }
 .areas .domain__name, .areas .is-on .domain__line, .areas:not(.is-live) .domain__line { pointer-events: auto; }
-.areas .section__title { margin: 0 0 clamp(1.5rem, 4vh, 2.5rem); font-size: var(--fs-h2); }
-.areas .domains { position: relative; margin: 0; }
+.areas .domains { position: relative; margin: calc(var(--level-off) + .25rem) 0 0; }
 .areas .domain { border: 0; max-width: calc((100% - 2 * var(--col-g)) / 3); }
 .areas .domain__link { display: block; padding: 0; }
 .areas .domain__name { width: max-content; font: var(--fw-medium) var(--fs-subhead)/1.25 var(--font-display); transition: color var(--t-touch); }
@@ -40,10 +53,6 @@ html.scan-on .square { z-index: 8; }
 .areas__city canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 html.scan-on .areas__city { -webkit-mask-image: none; mask-image: none; } /* the canvas thins out by itself: a mask over it costs every frame */
 html.scan-on .pc { display: none; }
-:is(.areas__line, .areas__dot) { display: none; position: absolute; z-index: 1; top: 0; left: 0; }
-.areas.is-live :is(.areas__line, .areas__dot) { display: block; }
-.areas__line { width: 1px; height: var(--line-w); background: var(--hair-strong); transform-origin: 0 50%; }
-.areas__dot { width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
 .pc { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke-width: var(--line-w); }
 .pc * { vector-effect: non-scaling-stroke; }
 /* Three greys, so the town has a near and a far with one weight of line: the streets, the houses, the plans that wait. */
@@ -63,46 +72,44 @@ circle.pc-house, circle.pc-house + * { stroke-linecap: round; }
 
 @media (max-width: 900px) {
   /* A narrow window: the title, the drawing, and the names under it. The plan's own line is the only one. */
-  .areas__inner { display: flex; flex-direction: column; justify-content: space-between; padding-top: calc(var(--header-h) + 1.5rem); padding-bottom: calc(var(--foot-clear, 0px) + 1.5rem); }
-  .areas .section__title { margin: 0; }
+  .areas__inner { grid-template-rows: var(--level) 1fr; padding-bottom: calc(var(--foot-clear, 0px) + 1.5rem); }
+  .areas .domains { align-self: end; margin: 0; }
   .areas .domain { max-width: none; }
-  .areas__city { right: 0; top: calc(var(--header-h) + 5.5rem); bottom: 19rem; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 86%, transparent); } /* colour-ok: a mask */
-  .areas.is-live :is(.areas__line, .areas__dot) { display: none; }
+  .areas__city { right: 0; top: calc(var(--level) + var(--dot-x) / 2); bottom: 19rem; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 86%, transparent); } /* colour-ok: a mask */
 }
 
 /*
- * The control company: the country in dots on the end third, one level line across the window, and under the line the role it
- * stands at (src/control/scan.js moves both). The three roles are always there to read; the one at hand is the bright one.
+ * The control company: the title on the level, under it whose company it is and its three roles, and the country in dots on the end
+ * third. The scroll lights the country from north to south, a stretch for every role (src/control/scan.js). The roles are always
+ * there to read; the one at hand is the bright one. The way to the company's page stands under the last of them, on the page's edge.
  */
 .square__inner { display: grid; }
-.square-world { position: relative; }
+.square-world { position: relative; --edge: calc(50% - var(--band-w) / 2); }
 .square-world__land { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .square-world__body { position: static; display: block; }
-.square-world__end { position: absolute; top: calc(var(--header-h) + 5vh); bottom: 6vh; left: calc(50% - var(--band-w) / 2); width: var(--third); }
-.square-world__lead { position: absolute; z-index: 1; top: calc(var(--header-h) + 6vh); inset-inline-start: calc(50% - var(--band-w) / 2); width: calc(var(--third) * 1.8); }
-.square .section__title { margin: 0 0 .3em; font-size: var(--fs-h2); }
+.square-world__end { position: absolute; top: calc(var(--header-h) + 5vh); bottom: 6vh; left: var(--edge); width: var(--third); }
+.square-world__lead { position: absolute; z-index: 1; top: 0; inset-inline: var(--edge); height: var(--level); display: grid; align-items: end; }
+.square-world__say { position: absolute; z-index: 1; top: calc(var(--level) + var(--level-off) + .25rem); bottom: var(--screen-pad); inset-inline-start: var(--edge); width: calc(var(--third) * 2); display: flex; flex-direction: column; gap: clamp(1.25rem, 4.2vh, 3rem); }
 .square .section__lede { max-width: none; margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--legend); }
-.square-line { position: absolute; z-index: 1; top: 0; inset-inline: 0; height: var(--line-w); pointer-events: none; will-change: transform; }
-.square:not(.is-drawn) .square-line { display: none; }
-.square-line__h { position: absolute; inset: 0; background: var(--hair-strong); }
-.square-line__dot { position: absolute; top: 0; left: calc(50% - var(--band-w) / 2 + var(--third) + var(--col-g) / 2); width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
-.square-roles { margin: 0; padding: 0; list-style: none; }
-.square-role { --on: 1; position: absolute; z-index: 1; inset-inline-start: calc(50% - var(--band-w) / 2); width: calc(var(--third) * 2 + var(--col-g) / 2 - 2rem); padding-top: 1.35rem; }
-.square-role:nth-child(1) { top: 38%; } .square-role:nth-child(2) { top: 57%; } .square-role:nth-child(3) { top: 76%; }
+.square-roles { display: grid; gap: clamp(.9rem, 3.2vh, 2.25rem); margin: 0; padding: 0; list-style: none; }
+.square-role { --on: 1; }
 .square-role h3 { margin: 0; font: var(--fw-medium) var(--fs-subhead)/1.25 var(--font-display); color: color-mix(in srgb, var(--legend) calc(var(--on) * 100%), var(--legend-muted)); }
-.square-role p { max-width: 32em; margin: .35rem 0 0; font-size: var(--fs-base); line-height: 1.45; color: var(--legend); opacity: var(--on); }
-.square-role .btn { position: absolute; top: 1.35rem; left: 0; opacity: var(--on); }
-.is-drawn .square-role:not(.is-on) .btn { pointer-events: none; }
-.square-role .btn:focus-visible { opacity: 1; }
-.square-role p:has(+ .btn) { max-width: calc(100% - 13rem); }
+.square-role p { max-width: 32em; margin: .35rem 0 0; font-size: var(--fs-base); line-height: 1.45; color: var(--legend-muted); }
+.square-role .btn { margin-top: clamp(1rem, 3.4vh, 2.25rem); }
 @media (max-width: 900px) {
-  /* The country is narrow and stands near the window's edge, so every name has its one line; the last role ends over the bar below. */
-  .square-world { --land: 27%; --first: calc(var(--header-h) + 8.75rem); --last: min(100% - var(--foot-clear, 0px) - 12.75rem, var(--first) + 17rem); }
-  .square-world__end { top: calc(var(--first) - 1.5rem); bottom: auto; height: 19.6rem; left: .5rem; width: var(--land); }
-  .square-line__dot { left: calc(var(--land) + 1rem); }
-  .square-role { width: calc(100% - var(--land) - var(--gutter) - 1.25rem); padding-top: 1rem; }
-  .square-role p:has(+ .btn) { max-width: none; }
-  .square-role .btn { position: static; margin-top: .9rem; white-space: nowrap; }
-  .square-world__lead { top: calc(var(--header-h) + 1.5rem); width: auto; inset-inline-end: calc(50% - var(--band-w) / 2); }
-  .square-role:nth-child(1) { top: var(--first); } .square-role:nth-child(2) { top: calc((var(--first) + var(--last)) / 2); } .square-role:nth-child(3) { top: var(--last); }
+  /* The country is narrow and stands near the window's edge, under the line, so every name has its one line. */
+  .square-world { --land: 27%; }
+  .square-world__end { top: calc(var(--level) + 2.5rem); bottom: auto; height: 19.6rem; left: .5rem; width: var(--land); }
+  .square-world__say { bottom: calc(var(--foot-clear, 0px) + 1rem); width: calc(100% - var(--land) - var(--gutter) - 1.25rem); gap: 1.25rem; }
+  .square-role .btn { white-space: nowrap; }
+}
+/* A short phone: a narrower country and tighter rows, so the way to the company's page stays over the foot bar. */
+@media (max-width: 900px) and (max-height: 720px) {
+  .home { --level: calc(var(--header-h) + 4rem); }
+  .square-world { --land: 17%; }
+  .square-world__end { height: 13rem; }
+  .square-world__say { top: calc(var(--level) + 1.1rem); gap: .8rem; }
+  .square-roles { gap: .6rem; }
+  .square-role p { margin-top: .1rem; line-height: 1.35; }
+  .square-role .btn { margin-top: .7rem; }
 }

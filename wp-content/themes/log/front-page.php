@@ -122,7 +122,7 @@ if ( $areas ) : ?>
 <section class="section section--domains areas" data-section="domains" aria-labelledby="domains-title" style="--stops:<?php echo count( $areas ); ?>">
 	<div class="areas__stage">
 		<div class="areas__city"><?php echo log_planned_city(); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_planned_city() ?></div>
-		<i class="areas__line" aria-hidden="true"></i><i class="areas__dot" aria-hidden="true"></i>
+		<span class="level" aria-hidden="true"><i class="level__h"></i><i class="level__dot"></i></span>
 		<div class="container areas__inner">
 			<h2 class="section__title" id="domains-title"><?php echo log_title( log_text( 'domains_title', 'תחומי פעילות' ) ); ?></h2>
 			<ul class="domains">
@@ -156,8 +156,8 @@ if ( $areas ) : ?>
 </section>
 
 <?php
-// The control company's chapter: the country in dots on the end third, and one level line that goes down over it with the scroll
-// (src/control/scan.js). The company's roles stand under the line one after the other; the sentence says whose company it is.
+// The control company's chapter: the title on the page's one line, under it whose company it is and its three roles, and on the end
+// third the country in dots, which lights up from north to south with the scroll (src/control/scan.js).
 $roles = log_control_roles();
 $whose = trim( strtok( log_text( 'control_text', 'לוג משמשת חברת הבקרה של הרשות הממשלתית להתחדשות עירונית: מעקב וניתוח ארצי, התרת חסמים, וחיבור בין השטח לממשל.' ), ':' ) );
 ?>
@@ -165,13 +165,14 @@ $whose = trim( strtok( log_text( 'control_text', 'לוג משמשת חברת ה�
 	<div class="square__inner">
 		<div class="square-world">
 			<canvas class="square-world__land" aria-hidden="true"></canvas>
-			<span class="square-line" aria-hidden="true"><i class="square-line__h"></i><i class="square-line__dot"></i></span>
+			<span class="level" aria-hidden="true"><i class="level__h"></i><i class="level__dot"></i></span>
 			<div class="container square-world__body">
 				<span class="square-world__end" aria-hidden="true"></span>
 				<div class="square-world__lead">
 					<h2 class="section__title" id="control-title"><?php echo log_title( log_text( 'control_title', 'חברת הבקרה' ) ); ?></h2>
-					<p class="section__lede"><?php echo esc_html( rtrim( $whose, '.' ) . '.' ); ?></p>
 				</div>
+				<div class="square-world__say">
+					<p class="section__lede"><?php echo esc_html( rtrim( $whose, '.' ) . '.' ); ?></p>
 				<ol class="square-roles">
 					<?php foreach ( $roles as $i => $role ) : ?>
 						<li class="square-role">
@@ -181,6 +182,7 @@ $whose = trim( strtok( log_text( 'control_text', 'לוג משמשת חברת ה�
 						</li>
 					<?php endforeach; ?>
 				</ol>
+				</div>
 			</div>
 		</div>
 	</div>
