@@ -330,7 +330,7 @@ RTL throughout; "start" is the right edge, "forward" is left. **One edge:** the 
 
 **Lists are the book's rows** (`.rows`; the book, sheet 08, "הערכים"): a light number, the name in Rubik Black beside it on the first third, what is said of it on the other two, and a hair between two rows, inside the margins and never over the first or under the last. Values and expertise; open jobs are the same rows without a number.
 
-**A row that leads somewhere answers in its name:** under the pointer the name steps back a little and nothing else happens. No arrow (LOG, 27.12.2026), no line, and no word that turns orange (LOG, 28.12.2026).
+**A row that leads somewhere answers in its name:** under the pointer the name takes a small step the way it leads and stays lit, and its neighbours step back (`src/styles/touch.css`). No arrow (LOG, 27.12.2026), no line, and no word that turns orange (LOG, 28.12.2026).
 
 **The home page is the map**, full viewport, and the opening screen carries nothing else (LOG, 23.12.2026): no headline, no search, no filters, no figures. The map fills the window, with nothing across it (itay, 30.12.2026: the strip under the map made the page worse). On it, at the bottom: "על לוג" at the start, and at the end side the three groups, תכניות אסטרטגיות, התחדשות עירונית, תכניות מתאר, as buttons of the one template on a night ground, with the map's own signs beside them. A chosen group's button turns orange; a second press shows everything again. The page's H1 and lede are in the markup for a screen reader and a search engine, and show when there is no WebGL. Searching and filtering by stage or authority live on /projects, where there is a list to filter. The group a project belongs to comes from its domain (`log_map_areas()` in log-core).
 
@@ -415,7 +415,7 @@ The small interface marks are drawn the same way, as masks in tokens.css: close,
 On the site and in the book (`src/styles/controls.css`, over the sizes of `buttons.css`): **one button to a screen is drawn, in one thin line round a capsule 52px tall, and every other way on is a word (`.link-more`, `.back-link`)** (LOG, 29.12.2026). No glass, no light, no shadow. The search is a sign and a place to write. **Nothing over a live scene (the home page's map, the projects map) blurs or blends what is behind it**: `backdrop-filter` and `mix-blend-mode` make the browser read the whole screen back for every frame, and on a laptop they cost more than the scene itself (measured 24.12.2026: 20 frames a second with them, 60 without). The header over the map is 99% opaque and not whole: with a whole one Chromium leaves out a strip of the live map.
 - **Primary (`.btn--primary`):** the thin line round the word. One to a screen.
 - **`.btn` is the same capsule.** Only the cookie banner's two answers are words.
-- **It stands still** (LOG, 23.12.2026): no fill under the pointer; the line comes up whole. A press sinks the button a hair.
+- **It stands still** (LOG, 23.12.2026): no fill under the pointer; the full line is laid round it from the right. A press sinks the button a hair. While a form is on its way the line goes round until there is an answer.
 - **Focus ring:** 3px outline, 3px offset, `--focus`. It is an accessibility mark, not a line of the language.
 - **The keyboard sees what it stands on:** nothing focused stops under the header, the phone's bottom bar or the cookie banner (`--foot-clear` in base.css), and a row still waiting for the scroll shows itself at once (motion.js). The cookie banner comes right after the skip link. The pause button in the footer rests the films, the clients' strip and the menu's drawing.
 - **No accessibility widget:** the law asks for an accessible site and a statement in a prominent place, not a button. The statement is linked from every page's footer.
@@ -433,7 +433,7 @@ A project on the map is LOG's O (itay, 24.12.2026, chosen from three: the client
 - With a project up close only its own O stays, and it is the way to its page. A project's page carries the same sign on its plan.
 
 ### Rows
-Practice areas, jobs, values, roles, footer destinations: a name and its words, parted by a hair. The name steps back a little under the pointer. No line, no plate.
+Practice areas, jobs, values, roles, footer destinations: a name and its words, parted by a hair. Under the pointer the name steps on a little and the other rows step back. No line, no plate.
 
 ### Figures
 One figure to a screen: an opener's, the home page's projects. A project's numbers are rows in its facts, not a wall of figures.
@@ -472,17 +472,19 @@ A project's stage is said in words, "שלב 3 מתוך 4" and its name (LOG, 29.
 | Curves | arriving `expo.out`, drawing `power3.inOut`, moving the window `power2.inOut`, the dot `back.out(1.7)` |
 | Distance, start, gap | 20px up; at 88% of the window; .08s between neighbours, closing up so the last starts by .48s |
 
-- The headline speaks first, the picture and the rows follow, the dot lands last.
+- **Everything comes out of the line** (itay, 31.12.2026: "micro-animations of quality"). It is laid first; what stands over it rises from it, what hangs under it comes down from it, and the dot lands last.
+- The headline speaks first, the picture and the rows follow.
+- Motion brings to life what is already on the page. It never adds an element to it.
 - Nothing is missing when a sheet comes to rest, and what the window has already passed is simply there: it doesn't play unseen. Nothing keeps moving where nobody sees it: a circle that turns inside a hidden loader, or a strip that runs off screen, cost the live map a third of its frames on a laptop (measured 24.12.2026).
 - Hover answers with one thing only, the thing that says what a click does. A press gives a little. What isn't a link doesn't react to the pointer.
 - A drift belongs to photographs and to a chapter's number. Words never drift.
 - The opening of the site and of the book are the only scenes with a clock of their own.
 
-**On the site** (`src/motion.js`). Everything arrives once and in the order it is read: the line, the headline, the picture, the rows, and the orange dot last. Whatever comes into view together shares one queue, so neighbours follow each other instead of starting at once; what the window jumped over simply stands there, and nothing the visitor already sees blinks out to come in. An opener draws itself: the line from the start side, the title and the number rising onto it, the hair down from it, and the dot where they have met. Headlines rise out of line masks. Pictures unroll from their top edge. A project's stage runs along its line as far as the project has got. Circles close counter-clockwise, the way traffic turns in a roundabout (`src/lines/draw.js`). Figures count once (`src/fx/count.js`). On the map the signs land one after another from the middle out, after the opening and when a group is chosen.
+**On the site** (`src/motion.js`). Everything arrives once and in the order it is read: the line, the headline, the picture, the rows, and the orange dot last. Whatever comes into view together shares one queue, so neighbours follow each other instead of starting at once; what the window jumped over simply stands there, and nothing the visitor already sees blinks out to come in. An opener draws itself: the line from the start side, the title and the figure rising out of it, the figure's word and the text coming down from it, the hair, and the dot where they have met. The ending does the same. The hair between two rows is laid as its row comes, and a picture settles inside its frame as it unrolls. Headlines rise out of line masks. Pictures unroll from their top edge. A project's stage runs along its line as far as the project has got. Circles close counter-clockwise, the way traffic turns in a roundabout (`src/lines/draw.js`). Figures count once (`src/fx/count.js`). On the map the signs land one after another from the middle out, after the opening and when a group is chosen.
 
-**One way between pages.** A navy sheet rises, the name of the next page stands up on the thin line, and the next page arrives under the same sheet (`html.is-covered`, set in the head), which lifts off its opener. From the map to a project it is the same sheet, over a camera that goes on down. Links are fetched while the pointer rests on them.
+**One way between pages.** A navy sheet rises, the name of the next page stands up on the thin line, and the next page arrives under the same sheet (`html.is-covered`, set in the head). The sheet's line lies where every opener's line lies, so it stays and the sheet clears around it. A name that is the next page's headline (a project, the control company) grows along the line into it, each of its lines taking its own words; another headline takes its place from below. Home has no opener, so there the sheet lifts. From the map to a project it is the same sheet, over a camera that goes on down. Links are fetched while the pointer rests on them.
 
-**A pointer gets one answer.** A word or a name in a list steps back a little; a button's line comes up whole. A picture comes nearer. In the header the half of the O beside the world you point at turns orange. Nothing follows the pointer and nothing speeds up with the scroll.
+**A pointer gets one answer.** It is all in `src/styles/touch.css`. Round a button, a map group and the field you are in, the thin line is laid from where Hebrew starts. A word that leads somewhere takes a 6px step the way it leads, and the way back steps the other way; in a list the others step back. A picture comes nearer. The ending's call is answered by its dot. Whatever is pressed gives a little. In the header the half of the O beside the world you point at turns orange. Nothing follows the pointer and nothing speeds up with the scroll.
 
 **The first moment of a visit** is judged like any other screen (itay, 25.12.2026). Film it from the first frame, on a fast line and on a slow one, before calling a page done.
 - Every page is night from the first paint, the browser's own bars too. No white flash, no lighter blue before the darker one.
