@@ -38,7 +38,7 @@ $email   = log_option( 'email' );
 			$count = static fn( string $type ): int => (int) ( wp_count_posts( $type )->publish ?? 0 );
 			$say   = static fn( int $n, string $one, string $many ): string => $n > 1 ? "$n $many" : ( $n === 1 ? $one : '' ); // nothing to count, nothing said
 			$notes = [ // the four names LOG drew, and the word on each
-				'projects' => $say( $count( 'log_project' ), 'פרויקט אחד', 'פרויקטים' ),
+				'projects' => $say( count( log_public_projects() ), 'פרויקט אחד', 'פרויקטים' ), // the projects page's own count: a published project may still be hidden
 				'control'  => 'הבקרה הלאומית בהתחדשות עירונית',
 				'about'    => 'האנשים, הערכים, המשרדים',
 				'careers'  => $say( $count( 'log_job' ), 'משרה פתוחה אחת', 'משרות פתוחות' ),
