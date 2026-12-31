@@ -34,17 +34,19 @@ html.motion #projects-grid:not(.is-ready) > :nth-child(n + 25) { display: none; 
 /*
  * Page change: a navy sheet rises over the page, a thin line draws across it and the name of the place you are going
  * to stands on it. The next page arrives under the same sheet (html.is-covered, set in the head from the session, so
- * there is no flash between the two) and the sheet lifts off its opener.
+ * there is no flash between the two) and the sheet clears around the line, which is the next page's own.
  */
 .page-cover, html.is-covered body::after {
   position: fixed; inset: 0; z-index: 9998; pointer-events: none;
   background: var(--plate);
 }
-.page-cover { visibility: hidden; }
+.page-cover { visibility: hidden; background: none; }
+.page-cover__sheet { position: absolute; inset: 0; background: var(--plate); }
 .page-cover__line, html.is-covered body::after { --line-y: 55svh; }
 .page-cover__line { position: absolute; inset-inline: 0; top: var(--line-y); height: var(--line-w); background: var(--hair-strong); transform-origin: 100% 50%; }
 html:dir(ltr) .page-cover__line { transform-origin: 0 50%; }
 .page-cover__say { margin: 0; position: absolute; inset-inline: var(--edge-x); bottom: calc(100svh - 55svh); overflow: hidden; padding-block: .2em .12em; font: var(--fw-headline) var(--fs-h1)/.95 var(--font-headline); letter-spacing: var(--track-headline); color: var(--legend); white-space: nowrap; }
+.page-cover__copy { position: absolute; font: var(--fw-headline) 1em/.92 var(--font-headline); letter-spacing: 0; color: var(--legend); white-space: nowrap; }
 .page-cover__say > span { display: block; overflow: hidden; text-overflow: ellipsis; }
 html.is-covered body::after {
   content: ''; background: linear-gradient(var(--hair-strong), var(--hair-strong)) 0 var(--line-y) / 100% var(--line-w) no-repeat, var(--plate);
@@ -60,7 +62,8 @@ html.is-covered body::before {
 /* What an action brings with it (an error beside its field, a message after sending) comes up into its place. */
 @media (prefers-reduced-motion: no-preference) {
   :is(.field__hint, .form__error, .form__success, .form__after):not([hidden]) { animation: come-up var(--t-land) var(--ease-out); }
-  .form__after:not([hidden]) { animation-delay: .08s; animation-fill-mode: backwards; }
+  .js-motion .form__success:not([hidden]) { animation: none; } /* it rises as a headline does (motion.js) */
+  .form__after:not([hidden]) { animation-delay: .3s; animation-fill-mode: backwards; }
   .lightbox[open] { animation: come-in var(--t-touch) var(--ease-out); }
   .cookie-banner:not([hidden]) { animation: come-up var(--t-enter) var(--ease-out); }
 }

@@ -63,7 +63,9 @@ export function initForms() {
       if (firstBad) { firstBad.focus(); return; }
 
       fillSource();
+      button.style.minWidth = `${button.offsetWidth}px`; // the word changes, the button doesn't
       button.disabled = true;
+      button.classList.add('is-sending');
       const label = button.textContent;
       button.textContent = 'שולחים…';
 
@@ -100,6 +102,8 @@ export function initForms() {
         errorBox.hidden = false;
       } finally {
         button.disabled = false;
+        button.classList.remove('is-sending');
+        button.style.minWidth = '';
         button.textContent = label;
       }
     });

@@ -1,0 +1,99 @@
+/* ------------------------------------------------------------------ what answers the hand */
+
+/*
+ * One language for everything that is pressed (itay, 31.12.2026: micro-animations of quality, everywhere). Nothing is added
+ * to the page: what is already there answers, each kind of thing in its own one way.
+ *   a button, a map group, a field   the thin line is laid round it, from where Hebrew starts to the other side
+ *   a word that leads somewhere      takes a small step the way it leads; in a list its neighbours step back
+ *   a picture                        comes nearer (pages.css)
+ *   anything pressed                 gives a little under the finger
+ * A step moves the word and not the place that is pressed, so the pointer never loses it. Transforms, clips and tones only.
+ * With reduced motion only the tones are left.
+ */
+:root { --step: -6px; } /* a word's step, to the left: onwards */
+html:dir(ltr) { --step: 6px; }
+
+/* The line round a button. At rest its own fine line stays; the full one is laid over it. */
+.hero-area { position: relative; }
+.btn:not(.btn--go)::before, .hero-area::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 var(--line-w) var(--k-line, var(--night-ink)); clip-path: inset(0 0 0 100%); transition: clip-path var(--t-land) var(--ease-out);
+}
+.cookie-banner__actions .btn::before { content: none; }
+.btn:not(.btn--go):hover:not(:focus-visible) { --k-edge: color-mix(in srgb, var(--k-line) 46%, transparent); }
+.hero-area[aria-pressed=true] { box-shadow: inset 0 0 0 var(--line-w) color-mix(in srgb, var(--works) 46%, transparent); }
+.hero-area[aria-pressed=true]::before { box-shadow: inset 0 0 0 var(--line-w) var(--works); clip-path: inset(0); }
+.btn:focus-visible::before { clip-path: inset(0); }
+@media (hover: hover) {
+  .btn:not([disabled]):hover::before, .hero-area:hover::before { clip-path: inset(0); }
+  .hero-area:not([aria-pressed=true]):hover { box-shadow: inset 0 0 0 var(--line-w) color-mix(in srgb, var(--night-ink) 46%, transparent); }
+}
+
+/* While a form is on its way, the line goes round its button until there is an answer (forms.js). */
+.btn.is-sending { opacity: 1; cursor: progress; }
+.btn.is-sending::before {
+  box-shadow: none; clip-path: none; border: var(--line-w) solid transparent;
+  background: conic-gradient(from var(--run), transparent 30%, var(--k-line)) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box;
+}
+
+/* The line round the field you are in, and round the one that needs a second look. */
+.field { box-shadow: none; }
+.field::after {
+  content: ''; inset: calc(-1 * var(--line-w)); height: auto; border: var(--line-w) solid var(--ink); background: none; transform: none;
+  clip-path: inset(0 0 0 100%); transition: clip-path var(--t-land) var(--ease-out), border-color var(--t-touch);
+}
+.field:not([role]):focus-within::after, .field:has(.is-invalid)::after { clip-path: inset(0); }
+.field:has(.is-invalid)::after { background: none; border-color: var(--danger); }
+.field > span:first-child { transition: color var(--t-touch); }
+/* A tick is drawn: the short stroke, then the long one. */
+.check input::before { opacity: 1; clip-path: inset(0 100% 0 0); transition: clip-path var(--t-touch) var(--ease-out); }
+.check input:checked::before { clip-path: inset(-1px); }
+
+/* A list of ways on: the one you point at stays lit and steps, the others step back. */
+:is(.jobs__title, .site-footer__name, .domain__name) { transition: translate var(--t-land) var(--ease-out), color var(--t-touch); }
+:is(.jobs__item a, .site-footer__on a, .site-footer__large) { transition: opacity var(--t-touch), color var(--t-touch); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* What is pressed gives a little. */
+  .btn, .hero-area { transition: color var(--t-touch), box-shadow var(--t-touch), scale var(--t-touch) var(--ease-out); }
+  :is(.btn, .hero-area):not(.cookie-banner__actions .btn, [disabled]):active { scale: .975; }
+  :is(.hero-zoom button, .hero-compass, .site-footer__rest, .menu-toggle__lines) { transition: color var(--t-touch), scale var(--t-touch) var(--ease-out); }
+  :is(.hero-zoom button, .hero-compass, .site-footer__rest):active, :is(.menu-toggle, .gantry__close):active .menu-toggle__lines { scale: .9; }
+  .card__link:active .card__media img, .news__link:active .news__media img { scale: 1.02; }
+  .gantry__close .menu-toggle__lines { transition: rotate var(--t-land) var(--ease-out), scale var(--t-touch) var(--ease-out); }
+
+  .btn.is-sending::before { animation: send-round 1.2s linear infinite; }
+
+  /* The hair between rows is laid as its row comes (motion.js gives the row its turn). */
+  :is(.rows > li, .jobs__item) { position: relative; }
+  :is(.rows > li + li, .jobs__item + .jobs__item) { border-top-color: transparent; }
+  :is(.rows > li + li, .jobs__item + .jobs__item)::after {
+    content: ''; position: absolute; inset: calc(-1 * var(--rule-w)) 0 auto; height: var(--rule-w); background: var(--rule); pointer-events: none;
+    transform-origin: 100% 50%; transition: transform var(--t-scene) var(--ease-in-out) var(--turn, 0s);
+  }
+  .js-motion .waits:is(.rows > li, .jobs__item)::after { transform: scaleX(0); }
+
+  @media (hover: hover) {
+    .gantry__close:hover .menu-toggle__lines { rotate: 90deg; }
+    :is(.jobs__item a, .site-footer__on a):hover :is(.jobs__title, .site-footer__name) { translate: var(--step) 0; }
+    :is(.link-more, .link-row a, .office__nav, .card__map, .back-link, .results__title, .knowledge-list a, .national__list a, .downloads a, .reach-large, .site-footer__large, .gantry__reach a) { position: relative; }
+    /* These are their own place to press: the room on their first side stays theirs as they step. */
+    :is(.link-more, .link-row a, .plan__cta, .office__nav, .card__map, .back-link, .hero-next, .results__title, .knowledge-list a, .national__list a, .downloads a, .reach-large, .site-footer__large, .gantry__reach a) {
+      transition: translate var(--t-land) var(--ease-out), color var(--t-touch), opacity var(--t-touch);
+    }
+    :is(.link-more, .link-row a, .plan__cta, .office__nav, .card__map, .back-link, .hero-next, .results__title, .knowledge-list a, .national__list a, .downloads a, .reach-large, .site-footer__large, .gantry__reach a)::after { content: ''; position: absolute; inset: 0 -6px; }
+    :is(.link-more, .link-row a, .plan__cta, .office__nav, .card__map, .hero-next, .results__title, .knowledge-list a, .national__list a, .downloads a, .reach-large, .site-footer__large, .gantry__reach a):hover, .plan:hover .plan__cta { translate: var(--step) 0; }
+    .back-link:hover { translate: calc(-1 * var(--step)) 0; }
+  }
+}
+@keyframes send-round { from { --run: 0deg; } to { --run: 360deg; } }
+
+@media (hover: hover) {
+  :is(.jobs, .site-footer__on, .site-footer__us):has(a:hover) a:not(:hover) { opacity: .5; }
+  .jobs .jobs__item a:hover .jobs__title { color: inherit; }
+  .site-footer :is(.site-footer__on, .site-footer__us, .site-footer__top) a:not(.btn):hover { color: var(--legend); }
+  /* The page's last call is answered by its dot. */
+  .site-footer__dot { transition: scale var(--t-land) var(--ease-out); }
+  .site-footer:has(.site-footer__cta:hover) .site-footer__dot { scale: 1.5; }
+}
