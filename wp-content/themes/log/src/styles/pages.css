@@ -519,7 +519,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .contact .form { max-width: none; }
 .office { font-style: normal; display: grid; gap: .35rem; }
 /* On the contact page, under the opener's line: the numbers large, as in the footer; the offices in the last third. */
-.reach-large { color: var(--legend); text-decoration: none; }
+.reach-large { display: block; padding-block: .12em; color: var(--legend); font: var(--fw-light) var(--fs-h1)/1.1 var(--font-figure); letter-spacing: 0; text-decoration: none; }
 .reach-large:first-child { margin-top: -.12em; }
 .reach-large:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
 .opener__side { display: grid; gap: 1.25rem; justify-items: start; color: var(--legend); }
