@@ -30,16 +30,17 @@ body:not(.home) .section__title { max-width: 20ch; margin-bottom: .4em; }
 body:not(.home) .section > .container > .section__lede { margin: 0; }
 /* One gap between a head and what stands under it. */
 body:not(.home) .section > .container > :is(.section__title, .section__lede) + :not(.section__lede, .section__prose, .btn, .link-more, .standin-note) { margin-top: clamp(1.75rem, 3vw, 2.75rem); }
-/* A long text stands in the thirds, a paragraph to a column; a short one runs as wide as two of them. */
+/* The page divides at a third and never in equal parts (the book; LOG, 27.12.2026): what is read runs down the wide side, and the
+   last paragraph of a long text, or the note on a row, stands on the last third. */
 body:not(.home) .section__prose { max-width: none; }
 body:not(.home) .section__prose p { max-width: 64ch; }
 @media (min-width: 1000px) {
-  body:not(.home) .section__prose:has(> p:nth-child(3)) { display: grid; grid-template-columns: subgrid; row-gap: 1.75rem; margin-top: clamp(1rem, 1.6vw, 1.5rem); }
-  .section__prose:has(> p:nth-child(3)) p { margin: 0; font-size: var(--fs-base); line-height: 1.6; }
+  body:not(.home) .section__prose:has(> p:nth-child(3)) { display: grid; grid-template-columns: minmax(0, 1fr) var(--third); column-gap: var(--col-g); row-gap: 1.25rem; align-items: start; margin-top: clamp(1rem, 1.6vw, 1.5rem); }
+  .section__prose:has(> p:nth-child(3)) p { grid-column: 1; margin: 0; font-size: var(--fs-base); line-height: 1.6; }
+  body:not(.home) .section__prose > p:nth-child(n + 3):last-child { grid-area: 1 / 2 / span 9; }
   /* Up to three more projects: three columns, so the row closes at the container's edge. */
   .section--more .grid--projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@supports not (grid-template-columns: subgrid) { @media (min-width: 1000px) { body:not(.home) .section__prose:has(> p:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--col-g); } } }
 
 /* Night: the control company, the footer, any night section. Tokens swap; components follow. */
 .sheet--night, .section--control, .section--night, .site-footer {
@@ -319,22 +320,23 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .person__name { font-size: var(--fs-lead); font-weight: var(--fw-medium); margin-bottom: .15rem; }
 .person__role { color: var(--slate); font-size: var(--fs-base); margin: 0; }
 
-.expertise { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.25rem, 3.6vw, 3.5rem) var(--col-g); }
+.expertise { display: grid; row-gap: clamp(1rem, 1.6vw, 1.4rem); }
+.expertise li { display: grid; grid-template-columns: minmax(0, 1fr) var(--third); column-gap: var(--col-g); align-items: baseline; }
 .expertise h3 { font: var(--type-h4); margin: 0; }
-.expertise p { margin: .4rem 0 0; max-width: 34ch; color: var(--slate); }
-@media (max-width: 900px) { .expertise { grid-template-columns: minmax(0, 1fr); row-gap: 1.75rem; } }
+.expertise p { margin: 0; color: var(--slate); }
+@media (max-width: 900px) { .expertise li { grid-template-columns: minmax(0, 1fr); row-gap: .4rem; } }
 .vision__short { font: var(--type-h1); letter-spacing: var(--track-headline); margin: 0 0 .4em; }
 .section--vision .section__lede { max-width: 30ch; font: var(--fw-light) var(--fs-h4)/1.3 var(--font-figure); letter-spacing: var(--track-heading); color: var(--ink); }
 @media (min-width: 1000px) { .section--vision .section__lede { font-size: var(--fs-h3); line-height: 1.25; } }
 /* Values: the book's sheet of them. The number and the name on the first third, its line and its practice on the other two. */
-.values__item { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--col-g); align-items: baseline; padding: clamp(1rem, 1.6vw, 1.4rem) 0; }
+.values__item { display: grid; grid-template-columns: minmax(0, 1fr) var(--third); row-gap: .35rem; column-gap: var(--col-g); align-items: baseline; padding: clamp(1rem, 1.6vw, 1.4rem) 0; }
 .values__item:first-child { padding-top: 0; }
 .values__item:last-child { padding-bottom: 0; }
-.values__item h3 { grid-area: 1 / 1; margin: 0; font: var(--type-h4); letter-spacing: var(--track-heading); }
-.values__item p { color: var(--slate); margin: 0; font-size: var(--fs-base); }
-.values__item h3 + p:last-child { grid-column: 2 / -1; }
-.values__item .values__practice { color: var(--ink); }
-@media (max-width: 760px) { .values__item { grid-template-columns: minmax(0, 1fr); row-gap: .4rem; } .values__item > p, .values__item h3 + p:last-child { grid-column: 1; } }
+.values__item h3 { grid-column: 1; margin: 0; font: var(--type-h4); letter-spacing: var(--track-heading); }
+.values__item p { grid-column: 1; color: var(--slate); margin: 0; font-size: var(--fs-base); }
+.values__item .values__practice { grid-area: 1 / 2 / span 2; color: var(--ink); }
+@media (min-width: 901px) { ul.values .values__item { grid-template-columns: var(--third) minmax(0, 1fr); } ul.values .values__item p { grid-column: 2; } } /* careers: the name, and beside it what it means at work */
+@media (max-width: 760px) { .values__item { grid-template-columns: minmax(0, 1fr); row-gap: .4rem; } .values__item > p, .values__item .values__practice { grid-area: auto; } }
 .offices { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
 .offices__item { display: grid; margin: 0; }
 .offices__gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.5rem, 1vw, 1rem); }
