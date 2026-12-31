@@ -13,9 +13,9 @@
 }
 html.drive-on .drive { overflow-x: clip; } /* the overlays span the viewport; clip, so sticky still works */
 
-/* How many projects: a line of text in the subheads' size (itay, 30.12.2026: the large one in the ground's tone couldn't be read here). */
-.drive-figure { margin: 0; font: var(--fw-regular) var(--fs-subhead)/1.2 var(--font-display); color: var(--legend); white-space: nowrap; }
-.drive-figure b { font-weight: inherit; }
+/* How many projects: the book's figure, Assistant Light and large, in the page's own white (it stands over a map), and its word under it. */
+.drive-figure { margin: 0; font: var(--fw-medium) var(--fs-lead)/1.4 var(--font-display); color: var(--legend); white-space: nowrap; }
+.drive-figure b { display: block; margin: 0 0 .1em -.04em; font: var(--fw-light) clamp(4.5rem, 8.6vw, 8.25rem)/.8 var(--font-figure); letter-spacing: 0; font-variant-numeric: tabular-nums; }
 
 html.drive-on .hero { position: sticky; top: 0; }
 html.drive-on .drive-country { --drive-len: 280vh; height: var(--drive-len); padding: 0; z-index: 6; background: transparent; pointer-events: none; }
@@ -47,7 +47,7 @@ html.drive-on .drive-country .motto-beat { grid-area: 1 / 1; align-self: end; wi
 /* Under the line: the text on the start side, the figures on the end side. */
 html.drive-on .sheet-band { position: relative; grid-template-columns: minmax(0, 1fr) var(--fig-w); column-gap: var(--g); align-items: start; padding: 1.6rem 0 var(--screen-pad); }
 html.drive-on .sheet-cross { display: block; position: absolute; inset: 0; pointer-events: none; }
-html.drive-on .sheet-cross__h { position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--hair-strong); transform-origin: 100% 50%; }
+html.drive-on .sheet-cross__h { position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); transform-origin: 100% 50%; }
 html.drive-on .sheet-cross__v { position: absolute; left: var(--cross); top: 0; bottom: var(--screen-pad); width: var(--line-w); background: var(--hair-strong); transform-origin: 50% 0; }
 html.drive-on .sheet-cross__dot { position: absolute; left: var(--cross); top: 0; width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
 html.drive-on .drive-country .section__prose { display: grid; max-width: 34rem; font-size: var(--fs-lead); line-height: 1.55; }

@@ -20,7 +20,7 @@
 
 /* The careers opening: the towers stand on the figure's side, and night gathers under the words. */
 .careers-hero .opener__place::after { background: linear-gradient(270deg, color-mix(in srgb, var(--night) 72%, transparent), color-mix(in srgb, var(--night) 22%, transparent) 78%), linear-gradient(transparent 70%, var(--plate)); }
-.careers-hero .opener__place + .opener__top .opener__n, .careers-hero .opener__place + .opener__top .opener__count, .careers-hero .opener__place ~ .opener__band .opener__word { color: color-mix(in srgb, var(--legend) 16%, transparent); }
+.careers-hero { --quiet: color-mix(in srgb, var(--legend) 62%, transparent); } /* over the towers the figure is a shade lighter */
 
 /*
  * Home: the drawings end and the city itself is there. The film stands in a frame as large as a drawing, and the scroll
@@ -40,7 +40,7 @@
 .section > .city__stage > .city__words, .city__words { position: absolute; inset-inline: calc(50% - var(--band-w) / 2); bottom: clamp(5.5rem, 15vh, 9rem); width: auto; margin: 0; }
 .city .section__title { max-width: none; margin: 0 0 .24em; font-size: clamp(3.5rem, 8.6vw, 7.75rem); line-height: .92; letter-spacing: var(--track-headline); text-wrap: wrap; }
 .city__line { position: absolute; inset: 100% 0 auto; height: var(--line-w); }
-.city__h { position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--hair-strong); transform-origin: 100% 50%; }
+.city__h { position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); transform-origin: 100% 50%; }
 .city__dot { position: absolute; top: 0; left: calc(var(--third) + var(--col-g) / 2); width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
 @media (max-width: 900px) {
   .city__side--start { width: var(--gutter); }

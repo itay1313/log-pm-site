@@ -36,6 +36,22 @@ function log_ink( string $text ): array {
 }
 
 /**
+ * The ink of a big figure in Assistant Light (wght 300 of the same files): every digit is .482 em wide, but its edges are its own.
+ *
+ * @return array{0:float,1:float} The ink's width, and the air at the edge it starts from (the right one), in ems.
+ */
+function log_figure_ink( string $digits ): array {
+	$left  = [ 48, 52, 38, 28, 17, 25, 52, 44, 40, 42 ];
+	$right = [ 47, 52, 45, 51, 30, 48, 42, 42, 41, 52 ];
+	$ink   = 0;
+	foreach ( str_split( $digits ) as $d ) {
+		$ink += $d === '1' ? 443 : 482;
+	}
+	[ $l, $r ] = [ $left[ (int) $digits[0] ], $right[ (int) substr( $digits, -1 ) ] ];
+	return [ round( ( $ink - $l - $r ) / 1000, 3 ), $r / 1000 ];
+}
+
+/**
  * Break a title into at most $most lines, as even as they can be. Fewest lines first: a title that fits the measure in two
  * never stands in three. A dash stays with the word before it.
  *
