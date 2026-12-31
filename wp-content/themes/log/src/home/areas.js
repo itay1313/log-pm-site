@@ -3,13 +3,13 @@
  *
  * The practice areas: every area is another scale of one drawing, so the scroll takes the camera up. One plot is renewed;
  * a whole town stands inside one line; and round it more towns, under one strategy. The drawing is the planned
- * city of inc/planned-city.php, taken from its SVG and drawn on a canvas, where the camera can move over it. One level line goes
- * from the name of the area at hand to the corner of its plan, and the dot stands on that corner (LOG: one line and one dot,
- * a plan's boundary is a whole line). Without motion the SVG stands still beside the list.
+ * city of inc/planned-city.php, taken from its SVG and drawn on a canvas, where the camera can move over it. The line under the
+ * title crosses the window and never moves; the plan at hand hangs from it, its far corner on the dot, and the camera climbs
+ * round that one point (LOG: one line and one dot, a plan's boundary is a whole line). Without motion the SVG stands still beside the list.
  *
  * The control company: the camera goes on up to the whole country (control/scan.js).
  */
-import { gsap, story, span, unit, lerp, crisp } from './story.js';
+import { story, span, unit, lerp, crisp } from './story.js';
 import { initScan } from '../control/scan.js';
 import { alpha, color, mix } from '../tokens/tokens.js';
 import { lineW } from '../lines/weight.js';
@@ -44,12 +44,12 @@ export function initAreas(areas, still) {
     const key = li.dataset.area, drawn = own(key).find((el) => el.matches('.pc-ground, .pc-bound'));
     const wide = WIDE.includes(key), ring = wide || !drawn ? (wide ? REGION : points(own('master-plans')[0].getAttribute('d'))) : points(drawn.getAttribute('d'));
     const box = boxOf(ring);
-    return { li, key, ring, box, close: !!drawn?.matches('.pc-ground'), wide, corner: ring.reduce((a, p) => (p[0] > a[0] ? p : a)), name: li.querySelector('.domain__name'), more: li.querySelector('.domain__line') };
+    return { li, key, ring, box, close: !!drawn?.matches('.pc-ground'), wide, corner: ring.reduce((a, p) => (p[1] < a[1] ? p : a)), name: li.querySelector('.domain__name'), more: li.querySelector('.domain__line') };
   });
 
   const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { alpha: false });
   const city = areas.querySelector('.areas__city'), list = areas.querySelector('.domains'), stage = areas.querySelector('.areas__stage');
-  const line = areas.querySelector('.areas__line'), dot = areas.querySelector('.areas__dot');
+  const dot = areas.querySelector('.level__dot');
   city.append(canvas);
   const ground = color.night, faint = alpha(color.nightInk, 0.2), quiet = mix(color.night, color.nightInk, 0.5);
 
@@ -66,27 +66,25 @@ export function initAreas(areas, still) {
 
   let m = null, f = 0, p = 0;
   function measure() {
-    const dpr = Math.min(2, devicePixelRatio || 1), at = city.getBoundingClientRect(), st = stage.getBoundingClientRect(), ls = list.getBoundingClientRect();
+    const dpr = Math.min(2, devicePixelRatio || 1), at = city.getBoundingClientRect();
     const narrow = innerWidth <= 900;
     if (canvas.width !== Math.round(at.width * dpr) || canvas.height !== Math.round(at.height * dpr)) { canvas.width = Math.round(at.width * dpr); canvas.height = Math.round(at.height * dpr); }
     far ??= picture(dpr);
     const W = at.width, H = at.height;
-    let y = 0;
+    const d = dot.getBoundingClientRect(), hook = [crisp(d.left + d.width / 2 - at.left), crisp(d.top + d.height / 2 - at.top)];
     const row = Math.max(...stops.map((s) => s.name.offsetHeight)) + (narrow ? 12 : 24);
     const tall = stops.map((s) => s.more.offsetHeight + 8);
     stops.forEach((s, i) => {
       s.y = i * row; // when it is the one at hand, the rows over it are closed
-      const words = document.createRange(); words.selectNodeContents(s.name);
-      const w = words.getBoundingClientRect();
-      s.edge = w.left - st.left - 20; // where the line starts
-      s.level = ls.top - st.top + s.y + s.name.offsetHeight / 2;
-      const [x0, y0, x1, y1] = s.box, room = narrow ? [W * (s.close ? 0.78 : 0.92), H * (s.close ? 0.5 : 0.86)] : [W * (s.close ? 0.66 : 0.88), H * (s.close ? 0.5 : 0.74)];
-      s.scale = Math.min(room[0] / (x1 - x0), room[1] / (y1 - y0));
-      // On a wide window the plan's corner stands level with its name; on a phone the plan stands in the middle, over the words.
-      s.at = narrow ? [W / 2 + (s.corner[0] - (x0 + x1) / 2) * s.scale, H * (s.close ? 0.6 : 0.5) + (s.corner[1] - (y0 + y1) / 2) * s.scale] : [W * (s.close ? 0.84 : 0.95), s.level - (at.top - st.top)];
+      const [x0, y0, x1, y1] = s.box;
+      // On a wide window the plan hangs from the line by its far corner, where the dot is, clear of the names and of the window's
+      // foot; on a phone it stands in the middle, between the line and the words.
+      s.scale = narrow ? Math.min((W * (s.close ? 0.78 : 0.92)) / (x1 - x0), (H * (s.close ? 0.5 : 0.86)) / (y1 - y0))
+        : Math.min((W * 0.93 - hook[0]) / (x1 - s.corner[0]), (hook[0] * 0.94) / (s.corner[0] - x0), ((H - hook[1]) * 0.86) / (y1 - y0));
+      s.at = narrow ? [W / 2 + (s.corner[0] - (x0 + x1) / 2) * s.scale, H * (s.close ? 0.6 : 0.5) + (s.corner[1] - (y0 + y1) / 2) * s.scale] : hook;
     });
     list.style.height = `${row * stops.length + Math.max(...tall)}px`;
-    m = { dpr, W, H, narrow, row, tall, left: at.left - st.left, top: at.top - st.top, weight: lineW() };
+    m = { dpr, W, H, narrow, row, tall, weight: lineW() };
     pictures();
   }
 
@@ -161,7 +159,6 @@ export function initAreas(areas, still) {
   }
 
   function draw() {
-    const n = stops.length, i = Math.min(n - 1, Math.floor(f)), a = stops[i], b = stops[Math.min(n - 1, i + 1)], e = f - i;
     const near = (j) => unit(1 - Math.abs(f - j)); // how much stop j is at hand
     const { k, X, Y, px, py } = camera(f);
     const { dpr } = m;
@@ -211,12 +208,6 @@ export function initAreas(areas, still) {
       s.li.classList.toggle('is-on', open > 0.5);
       y += open * m.tall[j];
     });
-    // The line slides from one name to the next and is never let go of: at its one end the word, at the other the plan's corner.
-    if (!m.narrow) {
-      const ly = crisp(py + m.top), lx = crisp(px + m.left), rx = crisp(lerp(a.edge, b.edge, e));
-      line.style.transform = `translate(${lx}px, ${ly}px) scaleX(${rx - lx})`;
-      dot.style.transform = `translate(${lx}px, ${ly}px)`;
-    }
   }
 
   const again = () => { measure(); draw(); };
@@ -233,7 +224,5 @@ export function initSquare(square, still) {
   if (still) { scan?.to(roles.length - 1, 1); return; }
   const links = roles.map(() => null);
   links[roles.length - 1] = square.querySelector('.square-roles a');
-  // The footer has the page's next line and dot, so this one is gone by the time they come up.
-  gsap.to(square.querySelector('.square-line'), { opacity: 0, ease: 'none', scrollTrigger: { trigger: square, start: 'bottom bottom', end: 'bottom 82%', scrub: true } });
   story(square, square.querySelector('.square__inner'), roles.length, (f, p) => scan?.to(f, span(0.93, 1, p)), links);
 }
