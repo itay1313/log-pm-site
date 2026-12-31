@@ -134,7 +134,8 @@ function openers() {
       gsap.set(lines, { clipPath: 'inset(-.2em -.1em -.22em)' });
       tl.fromTo(lines.map((l) => l.firstElementChild), { yPercent: 135 }, { yPercent: 0, duration: T.scene, stagger: step(lines.length), ease: EASE.out, clearProps: 'transform' }, 0.2)
         .set(lines, { clearProps: 'clipPath' });
-    } else outOf(tl, title, h, 0.2, 0.1 * parseFloat(getComputedStyle(title).fontSize));
+    } else if (!h.offsetWidth) tl.fromTo(title, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: T.enter, ease: EASE.out, clearProps: 'transform' }, 0.2); // its line is in the page's drawing
+    else outOf(tl, title, h, 0.2, 0.1 * parseFloat(getComputedStyle(title).fontSize));
     for (const el of quiet) outOf(tl, el, h, el.matches('.opener__word') ? 0.42 : 0.3);
     if (rest.length) tl.fromTo(rest, { opacity: 0, y: -RISE }, { opacity: 1, y: 0, duration: T.enter, stagger: step(rest.length), ease: EASE.out, clearProps: 'transform' }, 0.5);
     tl.fromTo(v, { scaleY: 0 }, { scaleY: 1, duration: T.enter, ease: EASE.line }, 0.45)
@@ -280,7 +281,7 @@ export let leaveTo = (href) => location.assign(href);
 function grow(cover, say, title) {
   const words = (el) => el.textContent.replace(/\s+/g, ' ').trim();
   const text = say.textContent, size = parseFloat(getComputedStyle(title).fontSize);
-  if (!text || words(title) !== text) return null;
+  if (!text || words(title) !== text || title.getBoundingClientRect().bottom > innerHeight) return null;
   const set = getComputedStyle(title.firstElementChild).display === 'block';
   if (!set && title.getBoundingClientRect().height > 1.4 * size) return null; // a narrow window breaks it by itself
   const small = parseFloat(getComputedStyle(say).fontSize), foot = say.getBoundingClientRect().bottom - 0.1325 * small; // the letters' feet, in ems from the foot of the line box
@@ -324,11 +325,12 @@ function pageCover() {
     html.classList.remove('is-covered');
     const h = document.querySelector('.opener .opener__h'), to = h?.getBoundingClientRect();
     const tl = gsap.timeline({ delay: 0.05, onComplete: () => gsap.set(cover, { visibility: 'hidden' }) });
-    if (to?.width && scrollY < 4 && to.top > 0 && to.top < innerHeight) {
+    const own = !!to?.width && to.top > 0 && to.top < innerHeight; // the control company's drawing has the line on a phone
+    const grown = scrollY < 4 && h && grow(cover, say, document.querySelector('.opener__title'));
+    if (scrollY < 4 && (own || grown)) {
       const from = line.getBoundingClientRect();
-      const grown = grow(cover, say, document.querySelector('.opener__title'));
       html.dataset.covered = grown ? 'name' : 'line';
-      tl.to(line, { y: to.top - from.top, scaleX: to.width / from.width, duration: T.enter, ease: EASE.line }, 0)
+      tl.to(line, own ? { y: to.top - from.top, scaleX: to.width / from.width, duration: T.enter, ease: EASE.line } : { scaleX: 0, duration: T.land, ease: EASE.line }, 0)
         .to(sheet, { opacity: 0, duration: T.enter, ease: 'power1.inOut' }, 0.1);
       if (grown) tl.add(grown, 0);
       else tl.to(say.parentElement, { y: to.top - from.top, duration: T.enter, ease: EASE.line }, 0).to(say, { yPercent: -115, opacity: 0, duration: T.touch, ease: 'power2.in' }, 0);
