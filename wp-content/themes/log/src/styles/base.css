@@ -31,7 +31,6 @@
   --band-w: min(var(--page) - 2 * var(--gutter), var(--container));
   --col-g: clamp(2rem, 5vw, 5rem);
   --third: calc((var(--band-w) - 2 * var(--col-g)) / 3);
-  --x-dot: calc((var(--page) - var(--band-w)) / 2 + var(--third) + var(--col-g) / 2); /* from the window's left edge to the dot: the hair between the last third and the two before it */
   /* One weight: the hair between two rows is the same line. header.php sets --line-w to whole pixels of the screen, so it is
      never one pixel in one place and two in the next. */
   --rule-w: var(--line-w);

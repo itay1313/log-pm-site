@@ -146,14 +146,5 @@
   --line-out: linear-gradient(to left, var(--works) 0, var(--works) 18%, color-mix(in srgb, var(--works) 62%, transparent) 46%, color-mix(in srgb, var(--works) 20%, transparent) 74%, transparent);
 }
 
-/*
- * The line that crosses a window (openers, home's chapters, the page's end): orange from the window's left edge to the dot, and
- * from there on grey (the book, chapter 08; settled by LOG 2.12.2026). Just past the dot the one turns into the other.
- */
-:is(.opener__h, .level__h, .sheet-cross__h, .city__h, .site-footer__h) { background: linear-gradient(to right, var(--works) var(--x-dot), var(--hair-strong) calc(var(--x-dot) + clamp(3rem, 7vw, 7rem))); }
-
-/* The print on the night sheets (src/fx/riso.js), as on the book's chapter gates: dots a step off the ground, from the window's left edge, gone before the title. */
-.sheet-print {
-  position: absolute; z-index: -1; inset-block: 0; left: 0; width: calc(var(--x-dot) * 1.15); height: 100%; display: block; image-rendering: pixelated; pointer-events: none; color: var(--night-ink); outline-color: var(--works); opacity: .075;
-  -webkit-mask: linear-gradient(to right, #000 22%, transparent), linear-gradient(#000 62%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(to right, #000 22%, transparent), linear-gradient(#000 62%, transparent); mask-composite: intersect; /* colour-ok: a mask */
-}
+/* The line that crosses a window (openers, home's chapters, the page's end): grey from edge to edge, as LOG drew it (29.12.2026). */
+:is(.opener__h, .level__h, .sheet-cross__h, .city__h, .site-footer__h) { background: var(--hair-strong); }
