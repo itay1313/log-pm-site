@@ -2,9 +2,9 @@
 
 /*
  * Every inner page opens as LOG drew it (29.12.2026): few things, and each exactly in its place. One thin line crosses the
- * window, always at the same height. The title stands over it, as wide as the page's two thirds; the figure stands beside it
- * and its word under it, both as wide as the last third, in a tone one step off the ground. The one dot is where the line
- * meets the hair between the two columns. The rest is air.
+ * window, always at the same height, orange from the window's left edge to the dot (lines.css). The title stands over it, as wide
+ * as the page's two thirds; the figure stands beside it on the line, in the book's one style for a number, and its word is
+ * the first thing under it. The one dot is where the line meets the hair between the two columns. The rest is air.
  *
  * Sizes come from the ink (inc/ink.php): a width in ems turns a column into a type size, and --air takes the letter's own
  * margin off so its edge is the page's edge. motion.js draws the sheet in; these rules are the finished state.
@@ -16,7 +16,7 @@
   --wide-w: calc(var(--band-w) - var(--side-w) - var(--g));      /* the title's: the other two */
   --cross: calc(var(--side-w) + var(--g) / 2);                   /* the crossing, from the band's end edge */
   --off: calc(var(--band-w) * .025);                             /* from the letters to the line, over it and under it */
-  --quiet: var(--night-2);                                       /* the figure and its word: ground, not text */
+  --quiet: color-mix(in srgb, var(--night-ink) 40%, var(--night)); /* the figure: quiet, and still read (3:1) */
   position: relative; isolation: isolate; overflow: clip; display: grid; grid-template-rows: auto minmax(0, 1fr);
   min-height: calc(82svh - var(--header-edge)); background: var(--plate); color: var(--legend);
 }
@@ -32,20 +32,21 @@
 .opener__line { display: block; margin-inline-start: calc(var(--air) * -1em); }
 .opener__line > span { display: block; }
 .opener__br { display: none; }
-.opener__n, .opener__word, .opener__count { margin: 0; font-family: var(--font-headline); font-weight: var(--fw-headline); white-space: nowrap; color: var(--quiet); user-select: none; pointer-events: none; }
-/* As wide as its column; three figures or one long word come out lower, never narrower. */
-.opener__n, .opener__word { grid-column: 2; width: 100%; direction: ltr; font-size: calc(var(--side-w) / var(--ink-w)); line-height: 1; text-indent: calc(var(--air) * -1em); }
-.opener__n { grid-row: 1 / span 2; font-size: min(calc(var(--side-w) / var(--ink-w)), 34svh); margin-bottom: calc(var(--off) - .1575em); }
+.opener__n, .opener__word, .opener__count { margin: 0; white-space: nowrap; user-select: none; pointer-events: none; }
+/* The book's one figure: Assistant Light, light grey, and it stands on the line itself. As wide as its column, or as high as a low window lets it. */
+.opener__n { --size: min(calc(var(--side-w) / var(--ink-w)), 56svh); grid-area: 1 / 2 / span 2; justify-self: start; direction: ltr; height: calc(var(--size) * .639); font: var(--fw-light) var(--size)/1 var(--font-figure); font-variant-numeric: lining-nums; letter-spacing: 0; color: var(--quiet); margin-right: calc(var(--air) * -1em); }
+.opener__n > span { display: block; margin-top: -.228em; }
+.opener__n .is-round { position: relative; top: -.012em; } /* the touching rule (the book, chapter 07): a round digit is drawn below the baseline, so it is lifted onto the line */
 .opener__count { display: none; }
 /* Under it: what the page says, and the figure's word. At the foot, level with the hair's end: a note, and the way back. */
 .opener__band { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w); grid-template-rows: minmax(0, 1fr) auto; row-gap: 1.5rem; column-gap: var(--g); align-items: start; padding-block: calc(var(--off) - .25em) clamp(32px, 4vw, 64px); }
-.opener__word { margin-top: calc(.25 * var(--fs-text) - .2715em); }
+.opener__word { grid-area: 1 / 2; font: var(--fw-medium) var(--fs-lead)/1.55 var(--font-display); }
 .opener__side { grid-column: 2; grid-row: 1; }
 :is(.opener__back, .opener__note) { grid-row: 2; align-self: end; display: flex; align-items: end; }
 .opener__back { grid-column: 2; }
 .opener__back .back-link { margin: 0; align-items: end; }
 .opener__cross { position: absolute; inset: 0; pointer-events: none; }
-.opener__h { position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--hair-strong); transform-origin: 100% 50%; }
+.opener__h { position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); transform-origin: 100% 50%; }
 .opener__v { position: absolute; left: var(--cross); top: 0; bottom: clamp(32px, 4vw, 64px); width: var(--line-w); background: var(--hair-strong); transform-origin: 50% 0; }
 .opener__dot {
   position: absolute; left: var(--cross); top: 0; width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2);
@@ -79,7 +80,8 @@
   .opener--tall { min-height: calc(100svh - var(--header-edge)); }
   .opener__top { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; min-height: calc(48svh - var(--header-edge)); }
   .opener__n, .opener__word, .opener__v { display: none; }
-  .opener__count { grid-row: 2; display: block; font-size: min(calc(var(--band-w) / var(--ink-w)), 6rem); line-height: 1; margin: 0 -.028em .06em 0; }
+  .opener__count { grid-row: 2; display: flex; align-items: baseline; gap: .7rem; margin: 0 0 .9rem; font: var(--fw-medium) var(--fs-lead)/1 var(--font-display); }
+  .opener__count b { font: var(--fw-light) clamp(5.5rem, 28vw, 8.5rem)/.7 var(--font-figure); color: var(--quiet); }
   .opener__title { --size: calc(var(--wide-w) / var(--em-s)); grid-row: 3; margin-inline-start: -.04em; }
   .opener__line, .opener__line > span { display: inline; margin: 0; }
   .opener__br { display: inline; }

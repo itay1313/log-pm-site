@@ -99,7 +99,9 @@ export async function initDrive(hero, map, features) {
   const scrimEl = layer(chapter.querySelector('.drive-country__inner'), 'drive-shade');
   const title = chapter.querySelector('.section__title');
   const prose = chapter.querySelector('.section__prose');
-  const figure = chapter.querySelector('.drive-figure');
+  const figure = chapter.querySelector('.drive-figure'), total = figure?.querySelector('b');
+  const sum = total && /^\d+$/.test(total.textContent.trim()) ? Number(total.textContent) : 0;
+  let counted = !sum;
 
   const home = scene.homeView();
   const country = () => (phone.matches ? TALL : WIDE).radius;
@@ -246,7 +248,13 @@ export async function initDrive(hero, map, features) {
 
     const lit = span(AT.beacons, p1) * (1 - span([0.04, 0.14], p2));
     scene.lightBeacons(lit);
-    if (figure) put(figure, 'opacity', span([AT.beacons[0], AT.beacons[0] + 0.05], p1).toFixed(3)); 
+    if (figure) put(figure, 'opacity', span([AT.beacons[0], AT.beacons[0] + 0.05], p1).toFixed(3));
+    // It counts up once, by the clock and not by the scroll, while the projects light: a page left half way never shows a wrong number.
+    if (!counted && p1 > AT.beacons[0]) {
+      counted = true;
+      const o = { v: 0 };
+      gsap.to(o, { v: sum, duration: 1.8, ease: 'power2.out', onUpdate: () => { const n = String(Math.round(o.v)); if (total.textContent !== n) total.textContent = n; } });
+    }
 
     // The scrim leaves with its chapter: by the time the legend has scrolled off, the next chapter's has taken over.
     const scrim = (span([0.12, 0.34], p1) * (1 - span([0.02, 0.16], p2))).toFixed(3);
@@ -382,7 +390,7 @@ function buildChapter(el, scene, features, hero) {
   const { box: ground } = extent(p.boundary);
   function settle() {
     if (!scene.coverSite(ground, far()) || staysOpen(p)) return;
-    scene.planOpenGround().then((any) => { note.innerHTML = any ? '<b>המחשה:</b> הבינוי המוצע מצויר בקווים דקים, לא לפי מסמכי התכנית.' : standing; });
+    scene.planOpenGround().then((any) => { note.innerHTML = any ? '<b>המחשה:</b> הבינוי המוצע מצויר בכתום, לא לפי מסמכי התכנית.' : standing; });
   }
 
   /** The camera: fly in from the country, then a short path round the site, a beat per step. */

@@ -253,7 +253,7 @@ export function initControl(root) {
     const left = g.end * S.intro * (1 - back);
     ctx.lineWidth = weight;
     if (left > 1) {
-      ctx.strokeStyle = LINE; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - left, y); ctx.stroke();
+      ctx.strokeStyle = ORANGE; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - left, y); ctx.stroke();
     }
     const land = still ? 1 : unit((S.intro - 0.82) / 0.18);
     if (land > 0) { ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.arc(x, y, g.dot * land * (1 + 0.5 * Math.sin(Math.PI * land) * (land < 1)), 0, TAU); ctx.fill(); }

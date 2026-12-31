@@ -1,14 +1,14 @@
 <?php
 /**
- * A film behind a band of white text: a graded loop under a layer of night. One film to a page, and no more.
- * Home has it in a chapter of its own, careers in its opening, every other page but contact under "בואו נדבר".
+ * A film behind a band of white text: a graded loop under a layer of night. Home has one in a chapter of its own, careers in
+ * its opening, and every page but contact ends on the city's lights under "בואו נדבר" (LOG's drawing, 29.12.2026).
  * The files come from tools/video-bg.sh (<name>-1600.mp4, <name>-960.mp4, <name>.jpg) in assets/video/.
  *
  * $args: name (file stem), focus (object-position, default "50% 50%").
  *
  * The video is decoration, so assistive tech skips it. src/video-bg.js gives it a source only when it nears
- * the screen, never under reduced motion or Save-Data, and pauses it off screen. "עצירת התנועה" in the footer stops
- * it with everything else that moves by itself (src/rest.js, WCAG 2.2.2), so no button stands on the picture.
+ * the screen, never under reduced motion or Save-Data, and pauses it off screen. The round button over the footer's
+ * line stops it with everything else that moves by itself (src/rest.js, WCAG 2.2.2).
  * Without JS the band stays plain navy.
  */
 $name = sanitize_file_name( $args['name'] ?? '' );

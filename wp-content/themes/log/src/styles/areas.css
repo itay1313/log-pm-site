@@ -26,7 +26,7 @@ html.scan-on .square { z-index: 8; }
 @media (max-width: 900px) { .home { --level: calc(var(--header-h) + 5.25rem); --level-off: 20px; } }
 .level { position: absolute; z-index: 1; top: var(--level); inset-inline: 0; height: var(--line-w); pointer-events: none; }
 html:not(.scan-on) .level { display: none; } /* everything read at once, without motion: two chapters share a screen, and a screen has one line */
-.level__h { position: absolute; inset: 0; background: var(--hair-strong); }
+.level__h { position: absolute; inset: 0; }
 .level__dot { position: absolute; top: 0; left: var(--cross-x); width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
 :is(.areas__inner, .square-world__lead) > .section__title { margin: 0 0 calc(var(--level-off) - .1175em); font-size: var(--fs-h2); line-height: .92; }
 
@@ -66,7 +66,7 @@ circle.pc-house, circle.pc-house + * { stroke-linecap: round; }
 .pc-plan .pc-house, .pc-ground, .pc-bound, .pc-way, .pc-axes { transition: stroke var(--t-land) var(--ease-out), fill var(--t-land) var(--ease-out); }
 .pc-floors { transition: opacity var(--t-land) var(--ease-out); }
 .pc-plan.is-on, .pc-plan.is-on .pc-house { stroke: var(--works); }
-.pc-plan.is-on .pc-house { fill: color-mix(in srgb, var(--works) 9%, var(--night)); }
+.pc-plan.is-on .pc-house { fill: color-mix(in srgb, var(--works) 32%, var(--night)); }
 .pc-plan.is-on .pc-floors { opacity: .5; }
 
 

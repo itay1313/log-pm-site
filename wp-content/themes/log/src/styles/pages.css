@@ -65,18 +65,29 @@ body.is-control {
 .stage-word--done { color: var(--ink); }
 
 /*
- * Steps stand on one line that starts at one dot, on the first of them; their names hang under it (LOG, 29.12.2026: no
- * numbers, no ticks). One step, one column: never two in one place (LOG, 27.12.2026).
+ * Steps stand on one line across the window (the book, sheet 06): the number over it, in the book's light figure, the name and
+ * its text under it, and the one dot on the last step, where the line leads. The line itself doesn't start at a dot (LOG,
+ * 27.12.2026). One step, one column: never two in one place.
  */
-.process { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--col-g); margin: 0; padding-top: 3rem; }
-.process::before { content: ''; position: absolute; top: calc(var(--dot-x) / 2 - var(--line-w) / 2); inset-inline: 0 calc(50% - var(--page) / 2); height: var(--line-w); background: var(--rule); }
-.process::after { content: ''; position: absolute; top: 0; inset-inline-start: 0; width: var(--dot-x); height: var(--dot-x); border-radius: 50%; background: var(--works); }
-.process h3 { margin: 0 0 .5rem; font: var(--type-h4); letter-spacing: var(--track-heading); text-wrap: balance; }
+.process { --n: clamp(2.5rem, 3.2vw, 3rem); counter-reset: n; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--col-g); margin: 0; }
+.process:not(.process--compact) > li { counter-increment: n; position: relative; }
+.process:not(.process--compact) > li::before { content: counter(n, decimal-leading-zero); content: counter(n, decimal-leading-zero) / ''; display: block; height: calc(var(--n) * .9); margin-bottom: 2.6rem; font: var(--fw-light) var(--n)/.9 var(--font-figure); font-variant-numeric: tabular-nums; color: var(--slate); }
+.process:not(.process--compact) > li:last-child::before { color: var(--works-deep); }
+.process::before { content: ''; position: absolute; top: calc(var(--n) * .9 + .9rem); inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.process:not(.process--compact) > li:last-child::after { content: ''; position: absolute; top: calc(var(--n) * .9 + .9rem + (var(--line-w) - var(--dot-x)) / 2); inset-inline-start: 0; width: var(--dot-x); height: var(--dot-x); border-radius: 50%; background: var(--works); }
+.process h3 { margin: 0 0 .5rem; font: var(--fw-headline) var(--fs-subhead)/1.15 var(--font-headline); text-wrap: balance; }
 .process p { max-width: 30ch; margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--slate); }
-/* Where there is no room across they stand one under the other, in words alone. */
-@media (max-width: 900px) { .process:not(.process--compact) { grid-auto-flow: row; row-gap: 1.75rem; } }
+/* Where there is no room across they stand one under the other, as rows with their number beside them. */
+@media (max-width: 900px) {
+  .process:not(.process--compact) { grid-auto-flow: row; }
+  .process:not(.process--compact) > li { display: grid; grid-template-columns: var(--num-w) minmax(0, 1fr); padding: 1.1rem 0; }
+  .process:not(.process--compact) > li + li { border-top: var(--rule-w) solid var(--rule); }
+  .process:not(.process--compact) > li::before { grid-row: 1 / span 2; margin: 0; }
+  .process:not(.process--compact) > li > * { grid-column: 2; }
+  .process:not(.process--compact)::before, .process:not(.process--compact) > li:last-child::after { content: none; }
+}
 .process--compact { grid-auto-flow: row; row-gap: 1.25rem; padding-top: .5rem; }
-.process--compact::before, .process--compact::after { content: none; }
+.process--compact::before { content: none; }
 .process--compact h3 { margin: 0; font: var(--type-name); }
 .process--compact p { max-width: 52ch; }
 
@@ -305,7 +316,8 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .numbers dt { color: var(--slate); font-family: var(--font-display); margin-top: .5rem; }
 .numbers dt small { display: block; font-size: var(--fs-micro); }
 
-.jobs__title { font-size: var(--fs-h4); }
+.jobs__title { font: var(--fw-headline) var(--fs-subhead)/1.15 var(--font-headline); }
+.jobs__item + .jobs__item { border-top: var(--rule-w) solid var(--rule); }
 
 /* A person stands in the split circle, in natural colour (the book, chapters 07 and 09): no grey, no layer, no plate.
    Without a photo yet the circle holds the initials, as the book numbers a team. */
@@ -320,23 +332,25 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .person__name { font-size: var(--fs-lead); font-weight: var(--fw-medium); margin-bottom: .15rem; }
 .person__role { color: var(--slate); font-size: var(--fs-base); margin: 0; }
 
-.expertise { display: grid; row-gap: clamp(1rem, 1.6vw, 1.4rem); }
-.expertise li { display: grid; grid-template-columns: minmax(0, 1fr) var(--third); column-gap: var(--col-g); align-items: baseline; }
-.expertise h3 { font: var(--type-h4); margin: 0; }
-.expertise p { margin: 0; color: var(--slate); }
-@media (max-width: 900px) { .expertise li { grid-template-columns: minmax(0, 1fr); row-gap: .4rem; } }
+/*
+ * Rows, as the book sets the values (sheet 08): a light number, the name heavy beside it, and what is said of it on the other two
+ * thirds; a hair between two rows, inside the margins and never over the first or under the last.
+ */
+:root { --num-w: clamp(3.4rem, 5vw, 5rem); }
+.rows { counter-reset: n; margin: 0; padding: 0; list-style: none; }
+.rows > li { counter-increment: n; display: grid; grid-template-columns: var(--num-w) calc(var(--third) - var(--num-w)) minmax(0, 1fr); column-gap: 0; align-items: center; padding: clamp(1.1rem, 1.9vw, 1.75rem) 0; }
+.rows > li + li { border-top: var(--rule-w) solid var(--rule); }
+.rows > li::before { content: counter(n, decimal-leading-zero); content: counter(n, decimal-leading-zero) / ''; font: var(--fw-light) clamp(2.25rem, 2.9vw, 2.75rem)/1 var(--font-figure); font-variant-numeric: tabular-nums; color: var(--slate); }
+.rows h3 { grid-column: 2; margin: 0; font: var(--fw-headline) var(--fs-subhead)/1.15 var(--font-headline); text-wrap: balance; }
+.rows__text { grid-column: 3; padding-inline-start: var(--col-g); }
+.rows__text p { max-width: 44em; margin: 0; color: var(--slate); font-size: var(--fs-base); line-height: 1.5; }
+.rows__text p + p { margin-top: .35rem; }
+.rows__text p:first-child:not(:only-child) { color: var(--ink); }
+.rows > li:not(:has(.rows__text)) h3 { grid-column: 2 / -1; }
+@media (max-width: 900px) { .rows > li { grid-template-columns: var(--num-w) minmax(0, 1fr); align-items: start; row-gap: .5rem; } .rows > li::before { margin-top: -.12em; } .rows__text { grid-column: 2; padding: 0; } }
 .vision__short { font: var(--type-h1); letter-spacing: var(--track-headline); margin: 0 0 .4em; }
 .section--vision .section__lede { max-width: 30ch; font: var(--fw-light) var(--fs-h4)/1.3 var(--font-figure); letter-spacing: var(--track-heading); color: var(--ink); }
 @media (min-width: 1000px) { .section--vision .section__lede { font-size: var(--fs-h3); line-height: 1.25; } }
-/* Values: the book's sheet of them. The number and the name on the first third, its line and its practice on the other two. */
-.values__item { display: grid; grid-template-columns: minmax(0, 1fr) var(--third); row-gap: .35rem; column-gap: var(--col-g); align-items: baseline; padding: clamp(1rem, 1.6vw, 1.4rem) 0; }
-.values__item:first-child { padding-top: 0; }
-.values__item:last-child { padding-bottom: 0; }
-.values__item h3 { grid-column: 1; margin: 0; font: var(--type-h4); letter-spacing: var(--track-heading); }
-.values__item p { grid-column: 1; color: var(--slate); margin: 0; font-size: var(--fs-base); }
-.values__item .values__practice { grid-area: 1 / 2 / span 2; color: var(--ink); }
-@media (min-width: 901px) { ul.values .values__item { grid-template-columns: var(--third) minmax(0, 1fr); } ul.values .values__item p { grid-column: 2; } } /* careers: the name, and beside it what it means at work */
-@media (max-width: 760px) { .values__item { grid-template-columns: minmax(0, 1fr); row-gap: .4rem; } .values__item > p, .values__item .values__practice { grid-area: auto; } }
 .offices { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
 .offices__item { display: grid; margin: 0; }
 .offices__gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.5rem, 1vw, 1rem); }
@@ -505,7 +519,7 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .contact .form { max-width: none; }
 .office { font-style: normal; display: grid; gap: .35rem; }
 /* On the contact page, under the opener's line: the numbers large, as in the footer; the offices in the last third. */
-.reach-large { color: var(--legend); text-decoration: none; }
+.reach-large { display: block; padding-block: .12em; color: var(--legend); font: var(--fw-light) var(--fs-h1)/1.1 var(--font-figure); letter-spacing: 0; text-decoration: none; }
 .reach-large:first-child { margin-top: -.12em; }
 .reach-large:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
 .opener__side { display: grid; gap: 1.25rem; justify-items: start; color: var(--legend); }
@@ -527,36 +541,46 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 /* ------------------------------------------------------------------ footer: the last junction */
 
 /*
- * The end of the road, set as the page began (opener.css): the call at the title's size on one line, one dot where the line
- * meets the hair, how to reach LOG on the two thirds and where to go next on the last one. Words and air: no film, no rows of
- * lines, no captions (LOG, 29.12.2026). The number and the address are the large figures, because the talk is what the page
- * ends for (itay, 29.12.2026).
+ * The page's ending, as LOG drew it (29.12.2026, 1473 x 968): the call on the line under a third of the window, and under the line
+ * four rows of one pitch, where the large words on the wide side and the names on the last third share their baselines.
+ * A row is measured from baseline to baseline: a strut with no width stands on it and the words stand on the strut's foot.
  */
 .site-footer {
   --g: var(--col-g); --off: calc(var(--band-w) * .025); --cross: calc(var(--third) + var(--g) / 2);
-  position: relative; overflow: clip; padding-block: clamp(120px, 15vw, 240px) 2rem;
+  position: relative; overflow: clip; padding-block: 0 1.5rem;
 }
 .site-footer a:not(.btn) { color: var(--legend); transition: color var(--t-touch) var(--ease-out); }
 .site-footer a:not(.btn):is(:hover, :focus-visible), .site-footer .link-button:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
 .site-footer__inner { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); }
+.site-footer--end { --line-at: clamp(210px, 31vh, 340px); --first: max(46px, var(--page) * .0367); --pitch: max(72px, var(--page) * .0586); --large: min(var(--fs-h1), (var(--band-w) - var(--third) - var(--g)) / 11.4); }
+.site-footer--end .site-footer__inner { min-height: calc(100vh - 1.5rem); min-height: calc(100svh - 1.5rem); grid-template-rows: var(--line-at) auto 1fr; }
+.site-footer__top { display: flex; justify-content: space-between; align-items: flex-end; }
 .site-footer__cta { display: block; width: fit-content; }
 .site-footer__cta:focus-visible { outline-offset: 8px; }
 .site-footer__cta-text { display: block; margin-bottom: calc(var(--off) - .1175em); margin-inline-start: -.023em; font: var(--fw-headline) calc((var(--band-w) - var(--third) - var(--g)) / 7.05)/.92 var(--font-headline); white-space: nowrap; }
-.site-footer__board { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--third); column-gap: var(--g); padding-top: calc(var(--off) - .25em); }
-.site-footer__h { position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); background: var(--hair-strong); transform-origin: 100% 50%; }
-.site-footer__v { position: absolute; left: var(--cross); top: 0; bottom: 0; width: var(--line-w); background: var(--hair-strong); transform-origin: 50% 0; }
+.site-footer__rest { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 0 var(--off); padding: 0; border: 1px solid var(--hair-strong); border-radius: 50%; background: none; color: var(--legend); cursor: pointer; transition: color var(--t-touch) var(--ease-out); }
+.site-footer__rest[hidden] { display: none; }
+.site-footer__rest:is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent); }
+.site-footer__rest[aria-pressed="false"] .is-still, .site-footer__rest[aria-pressed="true"] .is-moving { display: none; }
+.site-footer__board { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--third); column-gap: var(--g); }
+.site-footer__h { position: absolute; top: 0; inset-inline: calc(50% - var(--page) / 2); height: var(--line-w); transform-origin: 100% 50%; }
+.site-footer__v { position: absolute; left: var(--cross); top: 0; height: calc(var(--first) + 3 * var(--pitch)); width: var(--line-w); background: var(--hair-strong); transform-origin: 50% 0; }
 .site-footer__dot { position: absolute; left: var(--cross); top: 0; width: var(--dot-x); height: var(--dot-x); margin: calc((var(--line-w) - var(--dot-x)) / 2); border-radius: 50%; background: var(--works); }
-.site-footer__us { display: grid; justify-items: start; align-content: start; }
-:is(.site-footer__large, .reach-large) { display: block; padding-block: .12em; font: var(--fw-regular) var(--fs-h1)/1.1 var(--font-figure); letter-spacing: var(--track-figure); }
-.site-footer__large:first-child { margin-top: -.12em; }
-.site-footer__where { display: flex; align-items: center; min-height: 44px; margin-top: 1rem; font: var(--type-legend); }
-.site-footer__write { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
-.site-footer .social { margin: 0; gap: .25rem; }
-.site-footer__on ul { display: grid; justify-items: start; }
+.site-footer__row { display: flex; align-items: baseline; height: var(--pitch); margin: 0; }
+.site-footer__row::before { content: ''; flex: none; width: 0; height: var(--pitch); }
+.site-footer__row:first-child, .site-footer__row:first-child::before { height: var(--first); }
+.site-footer__lead { color: var(--legend-muted); font: var(--fw-regular) var(--fs-base)/1.2 var(--font-figure); }
+.site-footer__large { padding-block: .1em; font: var(--fw-light) var(--large)/1.1 var(--font-figure); letter-spacing: 0; white-space: nowrap; }
+.site-footer--end .site-footer__on .site-footer__row a { flex: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; min-height: 0; padding-block: .6rem; }
+.site-footer__name { flex: none; font: var(--fw-medium) var(--fs-base)/1.2 var(--font-figure); }
+.site-footer__note { color: var(--legend-muted); font: var(--fw-regular) var(--fs-small)/1.3 var(--font-figure); text-align: end; }
+.site-footer__on ul { display: grid; }
 .site-footer__ask { margin: 0 0 .6rem; color: var(--legend-muted); font: var(--type-legend); }
-.site-footer__on a { display: flex; align-items: center; min-height: 48px; font: var(--type-h4); }
+.site-footer--on .site-footer__on a { display: flex; align-items: center; min-height: 48px; font: var(--type-h4); }
+.site-footer--end .site-footer__nav { align-self: end; margin-top: 3rem; }
+@media (min-width: 1401px) { .site-footer--end .site-footer__copy { flex-wrap: nowrap; justify-content: space-between; width: var(--third); } } /* the year under the names, the credit under their notes */
 /* The contact page has just said it all: only the ways on are left, in one row. */
-.site-footer--on { padding-top: 0; }
+.site-footer--on { padding-bottom: 2rem; }
 .site-footer--on .site-footer__board { grid-template-columns: minmax(0, 1fr); padding-top: var(--gap-page); }
 .site-footer--on .site-footer__on ul { display: flex; flex-wrap: wrap; gap: 0 clamp(1.75rem, 4vw, 4rem); }
 .site-footer.site-footer--on .site-footer__nav { margin-top: clamp(2rem, 3.5vw, 3.5rem); }
@@ -572,11 +596,14 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .site-footer__list :is(a, .link-button):is(:hover, :focus-visible) { color: color-mix(in srgb, currentColor 64%, transparent) !important; }
 .site-footer__copy { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0; color: var(--legend-muted); }
 .site-footer .site-footer__copy a { color: inherit; }
+.site-footer--end .site-footer__list :is(a, .link-button) { font-weight: var(--fw-regular); }
 
 @media (max-width: 900px) {
-  .site-footer { --off: 22px; --cross: calc(var(--third) + var(--g) / 2); padding-bottom: calc(1.5rem + 58px + env(safe-area-inset-bottom)); } /* room for the lane bar */
+  .site-footer { --off: 22px; padding-bottom: calc(1.5rem + 58px + env(safe-area-inset-bottom)); } /* room for the lane bar */
+  .site-footer--end { --line-at: clamp(190px, 28vh, 260px); --first: 52px; --pitch: 62px; --large: min(var(--fs-h1), var(--band-w) / 11.4); }
+  .site-footer--end .site-footer__inner { min-height: 0; }
   .site-footer__cta-text { font-size: calc(var(--band-w) / 7.05); }
-  .site-footer__board { grid-template-columns: minmax(0, 1fr); row-gap: 3.5rem; }
+  .site-footer__board { grid-template-columns: minmax(0, 1fr); row-gap: 2.5rem; }
   .site-footer__v { display: none; }
 }
 

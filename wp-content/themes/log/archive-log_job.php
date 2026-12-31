@@ -108,11 +108,11 @@ $jobs = new WP_Query( [
 	<section class="section" data-section="values">
 		<div class="container">
 			<h2 class="section__title"><?php echo log_title( log_text( 'careers_values_title', 'הערכים בפועל', 'option' ) ); ?></h2>
-			<ul class="values">
-				<?php foreach ( array_slice( $values, 0, 4 ) as $v ) : if ( empty( $v['name'] ) ) { continue; } ?>
-					<li class="values__item"><h3><?php echo esc_html( $v['name'] ); ?></h3><?php if ( ! empty( $v['practice_1'] ) ) : ?><p><?php echo esc_html( $v['practice_1'] ); ?></p><?php endif; ?></li>
+			<ol class="rows">
+				<?php foreach ( array_slice( $values, 0, 5 ) as $v ) : if ( empty( $v['name'] ) ) { continue; } ?>
+					<li><h3><?php echo esc_html( $v['name'] ); ?></h3><?php if ( ! empty( $v['practice_1'] ) ) : ?><div class="rows__text"><p><?php echo esc_html( $v['practice_1'] ); ?></p></div><?php endif; ?></li>
 				<?php endforeach; ?>
-			</ul>
+			</ol>
 			<a class="link-more" href="<?php echo esc_url( home_url( '/about/#values' ) ); ?>"><?php echo esc_html( log_text( 'careers_values_link', 'הערכים שלנו', 'option' ) ); ?></a>
 		</div>
 	</section>

@@ -68,11 +68,11 @@ if ( ! $galleries ) { // stock, until the page gets LOG's own pictures; one real
 	<section class="section section--expertise" id="expertise" data-section="expertise">
 		<div class="container">
 			<h2 class="section__title"><?php echo log_title( log_text( 'expertise_title', 'המומחיות שלנו' ) ); ?></h2>
-			<ul class="expertise">
+			<ol class="rows">
 				<?php foreach ( $expertise as $e ) : if ( empty( $e['name'] ) ) { continue; } ?>
-					<li><h3><?php echo esc_html( $e['name'] ); ?></h3><?php if ( ! empty( $e['text'] ) ) : ?><p><?php echo esc_html( $e['text'] ); ?></p><?php endif; ?></li>
+					<li><h3><?php echo esc_html( $e['name'] ); ?></h3><?php if ( ! empty( $e['text'] ) ) : ?><div class="rows__text"><p><?php echo esc_html( $e['text'] ); ?></p></div><?php endif; ?></li>
 				<?php endforeach; ?>
-			</ul>
+			</ol>
 		</div>
 	</section>
 <?php endif; ?>
@@ -87,12 +87,11 @@ if ( ! $galleries ) { // stock, until the page gets LOG's own pictures; one real
 <section class="section section--values" id="values" data-section="values">
 	<div class="container">
 		<h2 class="section__title"><?php echo log_title( log_text( 'values_title', 'הערכים שלנו' ) ); ?></h2>
-		<ol class="values">
-			<?php foreach ( array_slice( $values, 0, 4 ) as $v ) : ?>
-				<li class="values__item">
+		<ol class="rows">
+			<?php foreach ( array_slice( $values, 0, 5 ) as $v ) : $says = array_filter( [ $v['line'] ?? '', $v['practice_1'] ?? '' ] ); ?>
+				<li>
 					<h3><?php echo esc_html( $v['name'] ?? '' ); ?></h3>
-					<?php if ( ! empty( $v['line'] ) ) : ?><p><?php echo esc_html( $v['line'] ); ?></p><?php endif; ?>
-					<?php if ( ! empty( $v['practice_1'] ) ) : ?><p class="values__practice"><?php echo esc_html( $v['practice_1'] ); ?></p><?php endif; ?>
+					<?php if ( $says ) : ?><div class="rows__text"><?php foreach ( $says as $say ) : ?><p><?php echo esc_html( $say ); ?></p><?php endforeach; ?></div><?php endif; ?>
 				</li>
 			<?php endforeach; ?>
 		</ol>
